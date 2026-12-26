@@ -8,7 +8,7 @@ TRAITS=['battery','gaming','coding','programming','camera','lightweight','portab
 def clean_p(prior):
  p={}
  if not isinstance(prior,dict):return p
- for k in ('category','use_case','brand'):
+ for k in ('category','use_case','brand','pending_query'):
   if isinstance(prior.get(k),str) and prior[k].strip():p[k]=prior[k][:120]
  if type(prior.get('budget')) in (int,float) and 0<prior['budget']<10000000:p['budget']=prior['budget']
  if prior.get('budget_answered') is True:p['budget_answered']=True
@@ -103,13 +103,17 @@ def rank(products,p):
   total=len(priorities)+len(required)+bool(p.get('brand'))
   rows.append({**item,'matched':matched,'unknown':unknown,'match_score':round(100*len(matched)/total) if total and matched else None,'budget_ok':budget is not None,'score_note':'Recorded feature thresholds, not tested product performance.'})
  rows.sort(key=lambda x:(len(x['matched']),-len(x['unknown']),len(x['specs']),-x['price']),reverse=True)
- selected=[];seen=set()
+ selected=[];seen=set();seen_brands=set();deferred=[]
  for x in rows:
   name=re.sub(r'\s+',' ',x['name'].lower()).strip()
-  if name in seen:continue
-  seen.add(name);selected.append(x)
+  variant=re.sub(r'\s*\([^)]{0,25}\)$','',name)
+  if variant in seen:continue
+  seen.add(variant)
+  brand=(x.get('brand') or name.split(' ',1)[0]).lower()
+  if not p.get('brand') and brand in seen_brands:deferred.append(x);continue
+  seen_brands.add(brand);selected.append(x)
   if len(selected)>=4:break
- return selected
+ return (selected+deferred)[:4]
 MESSAGES={
 'en':['What are you shopping for? Choose a category or describe the item.','What is your maximum budget?','What will you use it for? Which features matter most?','No records meet the documented requirements and budget. Try changing the budget or requirements.','Here are catalog candidates. Ranking uses recorded features, not measured performance. Missing evidence is marked unknown. Prices are historical snapshots; check the seller before purchasing.'],
 'hi':['आप क्या खरीदना चाहते हैं? श्रेणी चुनें या सामान का नाम बताएं।','आपका अधिकतम बजट कितना है?','आप इसका उपयोग किस काम के लिए करेंगे? कौन-सी सुविधाएँ ज़रूरी हैं?','आपके बजट और दर्ज ज़रूरतों से मेल खाने वाला उत्पाद नहीं मिला। बजट या ज़रूरत बदलकर देखें।','ये कैटलॉग के विकल्प हैं। रैंकिंग दर्ज सुविधाओं पर आधारित है, परीक्षण पर नहीं। जानकारी न होने पर उसे अज्ञात बताया गया है। कीमतें पुराने डेटा की हैं; विक्रेता से वर्तमान कीमत जांचें।'],

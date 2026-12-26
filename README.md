@@ -24,3 +24,10 @@ Frontend dev server proxies to local backend. For cloud build set VITE_API_BASE 
 python -m unittest discover -s tests -v
 ```
 Prices, ratings, brands and specifications are historical snapshots and may be incomplete. Category-specific thresholds are heuristics, not benchmarks. Email provider's shared SMTP is for development; configure custom SMTP before broad production launch. Do not publish a Groq API key or rely on free tier for a commercial SLA. Production uses a dedicated least-privilege database role: read-only catalog and read/write workspace and quota tables. Configure backups, monitoring, privacy policy and account lifecycle controls before a broad launch.
+
+## Assistant v0.3 — conversational RAG
+- Conversational intent routing for greetings, general questions, category browsing, requirements, exact model queries, follow-up comparisons and explicit web research.
+- Hybrid retrieval uses a Postgres GIN full-text index over normalized catalog text plus structured budget/specification filters and exact model-name matching. This is retrieval-augmented generation, not vector embeddings. Groq receives only the retrieved candidate facts and selects a verified product ID and existing evidence fields; the server renders actual database names and prices.
+- Tavily provides live web research only when explicitly requested. Sources are separately labeled and linked; web findings are not inserted into the catalog. Use a private server-only TAVILY_API_KEY. Configure WEB_DAILY_LIMIT and WEB_MONTHLY_LIMIT for the free plan; per-user and shared guest search limits apply.
+- Signed-in users get private cloud memory. Limited guest AI uses a shared daily allowance; no paid services are required.
+- To prepare the Postgres search index with a migration/owner role: CREATE INDEX IF NOT EXISTS products_search_fts ON public.products USING gin(to_tsvector('simple', search_text)); do not grant runtime DDL privileges.

@@ -9,9 +9,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel,Field
 from backend.catalog import ROOT,init,stats,find,load_file
-from backend.engine import chat
+from backend.assistant import chat
 from backend.auth import optional_user,require_user
-from backend.memory import init_memory,workspace,save_workspace,quota
+from backend.memory import init_memory,workspace,save_workspace,quota,web_quota
 load_dotenv(ROOT/'.env')
 @asynccontextmanager
 async def lifespan(app):
@@ -24,20 +24,22 @@ async def lifespan(app):
    f=ROOT/'catalog'/'products.jsonl'
    if f.exists():load_file(f)
  yield
-app=FastAPI(title='ShopSmart AI',version='0.2.0',lifespan=lifespan)
+app=FastAPI(title='ShopSmart AI',version='0.3.0',lifespan=lifespan)
 origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','OPTIONS'],allow_headers=['Authorization','Content-Type'],allow_credentials=False)
 class ChatRequest(BaseModel):
  message:str=Field(min_length=1,max_length=2000)
  preferences:dict=Field(default_factory=dict)
  language:str=Field(default='auto',pattern='^(auto|en|hi|te)$')
+ history:list[dict]=Field(default_factory=list,max_length=12)
+ recent_product_ids:list[str]=Field(default_factory=list,max_length=12)
 class CompareRequest(BaseModel):
  ids:list[str]=Field(min_length=2,max_length=4)
 class WorkspaceRequest(BaseModel):
  sessions:list[dict]=Field(default_factory=list,max_length=30)
  saved:list[dict]=Field(default_factory=list,max_length=100)
  profile:dict=Field(default_factory=dict)
-# Guest mode is catalog-only in production. Bound local anonymous traffic.
+# Guests get a capped shared AI/search allowance. Bound anonymous request rates.
 _guest=defaultdict(deque);_lock=threading.Lock()
 def guest_limit(request):
  ip=request.client.host if request.client else 'unknown';now=time.monotonic()
@@ -49,11 +51,11 @@ def guest_limit(request):
   if len(_guest)>10000:
    for k in [k for k,v in _guest.items() if not v or now-v[-1]>60]:_guest.pop(k,None)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL'))}
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.3.0','retrieval':'hybrid structured + full-text RAG'}
 @app.get('/api/categories')
 def categories():return [{'name':k,'count':v} for k,v in stats().items()]
 @app.get('/api/config')
-def config():return {'auth_url':os.getenv('NEON_AUTH_BASE_URL',''),'guest_mode':'catalog only' if os.getenv('NEON_AUTH_BASE_URL') else 'local'}
+def config():return {'auth_url':os.getenv('NEON_AUTH_BASE_URL',''),'guest_mode':'limited AI, catalog and web research','web_search_configured':bool(os.getenv('TAVILY_API_KEY'))}
 @app.get('/api/workspace')
 def read_workspace(user=Depends(require_user)):return workspace(user)
 @app.put('/api/workspace')
@@ -61,11 +63,12 @@ def write_workspace(req:WorkspaceRequest,user=Depends(require_user)):return save
 @app.post('/api/chat')
 def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
  try:
-  if user: allow_ai=bool(os.getenv('GROQ_API_KEY')) and quota(user)
-  else:
-   guest_limit(request)
-   allow_ai=not bool(os.getenv('NEON_AUTH_BASE_URL'))
-  return chat(req.message,req.preferences,language=req.language,allow_ai=allow_ai)
+  if not user:guest_limit(request)
+  def reserve_ai():
+   if not os.getenv('GROQ_API_KEY'):return False
+   if user:return quota(user)
+   return quota('__guest_ai__',limit_override=max(1,min(int(os.getenv('GUEST_AI_DAILY_LIMIT','30')),40)))
+  return chat(req.message,req.preferences,language=req.language,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user))
  except (ValueError,TypeError,KeyError):raise HTTPException(400,'Invalid preference context')
 @app.get('/api/products')
 def products(category:str|None=None,budget:float|None=None,q:str|None=None):
