@@ -15,10 +15,14 @@ from backend.memory import init_memory,workspace,save_workspace,quota
 load_dotenv(ROOT/'.env')
 @asynccontextmanager
 async def lifespan(app):
- init();init_memory()
- if not stats() and not os.getenv('DATABASE_URL'):
-  f=ROOT/'catalog'/'products.jsonl'
-  if f.exists():load_file(f)
+ if os.getenv('DATABASE_URL'):
+  # Production schema was migrated by the database owner. Runtime uses a scoped role.
+  stats()
+ else:
+  init();init_memory()
+  if not stats():
+   f=ROOT/'catalog'/'products.jsonl'
+   if f.exists():load_file(f)
  yield
 app=FastAPI(title='ShopSmart AI',version='0.2.0',lifespan=lifespan)
 origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
