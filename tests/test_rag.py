@@ -71,6 +71,62 @@ class RAGTests(unittest.TestCase):
   for _ in range(3):self.assertTrue(web_quota())
   self.assertFalse(web_quota())
   self.assertTrue(quota('guest-test',limit_override=1));self.assertFalse(quota('guest-test',limit_override=1))
+ def test_more_distinct_results_and_no_repeat(self):
+  ingest([product(i,'TestBook '+str(i)+' Laptop','Laptops',39000+i,{'ram_gb':'16','storage_gb':'512','cpu_name':'Intel Core i5'}) for i in range(10,17)])
+  first=chat('Laptop under ₹50000 for coding',{})
+  second=chat('Show more',first['preferences'],recent_ids=[r['id'] for r in first['products']])
+  third=chat('More options',second['preferences'],recent_ids=[r['id'] for r in second['products']])
+  a,b,c=({r['id'] for r in d['products']} for d in (first,second,third))
+  self.assertTrue(a and b and c);self.assertFalse(a&b or a&c or b&c)
+  self.assertTrue(all(r['price']<=50000 for d in (first,second,third) for r in d['products']))
+ def test_browse_under_budget(self):
+  d=chat('What laptops are available under ₹40000?',{})
+  self.assertEqual(d['mode'],'catalog');self.assertEqual([r['id'] for r in d['products']],[self.second['id']])
+ def test_correction_and_category_switch(self):
+  d=chat('Laptop under ₹50000 for gaming with 16 GB RAM',{})
+  d=chat('Not gaming, coding instead',d['preferences'])
+  self.assertEqual(d['preferences']['priorities'],['coding'])
+  self.assertEqual(d['preferences']['required'],{'ram_gb':16})
+  d=chat('Actually I need a phone under ₹50000 for photos',d['preferences'])
+  self.assertEqual(d['preferences']['category'],'Smartphones')
+  self.assertEqual(d['preferences']['priorities'],['camera'])
+  self.assertFalse(d['preferences']['required']);self.assertTrue(d['products'])
+ def test_contextual_ram_and_storage(self):
+  d=chat('Laptop under ₹50000 for coding',{})
+  d=chat('RAM 16 GB and 512 GB SSD',d['preferences'])
+  self.assertEqual(d['preferences']['category'],'Laptops')
+  self.assertEqual(d['preferences']['required'],{'ram_gb':16,'min_storage_gb':512})
+  self.assertEqual([r['id'] for r in d['products']],[self.laptop['id']])
+ def test_ordinal_metric_and_reset(self):
+  third=product(8,'TestBook 32 Laptop','Laptops',49000,{'ram_gb':'32','storage_gb':'256'})
+  ingest([third])
+  prior={'category':'Laptops','budget':50000,'budget_answered':True}
+  ids=[self.second['id'],self.laptop['id'],third['id']]
+  for question in ('Tell me about the third one','Which has highest RAM?'):
+   d=chat(question,prior,recent_ids=ids);self.assertEqual(d['products'][0]['id'],third['id'])
+  d=chat('Start over',prior,recent_ids=ids)
+  d=chat('Compare these',d['preferences'],recent_ids=ids)
+  self.assertFalse(d['products']);self.assertIsNone(d['comparison'])
+ def test_named_comparison(self):
+  newer=product(9,'Apple iPhone 14','Smartphones',50000,{'ram':'6 GB RAM, 128 GB inbuilt'})
+  ingest([newer])
+  d=chat('Compare iPhone 13 vs iPhone 14',{})
+  self.assertEqual([r['id'] for r in d['comparison']['products']],[self.phone['id'],newer['id']])
+  d=chat('Compare iPhone 13 vs iPhone 17 Pro Max',{})
+  self.assertEqual([r['id'] for r in d['products']],[self.phone['id']])
+  self.assertIn('iPhone 17 Pro Max',d['text'])
+ def test_language_continuation(self):
+  d=chat('50000',{'category':'Laptops'},history=[{'role':'user','text':'लैपटॉप चाहिए'}])
+  self.assertEqual(d['language'],'hi')
+ def test_research_uses_latest_target(self):
+  src=[{'title':'Manufacturer','url':'https://example.com','snippet':'Details','domain':'example.com'}]
+  with patch('backend.assistant.research',return_value=(src,'ok','')) as mock:
+   chat('Research online',{'category':'Laptops','budget':50000,'priorities':['coding']},history=[{'role':'user','text':'iPhone 13'},{'role':'user','text':'Laptop for coding'}])
+   self.assertIn('Laptops',mock.call_args.args[0]);self.assertNotIn('iPhone',mock.call_args.args[0])
+ def test_explicit_preferences_override_wrong_model(self):
+  with patch('backend.llm.AssistantModel.json',return_value={'intent':'recommend','category':'Smartphones','budget':90000,'required':{'ram_gb':8},'priorities':['gaming']}):
+   d=chat('Laptop under ₹50000 with 16 GB RAM',{})
+   self.assertEqual(d['preferences']['category'],'Laptops');self.assertEqual(d['preferences']['budget'],50000);self.assertEqual(d['preferences']['required']['ram_gb'],16)
  def test_languages(self):
   for q,lang in [('नमस्ते','hi'),('హలో','te'),('लैपटॉप ₹50000 कोडिंग','hi'),('ల్యాప్‌టాప్ ₹50000 కోడింగ్','te')]:
    d=chat(q,{});self.assertEqual(d['language'],lang)

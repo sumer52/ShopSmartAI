@@ -98,14 +98,15 @@ def structured(category,budget,p,limit=300):
  sql='SELECT payload FROM products WHERE '+' AND '.join(where)+' ORDER BY '+order+'price ASC LIMIT ?'
  with transaction() as c:rows=c.execute(adapt(sql),args+[limit]).fetchall()
  return [json.loads(r[0]) for r in rows]
-def retrieve(p,product_query='',recent_ids=(),browse=False):
+def retrieve(p,product_query='',recent_ids=(),browse=False,exclude_ids=()):
  cat=p.get('category');budget=p.get('budget');pool=[]
  if recent_ids:
   recent=find(ids=list(recent_ids)[:12],limit=min(len(recent_ids),12))
-  recent=[r for r in recent if is_catalog_item(r)]
+  recent=[r for r in recent if is_catalog_item(r) and (not cat or r['category']==cat)]
   if recent:
    order={v:i for i,v in enumerate(recent_ids)}
    return sorted(recent,key=lambda r:order.get(r['id'],100)),len(recent),'recent catalog records'
+  return [],0,'recent catalog records'
  if product_query:
   pool=exact_name(product_query,cat,budget,limit=300)
   if not pool:return [],0,'exact catalog model search'
@@ -118,8 +119,9 @@ def retrieve(p,product_query='',recent_ids=(),browse=False):
  pool=structured(cat,budget,p)+find(cat,budget,limit=160)+find(cat,budget,limit=160,ascending=True)
  if terms:pool+=lexical(cat,budget,[t for t in terms if t],limit=300)
  if browse and cat=='Laptops':
-  for threshold in (30000,50000,80000,120000):pool+=find(cat,threshold,limit=75)
- unique=list({r['id']:r for r in pool if is_catalog_item(r)}.values())
+  for threshold in (30000,50000,80000,120000):pool+=find(cat,min(threshold,budget) if budget is not None else threshold,limit=75)
+ excluded=set(exclude_ids)
+ unique=list({r['id']:r for r in pool if is_catalog_item(r) and r['id'] not in excluded and (budget is None or (r['currency']=='INR' and r['price']<=budget))}.values())
  if browse and unique:
   # Show representative stored models across the observed price range, not four
   # near-identical variants with the same price. Keep only valid category rows.
