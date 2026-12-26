@@ -35,7 +35,7 @@ class RAGTests(unittest.TestCase):
   self.assertNotIn(self.second['name'],d['text'])
  def test_misrouted_model_does_not_break_followup(self):
   prior={'category':'Laptops','budget':50000,'budget_answered':True}
-  with patch('backend.llm.AssistantModel.json',side_effect=[{'intent':'followup','category':'Laptops','answer':None},None]):
+  with patch('backend.llm.AssistantModel.json',return_value={'intent':'followup','category':'Laptops','answer':None}):
    d=chat('Coding and college',prior)
    self.assertEqual(d['mode'],'catalog');self.assertGreater(len(d['products']),0)
  def test_postgres_bind_markers(self):
@@ -50,7 +50,7 @@ class RAGTests(unittest.TestCase):
   d=chat('iPhone 13',{});self.assertEqual([p['id'] for p in d['products']],[self.phone['id']])
   self.assertFalse(is_catalog_item(self.case,'iPhone 17 Pro Max'))
  def test_no_fake_model_from_ai(self):
-  with patch('backend.llm.AssistantModel.json',side_effect=[{'intent':'recommend','category':'Laptops','budget':60000,'budget_answered':True,'priorities':['coding'],'use_case':'coding'},{'focus_id':'does-not-exist','evidence_keys':['fictional_spec']}]):
+  with patch('backend.llm.AssistantModel.json',return_value={'focus_id':'does-not-exist','evidence_keys':['fictional_spec']}):
    d=chat('Laptop under ₹60000 for coding',{})
    self.assertIn(self.laptop['name'],d['text']);self.assertNotIn('does-not-exist',d['text']);self.assertNotIn('fictional_spec',d['text'])
  def test_followup_comparison(self):
@@ -60,7 +60,7 @@ class RAGTests(unittest.TestCase):
   self.assertEqual(d['products'][0]['id'],self.second['id'])
  def test_research_separate_from_catalog(self):
   sources=[{'title':'Manufacturer source','url':'https://example.com/phone','snippet':'Published specification','domain':'example.com'}]
-  with patch('backend.assistant.research',return_value=(sources,'ok')) as mock:
+  with patch('backend.assistant.research',return_value=(sources,'ok','A concise source-grounded summary.')) as mock:
    missing=chat('iPhone 17 Pro Max',{})
    d=chat('Research online',missing['preferences'],history=[{'role':'user','text':'iPhone 17 Pro Max'}]);self.assertEqual(d['mode'],'research');self.assertEqual(d['sources'],sources);self.assertFalse(d['products']);self.assertIn('iPhone 17 Pro Max',mock.call_args.args[0])
  def test_without_web_key(self):

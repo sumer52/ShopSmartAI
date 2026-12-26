@@ -223,7 +223,12 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
  if mode=='categories':return result(copy['categories'].format(count=sum(available.values()),categories=len(available)),kind='catalog',options=choices+[copy['web_choice']])
  # Model clarifies open-domain questions and difficult intent/preference extraction.
  out=None
- if mode not in ('browse','web','followup','specific') or (mode=='specific' and not p.get('category')):
+ simple_preference=(mode=='recommend' and p.get('category') in available and (
+  (p.get('use_case') and p.get('use_case')!=prior.get('use_case') and len(message.split())<=16)
+  or re.fullmatch(r'[₹\s0-9,.klac]+',message.strip(),re.I)
+  or re.fullmatch(r'(?:i (?:need|want|am looking for) (?:a |an )?|find |show )?(?:laptops?|phones?|smartphones?|headphones?|tablets?|smartwatches?|televisions?)\s*[.!?]*',message.strip(),re.I)
+ ))
+ if (mode not in ('browse','web','followup','specific') and not simple_preference) or (mode=='specific' and not p.get('category')):
   context=[{'role':m.get('role'),'text':str(m.get('text',''))[:600]} for m in (history or [])[-8:] if isinstance(m,dict) and m.get('role') in ('user','assistant')]
   out=ai.json(ROUTER,{'language':lang,'message':message[:2000],'previous':prior,'local_preferences':p,'categories':list(available),'history':context},max_tokens=1300)
   if out:
@@ -266,7 +271,7 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   if not q and p.get('category'):q=p['category']+' '+str(p.get('brand',''))+' '+('under INR '+str(int(p['budget'])) if p.get('budget') else '')+' '+' '.join(p.get('priorities',[]))
   if not q:return result(copy['web_prompt'],options=choices)
   suffix=' India product specifications and current retail information' if p.get('category') or model_name(q) or re.search(r'price|product|buy|cost|retail|shopping|कीमत|धारक|ధర',q,re.I) else ' up-to-date information'
-  sources,state=research(scrub_query(q)+suffix,reserve_web or (lambda:False))
+  sources,state,search_answer=research(scrub_query(q)+suffix,reserve_web or (lambda:False))
   if state!='ok':return result(copy['web_quota'] if state=='quota' else copy['web_empty'] if state in ('no_results','empty') else copy['web_missing'],kind='research',provider='Web search unavailable',options=[copy['catalog_choice']])
   summary=ai.json(WEB_SUMMARY,{'language':lang,'question':scrub_query(q),'sources':[{'source':i+1,'title':s['title'],'excerpt':s['snippet']} for i,s in enumerate(sources)]},max_tokens=1200)
   claims=[]
@@ -275,7 +280,11 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
     if not isinstance(c,dict) or type(c.get('source')) is not int or not 1<=c['source']<=len(sources) or not isinstance(c.get('text'),str):continue
     statement=c['text'].strip()[:350]
     if statement and 'http' not in statement.lower():claims.append('• '+statement+' ['+str(c['source'])+']')
-  if not claims:claims=['• '+s['title']+' — '+s['snippet'][:180]+' ['+str(i+1)+']' for i,s in enumerate(sources[:3])]
+  if not claims and search_answer:
+   label={'en':'Search-generated summary (check the sources below):','hi':'वेब सर्च का सारांश (नीचे दिए स्रोतों से पुष्टि करें):','te':'వెబ్ సర్చ్ సారాంశం (క్రింది మూలాలను పరిశీలించండి):'}[lang]
+   claims=[label+'\n'+search_answer]
+  if not claims:claims=['• '+s['title']+' — '+s['snippet'][:180]+'… ['+str(i+1)+']' for i,s in enumerate(sources[:3])]
+
   return result(copy['web_intro']+'\n\n'+'\n'.join(claims)+'\n\n'+copy['web_note'],kind='research',sources=sources,provider='Tavily + Groq' if ai.used else 'Tavily web search')
  product_query=model_name(message) or (str(out.get('product_query','')).strip()[:120] if out and isinstance(out.get('product_query'),str) else '')
  if mode=='specific':

@@ -38,6 +38,10 @@ def local_extract(message,prior,categories):
   n=float(match[1].replace(',',''))*({'k':1000,'lakh':100000,'lac':100000}.get(match[2],1))
   if 0<n<10000000:p['budget']=n;p['budget_answered']=True
  if 'no budget' in t or 'any budget' in t:p.pop('budget',None);p['budget_answered']=True
+ brands=['Apple','Samsung','OnePlus','Xiaomi','Redmi','Realme','Oppo','Vivo','Motorola','Google','Nothing','Poco','iQOO','Dell','HP','Lenovo','Asus','Acer','MSI','LG','Sony','JBL','boAt','Noise','Portronics','Philips','Prestige','Nike','Adidas','Puma']
+ for brand in brands:
+  if re.search(r'\b'+re.escape(brand.lower())+r'\b',t):
+   p['brand']=brand;break
  hits=[k for k in TRAITS if re.search(r'\b'+re.escape(k)+r'\b',t)]
  if hits:p['priorities']=list(dict.fromkeys(p.get('priorities',[])+hits))[:8];p['use_case']=', '.join(hits)
  if any(s in t for s in ('no preference','any features','general use','skip')):p['use_case']='General use';p['priorities']=[]
