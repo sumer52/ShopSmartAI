@@ -76,7 +76,7 @@ def lexical(category,budget,terms,limit=240):
 def numeric(field):
  if os.getenv('DATABASE_URL'):
   x=f"(payload::jsonb->'specs'->>'{field}')"
-  return f"(CASE WHEN {x} ~ '^[0-9]+([.][0-9]+)?$' THEN {x}::double precision ELSE NULL END)"
+  return f"(CASE WHEN {x} ~ '^[0-9]+([.][0-9]+){{0,1}}$' THEN {x}::double precision ELSE NULL END)"
  return f"CAST(json_extract(payload,'$.specs.{field}') AS REAL)"
 def structured(category,budget,p,limit=300):
  args=[category];where=['category=?'];score=[]

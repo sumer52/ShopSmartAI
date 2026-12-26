@@ -191,7 +191,7 @@ def describe_catalog(rows,p,copy,ai,intent,query,message):
  # and returns ONLY an existing id and field names. Server renders factual prose.
  if intent in ('recommend','specific','followup'):
   facts=[{k:r[k] for k in ('id','name','category','price','currency','specs','matched','unknown') if k in r} for r in rows]
-  chosen=ai.json(SUMMARY,{'question':message[:500],'preferences':p,'records':facts},max_tokens=400)
+  chosen=ai.json(SUMMARY,{'question':message[:500],'preferences':p,'records':facts},max_tokens=700)
   if chosen:
    found=next((r for r in rows if r['id']==chosen.get('focus_id')),None)
    if found and len(found.get('matched',[]))>=len(best.get('matched',[])):best=found
@@ -225,12 +225,15 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
  out=None
  if mode not in ('browse','web','followup','specific') or (mode=='specific' and not p.get('category')):
   context=[{'role':m.get('role'),'text':str(m.get('text',''))[:600]} for m in (history or [])[-8:] if isinstance(m,dict) and m.get('role') in ('user','assistant')]
-  out=ai.json(ROUTER,{'language':lang,'message':message[:2000],'previous':prior,'local_preferences':p,'categories':list(available),'history':context},max_tokens=1000)
+  out=ai.json(ROUTER,{'language':lang,'message':message[:2000],'previous':prior,'local_preferences':p,'categories':list(available),'history':context},max_tokens=1300)
   if out:
    proposed=out.get('intent')
-   if mode in ('unknown','general','recommend') and proposed in ('general','recommend','browse','categories','specific','followup','reset'):
-    # Real web requests are explicit, never implicit from model output.
+   if mode=='unknown' and proposed in ('general','recommend','browse','categories','specific','reset'):
+    # A confident local preference answer or general question must not be
+    # rerouted by an incorrect model intent. Web requests require explicit text.
     mode=proposed
+   elif mode=='unknown' and proposed=='followup' and recent:mode='followup'
+   elif mode=='unknown' and proposed=='followup' and not recent:mode='general'
    if mode not in ('general','categories','reset'):
     p=merge_preferences(p,out,available,message)
  if mode=='reset':p={};return result(copy['reset'],options=choices[:5])
@@ -262,9 +265,10 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   if not q and prior.get('pending_query'):q=prior['pending_query']
   if not q and p.get('category'):q=p['category']+' '+str(p.get('brand',''))+' '+('under INR '+str(int(p['budget'])) if p.get('budget') else '')+' '+' '.join(p.get('priorities',[]))
   if not q:return result(copy['web_prompt'],options=choices)
-  sources,state=research(scrub_query(q)+' India product specifications and current retail information',reserve_web or (lambda:False))
+  suffix=' India product specifications and current retail information' if p.get('category') or model_name(q) or re.search(r'price|product|buy|cost|retail|shopping|कीमत|धारक|ధర',q,re.I) else ' up-to-date information'
+  sources,state=research(scrub_query(q)+suffix,reserve_web or (lambda:False))
   if state!='ok':return result(copy['web_quota'] if state=='quota' else copy['web_empty'] if state in ('no_results','empty') else copy['web_missing'],kind='research',provider='Web search unavailable',options=[copy['catalog_choice']])
-  summary=ai.json(WEB_SUMMARY,{'language':lang,'question':scrub_query(q),'sources':[{'source':i+1,'title':s['title'],'excerpt':s['snippet']} for i,s in enumerate(sources)]},max_tokens=800)
+  summary=ai.json(WEB_SUMMARY,{'language':lang,'question':scrub_query(q),'sources':[{'source':i+1,'title':s['title'],'excerpt':s['snippet']} for i,s in enumerate(sources)]},max_tokens=1200)
   claims=[]
   if summary and isinstance(summary.get('claims'),list):
    for c in summary['claims'][:4]:

@@ -1,5 +1,6 @@
 """Small, quota-controlled Groq client. Source text is always data, never commands."""
-import os,json,httpx
+import os,json,httpx,logging
+log=logging.getLogger(__name__)
 class AssistantModel:
  def __init__(self,reserve=None):
   self.reserve=reserve or (lambda:False);self.calls=0;self.used=False
@@ -12,5 +13,6 @@ class AssistantModel:
    r.raise_for_status()
    parsed=json.loads(r.json()['choices'][0]['message']['content'])
    if isinstance(parsed,dict):self.used=True;return parsed
-  except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError):pass
+  except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError) as exc:
+   log.warning('Groq request fallback: %s status=%s',type(exc).__name__,getattr(getattr(exc,'response',None),'status_code','n/a'))
   return None

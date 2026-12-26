@@ -33,6 +33,18 @@ class RAGTests(unittest.TestCase):
   d=chat('Need laptop under ₹50000 for coding with 16 GB RAM',{})
   self.assertEqual([p['id'] for p in d['products']],[self.laptop['id']]);self.assertIn(self.laptop['name'],d['text'])
   self.assertNotIn(self.second['name'],d['text'])
+ def test_misrouted_model_does_not_break_followup(self):
+  prior={'category':'Laptops','budget':50000,'budget_answered':True}
+  with patch('backend.llm.AssistantModel.json',side_effect=[{'intent':'followup','category':'Laptops','answer':None},None]):
+   d=chat('Coding and college',prior)
+   self.assertEqual(d['mode'],'catalog');self.assertGreater(len(d['products']),0)
+ def test_postgres_bind_markers(self):
+  from backend.catalog import adapt
+  from backend.retrieval import numeric
+  with patch.dict(os.environ,{'DATABASE_URL':'postgresql://test'}):
+   sql="SELECT "+numeric('ram_gb')+" FROM products WHERE category=? AND price<=?"
+   self.assertEqual(adapt(sql).count('%s'),2)
+   self.assertIn("'a?b'",adapt("SELECT 'a?b' WHERE id=?"))
  def test_exact_names_no_accessory(self):
   d=chat('iPhone 17 Pro Max',{});self.assertFalse(d['products']);self.assertIn('exact documented match',d['text'])
   d=chat('iPhone 13',{});self.assertEqual([p['id'] for p in d['products']],[self.phone['id']])

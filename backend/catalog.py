@@ -50,7 +50,10 @@ def connect():
   return psycopg.connect(url,connect_timeout=15)
  db=Path(os.getenv('SQLITE_FILE',str(ROOT/'catalog'/'local.sqlite')))
  return sqlite3.connect(db,timeout=20)
-def adapt(sql):return sql.replace('?', '%s') if os.getenv('DATABASE_URL') else sql
+def adapt(sql):
+ # Translate only actual bind markers, not question marks inside SQL literals.
+ if not os.getenv('DATABASE_URL'):return sql
+ return re.sub(r"'(?:''|[^'])*'|\?",lambda m:m.group(0) if m.group(0).startswith("'") else '%s',sql)
 @contextmanager
 def transaction():
  con=connect()
