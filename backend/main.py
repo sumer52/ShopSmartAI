@@ -1,0 +1,82 @@
+from contextlib import asynccontextmanager
+from pathlib import Path
+import os,time,threading
+from collections import defaultdict,deque
+from dotenv import load_dotenv
+from fastapi import FastAPI,HTTPException,Request,Depends
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pydantic import BaseModel,Field
+from backend.catalog import ROOT,init,stats,find,load_file
+from backend.engine import chat
+from backend.auth import optional_user,require_user
+from backend.memory import init_memory,workspace,save_workspace,quota
+load_dotenv(ROOT/'.env')
+@asynccontextmanager
+async def lifespan(app):
+ init();init_memory()
+ if not stats() and not os.getenv('DATABASE_URL'):
+  f=ROOT/'catalog'/'products.jsonl'
+  if f.exists():load_file(f)
+ yield
+app=FastAPI(title='ShopSmart AI',version='0.2.0',lifespan=lifespan)
+origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
+app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','OPTIONS'],allow_headers=['Authorization','Content-Type'],allow_credentials=False)
+class ChatRequest(BaseModel):
+ message:str=Field(min_length=1,max_length=2000)
+ preferences:dict=Field(default_factory=dict)
+ language:str=Field(default='auto',pattern='^(auto|en|hi|te)$')
+class CompareRequest(BaseModel):
+ ids:list[str]=Field(min_length=2,max_length=4)
+class WorkspaceRequest(BaseModel):
+ sessions:list[dict]=Field(default_factory=list,max_length=30)
+ saved:list[dict]=Field(default_factory=list,max_length=100)
+ profile:dict=Field(default_factory=dict)
+# Guest mode is catalog-only in production. Bound local anonymous traffic.
+_guest=defaultdict(deque);_lock=threading.Lock()
+def guest_limit(request):
+ ip=request.client.host if request.client else 'unknown';now=time.monotonic()
+ with _lock:
+  q=_guest[ip]
+  while q and now-q[0]>60:q.popleft()
+  if len(q)>=20:raise HTTPException(429,'Please wait a minute before sending another request')
+  q.append(now)
+  if len(_guest)>10000:
+   for k in [k for k,v in _guest.items() if not v or now-v[-1]>60]:_guest.pop(k,None)
+@app.get('/health')
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL'))}
+@app.get('/api/categories')
+def categories():return [{'name':k,'count':v} for k,v in stats().items()]
+@app.get('/api/config')
+def config():return {'auth_url':os.getenv('NEON_AUTH_BASE_URL',''),'guest_mode':'catalog only' if os.getenv('NEON_AUTH_BASE_URL') else 'local'}
+@app.get('/api/workspace')
+def read_workspace(user=Depends(require_user)):return workspace(user)
+@app.put('/api/workspace')
+def write_workspace(req:WorkspaceRequest,user=Depends(require_user)):return save_workspace(user,req.model_dump())
+@app.post('/api/chat')
+def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
+ try:
+  if user: allow_ai=bool(os.getenv('GROQ_API_KEY')) and quota(user)
+  else:
+   guest_limit(request)
+   allow_ai=not bool(os.getenv('NEON_AUTH_BASE_URL'))
+  return chat(req.message,req.preferences,language=req.language,allow_ai=allow_ai)
+ except (ValueError,TypeError,KeyError):raise HTTPException(400,'Invalid preference context')
+@app.get('/api/products')
+def products(category:str|None=None,budget:float|None=None,q:str|None=None):
+ return find(category,budget,[q] if q else None,limit=40)
+@app.post('/api/compare')
+def compare(req:CompareRequest):
+ products=find(ids=req.ids,limit=4)
+ if len(products)!=len(set(req.ids)):raise HTTPException(404,'One or more catalog records do not exist')
+ fields=sorted(set().union(*(p['specs'] for p in products)))
+ return {'products':products,'rows':[{'label':'Recorded price','values':[f"{p['currency']} {p['price']:,.0f}" for p in products]}]+[{'label':k.replace('_',' ').title(),'values':[p['specs'].get(k,'Unknown') for p in products]} for k in fields],'note':'Historical records; unknown is not a poor specification. No current availability is implied.'}
+@app.get('/')
+def home():return {'service':'ShopSmart AI API','documentation':'/docs','health':'/health'}
+# Vercel serves the production frontend. Keep local single-origin development available.
+dist=ROOT/'frontend'/'dist'
+if dist.exists():
+ @app.get('/app')
+ def app_home():return FileResponse(dist/'index.html')
+ app.mount('/assets',StaticFiles(directory=dist/'assets'),name='assets')

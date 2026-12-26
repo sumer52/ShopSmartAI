@@ -1,0 +1,92 @@
+"""Deterministic normalization and portable catalog persistence."""
+import csv, hashlib, io, json, os, re, sqlite3, zipfile
+from pathlib import Path
+from contextlib import contextmanager
+ROOT=Path(__file__).resolve().parents[1]
+CATEGORY_RULES=[
+ ('Laptops',r'\blaptops?\b|\bnotebook\b|macbook|thinkpad|ideapad|vivobook|chromebook'),
+ ('Smartphones',r'\bsmartphones?\b|\bmobile phones?\b|\biphone\b|\b5g\b.*\bphone\b|\bphones?\b'),
+ ('Headphones',r'headphones?|earbuds?|earphones?|headsets?|airpods|neckband|tws'),
+ ('Smartwatches',r'smart ?watch|fitness band'),
+ ('Tablets',r'\btablets?\b|\bipad\b'),
+ ('Cameras',r'\bcameras?\b|\bdslr\b'),
+ ('Televisions',r'\btelevisions?\b|\bsmart tv\b|\bLED TV\b'),
+ ('Appliances',r'refrigerators?|washing machines?|air conditioners?|air fryer|microwave|vacuum cleaner|mixer grinder|appliances?|water purifier'),
+ ('Furniture',r'furniture|\bsofa\b|\bchairs?\b|\bdesks?\b|\bbeds?\b|wardrobe|mattress'),
+ ('Computer Accessories',r'keyboards?|\bmouse\b|monitors?|ssd|hard drive|usb hub|routers?|printers?|gaming accessories|power bank|charger|cables?|speakers?'),
+ ('Fashion & Accessories',r'clothing|fashion|\bshirts?\b|\bt-shirts?\b|\bshoes?\b|\bjeans\b|\bsaree\b|\bdress\b|\bkurta\b|\bbags?\b|footwear|\bsneakers?\b|\btrousers?\b|\bshorts\b|\bjackets?\b|\bshoppers?\b|\bhandbags?\b'),
+ ('Beauty & Personal Care',r'beauty|cosmetic|shampoo|skin care|skincare|\bsoap\b|\blipstick\b|perfume|sunscreen|personal care|hair care'),
+ ('Groceries',r'grocer|\bjuice\b|\bjuices\b|\brice\b|\btea\b|\bcoffee\b|\bfood\b|\bsnacks?\b|\bmilk\b|\bsugar\b|\bflour\b|\boils?\b|\bcereal\b|beverages'),
+ ('Sports & Fitness',r'sports|fitness|dumbbell|yoga mat|cricket|football|badminton'),
+ ('Home & Kitchen',r'kitchen|cookware|home decor|bedding|curtains?|\bplates?\b|\bbowls?\b|storage container'),
+ ('Toys & Games',r'\btoys?\b|\bgames?\b|puzzles?'),
+ ('Books & Stationery',r'\bbooks?\b|stationery|\bpens?\b|\bnotebooks?\b'),
+ ('Other Electronics',r'electronic|\bbluetooth\b|\bwireless\b|\bsmart device\b'),
+]
+def category(text):
+ for name,pattern in CATEGORY_RULES:
+  if re.search(pattern,text,re.I): return name
+ return 'Other'
+def number(v):
+ if v is None:return None
+ s=str(v).strip().replace(',','').replace('₹','').replace('Rs.','').strip()
+ if not re.fullmatch(r'\d+(?:\.\d+)?',s):return None
+ n=float(s)
+ return n if 0<n<10000000 else None
+def clean(v,n=300):
+ if v is None:return ''
+ v=' '.join(str(v).split())
+ return '' if v.lower() in {'nan','none','null','not available'} else v[:n]
+def product(slug,license_,date,name,price,cat,brand='',specs=None,url='',source_id='',rating=None, currency='INR'):
+ name=clean(name,250); price=number(price)
+ if not name or price is None:return None
+ specs={clean(k,60):clean(v,300) for k,v in (specs or {}).items() if clean(v)}
+ pid=hashlib.sha256((slug+'|'+(source_id or name+'|'+str(price))).encode()).hexdigest()[:24]
+ return dict(id=pid,name=name,category=cat,brand=clean(brand,100),price=price,currency=currency,specs=specs,source='https://www.kaggle.com/datasets/'+slug,license=license_,snapshot=date,product_url=clean(url,500) if str(url).startswith('https://') else '',rating=number(rating))
+def connect():
+ url=os.getenv('DATABASE_URL','')
+ if url:
+  import psycopg
+  return psycopg.connect(url,connect_timeout=15)
+ db=Path(os.getenv('SQLITE_FILE',str(ROOT/'catalog'/'local.sqlite')))
+ return sqlite3.connect(db,timeout=20)
+def adapt(sql):return sql.replace('?', '%s') if os.getenv('DATABASE_URL') else sql
+@contextmanager
+def transaction():
+ con=connect()
+ try:
+  yield con
+  con.commit()
+ except BaseException:
+  con.rollback()
+  raise
+ finally:
+  con.close()
+def init():
+ with transaction() as con:
+  con.execute('CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, brand TEXT NOT NULL, price DOUBLE PRECISION NOT NULL, currency TEXT NOT NULL, payload TEXT NOT NULL, search_text TEXT NOT NULL)')
+  con.execute('CREATE INDEX IF NOT EXISTS products_category_price ON products(category,currency,price)')
+def ingest(rows):
+ init()
+ values=[(p['id'],p['name'],p['category'],p['brand'],p['price'],p['currency'],json.dumps(p,ensure_ascii=False), (p['name']+' '+p['brand']+' '+p['category']+' '+' '.join(p['specs'].values())).lower()) for p in rows]
+ q=adapt('INSERT INTO products (id,name,category,brand,price,currency,payload,search_text) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,category=excluded.category,brand=excluded.brand,price=excluded.price,currency=excluded.currency,payload=excluded.payload,search_text=excluded.search_text')
+ with transaction() as con:
+  cur=con.cursor();cur.executemany(q,values)
+ return len(values)
+def stats():
+ with transaction() as con:
+  return dict(con.execute('SELECT category,COUNT(*) FROM products GROUP BY category ORDER BY category').fetchall())
+def find(category=None,budget=None,terms=None,ids=None,limit=250,ascending=False):
+ clauses=[];args=[]
+ if category:clauses.append('category=?');args.append(category)
+ if budget is not None:clauses+=['currency=?','price<=?'];args+=['INR',budget]
+ if ids:clauses.append('id IN ('+','.join('?' for _ in ids)+')');args+=list(ids)
+ terms=[x for x in (terms or []) if x][:8]
+ if terms:
+  clauses.append('('+' OR '.join('search_text LIKE ?' for _ in terms)+')');args+=['%'+x.lower().replace('%','').replace('_','')+'%' for x in terms]
+ q='SELECT payload FROM products'+(' WHERE '+' AND '.join(clauses) if clauses else '')+' ORDER BY price '+('ASC' if ascending else 'DESC')+' LIMIT ?'
+ with transaction() as con:
+  rows=con.execute(adapt(q),args+[min(limit,1000)]).fetchall()
+ return [json.loads(row[0]) for row in rows]
+def load_file(path):
+ with open(path,encoding='utf8') as f:return ingest(json.loads(l) for l in f if l.strip())

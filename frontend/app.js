@@ -1,0 +1,90 @@
+const $=id=>document.getElementById(id);
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let sessions=read('ssSessions',[]),saved=read('ssSaved',[]),profile=read('ssProfile',{}),active=null,selected=[],busy=false;
+const money=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:0});
+const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a};
+const btn=(txt,fn,cls)=>{const a=el('button',cls,txt);a.type='button';a.onclick=fn;return a};
+const API_BASE=(import.meta.env.VITE_API_BASE||'').replace(/\/$/,'');
+let authClient=null,user=null,syncTimer=null,syncQueue=Promise.resolve(),syncGeneration=0;
+let accountNotice='';
+const workspaceData=()=>({sessions:sessions.slice(0,30).map(s=>({...s,messages:s.messages.slice(-40)})),saved:saved.slice(0,100),profile});
+const store=()=>{
+ if(!user){localStorage.setItem('ssSessions',JSON.stringify(sessions.slice(0,30)));localStorage.setItem('ssSaved',JSON.stringify(saved));localStorage.setItem('ssProfile',JSON.stringify(profile));return}
+ clearTimeout(syncTimer);const generation=syncGeneration;
+ $('syncStatus').textContent='Saving to cloud…';
+ syncTimer=setTimeout(()=>{const payload=workspaceData();syncQueue=syncQueue.catch(()=>{}).then(async()=>{
+   if(generation!==syncGeneration||!user)return;
+   await api('/api/workspace',payload,'PUT');
+   if(generation===syncGeneration)$('syncStatus').textContent='Cloud memory synced';
+ }).catch(()=>{if(generation===syncGeneration)$('syncStatus').textContent='Cloud sync failed — try again'})},200)
+};
+async function api(path,body,method){
+ const headers={};if(body!==undefined)headers['Content-Type']='application/json';
+ if(user&&authClient&&['/api/chat','/api/workspace'].includes(path)){
+  const {data,error}=await authClient.token();if(error||!data?.token)throw Error('Sign in again to refresh your session');headers.Authorization='Bearer '+data.token;
+ }
+ const r=await fetch(API_BASE+path,{method:method||(body===undefined?'GET':'POST'),headers,body:body===undefined?undefined:JSON.stringify(body)});
+ const data=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Request failed ('+r.status+')');return data;
+}
+async function loadAccount(){
+ if(!authClient)return false;
+ const {data}=await authClient.getSession();
+ if(!data?.user?.emailVerified)return false;
+ user=data.user;syncGeneration++;
+ try{
+  const remote=await api('/api/workspace');const d=remote.data;
+  sessions=Array.isArray(d.sessions)?d.sessions:[];saved=Array.isArray(d.saved)?d.saved:[];profile=d.profile||{};
+  $('accountName').textContent=user.name||user.email;$('syncStatus').textContent='Cloud memory synced';active=null;selected=[];newChat();return true;
+ }catch(e){user=null;syncGeneration++;throw e}
+}
+async function signOut(){
+ clearTimeout(syncTimer);syncGeneration++;await syncQueue.catch(()=>{});
+ await authClient.signOut();user=null;sessions=read('ssSessions',[]);saved=read('ssSaved',[]);profile=read('ssProfile',{});active=null;selected=[];
+ $('accountName').textContent='Guest workspace';$('syncStatus').textContent='Saved on this device';$('modal').close();newChat();
+}
+function account(mode='signin',email='',notice=''){
+ if(busy)return;
+ if(user){modal('Your account',[el('p','',user.email),el('p','subtle','Your conversations, preferences and saved products are stored in your private cloud workspace.'),btn('Save to cloud now',()=>store(),'action'),btn('Sign out',()=>signOut().catch(e=>account('signin','',e.message)),'action')]);return}
+ if(!authClient){modal('Account unavailable',[el('p','subtle','The account service is still connecting. Guest catalog chat remains available.')]);return}
+ const form=el('form','auth-form'),msg=el('p','subtle',notice);
+ const field=(name,label,type,value='')=>{const l=el('label','',label),i=el('input');i.name=name;i.type=type;i.required=true;i.value=value;if(type==='password'){i.minLength=10;i.autocomplete=mode==='signin'?'current-password':'new-password'}if(name==='otp'){i.inputMode='numeric';i.autocomplete='one-time-code';i.maxLength=8}l.append(i);form.append(l);return i};
+ if(mode==='signup')field('name','Name','text');
+ field('email','Email','email',email);
+ if(mode==='verify')field('otp','Email verification code','text');
+ else if(mode==='reset')field('otp','Password reset code','text');
+ if(mode!=='verify'&&mode!=='forgot')field('password',mode==='reset'?'New password':'Password','password');
+ const submit=el('button','action',mode==='signup'?'Create account':mode==='verify'?'Verify email':mode==='forgot'?'Send reset code':mode==='reset'?'Reset password':'Sign in');submit.type='submit';form.append(submit,msg);
+ form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;msg.textContent='Please wait…';const v=Object.fromEntries(new FormData(form));
+ try{
+  if(mode==='signup'){const r=await authClient.signUp.email({name:v.name,email:v.email,password:v.password});if(r.error)throw Error(r.error.message);account('verify',v.email,'Check your inbox for the verification code.');return}
+  if(mode==='verify'){const r=await authClient.emailOtp.verifyEmail({email:v.email,otp:v.otp});if(r.error)throw Error(r.error.message);if(await loadAccount()){$('modal').close();return}account('signin',v.email,'Email verified. Sign in to your workspace.');return}
+  if(mode==='forgot'){const r=await authClient.emailOtp.requestPasswordReset({email:v.email});if(r.error)throw Error(r.error.message);account('reset',v.email,'Check your inbox for the reset code.');return}
+  if(mode==='reset'){const r=await authClient.emailOtp.resetPassword({email:v.email,otp:v.otp,password:v.password});if(r.error)throw Error(r.error.message);account('signin',v.email,'Password reset. Sign in.');return}
+  const r=await authClient.signIn.email({email:v.email,password:v.password});
+  if(r.error){if(r.error.code==='EMAIL_NOT_VERIFIED'||/verif/i.test(r.error.message||'')){account('verify',v.email,'Verify your email before signing in.');return}throw Error(r.error.message||'Sign-in failed')}
+  if(await loadAccount()){$('modal').close();return}account('verify',v.email,'Please verify your email.');
+ }catch(err){msg.textContent=err.message||'Account request failed'}finally{submit.disabled=false}};
+ const links=el('div','chips');
+ if(mode==='verify')links.append(btn('Resend code',async()=>{try{const v=form.elements.email.value;const r=await authClient.emailOtp.sendVerificationOtp({email:v,type:'email-verification'});msg.textContent=r.error?.message||'Code sent. Check your email.'}catch(e){msg.textContent=e.message}},'choice'));
+ if(mode==='signin')links.append(btn('Create an account',()=>account('signup'),'choice'),btn('Forgot password',()=>account('forgot'),'choice'));
+ else links.append(btn('Back to sign in',()=>account('signin',email),'choice'));
+ modal(mode==='signup'?'Create a ShopSmart account':mode==='verify'?'Verify your email':mode==='forgot'||mode==='reset'?'Reset your password':'Sign in to ShopSmart AI',[el('p','subtle','Verified accounts get Groq-powered preference extraction and private cloud memory. Guest chats stay on this device.'),form,links])
+}
+$('account').onclick=()=>account();
+$('lang').value=read('ssLanguage','auto');$('lang').onchange=()=>localStorage.setItem('ssLanguage',JSON.stringify($('lang').value));
+async function initAuth(){try{const c=await api('/api/config');if(!c.auth_url)return;const {createAuthClient}=await import('@neon/auth');authClient=createAuthClient(c.auth_url);await loadAccount()}catch(e){$('syncStatus').textContent='Guest mode • account not connected'}}
+function newChat(){if(busy)return;active={id:crypto.randomUUID(),title:'New chat',messages:[],preferences:{...profile}};selected=[];render();$('rail').classList.remove('open');$('input').focus()}
+function addSession(){if(!sessions.some(s=>s.id===active.id))sessions.unshift(active);store()}
+function history(){const q=$('historySearch').value.toLowerCase();$('history').replaceChildren(...sessions.filter(s=>s.title.toLowerCase().includes(q)).map(s=>btn('▢ '+s.title,()=>{if(busy)return;active=s;selected=[];render();$('rail').classList.remove('open')},'history-item '+(active===s?'active':''))))}
+function card(p){const a=el('article','product');a.append(el('small','subtle',p.category),el('h3','',p.name),el('div','price',money(p.price)),el('div','subtle','Catalog snapshot: '+p.snapshot));const specs=Object.entries(p.specs||{}).filter(([,v])=>v).slice(0,5);if(specs.length)a.append(el('div','spec',specs.map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' • ')));if(p.matched?.length)a.append(el('div','matched','Recorded match: '+p.matched.join(', ')));if(p.unknown?.length)a.append(el('div','unknown','Not established: '+p.unknown.join(', ')));const link=el('a','source','View Kaggle source ↗');link.href=p.source;link.target='_blank';link.rel='noopener noreferrer';a.append(link);const actions=el('div','product-actions');actions.append(btn(saved.some(x=>x.id===p.id)?'♥ Saved':'♡ Save',()=>{saved=saved.some(x=>x.id===p.id)?saved.filter(x=>x.id!==p.id):[p,...saved];store();render();if($('modal').open)showSaved()}),btn(selected.some(x=>x.id===p.id)?'✓ Selected':'＋ Compare',()=>{if(selected.some(x=>x.id===p.id))selected=selected.filter(x=>x.id!==p.id);else if(selected.length<4)selected.push(p);render();if($('modal').open)showSaved()},selected.some(x=>x.id===p.id)?'selected':''));a.append(actions);return a}
+function showTable(data){const wrap=el('div','comparison'),table=el('table'),head=el('tr');head.append(el('th','','Specification'),...data.products.map(p=>el('th','',p.name)));table.append(head);data.rows.forEach(row=>{let tr=el('tr');tr.append(el('th','',row.label),...row.values.map(v=>el('td','',v)));table.append(tr)});wrap.append(table,el('p','subtle',data.note));return wrap}
+function render(){history();const list=$('messages');list.replaceChildren();let empty=!active?.messages.length;$('welcome').hidden=!empty;$('prompts').hidden=!empty;document.querySelector('main').classList.toggle('welcome-mode',empty);(active?.messages||[]).forEach(m=>{const outer=el('div','message '+m.role);if(m.role==='user')outer.textContent=m.text;else{outer.append(el('span','botmark','✦'));const r=el('div','response');r.append(el('p','',m.text));if(m.provider)r.append(el('p','subtle','Assistant: '+m.provider));if(m.choices?.length){const g=el('div','chips');m.choices.forEach(c=>g.append(btn(c,()=>send(c),'choice')));r.append(g)}if(m.products?.length){const g=el('div','results');m.products.forEach(p=>g.append(card(p)));r.append(g)}if(m.comparison)r.append(showTable(m.comparison));outer.append(r)}list.append(outer)});if(busy)list.append(el('p','subtle','Looking through the catalog…'));const p=active?.preferences||profile;const lines=Object.entries({Category:p.category,Budget:p.budget?money(p.budget):p.budget_answered?'No limit':null,Use:p.use_case,Priorities:p.priorities?.join(', '),Brand:p.brand}).filter(([,v])=>v);$('prefList').replaceChildren(...(lines.length?lines.map(([k,v])=>{let l=el('div','pref-line');l.append(el('span','',k),el('strong','',v));return l}):[el('p','subtle','Your requirements will appear as we talk.')]));$('shortlist').replaceChildren(...(selected.length?selected.map(p=>{let r=el('div','short',p.name);r.append(btn('×',()=>{selected=selected.filter(x=>x.id!==p.id);render()}));return r}):[el('span','subtle','Select products to compare.')]));$('count').textContent=selected.length;$('compare').disabled=busy||selected.length<2;$('send').disabled=busy;$('input').disabled=busy;requestAnimationFrame(()=>{$('content').scrollTop=$('content').scrollHeight})}
+async function send(t){if(busy||!t.trim())return;if(!active)newChat();t=t.trim();if(!active.messages.length)active.title=t.slice(0,70);active.messages.push({role:'user',text:t});$('input').value='';busy=true;addSession();render();try{const d=await api('/api/chat',{message:t,preferences:active.preferences,language:$('lang').value});active.preferences=d.preferences;active.messages.push({role:'assistant',...d});}catch(err){active.messages.push({role:'assistant',text:'Could not complete your request. Check your backend connection and try again. '+err.message});}finally{busy=false;store();render();$('input').focus()}}
+function modal(title,children){$('modalContent').replaceChildren(el('h2','',title),...children);if(!$('modal').open)$('modal').showModal()}
+function showSaved(){const g=el('div','results');saved.forEach(p=>g.append(card(p)));modal('Saved products',[saved.length?g:el('p','subtle','Save recommended products to revisit them here.')])}
+function edit(){const p=active?.preferences||profile;const form=el('form');const fields=[['budget','Maximum budget (₹)',p.budget||''],['brand','Preferred brand',p.brand||''],['use_case','Main use',p.use_case||''],['priorities','Priorities (comma separated)',(p.priorities||[]).join(', ')]];for(const [key,label,value] of fields){const l=el('label','subtle',label),i=el('input');i.name=key;i.value=value;if(key==='budget'){i.type='number';i.min='1';i.max='9999999'}l.append(i);form.append(l)}const save=el('button','action','Save preferences');save.type='submit';form.append(save);form.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(form));const n={...p,budget:v.budget?Number(v.budget):null,budget_answered:!!v.budget,brand:v.brand,use_case:v.use_case,priorities:v.priorities.split(',').map(x=>x.trim()).filter(Boolean)};profile=n; if(active)active.preferences={...active.preferences,...n};store();$('modal').close();render()};modal('My preferences',[form])}
+$('new').onclick=newChat;$('historySearch').oninput=history;$('saved').onclick=showSaved;$('edit').onclick=edit;$('pref').onclick=edit;$('closeModal').onclick=()=>$('modal').close();$('about').onclick=()=>modal('Catalog & data sources',[el('p','','ShopSmart AI uses historical Kaggle product datasets. Catalog prices, ratings and specifications may be incomplete or outdated. Check sellers directly before purchasing.'),el('p','subtle',$('catalogInfo').textContent)]);
+$('composer').onsubmit=e=>{e.preventDefault();send($('input').value)};$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send($('input').value)}};document.querySelectorAll('.promptgrid button').forEach(b=>b.onclick=()=>send(b.textContent));$('openRail').onclick=()=>$('rail').classList.add('open');$('closeRail').onclick=()=>$('rail').classList.remove('open');$('contextToggle').onclick=()=>{if(matchMedia('(max-width:1100px)').matches)$('context').classList.toggle('open');else document.querySelector('.app').classList.toggle('context-hidden')};$('closeContext').onclick=$('contextToggle').onclick;
+$('compare').onclick=async()=>{if(busy||selected.length<2)return;if(!active)newChat();busy=true;render();try{const d=await api('/api/compare',{ids:selected.map(p=>p.id)});active.messages.push({role:'assistant',text:'Here is the comparison using recorded catalog specifications.',comparison:d});addSession();}catch(e){active.messages.push({role:'assistant',text:'Comparison failed. '+e.message})}finally{busy=false;store();render();$('context').classList.remove('open')}};
+newChat();initAuth();Promise.all([api('/health'),api('/api/categories')]).then(([h,c])=>{$('status').textContent=h.groq_configured?'Catalog connected':'Catalog mode';$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database;c.sort((a,b)=>b.count-a.count);$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>send('Find '+x.name),'chip')))}).catch(()=>{$('status').textContent='Backend unavailable'});

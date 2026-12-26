@@ -1,0 +1,38 @@
+[
+  {
+    "dataset": "vibishjoe/2026-laptop-prices-and-specifications-in16k-items",
+    "license": "MIT",
+    "snapshot": "2026 dataset edition",
+    "imported": 16903
+  },
+  {
+    "dataset": "promptcloud/flipkart-products-dataset",
+    "license": "CC0 1.0",
+    "snapshot": "2019-11",
+    "imported": 6697
+  },
+  {
+    "dataset": "shrutiambekar/smartphone-specifications-and-prices-in-india",
+    "license": "CC0 1.0",
+    "snapshot": "2023-04",
+    "imported": 1020
+  },
+  {
+    "dataset": "shivamb/fashion-clothing-products-catalog",
+    "license": "CC0 1.0",
+    "snapshot": "2021-12",
+    "imported": 11778
+  },
+  {
+    "dataset": "sanskar21072005/amazon-best-sellers-2025",
+    "license": "CC0 1.0",
+    "snapshot": "2025-08",
+    "imported": 99
+  },
+  {
+    "dataset": "prothomeshmistry/amazon-electronics-and-accessories-2025",
+    "license": "MIT",
+    "snapshot": "2025-10",
+    "imported": 9153
+  }
+]
