@@ -10,6 +10,9 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel,Field
 from backend.catalog import ROOT,init,stats,find,load_file
 from backend.assistant import chat
+from backend import master
+from backend.master_api import router as master_router, ShoppingAction, validated
+from backend.shopping import shopping_chat
 from backend.product_search import search_catalog
 from backend.auth import optional_user,require_user
 from backend.memory import init_memory,workspace,save_workspace,quota,web_quota
@@ -19,13 +22,15 @@ async def lifespan(app):
  if os.getenv('DATABASE_URL'):
   # Production schema was migrated by the database owner. Runtime uses a scoped role.
   stats()
+  if not master.ready():raise RuntimeError('Run the owner-approved master catalog migration before deploying 0.5')
  else:
   init();init_memory()
   if not stats():
    f=ROOT/'catalog'/'products.jsonl'
    if f.exists():load_file(f)
+  master.migrate()
  yield
-app=FastAPI(title='ShopSmart AI',version='0.4.0',lifespan=lifespan)
+app=FastAPI(title='ShopSmart AI',version='0.5.0',lifespan=lifespan)
 origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','OPTIONS'],allow_headers=['Authorization','Content-Type'],allow_credentials=False)
 class ChatRequest(BaseModel):
@@ -34,8 +39,11 @@ class ChatRequest(BaseModel):
  language:str=Field(default='auto',pattern='^(auto|en|hi|te)$')
  history:list[dict]=Field(default_factory=list,max_length=12)
  recent_product_ids:list[str]=Field(default_factory=list,max_length=12)
+ session_id:str|None=Field(default=None,pattern=r'^[0-9a-fA-F-]{36}$')
+ action:ShoppingAction|None=None
 class CompareRequest(BaseModel):
- ids:list[str]=Field(min_length=2,max_length=4)
+ ids:list[str]=Field(min_length=2,max_length=5)
+ session_id:str|None=Field(default=None,pattern=r'^[0-9a-fA-F-]{36}$')
 class WorkspaceRequest(BaseModel):
  sessions:list[dict]=Field(default_factory=list,max_length=30)
  saved:list[dict]=Field(default_factory=list,max_length=100)
@@ -52,9 +60,9 @@ def guest_limit(request):
   if len(_guest)>10000:
    for k in [k for k,v in _guest.items() if not v or now-v[-1]>60]:_guest.pop(k,None)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.4.0','retrieval':'hybrid structured + full-text RAG'}
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.5.0','master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG'}
 @app.get('/api/categories')
-def categories():return [{'name':k,'count':v} for k,v in stats().items()]
+def categories():return master.catalog_categories()
 @app.get('/api/config')
 def config():return {'auth_url':os.getenv('NEON_AUTH_BASE_URL',''),'guest_mode':'limited AI, catalog and web research','web_search_configured':bool(os.getenv('TAVILY_API_KEY'))}
 @app.get('/api/workspace')
@@ -69,21 +77,31 @@ def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
    if not os.getenv('GROQ_API_KEY'):return False
    if user:return quota(user)
    return quota('__guest_ai__',limit_override=max(1,min(int(os.getenv('GUEST_AI_DAILY_LIMIT','30')),40)))
-  return chat(req.message,req.preferences,language=req.language,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user))
- except (ValueError,TypeError,KeyError):raise HTTPException(400,'Invalid preference context')
+  if req.preferences.get('criteria') is not None:validated(req.preferences['criteria'])
+  return shopping_chat(req.message,req.preferences,session_id=req.session_id,owner=user,language=req.language,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user),action=req.action.model_dump(exclude_unset=True,exclude_none=True) if req.action else None)
+ except PermissionError:raise HTTPException(403,'Session not accessible')
+ except (ValueError,TypeError,KeyError) as e:raise HTTPException(400,'Invalid shopping request: '+str(e)[:180])
 @app.get('/api/products')
-def products(category:str|None=None,budget:float|None=None,q:str|None=None):
+def products(category:str|None=None,budget:float|None=None,q:str|None=None,min_price:float|None=None,max_price:float|None=None,brand:str|None=None,page:int=1,limit:int=40):
  if budget is not None and (not 0 < budget < 10000000):raise HTTPException(422,"Invalid budget")
  if q and len(q)>150:raise HTTPException(422,"Search query is too long")
- return search_catalog(q or "",category,budget,limit=40)
+ f=validated(dict(category=category,q=q,brand=brand,min_price=min_price,max_price=max_price if max_price is not None else budget,currency="INR"))
+ if not 1<=page<=10000 or not 1<=limit<=100:raise HTTPException(422,"Invalid pagination")
+ rows,total=master.paginated(f,page,limit)
+ return rows
 @app.post('/api/compare')
-def compare(req:CompareRequest):
- if len(set(req.ids))!=len(req.ids):raise HTTPException(422,'Choose distinct products')
- by_id={p['id']:p for p in find(ids=req.ids,limit=4)}
- products=[by_id[i] for i in req.ids if i in by_id]
- if len(products)!=len(req.ids):raise HTTPException(404,'One or more catalog records do not exist')
- fields=sorted(set().union(*(p['specs'] for p in products)))
- return {'products':products,'rows':[{'label':'Recorded price','values':[f"{p['currency']} {p['price']:,.0f}" for p in products]}]+[{'label':k.replace('_',' ').title(),'values':[p['specs'].get(k,'Unknown') for p in products]} for k in fields],'note':'Historical records; unknown is not a poor specification. No current availability is implied.'}
+def compare(req:CompareRequest,user=Depends(optional_user)):
+ try:
+  result=master.comparison(req.ids)
+  if req.session_id:
+   prefs=master.session_get(req.session_id,user)
+   if prefs is not None:
+    prefs['comparison_ids']=req.ids;master.session_save(req.session_id,user,prefs,comp=req.ids)
+  return result
+ except PermissionError:raise HTTPException(403,'Session not accessible')
+ except ValueError as e:raise HTTPException(422,str(e))
+ except KeyError:raise HTTPException(404,'One or more catalog records do not exist')
+app.include_router(master_router)
 @app.get('/')
 def home():return {'service':'ShopSmart AI API','documentation':'/docs','health':'/health'}
 # Vercel serves the production frontend. Keep local single-origin development available.

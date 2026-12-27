@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from backend.catalog import ingest
 
 def fixture(n,name,category,price,specs=None):
-    return dict(id=f'{n:024x}',name=name,category=category,brand=name.split()[0],price=price,currency='INR',specs=specs or {},source='https://www.kaggle.com/datasets/example',license='CC0',snapshot='2025',product_url='',rating=None)
+    return dict(id=f'{n:024x}',name=name,category=category,brand=name.split()[0],price=price,currency='INR',specs=specs or {},source='https://www.kaggle.com/datasets/example/fixture',license='CC0',snapshot='2025',product_url='',rating=None)
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
@@ -41,6 +41,16 @@ def main():
                 page.locator('.catalog-results .product h3').first.wait_for()
                 assert page.locator('.catalog-results .product h3').all_inner_texts()==['Apple iPhone 13']
                 page.locator('#closeModal').click()
+                page.locator('#input').fill('Find a dress')
+                page.locator('#send').click()
+                page.locator('.budget-panel').wait_for()
+                page.get_by_label('Minimum price',exact=True).fill('1500')
+                page.get_by_label('Maximum price',exact=True).fill('1550')
+                page.get_by_text('1 match',exact=True).wait_for()
+                page.get_by_role('button',name='Apply budget',exact=True).click()
+                page.locator('#messages .product h3').first.wait_for()
+                assert page.locator('#messages .product h3').all_inner_texts()==['Linen summer dress']
+                page.locator('#new').click()
                 page.locator('#input').fill('Find a dress under ₹2000')
                 page.locator('#send').click()
                 page.locator('#messages .product').first.wait_for()
@@ -51,8 +61,8 @@ def main():
                 page.locator('#closeModal').click()
                 for index in range(2):page.locator('#messages .product').nth(index).get_by_role('button',name='Compare',exact=True).click()
                 page.locator('#compare').click()
-                page.locator('#messages table').wait_for()
-                assert 'Recorded price' in page.locator('#messages table').inner_text()
+                page.locator('#messages table').last.wait_for()
+                assert 'Recorded price' in page.locator('#messages table').last.inner_text()
                 for width,height in [(390,844),(360,740),(768,1024),(1024,768)]:
                     mobile=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<720,has_touch=width<720,reduced_motion='reduce')
                     mobile.on('pageerror',lambda e:errors.append(str(e)))
@@ -65,10 +75,11 @@ def main():
                         mobile.locator('#closeModal').click()
                         mobile.locator('#contextToggle').click();assert mobile.locator('#context').is_visible()
                         mobile.locator('#closeContext').click();assert not mobile.locator('#context').is_visible()
+                        mobile.locator('#input').fill('Running shoes');mobile.locator('#send').click();mobile.locator('.budget-panel').wait_for();assert mobile.evaluate('document.documentElement.scrollWidth===document.documentElement.clientWidth')
                     mobile.close()
                 assert not errors,errors
                 browser.close()
-                print('PASS: catalog typo search, chat, save, compare, mobile drawers, four responsive widths, no page errors')
+                print('PASS: catalog typo search, live budget count, slider apply, chat, save, automatic/manual compare, mobile drawers, four responsive widths, no page errors')
         finally:
             for process in (vite,api):
                 process.terminate()

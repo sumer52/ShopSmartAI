@@ -7,7 +7,7 @@ from backend.main import compare,CompareRequest
 from fastapi import HTTPException
 
 def item(n,name,category,price=1000):
-    return dict(id=f'{n:024x}',name=name,category=category,brand=name.split()[0],price=price,currency='INR',specs={},source='https://www.kaggle.com/datasets/example',license='CC0',snapshot='2025',product_url='',rating=None)
+    return dict(id=f'{n:024x}',name=name,category=category,brand=name.split()[0],price=price,currency='INR',specs={},source='https://www.kaggle.com/datasets/example/fixture',license='CC0',snapshot='2025',product_url='',rating=None)
 
 class SearchRegressionTests(unittest.TestCase):
     def setUp(self):
@@ -42,6 +42,8 @@ class SearchRegressionTests(unittest.TestCase):
     def test_headphone_splitter_excluded(self):
         self.assertEqual([r['id'] for r in search_catalog('headphones')],[self.headphones['id']])
     def test_compare_order(self):
+        from backend.master import migrate
+        migrate()
         self.assertEqual([r['id'] for r in compare(CompareRequest(ids=[self.phone['id'],self.dress['id']]))['products']],[self.phone['id'],self.dress['id']])
         with self.assertRaises(HTTPException):compare(CompareRequest(ids=[self.phone['id'],self.phone['id']]))
     def test_no_fake_catalog_matches(self):

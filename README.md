@@ -41,3 +41,15 @@ Prices, ratings, brands and specifications are historical snapshots and may be i
 - `python scripts/audit_catalog.py catalog/products.jsonl` with the dev requirements validates the stored catalog. A local staging import can be evaluated using `python -m scripts.evaluate_catalog`.
 - `python -m backend.import_kaggle --import-db` refuses PostgreSQL writes unless `--allow-postgres` is explicitly provided. Stage and validate the data before any production import.
 - See [implementation details, verification and all 26 references](docs/upgrade-0.4.md). The optional semantic/search lab is not a production service.
+
+## Assistant v0.5 — normalized master catalog
+
+- The existing catalog and account tables remain intact. An additive master schema now provides department/category/subcategory/product type, brand evidence, source provenance, dynamic attributes with original values, offers, reviews, session preferences and histories.
+- The current archive contains 45,650 real normalized product rows from six retained Kaggle sources. No image, size variant, review count, original price or current stock is fabricated.
+- Chat requests use a server-issued session ID. Category → interactive two-handle budget → up to five ranked products → automatic comparison and optional refinements. Mandatory filters precede ranking.
+- The catalog exposes paginated, indexed full-text search, structured filters, details and source statistics. See [API reference](docs/openapi.json) and [implementation and rollout guide](docs/upgrade-0.5.md).
+- [Full catalog audit](docs/catalog-audit.json) contains all source slugs, category/subcategory/type counts, brand lists, attribute distribution, coverage and quality flags. [Conversation evaluation](docs/shopping-evaluation.json) documents the actual archived-catalog test scenarios.
+- The new normalized schema works in SQLite and PostgreSQL. **Run its explicit owner-role migration before releasing the new backend to an existing PostgreSQL database; the runtime intentionally refuses startup against an unmigrated database.** Do not merge this upgrade into an auto-deploying production branch before migration and verification.
+- For local use, copy the original normalized `catalog/products.jsonl` from the supplied archived MVP, or import licensed source data using the existing importer. On SQLite startup, FastAPI creates and populates the new schema from the existing records. The source catalog is excluded from Git to avoid redistributing unverified original file assets.
+- To incrementally import new Kaggle CSV datasets, use `python -m scripts.import_dataset --help` or the administrator-only mapped-record import API. Set `CATALOG_IMPORT_TOKEN` only on the trusted backend if import is required; keep it unset in regular production.
+

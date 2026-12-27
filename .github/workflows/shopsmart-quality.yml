@@ -27,3 +27,29 @@ jobs:
         working-directory: frontend
       - run: python -m playwright install --with-deps chromium
       - run: python -m scripts.browser_smoke
+  postgres-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: shopsmarttest
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: shopsmart_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shopsmarttest -d shopsmart_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://shopsmarttest:local-test-only@127.0.0.1:5432/shopsmart_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.postgres_smoke

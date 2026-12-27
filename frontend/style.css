@@ -110,3 +110,57 @@ dialog .action{margin-top:15px;width:fit-content;min-width:90px}.auth-form{displ
 #modalHeading{padding-right:50px}
 #messages .message{scroll-margin-top:12px}
 .product{display:flex;flex-direction:column;align-items:flex-start}.product-actions{margin-top:auto;padding-top:12px}
+
+/* Shopping workflow: same petrol/amber identity; a functional price instrument is the focal point. */
+.budget-panel,.refine-panel{border:1px solid var(--line);background:var(--surface);padding:18px 20px;border-radius:12px;margin:18px 0;min-width:0}
+.budget-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.budget-header h3,.comparison-section h3{font-size:16px;margin:0;font-weight:800}
+.match-count{font-size:13px;color:var(--green);font-variant-numeric:tabular-nums}
+.range-summary{display:block;font-size:clamp(20px,3vw,29px);font-variant-numeric:tabular-nums;color:var(--accent);letter-spacing:-.04em;margin-top:16px}
+.dual-range{position:relative;height:44px;margin:8px 10px 0;display:flex;align-items:center}
+.range-track{position:absolute;left:0;right:0;height:5px;background:var(--line);border-radius:8px;overflow:hidden}
+.range-selected{position:absolute;height:5px;background:var(--accent);border-radius:8px}
+.range-handle{position:absolute;width:100%;margin:0;left:0;height:44px;background:transparent;appearance:none;pointer-events:none;accent-color:var(--accent)}
+.range-handle::-webkit-slider-runnable-track{background:transparent;height:4px}
+.range-handle::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border:3px solid var(--surface);border-radius:50%;background:var(--accent);margin-top:-9px;pointer-events:auto;cursor:grab;box-shadow:0 0 0 1px var(--accent)}
+.range-handle::-moz-range-track{background:transparent;height:4px}
+.range-handle::-moz-range-thumb{width:18px;height:18px;border:3px solid var(--surface);border-radius:50%;background:var(--accent);pointer-events:auto;cursor:grab}
+.range-handle:focus-visible{outline:2px solid var(--accent);outline-offset:7px}
+.range-extremes{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:8px}
+.budget-fields,.refine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.budget-fields label,.refine-grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);min-width:0}
+.budget-fields input,.refine-grid select{width:100%;border:1px solid var(--line);background:var(--rail);color:var(--text);border-radius:7px;padding:10px;min-height:44px;min-width:0}
+.budget-status{font-size:12px;margin:14px 0 8px}
+.budget-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:14px}
+.budget-actions .action,.budget-actions .choice{margin:0}
+.refine-panel summary{font-weight:750;cursor:pointer;min-height:30px;color:var(--text)}
+.refine-panel[open] summary{border-bottom:1px solid var(--line);padding-bottom:9px}
+.product-photo{height:110px;min-width:0;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:5px;background:var(--rail);border-radius:8px;overflow:hidden;border:1px solid var(--line);font-size:11px;color:var(--muted);text-align:center}
+.product-photo .icon{height:25px;width:25px;color:var(--muted)}
+.product-photo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.small-photo{height:72px;width:105px}
+.small-photo .icon{width:18px;height:18px}
+.recommendation-labels{display:flex;flex-wrap:wrap;gap:5px}
+.rec-label{display:inline-block;font-weight:750;color:var(--green);font-size:11px;border:1px solid #527a67;border-radius:5px;padding:3px 6px}
+.price-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rating-line{font-size:12px;color:var(--muted);line-height:1.4}
+.reason{font-size:12px;color:var(--muted);line-height:1.45;margin:3px 0}
+.product-actions{flex-wrap:wrap}
+.product-actions button{min-height:40px}
+.comparison-section{margin:20px 0;min-width:0}
+.comparison-section h3{margin-bottom:11px}
+.comparison table th{min-width:145px}
+.comparison table th:first-child{min-width:130px}
+.comparison table th .small-photo{margin:0 0 8px}
+.detail-body{display:grid;gap:12px}
+.detail-body .product-photo{height:180px}
+.detail-fields{display:grid;grid-template-columns:minmax(95px,1fr) minmax(0,2fr);gap:8px 14px;margin:0;font-size:13px}
+.detail-fields dt{color:var(--muted)}.detail-fields dd{margin:0;overflow-wrap:anywhere}
+.dataset-list{display:grid;gap:12px}
+.dataset-item{background:var(--surface);border:1px solid var(--line);padding:12px;border-radius:8px;overflow-wrap:anywhere}
+.dataset-item p{margin:4px 0}
+@media(max-width:580px){.budget-panel,.refine-panel{padding:14px 12px}.budget-fields,.refine-grid{gap:8px}.range-summary{font-size:21px}.budget-actions .action{flex:1}.product-photo{height:90px}.small-photo{height:68px}.detail-fields{grid-template-columns:minmax(82px,1fr) minmax(0,1.5fr)}}
+
+.comparison td.different{background:#e8b67612;color:var(--text)}
+
+.recommendation-conclusion{margin:16px 0;border-left:3px solid var(--accent);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0}.recommendation-conclusion h3{font-size:15px;margin:0 0 6px}.recommendation-conclusion p{font-size:14px;margin:0;color:var(--muted)}
