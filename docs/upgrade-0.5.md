@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-This is an upgrade to the existing private ShopSmart AI project, not a disconnected demo. It retains the petrol/amber branding, account authentication, guest workspace, saved products and separate web research flow from v0.4. It adds a normalized database-driven shopping path. The full catalog was migrated and tested locally in both SQLite and PostgreSQL. The current production Neon database and Render/Vercel deployment have not been changed.
+This is an upgrade to the existing private ShopSmart AI project, not a disconnected demo. It retains the petrol/amber branding, account authentication, guest workspace, saved products and separate web research flow from v0.4. It adds a normalized database-driven shopping path. The full catalog was migrated and tested locally in both SQLite and PostgreSQL. The additive production Neon migration is now verified; Render and Vercel deployment and live workflow verification follow separately.
 
 ### Dataset integrity
 
@@ -96,11 +96,11 @@ The ranking is transparent and deterministic rather than a trained collaborative
 
 ## Testing
 
-- 47 automated unit/API tests (including existing 36 regression tests) cover exact matching, data integrity, import authorization/idempotency, mandatory filters, missing information, rating confidence, session isolation and comparison.
-- 110 archived-catalog conversations: 22 product requests × five interaction styles, including slider, written ranges, brand, refinement, and memory/compare/show-more/budget change. See [shopping-evaluation.json](shopping-evaluation.json).
-- Browser smoke via Playwright checks actual dual budget controls, dynamic count, Apply, card recommendations, save/manual comparison, automatic comparison and mobile navigation at 360, 390, 768 and 1024 px. Local browser tests use a disposable fixture catalog; the conversation evaluation uses the complete real archive.
+- 48 automated unit/API tests (including existing 36 regression tests) cover exact matching, data integrity, import authorization/idempotency, mandatory filters, missing information, rating confidence, session isolation and comparison.
+- 110 production-shaped catalog conversations: 22 product requests × five interaction styles, including slider, written ranges, brand, refinement, and memory/compare/show-more/budget change. See [shopping-evaluation.json](shopping-evaluation.json).
+- Browser smoke via Playwright checks actual dual budget controls, dynamic count, Apply, card recommendations, save/manual comparison, automatic comparison and mobile navigation at 360, 390, 768 and 1024 px. Local browser tests use a disposable fixture catalog; the conversation evaluation uses the complete real archive with source categories verified against production.
 - PostgreSQL 16 isolated staging: import all 45,650 source rows, apply additive master migration, validate counts, paginated search and brand-selected chatbot results. CI additionally contains a disposable PostgreSQL integration smoke.
-- Production Neon/Render/Vercel, authenticated real-account OTP and actual provider calls are not verified by these local tests.
+- Production database verification passed separately; authenticated real-account OTP and live provider calls are not verified by the local tests.
 
 ## Safe release procedure
 
@@ -110,3 +110,12 @@ The ranking is transparent and deterministic rather than a trained collaborative
 4. Verify `/health` returns master_catalog_ready true, catalog count matches, and run read-only sample catalog checks plus a guest recommendation/comparison. Only then merge to the auto-deploy branch and release Render/Vercel. Monitor error rate and database storage. Retain previous deployments for rollback.
 5. For original raw field recovery, provide the six original Kaggle CSV/ZIP files and verified metadata. Import on staging using explicit column mapping; never change existing records based on inferred missing raw values. The mapped CSV importer can add new categories and attributes without rebuilding the frontend.
 
+
+## Production database migration verification — 2026-12-27
+
+- Original production catalog: 45,650 unchanged payloads, verified with matching digest before and after migration. Existing workspace and usage-table row counts unchanged.
+- Corrected the Flipkart classifier to prioritize explicit source category evidence; Pet Supplies is distinct from human groceries. The 45,650 category digest matches production.
+- Retained 6 datasets; 24 categories; 123 subcategories and product types; 1,472 recorded or explicitly title-derived brand labels; 250,623 attribute values; 9,218 rows with source rating evidence; 5,425 classification-review entries. No fabricated images, review counts or variants.
+- All 48 unit/API tests and 110 shopping conversations passed with the corrected catalog. Full Neon staging and production relational counts and content checksums match. Schema marker: 1.5.
+- A rollback branch was preserved before migration. New catalog tables were copied from verified Neon staging through an internal, expiring and catalog-only read role; this role was disabled afterward. No database credential was added to Vercel. The normal application database role retains read-only catalog access and can write shopping sessions.
+- The live application deployment and end-to-end guest/authenticated provider checks are separate release steps; this report does not claim these have passed before they are observed.

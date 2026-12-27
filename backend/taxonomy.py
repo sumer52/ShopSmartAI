@@ -23,11 +23,12 @@ ELECTRONICS=[
 HOME=[('Furniture','Sofas',r'\bsofas?\b'),('Furniture','Chairs',r'\bchairs?\b'),('Furniture','Tables',r'\b(?:tables?|desks?)\b'),('Furniture','Beds',r'\b(?:beds?|mattresses?)\b'),
  ('Beauty & Personal Care','Shampoo',r'\bshampoos?\b'),('Beauty & Personal Care','Skincare',r'\b(?:face wash|sunscreen|moisturizers?|serum|facial cream)\b'),('Beauty & Personal Care','Makeup',r'\b(?:lipsticks?|kajal|mascara|makeup)\b'),('Beauty & Personal Care','Fragrance',r'\b(?:perfumes?|deodorants?)\b'),('Beauty & Personal Care','Soap',r'\b(?:soaps?|body wash)\b'),
  ('Groceries','Rice',r'\brice\b'),('Groceries','Tea',r'\btea\b'),('Groceries','Coffee',r'\bcoffee\b'),('Groceries','Juice',r'\bjuices?\b'),('Groceries','Biscuits',r'\bbiscuits?\b'),('Groceries','Milk',r'\bmilk\b'),('Groceries','Cooking Oil',r'\b(?:cooking|sunflower|groundnut|olive) oil\b')]
-GROCERY={'Groceries','Masalas & Spices','Chocolates & Sweets','Dals & Pulses','Dry Fruits, Nuts & Seeds','Biscuits','Ready To Cook','Atta & Flours','Ketchups & Spreads','Noodles & Pasta','Soft Drinks','Dairy','Breakfast Cereals','Pickles & Chutney','Health Drink Mix','Cooking Sauces & Vinegar','Jams & Honey','Baking','Eggs','Baby Foods'}
-PERSONAL={'Beauty & Personal Care','Soaps & Body Wash','Oral Care','Diapers & Wipes','Shaving Needs','Sanitary Needs','Kajal & Makeup','Wellness & Common Pharma'}
+PET=[('Pet Supplies','Dog Food',r'\bdog food\b'),('Pet Supplies','Cat Food',r'\bcat food\b'),('Pet Supplies','Dog Treats',r'\bdog treats?\b'),('Pet Supplies','Cat Treats',r'\bcat treats?\b'),('Pet Supplies','Pet Food',r'\bpet food\b')]
+GROCERY={'Chips,Namkeen & Snacks','Coffee','Ghee & Oils','Juices','Rice & Rice Products','Sugar, Jaggery & Salt','Tea','Groceries','Masalas & Spices','Chocolates & Sweets','Dals & Pulses','Dry Fruits, Nuts & Seeds','Biscuits','Ready To Cook','Atta & Flours','Ketchups & Spreads','Noodles & Pasta','Soft Drinks','Dairy','Breakfast Cereals','Pickles & Chutney','Health Drink Mix','Cooking Sauces & Vinegar','Jams & Honey','Baking','Eggs','Baby Foods'}
+PERSONAL={'Baby Bath & Skin Care','Creams, Lotions, Skin Care','Deos, Perfumes & Talc','Hair Care','Beauty & Personal Care','Soaps & Body Wash','Oral Care','Diapers & Wipes','Shaving Needs','Sanitary Needs','Kajal & Makeup','Wellness & Common Pharma'}
 HOUSEHOLD={'Repellants & Fresheners','Floor & Other Cleaners','Detergents & Laundry','Pooja Needs','Utensil Cleaners','Paper & Disposables'}
-DEPARTMENTS={'Clothing':'Fashion','Footwear':'Fashion','Watches':'Fashion','Fashion Accessories':'Fashion','Smartwatches':'Electronics','Smartphones':'Electronics','Laptops':'Electronics','Televisions':'Electronics','Tablets':'Electronics','Cameras':'Electronics','Computer Accessories':'Electronics','Other Electronics':'Electronics','Headphones':'Electronics','Appliances':'Home & Living','Furniture':'Home & Living','Home & Kitchen':'Home & Living','Groceries':'Food & Grocery','Beauty & Personal Care':'Beauty & Wellness','Sports & Fitness':'Sports & Outdoors','Books & Stationery':'Books & Office','Toys & Games':'Toys & Games','Services & Plans':'Services'}
-RULES=FASHION+ELECTRONICS+HOME
+DEPARTMENTS={'Pet Supplies':'Pets','Clothing':'Fashion','Footwear':'Fashion','Watches':'Fashion','Fashion Accessories':'Fashion','Smartwatches':'Electronics','Smartphones':'Electronics','Laptops':'Electronics','Televisions':'Electronics','Tablets':'Electronics','Cameras':'Electronics','Computer Accessories':'Electronics','Other Electronics':'Electronics','Headphones':'Electronics','Appliances':'Home & Living','Furniture':'Home & Living','Home & Kitchen':'Home & Living','Groceries':'Food & Grocery','Beauty & Personal Care':'Beauty & Wellness','Sports & Fitness':'Sports & Outdoors','Books & Stationery':'Books & Office','Toys & Games':'Toys & Games','Services & Plans':'Services'}
+RULES=PET+FASHION+ELECTRONICS+HOME
 def slug(s):return re.sub(r'[^a-z0-9]+','-',str(s).casefold()).strip('-')
 def key(s):return slug(s).replace('-','_')
 def norm(s):return ' '.join(unicodedata.normalize('NFKC',str(s)).casefold().split())
@@ -38,13 +39,18 @@ def first(rules,title):
 
 def classify(p):
  title=p['name']; old=p['category']; source=p.get('source','')
- if 'fashion-clothing-products-catalog' in source or old=='Fashion & Accessories':
+ if 'fashion-clothing-products-catalog' in source or (old=='Fashion & Accessories' and 'flipkart-products-dataset' not in source):
   match=first(FASHION,title)
   cat,typ=match or ('Fashion Accessories','Other Fashion')
  elif 'flipkart-products-dataset' in source:
   # Source categories are authoritative over ambiguous words such as "tablet" in grocery.
   sub=p.get('specs',{}).get('catalog_category') or old
-  if old in GROCERY or old in ('Tablets',): cat,typ='Groceries',sub
+  if sub=='Household Care|Pet Food':cat,typ=first(PET,title) or ('Pet Supplies','Pet Food')
+  elif sub in GROCERY:cat,typ='Groceries',sub
+  elif sub in PERSONAL:cat,typ='Beauty & Personal Care',sub
+  elif sub in HOUSEHOLD:cat,typ='Home & Kitchen',sub
+  elif sub in DEPARTMENTS:cat,typ=sub,sub
+  elif old in GROCERY:cat,typ='Groceries',sub
   elif old in PERSONAL:cat,typ='Beauty & Personal Care',sub
   elif old in HOUSEHOLD:cat,typ='Home & Kitchen',sub
   elif old in DEPARTMENTS:cat,typ=old,sub
@@ -199,7 +205,7 @@ def extract(p,cat,typ):
   grab('capacity_l',r'(\d+(?:\.\d+)?)\s*(?:litres?|liters?|L)\b')
   grab('power_w',r'(\d+)\s*(?:watts?|W)\b')
   grab('energy_rating',r'\b([1-5]\s*star)\b')
- if cat in ('Groceries','Beauty & Personal Care'):
+ if cat in ('Groceries','Beauty & Personal Care','Pet Supplies'):
   for text,source in [(specs.get('pack_size',''),'source column'),(title,'title')]:
    grab('net_weight_g',r'(\d+(?:\.\d+)?)\s*(kg|g|gm|grams?)\b',text,source,lambda m:float(m[1])*(1000 if m[2].lower()=='kg' else 1))
    grab('quantity_ml',r'(\d+(?:\.\d+)?)\s*(ml|litres?|liters?|l)\b',text,source,lambda m:float(m[1])*(1 if m[2].lower()=='ml' else 1000))
@@ -207,7 +213,7 @@ def extract(p,cat,typ):
   word('skin_type',r'oily skin|dry skin|sensitive skin|all skin types|combination skin')
   word('hair_type',r'dry hair|oily hair|curly hair|damaged hair')
  if cat=='Furniture':grab('dimensions',r'(\d+(?:\.\d+)?\s*[x×]\s*\d+(?:\.\d+)?(?:\s*[x×]\s*\d+(?:\.\d+)?)?\s*(?:cm|mm|inches))')
- if cat not in ('Groceries','Beauty & Personal Care'):grab('warranty',r'(\d+\s*(?:years?|months?)\s+(?:manufacturer.?s?\s+)?warranty)')
+ if cat not in ('Groceries','Beauty & Personal Care','Pet Supplies'):grab('warranty',r'(\d+\s*(?:years?|months?)\s+(?:manufacturer.?s?\s+)?warranty)')
  # Data supplied in future imports is authoritative and can add unforeseen attributes.
  return out
 

@@ -7,6 +7,25 @@ from backend.main import app
 
 def fixture(n,name,category,price,brand='',specs=None,**extra):
  return dict(id=f'{n:024x}',name=name,category=category,brand=brand,price=price,currency='INR',specs=specs or {},source='https://www.kaggle.com/datasets/example/fixture',license='CC0',snapshot='2025',product_url='',rating=None,**extra)
+class SourceCategoryTests(unittest.TestCase):
+ def test_source_categories_outweigh_heuristic_categories(self):
+  from backend.taxonomy import classify
+  from backend.shopping import target
+  source='https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset'
+  cases=[
+   ('Tea','Fashion & Accessories','Tea','Groceries'),
+   ('Sugar, Jaggery & Salt','Tablets','Sugar','Groceries'),
+   ('Hair Care','Appliances','Shampoo','Beauty & Personal Care'),
+   ('Oral Care','Groceries','Toothpaste','Beauty & Personal Care'),
+   ('Floor & Other Cleaners','Beauty & Personal Care','Floor cleaner','Home & Kitchen'),
+   ('Household Care|Pet Food','Groceries','Whiskas Dry Cat Food','Pet Supplies')]
+  for sub,old,title,expected in cases:
+   for category in (sub,old):
+    with self.subTest(source_category=sub,prior_category=category):
+     self.assertEqual(classify({'name':title,'category':category,'source':source,'specs':{'catalog_category':sub}})[1],expected)
+  self.assertEqual(target('cat food')[0:2],('Pet Supplies','Cat Food'))
+  self.assertEqual(target('dog food with rice')[0:2],('Pet Supplies','Dog Food'))
+
 class MasterTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):

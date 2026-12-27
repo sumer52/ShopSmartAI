@@ -8,7 +8,7 @@
       "license": "CC0 1.0",
       "snapshot": "2019-11",
       "original_files": [],
-      "imported_at": "2026-12-27T07:54:13.146610+00:00",
+      "imported_at": "2026-12-27T17:17:07.461548+00:00",
       "quality_status": "partial normalized archive; original CSV unavailable",
       "metadata_notes": "Exact dataset slug, account handle and license from retained manifest. Original filenames unverified. Original raw row count, display title and original file list not independently confirmed.",
       "total_products": 6697,
@@ -709,28 +709,12 @@
         "window.__INITIAL_STATE__ = {"
       ],
       "categories": {
-        "Appliances": 6,
-        "Beauty & Personal Care": 1838,
-        "Books & Stationery": 1,
-        "Fashion Accessories": 46,
-        "Groceries": 4236,
-        "Home & Kitchen": 565,
-        "Sports & Fitness": 3,
-        "Toys & Games": 2
+        "Beauty & Personal Care": 1886,
+        "Groceries": 4201,
+        "Home & Kitchen": 580,
+        "Pet Supplies": 30
       },
       "subcategories": [
-        {
-          "category": "Appliances",
-          "subcategory": "Chips,Namkeen & Snacks",
-          "product_type": "Chips,Namkeen & Snacks",
-          "count": 1
-        },
-        {
-          "category": "Appliances",
-          "subcategory": "Hair Care",
-          "product_type": "Hair Care",
-          "count": 5
-        },
         {
           "category": "Beauty & Personal Care",
           "subcategory": "Baby Bath & Skin Care",
@@ -741,7 +725,7 @@
           "category": "Beauty & Personal Care",
           "subcategory": "Creams, Lotions, Skin Care",
           "product_type": "Creams, Lotions, Skin Care",
-          "count": 326
+          "count": 327
         },
         {
           "category": "Beauty & Personal Care",
@@ -751,27 +735,15 @@
         },
         {
           "category": "Beauty & Personal Care",
-          "subcategory": "Detergents & Laundry",
-          "product_type": "Detergents & Laundry",
-          "count": 4
-        },
-        {
-          "category": "Beauty & Personal Care",
           "subcategory": "Diapers & Wipes",
           "product_type": "Diapers & Wipes",
-          "count": 115
-        },
-        {
-          "category": "Beauty & Personal Care",
-          "subcategory": "Floor & Other Cleaners",
-          "product_type": "Floor & Other Cleaners",
-          "count": 7
+          "count": 116
         },
         {
           "category": "Beauty & Personal Care",
           "subcategory": "Hair Care",
           "product_type": "Hair Care",
-          "count": 323
+          "count": 328
         },
         {
           "category": "Beauty & Personal Care",
@@ -783,13 +755,7 @@
           "category": "Beauty & Personal Care",
           "subcategory": "Oral Care",
           "product_type": "Oral Care",
-          "count": 145
-        },
-        {
-          "category": "Beauty & Personal Care",
-          "subcategory": "Pooja Needs",
-          "product_type": "Pooja Needs",
-          "count": 4
+          "count": 150
         },
         {
           "category": "Beauty & Personal Care",
@@ -801,37 +767,19 @@
           "category": "Beauty & Personal Care",
           "subcategory": "Shaving Needs",
           "product_type": "Shaving Needs",
-          "count": 87
+          "count": 88
         },
         {
           "category": "Beauty & Personal Care",
           "subcategory": "Soaps & Body Wash",
           "product_type": "Soaps & Body Wash",
-          "count": 339
+          "count": 384
         },
         {
           "category": "Beauty & Personal Care",
           "subcategory": "Wellness & Common Pharma",
           "product_type": "Wellness & Common Pharma",
-          "count": 73
-        },
-        {
-          "category": "Books & Stationery",
-          "subcategory": "Chocolates & Sweets",
-          "product_type": "Chocolates & Sweets",
-          "count": 1
-        },
-        {
-          "category": "Fashion Accessories",
-          "subcategory": "Bags",
-          "product_type": "Bags",
-          "count": 45
-        },
-        {
-          "category": "Fashion Accessories",
-          "subcategory": "Other Fashion",
-          "product_type": "Other Fashion",
-          "count": 1
+          "count": 78
         },
         {
           "category": "Groceries",
@@ -861,19 +809,19 @@
           "category": "Groceries",
           "subcategory": "Breakfast Cereals",
           "product_type": "Breakfast Cereals",
-          "count": 104
+          "count": 107
         },
         {
           "category": "Groceries",
           "subcategory": "Chips,Namkeen & Snacks",
           "product_type": "Chips,Namkeen & Snacks",
-          "count": 291
+          "count": 292
         },
         {
           "category": "Groceries",
           "subcategory": "Chocolates & Sweets",
           "product_type": "Chocolates & Sweets",
-          "count": 472
+          "count": 473
         },
         {
           "category": "Groceries",
@@ -901,12 +849,6 @@
         },
         {
           "category": "Groceries",
-          "subcategory": "Diapers & Wipes",
-          "product_type": "Diapers & Wipes",
-          "count": 1
-        },
-        {
-          "category": "Groceries",
           "subcategory": "Dry Fruits, Nuts & Seeds",
           "product_type": "Dry Fruits, Nuts & Seeds",
           "count": 217
@@ -927,13 +869,7 @@
           "category": "Groceries",
           "subcategory": "Health Drink Mix",
           "product_type": "Health Drink Mix",
-          "count": 76
-        },
-        {
-          "category": "Groceries",
-          "subcategory": "Household Care|Pet Food",
-          "product_type": "Household Care|Pet Food",
-          "count": 30
+          "count": 77
         },
         {
           "category": "Groceries",
@@ -957,7 +893,7 @@
           "category": "Groceries",
           "subcategory": "Masalas & Spices",
           "product_type": "Masalas & Spices",
-          "count": 583
+          "count": 593
         },
         {
           "category": "Groceries",
@@ -967,33 +903,15 @@
         },
         {
           "category": "Groceries",
-          "subcategory": "Oral Care",
-          "product_type": "Oral Care",
-          "count": 5
-        },
-        {
-          "category": "Groceries",
-          "subcategory": "Paper & Disposables",
-          "product_type": "Paper & Disposables",
-          "count": 5
-        },
-        {
-          "category": "Groceries",
           "subcategory": "Pickles & Chutney",
           "product_type": "Pickles & Chutney",
           "count": 81
         },
         {
           "category": "Groceries",
-          "subcategory": "Pooja Needs",
-          "product_type": "Pooja Needs",
-          "count": 12
-        },
-        {
-          "category": "Groceries",
           "subcategory": "Ready To Cook",
           "product_type": "Ready To Cook",
-          "count": 159
+          "count": 165
         },
         {
           "category": "Groceries",
@@ -1003,21 +921,9 @@
         },
         {
           "category": "Groceries",
-          "subcategory": "Shaving Needs",
-          "product_type": "Shaving Needs",
-          "count": 1
-        },
-        {
-          "category": "Groceries",
-          "subcategory": "Soaps & Body Wash",
-          "product_type": "Soaps & Body Wash",
-          "count": 44
-        },
-        {
-          "category": "Groceries",
           "subcategory": "Soft Drinks",
           "product_type": "Soft Drinks",
-          "count": 123
+          "count": 124
         },
         {
           "category": "Groceries",
@@ -1029,49 +935,31 @@
           "category": "Groceries",
           "subcategory": "Tea",
           "product_type": "Tea",
-          "count": 65
-        },
-        {
-          "category": "Groceries",
-          "subcategory": "Wellness & Common Pharma",
-          "product_type": "Wellness & Common Pharma",
-          "count": 5
+          "count": 110
         },
         {
           "category": "Home & Kitchen",
           "subcategory": "Detergents & Laundry",
           "product_type": "Detergents & Laundry",
-          "count": 81
+          "count": 85
         },
         {
           "category": "Home & Kitchen",
           "subcategory": "Floor & Other Cleaners",
           "product_type": "Floor & Other Cleaners",
-          "count": 132
-        },
-        {
-          "category": "Home & Kitchen",
-          "subcategory": "Masalas & Spices",
-          "product_type": "Masalas & Spices",
-          "count": 10
+          "count": 139
         },
         {
           "category": "Home & Kitchen",
           "subcategory": "Paper & Disposables",
           "product_type": "Paper & Disposables",
-          "count": 56
+          "count": 61
         },
         {
           "category": "Home & Kitchen",
           "subcategory": "Pooja Needs",
           "product_type": "Pooja Needs",
-          "count": 61
-        },
-        {
-          "category": "Home & Kitchen",
-          "subcategory": "Ready To Cook",
-          "product_type": "Ready To Cook",
-          "count": 6
+          "count": 77
         },
         {
           "category": "Home & Kitchen",
@@ -1081,46 +969,39 @@
         },
         {
           "category": "Home & Kitchen",
-          "subcategory": "Soaps & Body Wash",
-          "product_type": "Soaps & Body Wash",
-          "count": 1
-        },
-        {
-          "category": "Home & Kitchen",
           "subcategory": "Utensil Cleaners",
           "product_type": "Utensil Cleaners",
           "count": 51
         },
         {
-          "category": "Sports & Fitness",
-          "subcategory": "Breakfast Cereals",
-          "product_type": "Breakfast Cereals",
-          "count": 1
+          "category": "Pet Supplies",
+          "subcategory": "Cat Food",
+          "product_type": "Cat Food",
+          "count": 9
         },
         {
-          "category": "Sports & Fitness",
-          "subcategory": "Health Drink Mix",
-          "product_type": "Health Drink Mix",
-          "count": 1
+          "category": "Pet Supplies",
+          "subcategory": "Cat Treats",
+          "product_type": "Cat Treats",
+          "count": 4
         },
         {
-          "category": "Sports & Fitness",
-          "subcategory": "Soft Drinks",
-          "product_type": "Soft Drinks",
-          "count": 1
+          "category": "Pet Supplies",
+          "subcategory": "Dog Food",
+          "product_type": "Dog Food",
+          "count": 8
         },
         {
-          "category": "Toys & Games",
-          "subcategory": "Breakfast Cereals",
-          "product_type": "Breakfast Cereals",
-          "count": 2
+          "category": "Pet Supplies",
+          "subcategory": "Dog Treats",
+          "product_type": "Dog Treats",
+          "count": 9
         }
       ],
       "attributes": {
-        "colour": 29,
-        "net_weight_g": 4214,
+        "net_weight_g": 4232,
         "pack_size": 6659,
-        "quantity_ml": 1524,
+        "quantity_ml": 1508,
         "skin_type": 9
       },
       "coverage": {
@@ -1140,11 +1021,11 @@
       "license": "MIT",
       "snapshot": "2025-10",
       "original_files": [],
-      "imported_at": "2026-12-27T07:54:13.146610+00:00",
+      "imported_at": "2026-12-27T17:17:07.461548+00:00",
       "quality_status": "partial normalized archive; original CSV unavailable",
       "metadata_notes": "Exact dataset slug, account handle and license from retained manifest. Original filenames unverified. Original raw row count, display title and original file list not independently confirmed.",
       "total_products": 9153,
-      "unique_brands": 91,
+      "unique_brands": 90,
       "brands": [
         "ADIDAS",
         "Acer",
@@ -1157,8 +1038,8 @@
         "Blue Star",
         "Bosch",
         "Bose",
+        "CASIO",
         "Canon",
-        "Casio",
         "Chkokko",
         "D-Link",
         "DailyObjects",
@@ -1181,7 +1062,6 @@
         "IFB",
         "Infinix",
         "JBL",
-        "JK",
         "Killer",
         "LG",
         "Lava",
@@ -1681,7 +1561,7 @@
         "review_counts": 0,
         "original_prices": 0,
         "product_links": 9153,
-        "brand_labels": 2912
+        "brand_labels": 2904
       },
       "original_raw_row_count": null
     },
@@ -1693,16 +1573,15 @@
       "license": "CC0 1.0",
       "snapshot": "2025-08",
       "original_files": [],
-      "imported_at": "2026-12-27T07:54:13.146610+00:00",
+      "imported_at": "2026-12-27T17:17:07.461548+00:00",
       "quality_status": "partial normalized archive; original CSV unavailable",
       "metadata_notes": "Exact dataset slug, account handle and license from retained manifest. Original filenames unverified. Original raw row count, display title and original file list not independently confirmed.",
       "total_products": 99,
-      "unique_brands": 5,
+      "unique_brands": 4,
       "brands": [
         "Apple",
         "K7",
         "Kaspersky",
-        "MS",
         "Microsoft"
       ],
       "categories": {
@@ -1742,7 +1621,7 @@
         "review_counts": 0,
         "original_prices": 0,
         "product_links": 0,
-        "brand_labels": 38
+        "brand_labels": 31
       },
       "original_raw_row_count": null
     },
@@ -1754,7 +1633,7 @@
       "license": "CC0 1.0",
       "snapshot": "2021-12",
       "original_files": [],
-      "imported_at": "2026-12-27T07:54:13.146610+00:00",
+      "imported_at": "2026-12-27T17:17:07.461548+00:00",
       "quality_status": "partial normalized archive; original CSV unavailable",
       "metadata_notes": "Exact dataset slug, account handle and license from retained manifest. Original filenames unverified. Original raw row count, display title and original file list not independently confirmed.",
       "total_products": 11778,
@@ -1855,6 +1734,7 @@
         "C9 AIRWEAR",
         "CALFNERO",
         "CAPTAIN AMERICA",
+        "CASIO",
         "CAT",
         "CAVALLO by Linen Club",
         "CERIZ",
@@ -1879,7 +1759,6 @@
         "Carlton London",
         "Carrera",
         "Carven",
-        "Casio",
         "Cation",
         "Chambor",
         "Chemistry",
@@ -2670,7 +2549,7 @@
       "license": "CC0 1.0",
       "snapshot": "2023-04",
       "original_files": [],
-      "imported_at": "2026-12-27T07:54:13.146610+00:00",
+      "imported_at": "2026-12-27T17:17:07.461548+00:00",
       "quality_status": "partial normalized archive; original CSV unavailable",
       "metadata_notes": "Exact dataset slug, account handle and license from retained manifest. Original filenames unverified. Original raw row count, display title and original file list not independently confirmed.",
       "total_products": 1020,
@@ -2754,7 +2633,7 @@
       "original_files": [
         "laptops_cleaned.csv"
       ],
-      "imported_at": "2026-12-27T07:54:13.146610+00:00",
+      "imported_at": "2026-12-27T17:17:07.461548+00:00",
       "quality_status": "partial normalized archive; original CSV unavailable",
       "metadata_notes": "Exact dataset slug, account handle and license from retained manifest. laptops_cleaned.csv is the prior importer’s selected filename. Original raw row count, display title and original file list not independently confirmed.",
       "total_products": 16903,
@@ -2885,10 +2764,10 @@
   "total_products": 45650,
   "unique_brands": 1472,
   "unique_title_currency_identities": 43685,
-  "category_count": 23,
-  "subcategory_count": 140,
-  "product_type_count": 120,
-  "classification_review_count": 5426,
+  "category_count": 24,
+  "subcategory_count": 123,
+  "product_type_count": 123,
+  "classification_review_count": 5425,
   "attribute_distribution": [
     {
       "category": "Appliances",
@@ -2906,34 +2785,24 @@
       "count": 6
     },
     {
-      "category": "Appliances",
-      "attribute": "pack_size",
-      "count": 6
-    },
-    {
       "category": "Beauty & Personal Care",
       "attribute": "net_weight_g",
-      "count": 608
+      "count": 628
     },
     {
       "category": "Beauty & Personal Care",
       "attribute": "pack_size",
-      "count": 1809
+      "count": 1857
     },
     {
       "category": "Beauty & Personal Care",
       "attribute": "quantity_ml",
-      "count": 937
+      "count": 963
     },
     {
       "category": "Beauty & Personal Care",
       "attribute": "skin_type",
       "count": 9
-    },
-    {
-      "category": "Books & Stationery",
-      "attribute": "pack_size",
-      "count": 1
     },
     {
       "category": "Books & Stationery",
@@ -2993,7 +2862,7 @@
     {
       "category": "Fashion Accessories",
       "attribute": "colour",
-      "count": 2783
+      "count": 2754
     },
     {
       "category": "Fashion Accessories",
@@ -3009,11 +2878,6 @@
       "category": "Fashion Accessories",
       "attribute": "occasion",
       "count": 101
-    },
-    {
-      "category": "Fashion Accessories",
-      "attribute": "pack_size",
-      "count": 46
     },
     {
       "category": "Fashion Accessories",
@@ -3083,17 +2947,17 @@
     {
       "category": "Groceries",
       "attribute": "net_weight_g",
-      "count": 3612
+      "count": 3580
     },
     {
       "category": "Groceries",
       "attribute": "pack_size",
-      "count": 4231
+      "count": 4196
     },
     {
       "category": "Groceries",
       "attribute": "quantity_ml",
-      "count": 591
+      "count": 549
     },
     {
       "category": "Headphones",
@@ -3143,7 +3007,7 @@
     {
       "category": "Home & Kitchen",
       "attribute": "pack_size",
-      "count": 561
+      "count": 576
     },
     {
       "category": "Laptops",
@@ -3229,6 +3093,16 @@
       "category": "Other",
       "attribute": "warranty",
       "count": 29
+    },
+    {
+      "category": "Pet Supplies",
+      "attribute": "net_weight_g",
+      "count": 30
+    },
+    {
+      "category": "Pet Supplies",
+      "attribute": "pack_size",
+      "count": 30
     },
     {
       "category": "Smartphones",
@@ -3381,11 +3255,6 @@
       "count": 118
     },
     {
-      "category": "Sports & Fitness",
-      "attribute": "pack_size",
-      "count": 3
-    },
-    {
       "category": "Tablets",
       "attribute": "battery_mah",
       "count": 6
@@ -3461,11 +3330,6 @@
       "count": 9
     },
     {
-      "category": "Toys & Games",
-      "attribute": "pack_size",
-      "count": 2
-    },
-    {
       "category": "Watches",
       "attribute": "colour",
       "count": 313
@@ -3524,19 +3388,19 @@
       "id": "appliances",
       "name": "Appliances",
       "department": "Home & Living",
-      "count": 23
+      "count": 17
     },
     {
       "id": "beauty-personal-care",
       "name": "Beauty & Personal Care",
       "department": "Beauty & Wellness",
-      "count": 1847
+      "count": 1895
     },
     {
       "id": "books-stationery",
       "name": "Books & Stationery",
       "department": "Books & Office",
-      "count": 295
+      "count": 294
     },
     {
       "id": "cameras",
@@ -3560,7 +3424,7 @@
       "id": "fashion-accessories",
       "name": "Fashion Accessories",
       "department": "Fashion",
-      "count": 3339
+      "count": 3293
     },
     {
       "id": "footwear",
@@ -3578,7 +3442,7 @@
       "id": "groceries",
       "name": "Groceries",
       "department": "Food & Grocery",
-      "count": 4270
+      "count": 4235
     },
     {
       "id": "headphones",
@@ -3590,7 +3454,7 @@
       "id": "home-kitchen",
       "name": "Home & Kitchen",
       "department": "Home & Living",
-      "count": 587
+      "count": 602
     },
     {
       "id": "laptops",
@@ -3609,6 +3473,12 @@
       "name": "Other Electronics",
       "department": "Electronics",
       "count": 154
+    },
+    {
+      "id": "pet-supplies",
+      "name": "Pet Supplies",
+      "department": "Pets",
+      "count": 30
     },
     {
       "id": "services-plans",
@@ -3632,7 +3502,7 @@
       "id": "sports-fitness",
       "name": "Sports & Fitness",
       "department": "Sports & Outdoors",
-      "count": 39
+      "count": 36
     },
     {
       "id": "tablets",
@@ -3650,7 +3520,7 @@
       "id": "toys-games",
       "name": "Toys & Games",
       "department": "Toys & Games",
-      "count": 41
+      "count": 39
     },
     {
       "id": "watches",
@@ -3659,7 +3529,7 @@
       "count": 328
     }
   ],
-  "audit_at": "2026-12-27T08:14:14.264676+00:00",
+  "audit_at": "2026-12-27T17:17:17.329638+00:00",
   "attribute_definitions": {
     "battery": "Battery",
     "battery_life": "Battery Life",
@@ -3694,7 +3564,6 @@
     "operating_system": "Operating System",
     "pack_size": "Pack Size",
     "pattern": "Pattern",
-    "power_w": "Power W",
     "processor": "Processor",
     "quantity_ml": "Quantity Ml",
     "ram_gb": "Ram Gb",
@@ -3720,15 +3589,15 @@
     "Implausible source screen_size_inches (excluded from normalized features)": 397,
     "Implausible source screen_size_inches (excluded from normalized features); Title RAM conflicts with source RAM": 1389,
     "Title RAM conflicts with source RAM": 15,
-    "Title/source category not specific enough": 3609
+    "Title/source category not specific enough": 3608
   },
   "brand_evidence": {
-    "not recorded": 6362,
+    "not recorded": 6377,
     "source column": 35378,
-    "title prefix": 3910
+    "title prefix": 3895
   },
   "currencies": {
     "INR": 45650
   },
-  "total_attributes": 250650
+  "total_attributes": 250623
 }
