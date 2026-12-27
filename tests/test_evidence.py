@@ -112,6 +112,16 @@ class EvidenceTests(unittest.TestCase):
    self.assertEqual(d['language'],lang);self.assertEqual([p['id'] for p in d['products']],[pid(1)])
    d=self.client.post('/api/chat',json={'message':'Apply budget','session_id':d['session_id'],'action':{'type':'budget','min_price':0,'max_price':1500}}).json()
    self.assertEqual(d['language'],lang)
+ def test_generic_brand_is_not_product_type_filter(self):
+  # A genuine catalog brand label matching a query adjective is ambiguous.
+  with master.transaction() as c:
+   master.q(c,'UPDATE brands SET name=? WHERE id=?',('Running','nike'))
+  master.clear_cache()
+  d=self.client.post('/api/chat',json={'message':'running shoes under ₹2000'}).json()
+  self.assertEqual(len(d['products']),2)
+  self.assertFalse(d['preferences']['criteria'].get('brand'))
+  d=self.client.post('/api/chat',json={'message':'running shoes brand Running under ₹2000'}).json()
+  self.assertEqual(d['preferences']['criteria']['brand'],'Running')
  def test_gift_preferences_not_lost(self):
   d=self.client.post('/api/chat',json={'message':'Gift for my mother birthday black running shoes size 9'}).json()
   self.assertEqual(d['gift_missing'],['budget'])

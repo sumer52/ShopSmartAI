@@ -74,12 +74,22 @@ def refinement(f,facet):
  available=sorted(facet['attributes'],key=lambda a:(priorities.index(a['id']) if a['id'] in priorities else 100,-a['coverage']))
  return {'brands':facet['brands'],'attributes':available[:18],'product_types':facet['product_types'],'criteria':f}
 
+# A catalog brand can share a word with a product type, colour or feature.
+# Require explicit brand wording for ambiguous one-word brand labels.
+AMBIGUOUS_BRANDS=set(('running sports formal casual shoes shoe footwear black white red blue green grey gray pink beige brown maroon purple orange yellow teal cream silver gold cotton linen silk polyester leather wool denim nylon rayon viscose phone watch shirt dress jeans laptop smart gaming wireless digital mobile television tv headphones speaker shoes medium small large men women kids fashion').split())
+AMBIGUOUS_BRANDS.update({'navy blue','sky blue','running shoes','smart tv'})
+def brand_mention(name,t):
+ n=norm(name)
+ if not re.search(boundary(n),t):return False
+ if n in AMBIGUOUS_BRANDS:return bool(re.search(r'\b(?:brand|by|from|exclude|without|except|not)\s+'+boundary(n),t))
+ return True
+
 def update_attributes(text,f,fac):
  t=norm(text);attrs=dict(f.get('attributes') or {})
  # Actual facet brand names only. Unknown explicit brand becomes an empty match, not ignored.
  for b in sorted(fac['brands'],key=lambda x:-len(x['value'])):
   name=b['value']
-  if len(name)>1 and re.search(boundary(norm(name)),t) and norm(name) not in {'and','or','a','the','in','to','on','for','as','it','by','new','only','best','show','under','up','from','with','all','one','my','go','yes','no','not','more','max','min'}:
+  if len(name)>1 and brand_mention(name,t) and norm(name) not in {'and','or','a','the','in','to','on','for','as','it','by','new','only','best','show','under','up','from','with','all','one','my','go','yes','no','not','more','max','min'}:
    # Avoid matching unrelated very common brand names inside generic requests.
    if re.search(r'^(?:(?:i need|i want|need|want|find|show me|buy|looking for|recommend|a|an|some)\s+)*'+boundary(norm(name)),t) or re.search(r'\b(?:only|brand|by|from)\s+'+boundary(norm(name)),t):
     f['brand']=name;break
@@ -199,7 +209,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
    gift_filters={**scope,**p.get('gift_criteria',{})}
    gift_fac=master.facets(scope)
    gift_filters=update_attributes(message,gift_filters,gift_fac)
-   gift_brands=[b['value'] for b in gift_fac['brands'] if len(b['value'])>=3 and re.search(boundary(norm(b['value'])),t)]
+   gift_brands=[b['value'] for b in gift_fac['brands'] if len(b['value'])>=3 and brand_mention(b['value'],t)]
    if gift_brands:gift_filters['brands']=gift_brands
    p['gift_criteria']=gift_filters
   gb=extract_budget(message,p.get('gift_budget'),True)
@@ -277,7 +287,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   f=update_attributes(message,f,fac)
   if p.get('preferred_brand') and not f.get('brand') and any(norm(b['value'])==norm(p['preferred_brand']) for b in fac['brands']):f['brand']=p['preferred_brand']
   # Multi-brand OR and exclusion, using actual facet labels only.
-  found=[b['value'] for b in fac['brands'] if len(b['value'])>=3 and re.search(boundary(norm(b['value'])),t)]
+  found=[b['value'] for b in fac['brands'] if len(b['value'])>=3 and brand_mention(b['value'],t)]
   excluded=[name for name in found if re.search(r'\b(?:exclude|not|without|except)\s+'+boundary(norm(name)),t)]
   if excluded:
    f['exclude_brands']=list(dict.fromkeys(f.get('exclude_brands',[])+excluded))
