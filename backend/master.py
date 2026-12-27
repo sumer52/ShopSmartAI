@@ -184,6 +184,11 @@ def where(criteria,exclude_budget=False):
    if t=='headphones' and f.get('category')=='Headphones':pass
    else:add('pc.product_type_key=?',t)
  if f.get('brand'):add('pc.brand_id=?',ident(norm(f['brand'])))
+ for field,op in [('brands','IN'),('exclude_brands','NOT IN')]:
+  if f.get(field):
+   vals=[ident(norm(x)) for x in f[field]]
+   clause='pc.brand_id '+op+' ('+','.join('?' for _ in vals)+')'
+   add('('+clause+' OR pc.brand_id IS NULL)' if field=='exclude_brands' else clause,*vals)
  if f.get('currency'):add('p.currency=?',str(f['currency']).upper())
  if not exclude_budget:
   if f.get('min_price') is not None:add('p.price>=?',f['min_price'])
@@ -244,8 +249,10 @@ def all_matches(f,ids=None):
    out.sort(key=lambda p:(p['price'],p['id']))
  return out
 def paginated(f,page=1,limit=24):
- if f.get('q'):
-  rows=list(dedup(all_matches(f)));return rows[(page-1)*limit:page*limit],len(rows)
+ if f.get('q') or f.get('sort','recommended')!='recommended':
+  from backend.v3 import sort_products
+  rows=list(dedup(all_matches(f))) if f.get('sort','recommended')=='recommended' else list(dedup(sort_products(scoring(all_matches(f),f),f['sort'])))
+  return rows[(page-1)*limit:page*limit],len(rows)
  w,args=where(f)
  with transaction() as c:
   cte='WITH eligible AS (SELECT p.id, ROW_NUMBER() OVER(PARTITION BY pc.fingerprint ORDER BY p.price,p.id) AS rn'+BASE+w+') '
@@ -373,7 +380,7 @@ def scoring(ps,f,priorities=()):
    pr=norm(pr)
    if pr and any(pr in norm(a['value']) for a in features.values()):hit.append(pr)
   feature_score=(.6*coverage+.4*len(hit)/len(priorities)) if priorities else coverage
-  match=1 if pref or f.get('brand') or f.get('q') or f.get('product_type') else .9
+  match=1 if pref or f.get('brand') or f.get('brands') or f.get('q') or f.get('product_type') else .9
   value=.65*affordability+.35*rating_score
   parts={'match':match,'rating':rating_score,'value':value,'features':feature_score}
   p['score']=round(100*sum(weights[k]*v for k,v in parts.items()),2)
@@ -387,10 +394,11 @@ def scoring(ps,f,priorities=()):
 def recommend(f,priorities=(),exclude=(),limit=5):
  all_=all_matches(f)
  if len({p['currency'] for p in all_})>1:raise ValueError('Choose one currency before ranking.')
- ranked=list(dedup(scoring(all_,f,priorities)));remaining=[p for p in ranked if p['id'] not in set(exclude)]
+ from backend.v3 import sort_products
+ ranked=list(dedup(sort_products(scoring(all_,f,priorities),f.get('sort','recommended'))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
  top=remaining[:limit];count=len(ranked)
  if top:
-  top[0]['labels'].append('Best Overall' if not exclude else 'Top match in this batch')
+  top[0]['labels'].append('Best Overall' if not exclude and f.get('sort','recommended')=='recommended' else 'First in selected ordering')
   min(top,key=lambda p:p['price'])['labels'].append('Lowest recorded price in this shortlist')
   rated=[p for p in top if p['rating'] is not None]
   if rated:max(rated,key=lambda p:(p['rating'],p['review_count'] or 0))['labels'].append('Highest recorded rating in this shortlist')

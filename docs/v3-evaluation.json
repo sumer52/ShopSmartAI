@@ -1,0 +1,743 @@
+{
+  "scenarios": 107,
+  "passed": 107,
+  "failed": 0,
+  "elapsed_seconds": 53.69,
+  "results": [
+    {
+      "language": "en",
+      "query": "shoes under ₹2000",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "जूते 2000 रुपये से कम चाहिए",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "షూస్ 2000 లోపు కావాలి",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "joote 2000 ke andar chahiye",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "black shoes under ₹2000",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "काले जूते 2000 रुपये से कम चाहिए",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "నలుపు షూస్ 2000 లోపు కావాలి",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "kala joote 2000 ke andar chahiye",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "phone under ₹30000",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "फोन 30000 रुपये से कम चाहिए",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "ఫోన్ 30000 లోపు కావాలి",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "phone 30000 ke andar chahiye",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "smartphone under ₹30000",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "स्मार्टफोन 30000 रुपये से कम चाहिए",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "స్మార్ట్‌ఫోన్ 30000 లోపు కావాలి",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "smartphone 30000 ke andar chahiye",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "laptop under ₹30000",
+      "category": "Laptops",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "लैपटॉप 30000 रुपये से कम चाहिए",
+      "category": "Laptops",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "ల్యాప్‌టాప్ 30000 లోపు కావాలి",
+      "category": "Laptops",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "laptop 30000 ke andar chahiye",
+      "category": "Laptops",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "tv under ₹30000",
+      "category": "Televisions",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "टीवी 30000 रुपये से कम चाहिए",
+      "category": "Televisions",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "టీవీ 30000 లోపు కావాలి",
+      "category": "Televisions",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "tv 30000 ke andar chahiye",
+      "category": "Televisions",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "watch under ₹2000",
+      "category": "Watches",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "घड़ी 2000 रुपये से कम चाहिए",
+      "category": "Watches",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "వాచ్ 2000 లోపు కావాలి",
+      "category": "Watches",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "watch 2000 ke andar chahiye",
+      "category": "Watches",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "headphones under ₹2000",
+      "category": "Headphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "हेडफोन 2000 रुपये से कम चाहिए",
+      "category": "Headphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "హెడ్‌ఫోన్స్ 2000 లోపు కావాలి",
+      "category": "Headphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "headphones 2000 ke andar chahiye",
+      "category": "Headphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "earphones under ₹2000",
+      "category": "Headphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "ईयरफोन 2000 रुपये से कम चाहिए",
+      "category": "Headphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "ఇయర్‌ఫోన్స్ 2000 లోపు కావాలి",
+      "category": "Headphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "earphones 2000 ke andar chahiye",
+      "category": "Headphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "kurti under ₹2000",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "कुर्ती 2000 रुपये से कम चाहिए",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "కుర్తీ 2000 లోపు కావాలి",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "kurti 2000 ke andar chahiye",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "saree under ₹2000",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "साड़ी 2000 रुपये से कम चाहिए",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "చీర 2000 లోపు కావాలి",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "saree 2000 ke andar chahiye",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "clothing under ₹2000",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "कपड़े 2000 रुपये से कम चाहिए",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "బట్టలు 2000 లోపు కావాలి",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "kapde 2000 ke andar chahiye",
+      "category": "Clothing",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "Samsung phone under ₹30000",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "सैमसंग फोन 30000 रुपये से कम चाहिए",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "శామ్‌సంగ్ ఫోన్ 30000 లోపు కావాలి",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "Samsung phone 30000 ke andar chahiye",
+      "category": "Smartphones",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "Samsung TV under ₹30000",
+      "category": "Televisions",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "सैमसंग टीवी 30000 रुपये से कम चाहिए",
+      "category": "Televisions",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "శామ్‌సంగ్ టీవీ 30000 లోపు కావాలి",
+      "category": "Televisions",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "Samsung TV 30000 ke andar chahiye",
+      "category": "Televisions",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "Nike shoes under ₹2000",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 0
+    },
+    {
+      "language": "hi",
+      "query": "नाइकी जूते 2000 रुपये से कम चाहिए",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 0
+    },
+    {
+      "language": "te",
+      "query": "నైక్ షూస్ 2000 లోపు కావాలి",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 0
+    },
+    {
+      "language": "hinglish",
+      "query": "Nike joote 2000 ke andar chahiye",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 0
+    },
+    {
+      "language": "en",
+      "query": "red shoes under ₹2000",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "लाल जूते 2000 रुपये से कम चाहिए",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "ఎరుపు షూస్ 2000 లోపు కావాలి",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "laal joote 2000 ke andar chahiye",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "white shoes under ₹2000",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "सफेद जूते 2000 रुपये से कम चाहिए",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "తెలుపు షూస్ 2000 లోపు కావాలి",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "safed joote 2000 ke andar chahiye",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "blue shoes under ₹2000",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "नीले जूते 2000 रुपये से कम चाहिए",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "నీలం షూస్ 2000 లోపు కావాలి",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "neela joote 2000 ke andar chahiye",
+      "category": "Footwear",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "rice under ₹1562.0",
+      "category": "Groceries",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "rice 1562.0 रुपये से कम चाहिए",
+      "category": "Groceries",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "rice 1562.0 లోపు కావాలి",
+      "category": "Groceries",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "rice 1562.0 ke andar chahiye",
+      "category": "Groceries",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "shampoo under ₹2000",
+      "category": "Beauty & Personal Care",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "shampoo 2000 रुपये से कम चाहिए",
+      "category": "Beauty & Personal Care",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "shampoo 2000 లోపు కావాలి",
+      "category": "Beauty & Personal Care",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "shampoo 2000 ke andar chahiye",
+      "category": "Beauty & Personal Care",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "refrigerator under ₹30000",
+      "category": "Appliances",
+      "status": "passed",
+      "products": 2
+    },
+    {
+      "language": "hi",
+      "query": "refrigerator 30000 रुपये से कम चाहिए",
+      "category": "Appliances",
+      "status": "passed",
+      "products": 2
+    },
+    {
+      "language": "te",
+      "query": "refrigerator 30000 లోపు కావాలి",
+      "category": "Appliances",
+      "status": "passed",
+      "products": 2
+    },
+    {
+      "language": "hinglish",
+      "query": "refrigerator 30000 ke andar chahiye",
+      "category": "Appliances",
+      "status": "passed",
+      "products": 2
+    },
+    {
+      "language": "en",
+      "query": "camera under ₹2000",
+      "category": "Cameras",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "camera 2000 रुपये से कम चाहिए",
+      "category": "Cameras",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "camera 2000 లోపు కావాలి",
+      "category": "Cameras",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "camera 2000 ke andar chahiye",
+      "category": "Cameras",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "furniture under ₹2000",
+      "category": "Furniture",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "furniture 2000 रुपये से कम चाहिए",
+      "category": "Furniture",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "furniture 2000 లోపు కావాలి",
+      "category": "Furniture",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "furniture 2000 ke andar chahiye",
+      "category": "Furniture",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "tablet under ₹2000",
+      "category": "Tablets",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "tablet 2000 रुपये से कम चाहिए",
+      "category": "Tablets",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "tablet 2000 లోపు కావాలి",
+      "category": "Tablets",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "tablet 2000 ke andar chahiye",
+      "category": "Tablets",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "en",
+      "query": "books under ₹2000",
+      "category": "Books & Stationery",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hi",
+      "query": "books 2000 रुपये से कम चाहिए",
+      "category": "Books & Stationery",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "te",
+      "query": "books 2000 లోపు కావాలి",
+      "category": "Books & Stationery",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "language": "hinglish",
+      "query": "books 2000 ke andar chahiye",
+      "category": "Books & Stationery",
+      "status": "passed",
+      "products": 5
+    },
+    {
+      "query": "guided budget, colour, context switch",
+      "language": "en",
+      "status": "passed"
+    },
+    {
+      "query": "quick without budget",
+      "language": "en",
+      "status": "passed"
+    },
+    {
+      "query": "combined budget",
+      "language": "en",
+      "status": "passed"
+    },
+    {
+      "query": "gift conversation",
+      "language": "en",
+      "status": "passed"
+    },
+    {
+      "query": "advisor and compare",
+      "language": "en",
+      "status": "passed"
+    },
+    {
+      "query": "multiple brands and exclusion",
+      "language": "en",
+      "status": "passed"
+    },
+    {
+      "query": "related, reviews, size and compatibility",
+      "language": "en",
+      "status": "passed"
+    }
+  ]
+}

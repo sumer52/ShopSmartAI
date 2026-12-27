@@ -1,6 +1,6 @@
 """Validated public catalog API and administrator-only incremental imports."""
 import hmac,json,os,math
-from typing import Annotated
+from typing import Annotated,Literal
 from fastapi import APIRouter,HTTPException,Query,Request,Depends
 from pydantic import BaseModel,Field,model_validator
 from backend import master
@@ -19,6 +19,9 @@ class Criteria(BaseModel):
  subcategory:str|None=Field(default=None,max_length=160)
  product_type:str|None=Field(default=None,max_length=100)
  brand:str|None=Field(default=None,max_length=100)
+ brands:list[Annotated[str,Field(min_length=1,max_length=100)]]=Field(default_factory=list,max_length=20)
+ exclude_brands:list[Annotated[str,Field(min_length=1,max_length=100)]]=Field(default_factory=list,max_length=20)
+ sort:Literal['recommended','price_asc','price_desc','rating','reviews','value','feature_match','discount']='recommended'
  currency:str|None=Field(default='INR',pattern='^[A-Z]{3}$')
  q:str|None=Field(default=None,max_length=150)
  min_price:float|None=Field(default=None,ge=0,le=1e7,allow_inf_nan=False)
@@ -54,6 +57,9 @@ class ShoppingAction(BaseModel):
  min_price:float|None=Field(default=None,ge=0,le=1e7,allow_inf_nan=False)
  max_price:float|None=Field(default=None,ge=0,le=1e7,allow_inf_nan=False)
  brand:str|None=Field(default=None,max_length=100)
+ brands:list[Annotated[str,Field(min_length=1,max_length=100)]]|None=Field(default=None,max_length=20)
+ exclude_brands:list[Annotated[str,Field(min_length=1,max_length=100)]]|None=Field(default=None,max_length=20)
+ sort:Literal['recommended','price_asc','price_desc','rating','reviews','value','feature_match','discount']|None=None
  product_type:str|None=Field(default=None,max_length=100)
  attributes:dict[str,str|list[str]|NumericFilter]|None=None
  @model_validator(mode='after')
@@ -65,10 +71,10 @@ class ShoppingAction(BaseModel):
 def validated(f):
  try:return Criteria.model_validate(f).model_dump(exclude_none=True)
  except Exception:raise HTTPException(422,'Invalid catalog criteria')
-def query_filter(category:str|None=Query(None,max_length=100),subcategory:str|None=Query(None,max_length=160),product_type:str|None=Query(None,max_length=100),brand:str|None=Query(None,max_length=100),currency:str='INR',q:str|None=Query(None,max_length=150),min_price:float|None=None,max_price:float|None=None,min_rating:float|None=None,attributes:str|None=Query(None,max_length=8000)):
- try:a=json.loads(attributes) if attributes else {}
+def query_filter(category:str|None=Query(None,max_length=100),subcategory:str|None=Query(None,max_length=160),product_type:str|None=Query(None,max_length=100),brand:str|None=Query(None,max_length=100),currency:str='INR',q:str|None=Query(None,max_length=150),min_price:float|None=None,max_price:float|None=None,min_rating:float|None=None,attributes:str|None=Query(None,max_length=8000),brands:str|None=Query(None,max_length=3000),exclude_brands:str|None=Query(None,max_length=3000),sort:str='recommended'):
+ try:a=json.loads(attributes) if attributes else {}; b=json.loads(brands) if brands else []; ex=json.loads(exclude_brands) if exclude_brands else []
  except (ValueError,TypeError):raise HTTPException(422,'attributes must be JSON')
- return validated(dict(category=category,subcategory=subcategory,product_type=product_type,brand=brand,currency=currency,q=q,min_price=min_price,max_price=max_price,min_rating=min_rating,attributes=a))
+ return validated(dict(category=category,subcategory=subcategory,product_type=product_type,brand=brand,currency=currency,q=q,min_price=min_price,max_price=max_price,min_rating=min_rating,attributes=a,brands=b,exclude_brands=ex,sort=sort))
 
 @router.get('/categories/{id}/subcategories')
 def subcategories(id:str):

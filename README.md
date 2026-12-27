@@ -53,3 +53,9 @@ Prices, ratings, brands and specifications are historical snapshots and may be i
 - For local use, copy the original normalized `catalog/products.jsonl` from the supplied archived MVP, or import licensed source data using the existing importer. On SQLite startup, FastAPI creates and populates the new schema from the existing records. The source catalog is excluded from Git to avoid redistributing unverified original file assets.
 - To incrementally import new Kaggle CSV datasets, use `python -m scripts.import_dataset --help` or the administrator-only mapped-record import API. Set `CATALOG_IMPORT_TOKEN` only on the trusted backend if import is required; keep it unset in regular production.
 
+## Assistant V3 / v0.6 — advanced shopping
+- Four selectable modes (Quick, Guided, Compare, Advisor) with automatic intent routing.
+- Catalog-grounded multilingual lexical intent, multi-brand and attribute filters, sorting, shortlist and recent views, bundle planning, product evidence tools and explicit unsupported-data states.
+- Read the [V3 implementation, repository matrix and rollout report](docs/upgrade-v3.md), [API specification](docs/openapi.json) and [107-scenario real-catalog evaluation](docs/v3-evaluation.json).
+- Run `python -m scripts.migrate_v3` locally. For PostgreSQL, run the owner-only migration on a staging branch first, then with explicit `--allow-postgres`. Grant the runtime only SELECT on evidence tables and SELECT/INSERT on bundles. Do not grant DDL or catalog writes.
+- Browser voice depends on Web Speech API availability and provider permission. Visual similarity is disabled until genuine catalog images and embeddings exist. Historical data is never represented as a live offer.

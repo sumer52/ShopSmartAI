@@ -27,6 +27,12 @@ jobs:
         working-directory: frontend
       - run: python -m playwright install --with-deps chromium
       - run: python -m scripts.browser_smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shopsmart-v3-browser-screenshots
+          path: browser-screenshots/*.png
+          if-no-files-found: warn
   postgres-integration:
     runs-on: ubuntu-latest
     timeout-minutes: 10

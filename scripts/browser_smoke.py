@@ -35,6 +35,8 @@ def main():
                 page.on('pageerror',lambda e:errors.append(str(e)))
                 page.goto('http://127.0.0.1:5173/')
                 page.get_by_text('Catalog mode',exact=True).wait_for()
+                shots=Path(os.getenv('SHOPSMART_SCREENSHOTS','browser-screenshots'));shots.mkdir(parents=True,exist_ok=True)
+                page.screenshot(path=str(shots/'desktop-home.png'))
                 page.locator('#catalog').click()
                 page.locator('input[name=q]').fill('iphon 13')
                 page.get_by_role('button',name='Search catalog').click()
@@ -63,6 +65,23 @@ def main():
                 page.locator('#compare').click()
                 page.locator('#messages table').last.wait_for()
                 assert 'Recorded price' in page.locator('#messages table').last.inner_text()
+                page.locator('#messages .product').first.get_by_role('button',name='View details').click()
+                page.get_by_role('button',name='Review summary').click();page.get_by_text('Genuine review text is not present',exact=False).wait_for()
+                page.locator('#closeModal').click();page.locator('#recent').click();assert page.locator('#modal .product h3').count()==1
+                page.get_by_role('button',name='Clear history').click();assert page.get_by_text('Open product details to add items here.').is_visible();page.locator('#closeModal').click()
+                page.locator('#new').click();page.locator('#shopMode').select_option('quick')
+                page.locator('#input').fill('Find a dress');page.locator('#send').click();page.locator('#messages .product').first.wait_for()
+                page.locator('.refine-panel summary').last.click();page.get_by_label('Sort',exact=True).select_option('price_desc')
+                with page.expect_response(lambda r: '/api/chat' in r.url and r.request.method=='POST') as pending:page.get_by_role('button',name='Apply filters').click()
+                assert pending.value.ok
+                page.locator('#messages .response').last.locator('.product h3').first.wait_for()
+                assert page.locator('#messages .response').last.locator('.product h3').all_inner_texts()==['Blue summer dress','Linen summer dress']
+                page.screenshot(path=str(shots/'desktop-shopping.png'))
+                page.locator('#imageSearch').click();page.locator('#modal input[type=file]').set_input_files({'name':'bad.png','mimeType':'image/png','buffer':b'not an image'});page.get_by_role('button',name='Check image').click()
+                page.get_by_text('Invalid or unsupported image',exact=False).wait_for();page.locator('#closeModal').click()
+                # Test speech text confirmation without external microphone/network.
+                page.evaluate("window.SpeechRecognition=class {start(){this.onresult({results:[[{transcript:'shoes under 2000'}]]});this.onend()}}")
+                page.locator('#voice').click();assert page.locator('#input').input_value()=='shoes under 2000';assert page.get_by_text('Review the recognized text, then press Send.').is_visible()
                 for width,height in [(390,844),(360,740),(768,1024),(1024,768)]:
                     mobile=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<720,has_touch=width<720,reduced_motion='reduce')
                     mobile.on('pageerror',lambda e:errors.append(str(e)))
@@ -76,10 +95,11 @@ def main():
                         mobile.locator('#contextToggle').click();assert mobile.locator('#context').is_visible()
                         mobile.locator('#closeContext').click();assert not mobile.locator('#context').is_visible()
                         mobile.locator('#input').fill('Running shoes');mobile.locator('#send').click();mobile.locator('.budget-panel').wait_for();assert mobile.evaluate('document.documentElement.scrollWidth===document.documentElement.clientWidth')
+                    if width==390:mobile.screenshot(path=str(shots/'mobile-shopping.png'))
                     mobile.close()
                 assert not errors,errors
                 browser.close()
-                print('PASS: catalog typo search, live budget count, slider apply, chat, save, automatic/manual compare, mobile drawers, four responsive widths, no page errors')
+                print('PASS: catalog typo search, live budget count, slider apply, chat, save, automatic/manual compare, mobile drawers, mode and sorting, image failure, recent history, review limitation, mocked voice confirmation, four responsive widths, no page errors')
         finally:
             for process in (vite,api):
                 process.terminate()

@@ -164,3 +164,31 @@ dialog .action{margin-top:15px;width:fit-content;min-width:90px}.auth-form{displ
 .comparison td.different{background:#e8b67612;color:var(--text)}
 
 .recommendation-conclusion{margin:16px 0;border-left:3px solid var(--accent);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0}.recommendation-conclusion h3{font-size:15px;margin:0 0 6px}.recommendation-conclusion p{font-size:14px;margin:0;color:var(--muted)}
+
+/* V3 conversation tools retain the existing petrol/amber brand. */
+.mode-strip{display:flex;align-items:center;gap:8px;padding:8px 18px;border-bottom:1px solid #2d454b;flex-shrink:0;min-width:0;flex-wrap:wrap}
+.mode-strip label{font-size:.78rem;color:#b6c6c4;white-space:nowrap}
+.mode-strip select{width:auto;max-width:100%;font-size:.83rem;padding:7px 10px}
+.mode-strip .choice{padding:6px 10px;font-size:.8rem}
+.input-tools{display:flex;align-items:center;gap:8px;min-width:0}
+.input-tools .icon-button{flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:8px}
+.input-tools .subtle{font-size:.75rem;overflow-wrap:anywhere}
+.filter-chips{min-width:0;border:1px solid #385158;border-radius:10px;padding:10px;margin:0}
+.filter-chips legend{font-size:.82rem;color:#d9e4df;padding:0 6px}
+.filter-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;white-space:normal;text-align:left}
+.filter-chip.chosen{border-color:#e8b676;background:#483a29;color:#fff1d8}
+.swatch{height:16px;width:16px;border:1px solid #b6c6c4;border-radius:50%;flex-shrink:0}
+.multi-select{min-height:90px}
+.advanced-panel{min-width:0;border:1px solid #385158;border-radius:12px;padding:14px;background:#182c32;margin:12px 0}
+.advanced-panel h3{margin:0 0 10px;font-size:1rem}
+.tradeoff,.bundle-option{padding:12px 0;border-top:1px solid #385158;overflow-wrap:anywhere}
+.bundle-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #385158;font-size:.85rem}
+.bundle-form{display:grid;gap:14px}.bundle-form fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bundle-category{display:flex;align-items:center;gap:8px;font-size:.85rem;min-width:0}.bundle-category input{width:auto;accent-color:#e8b676}
+.tool-result{margin-top:10px;overflow-wrap:anywhere}.tool-result .results{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
+.image-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;height:100%}
+.image-tile{flex:0 0 100%;scroll-snap-align:start;border:0;background:none;padding:0;min-width:0;height:100%;cursor:zoom-in}
+.image-tile img,.expanded-product{width:100%;height:100%;object-fit:contain;max-height:65vh}.expanded-product{display:block}
+@media(max-width:600px){.mode-strip{padding:7px 10px;gap:6px}.mode-strip label{display:none}.mode-strip select{font-size:.78rem;max-width:52%;flex:1}.mode-strip .choice{font-size:.73rem;padding:6px 8px} .input-tools .subtle{font-size:.68rem;max-width:110px;line-height:1.2}.bundle-row{grid-template-columns:minmax(0,1fr) auto}.bundle-row button{grid-column:2}.bundle-form fieldset{grid-template-columns:1fr}.advanced-panel{padding:10px}}
+
+.composebar .input-tools button{min-width:44px;background:transparent;color:var(--text);padding:8px;border:1px solid #526c71}.composebar .input-tools button:hover{background:#2d454b;color:#fff}

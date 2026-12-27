@@ -9,3 +9,5 @@ PyJWT[crypto]>=2.10,<3
 
 
 rapidfuzz>=3.10,<5
+
+Pillow>=10.4,<14

@@ -1,11 +1,11 @@
 /** Data-bound shopping controls. No sample product or price is synthesized. */
-export function createShoppingUI({el,btn,api,money,send,modal,icon}) {
+export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advancedTools}) {
  const query=(f)=>{const qs=new URLSearchParams();Object.entries(f||{}).forEach(([k,v])=>{if(v!==null&&v!==undefined&&v!=='')qs.set(k,typeof v==='object'?JSON.stringify(v):String(v))});return qs};
  const safeURL=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
  function productImage(p,small=false){
   const box=el('div',small?'product-photo small-photo':'product-photo');
-  const url=safeURL(p.image||p.images?.[0]);
-  if(url){const img=el('img');img.src=url;img.alt=p.name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{box.replaceChildren(icon('bag'),el('span','','Image unavailable'))};box.append(img)}
+  const urls=[...new Set([p.image,...(p.images||[])].map(safeURL).filter(Boolean))];
+  if(urls.length){const rail=el('div','image-carousel');for(const url of (small?urls.slice(0,1):urls)){const img=el('img');img.src=url;img.alt=p.name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.replaceWith(el('span','subtle','Image unavailable'))};if(small)rail.append(img);else{const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=p.name;full.referrerPolicy='no-referrer';modal(p.name,[full])},'image-tile');expand.setAttribute('aria-label','Expand product image');expand.append(img);rail.append(expand)}}box.append(rail);if(urls.length>1&&!small)box.append(el('small','subtle','Swipe or scroll for '+urls.length+' recorded images'))}
   else box.append(icon('bag'),el('span','','Image not recorded'));
   return box;
  }
@@ -47,22 +47,28 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon}) {
  }
  function refinements(data,disabled=false){
   const section=el('details','refine-panel');section.append(el('summary','','Refine these results'));
-  const form=el('form','refine-grid'),criteria=data.criteria||{},chosen={...(criteria.attributes||{})};let brand=criteria.brand||'',productType=criteria.product_type||'';
+  const form=el('form','refine-grid'),criteria=data.criteria||{},chosen={...(criteria.attributes||{})};let brands=[...(criteria.brands?.length?criteria.brands:(criteria.brand?[criteria.brand]:[]))],excluded=[...(criteria.exclude_brands||[])],productType=criteria.product_type||'',sort=criteria.sort||'recommended';
+  const sendFilters=()=>send('Apply selected filters',{type:'refine',brand:'',brands,exclude_brands:excluded,product_type:productType,sort,attributes:chosen});
   const selectField=(label,values,current,change)=>{
    if(!values?.length)return;
-   const field=el('label','',label),select=el('select');select.disabled=disabled;select.append(new Option('Any',''),...values.map(v=>new Option(v.value+' ('+v.count+')',v.value)));
+   const field=el('label','',label),select=el('select');select.disabled=disabled;select.append(new Option('Any',''),...values.map(v=>new Option(v.value+(v.count==null?'':' ('+v.count+')'),v.value)));
    if(current&&typeof current==='string'&&!Array.from(select.options).some(x=>x.value.toLowerCase()===current.toLowerCase()))select.append(new Option(current+' (selected)',current));
    select.value=Array.from(select.options).find(o=>o.value.toLowerCase()===String(current||'').toLowerCase())?.value||'';
    select.onchange=()=>change(select.value);field.append(select);form.append(field);
   };
-  selectField('Brand',data.brands,brand,v=>brand=v);
+  function multi(label,values,current,set){if(!values?.length)return;const field=el('label','',label),select=el('select','multi-select');select.multiple=true;select.size=Math.min(5,values.length);select.disabled=disabled;for(const item of values.slice(0,100)){const op=new Option(item.value+' ('+item.count+')',item.value);op.selected=current.includes(item.value);select.append(op)}select.onchange=()=>set(Array.from(select.selectedOptions,o=>o.value));field.append(select);form.append(field)}
+  multi('Include brands (select multiple)',data.brands,brands,v=>brands=v);multi('Exclude brands',data.brands,excluded,v=>excluded=v);
+  selectField('Sort',[['recommended','Recommended'],['price_asc','Price: low to high'],['price_desc','Price: high to low'],['rating','Rating evidence'],['reviews','Most reviewed'],['value','Value proxy'],['feature_match','Feature match'],['discount','Recorded discount']].map(([value,label])=>({value,label})),sort,v=>sort=v||'recommended');
+  const sortSelect=form.lastElementChild?.querySelector('select');if(sortSelect)Array.from(sortSelect.options).forEach(o=>{const label={recommended:'Recommended',price_asc:'Price: low to high',price_desc:'Price: high to low',rating:'Rating evidence',reviews:'Most reviewed',value:'Value proxy',feature_match:'Feature match',discount:'Recorded discount'}[o.value];if(label)o.textContent=label});
   if(data.product_types?.length>1)selectField('Product type',data.product_types,productType,v=>productType=v);
+  const colours={black:'#202327',white:'#f5f4ee',red:'#b74747',blue:'#557ab5',green:'#5d946e',yellow:'#d7bc51',pink:'#d58da7',brown:'#966c4c',grey:'#999b9b',gray:'#999b9b',purple:'#8f74b0',beige:'#d4c1a2',orange:'#cf935b',silver:'#b8c2cc'};
   for(const a of data.attributes||[]){
    if(!a.values?.length)continue;
    const current=chosen[a.id];
-   selectField(a.name+(a.unit?' ('+a.unit+')':''),a.values,typeof current==='string'?current:'',v=>{if(v)chosen[a.id]=v;else delete chosen[a.id]});
+   if(a.id==='colour'||a.id==='size'||a.values.length<=8){const field=el('fieldset','filter-chips');field.append(el('legend','',a.name+(a.unit?' ('+a.unit+')':'')));const group=el('div','chips');for(const item of a.values.slice(0,24)){const selected=String(current||'').toLowerCase()===String(item.value).toLowerCase();const chip=btn('',()=>{const was=String(chosen[a.id]||'').toLowerCase()===String(item.value).toLowerCase();if(was)delete chosen[a.id];else chosen[a.id]=item.value;if(a.id==='colour')sendFilters();else{for(const b of group.querySelectorAll('button')){b.setAttribute('aria-pressed','false');b.classList.remove('chosen')}chip.setAttribute('aria-pressed',String(!was));chip.classList.toggle('chosen',!was)}},'choice filter-chip'+(selected?' chosen':''));chip.disabled=disabled;chip.setAttribute('aria-pressed',String(selected));if(a.id==='colour'){const swatch=el('span','swatch');swatch.style.backgroundColor=colours[item.value.toLowerCase()]||'transparent';chip.append(swatch)}chip.append(document.createTextNode(item.value+' ('+item.count+')'));group.append(chip)}field.append(group);form.append(field)}
+   else selectField(a.name+(a.unit?' ('+a.unit+')':''),a.values,typeof current==='string'?current:'',v=>{if(v)chosen[a.id]=v;else delete chosen[a.id]});
   }
-  const actions=el('div','budget-actions'),apply=btn('Apply filters',()=>send('Apply selected filters',{type:'refine',brand,product_type:productType,attributes:chosen}),'action'),clear=btn('Clear filters',()=>send('Clear filters',{type:'reset_filters'}),'choice');apply.disabled=clear.disabled=disabled;actions.append(clear,apply);section.append(form,actions);return section;
+  const actions=el('div','budget-actions'),apply=btn('Apply filters',sendFilters,'action'),clear=btn('Clear filters',()=>send('Clear filters',{type:'reset_filters'}),'choice');apply.disabled=clear.disabled=disabled;actions.append(clear,apply);section.append(form,actions);return section;
  }
  function details(p){
   const wrap=el('div','detail-body');wrap.append(productImage(p),el('p','price',money(p.price,p.currency)),el('p','subtle',p.price_note||'Historical product record'));
@@ -72,10 +78,10 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon}) {
   for(const [k,a] of Object.entries(p.attributes||{}))append(k.replaceAll('_',' '),a.value+(a.unit?' '+a.unit:'')+' — '+a.evidence+(a.raw!==a.value?' (source: '+a.raw+')':''));
   if(p.data_quality_flags?.length)wrap.append(el('p','unknown',p.data_quality_flags.join('; ')));
   if(p.score!=null){append('Recommendation score',p.score+' / 100 (relative to this shortlist)');for(const [k,v] of Object.entries(p.score_breakdown||{}))append(k+' evidence score',v+' / 100');append('Ranking weights',Object.entries(p.scoring_weights||{}).map(([k,v])=>k+' '+Math.round(v*100)+'%').join(', '));}
-  wrap.append(fields);
+  wrap.append(fields);if(advancedTools)wrap.append(advancedTools(p));
   for(const [url,text] of [[p.source_url||p.source,'Open Kaggle dataset'],[p.product_url,'Open recorded product link']]){const href=safeURL(url);if(href){const a=el('a','source',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';wrap.append(a)}}
   return wrap;
  }
- async function openDetails(p){try{const full=await api('/api/products/'+encodeURIComponent(p.id));modal(full.name,[details({...full,score:p.score,score_breakdown:p.score_breakdown,scoring_weights:p.scoring_weights})])}catch(e){modal(p.name,[el('p','subtle','Could not load additional details. '+e.message),details(p)])}}
+ async function openDetails(p){onView?.(p);try{const full=await api('/api/products/'+encodeURIComponent(p.id));modal(full.name,[details({...full,score:p.score,score_breakdown:p.score_breakdown,scoring_weights:p.scoring_weights})])}catch(e){modal(p.name,[el('p','subtle','Could not load additional details. '+e.message),details(p)])}}
  return {budgetSlider,refinements,productImage,openDetails,query};
 }

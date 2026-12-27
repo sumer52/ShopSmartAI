@@ -21,6 +21,7 @@
  <nav id="history" aria-label="Recent conversations"></nav>
  <div class="foot">
   <button id="saved"><span data-icon="heart"></span> Saved products</button>
+  <button id="recent"><span data-icon="history"></span> Recently viewed</button>
   <button id="pref"><span data-icon="sliders"></span> My preferences</button>
   <button id="about"><span data-icon="info"></span> Catalog &amp; data sources</button>
   <button class="guest" id="account"><span class="avatar" data-icon="user"></span><span><strong id="accountName">Guest workspace</strong><small id="syncStatus">Sign in to save across devices</small></span></button>
@@ -28,7 +29,8 @@
 </aside>
 <button class="scrim" id="scrim" aria-label="Close navigation or preferences" hidden></button>
 <main id="shopping">
- <header><button id="openRail" class="mobile icon-button" aria-label="Open navigation" aria-expanded="false" data-icon="menu"></button><span class="header-title">Shopping assistant</span><span class="status tabular-nums" id="status" role="status">Connecting…</span><select id="lang" aria-label="Chat language"><option value="auto">Auto</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option></select><button id="contextToggle" class="icon-button" aria-label="Toggle shopping preferences" aria-expanded="true" data-icon="sliders"></button></header>
+ <header><button id="openRail" class="mobile icon-button" aria-label="Open navigation" aria-expanded="false" data-icon="menu"></button><span class="header-title">Shopping assistant</span><span class="status tabular-nums" id="status" role="status">Connecting…</span><select id="lang" aria-label="Chat language"><option value="auto">Auto</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="hinglish">Hinglish</option></select><button id="contextToggle" class="icon-button" aria-label="Toggle shopping preferences" aria-expanded="true" data-icon="sliders"></button></header>
+ <div class="mode-strip"><label for="shopMode">Shopping mode</label><select id="shopMode"><option value="auto">Auto · choose for me</option><option value="quick">Quick shopping</option><option value="guided">Guided shopping</option><option value="compare">Compare mode</option><option value="advisor">AI advisor</option></select><button id="gift" class="choice">Gift finder</button><button id="bundle" class="choice">Build a bundle</button></div>
  <section id="content" class="content" aria-label="Conversation">
   <div id="welcome" class="welcome">
    <div class="welcome-art" aria-hidden="true"><div class="orbit-ring"></div><img src="./shopsmart.svg" width="86" height="86" alt=""><span class="art-line line-one"></span><span class="art-line line-two"></span></div>
@@ -44,7 +46,7 @@
   </div>
   <div id="messages" aria-live="polite"></div>
  </section>
- <div id="bottom" class="bottom"><form id="composer"><label class="sr-only" for="input">Shopping question</label><textarea id="input" name="message" rows="2" maxlength="2000" required autocomplete="off" placeholder="What are you shopping for?" aria-label="Shopping question"></textarea><div class="composebar"><span class="subtle">Try a product, budget or comparison</span><button id="send" type="submit"><span>Send</span><span data-icon="arrow"></span></button></div></form><p class="notice" id="notice">Catalog prices are historical. Check the seller for current price and availability.</p></div>
+ <div id="bottom" class="bottom"><form id="composer"><label class="sr-only" for="input">Shopping question</label><textarea id="input" name="message" rows="2" maxlength="2000" required autocomplete="off" placeholder="What are you shopping for?" aria-label="Shopping question"></textarea><div class="composebar"><div class="input-tools"><button id="imageSearch" type="button" class="icon-button" aria-label="Search using an image" data-icon="image"></button><button id="voice" type="button" class="icon-button" aria-label="Voice input" data-icon="mic"></button><span id="inputStatus" role="status" class="subtle">Type, speak or attach an image</span></div><button id="send" type="submit"><span>Send</span><span data-icon="arrow"></span></button></div></form><p class="notice" id="notice">Catalog prices are historical. Check the seller for current price and availability.</p></div>
 </main>
 <aside id="context" class="context" aria-label="Shopping brief">
  <div class="context-title"><strong>Your shopping brief</strong><button id="closeContext" class="icon-button" aria-label="Close preferences" data-icon="x"></button></div>

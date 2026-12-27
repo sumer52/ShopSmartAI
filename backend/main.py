@@ -6,13 +6,15 @@ from dotenv import load_dotenv
 from fastapi import FastAPI,HTTPException,Request,Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse,JSONResponse
 from pydantic import BaseModel,Field
 from backend.catalog import ROOT,init,stats,find,load_file
 from backend.assistant import chat
 from backend import master
 from backend.master_api import router as master_router, ShoppingAction, validated
 from backend.shopping import shopping_chat
+from backend import v3
+from backend.v3_api import router as v3_router
 from backend.product_search import search_catalog
 from backend.auth import optional_user,require_user
 from backend.memory import init_memory,workspace,save_workspace,quota,web_quota
@@ -29,14 +31,16 @@ async def lifespan(app):
    f=ROOT/'catalog'/'products.jsonl'
    if f.exists():load_file(f)
   master.migrate()
+  v3.ensure_schema()
  yield
-app=FastAPI(title='ShopSmart AI',version='0.5.0',lifespan=lifespan)
+app=FastAPI(title='ShopSmart AI',version='0.6.0',lifespan=lifespan)
 origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','OPTIONS'],allow_headers=['Authorization','Content-Type'],allow_credentials=False)
 class ChatRequest(BaseModel):
  message:str=Field(min_length=1,max_length=2000)
  preferences:dict=Field(default_factory=dict)
- language:str=Field(default='auto',pattern='^(auto|en|hi|te)$')
+ language:str=Field(default='auto',pattern='^(auto|en|hi|te|hinglish)$')
+ shopping_mode:str=Field(default='auto',pattern='^(auto|quick|guided|compare|advisor)$')
  history:list[dict]=Field(default_factory=list,max_length=12)
  recent_product_ids:list[str]=Field(default_factory=list,max_length=12)
  session_id:str|None=Field(default=None,pattern=r'^[0-9a-fA-F-]{36}$')
@@ -48,6 +52,7 @@ class WorkspaceRequest(BaseModel):
  sessions:list[dict]=Field(default_factory=list,max_length=30)
  saved:list[dict]=Field(default_factory=list,max_length=100)
  profile:dict=Field(default_factory=dict)
+ recent:list[dict]=Field(default_factory=list,max_length=100)
 # Guests get a capped shared AI/search allowance. Bound anonymous request rates.
 _guest=defaultdict(deque);_lock=threading.Lock()
 def guest_limit(request):
@@ -59,8 +64,18 @@ def guest_limit(request):
   q.append(now)
   if len(_guest)>10000:
    for k in [k for k,v in _guest.items() if not v or now-v[-1]>60]:_guest.pop(k,None)
+@app.middleware('http')
+async def v3_request_guard(request,call_next):
+ if request.url.path=='/api/v3/image-search':
+  try:length=int(request.headers.get('content-length','0'))
+  except ValueError:return JSONResponse(status_code=400,content={'detail':'Invalid content length'})
+  if length>2_850_000:return JSONResponse(status_code=413,content={'detail':'Image request is too large'})
+ if request.url.path.startswith('/api/v3/') and request.method=='POST':
+  try:guest_limit(request)
+  except HTTPException as e:return JSONResponse(status_code=e.status_code,content={'detail':e.detail})
+ return await call_next(request)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.5.0','master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG'}
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.6.0','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG'}
 @app.get('/api/categories')
 def categories():return master.catalog_categories()
 @app.get('/api/config')
@@ -78,7 +93,7 @@ def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
    if user:return quota(user)
    return quota('__guest_ai__',limit_override=max(1,min(int(os.getenv('GUEST_AI_DAILY_LIMIT','30')),40)))
   if req.preferences.get('criteria') is not None:validated(req.preferences['criteria'])
-  return shopping_chat(req.message,req.preferences,session_id=req.session_id,owner=user,language=req.language,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user),action=req.action.model_dump(exclude_unset=True,exclude_none=True) if req.action else None)
+  return shopping_chat(req.message,req.preferences,session_id=req.session_id,owner=user,language=req.language,shopping_mode=req.shopping_mode,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user),action=req.action.model_dump(exclude_unset=True,exclude_none=True) if req.action else None)
  except PermissionError:raise HTTPException(403,'Session not accessible')
  except (ValueError,TypeError,KeyError) as e:raise HTTPException(400,'Invalid shopping request: '+str(e)[:180])
 @app.get('/api/products')
@@ -102,6 +117,7 @@ def compare(req:CompareRequest,user=Depends(optional_user)):
  except ValueError as e:raise HTTPException(422,str(e))
  except KeyError:raise HTTPException(404,'One or more catalog records do not exist')
 app.include_router(master_router)
+app.include_router(v3_router)
 @app.get('/')
 def home():return {'service':'ShopSmart AI API','documentation':'/docs','health':'/health'}
 # Vercel serves the production frontend. Keep local single-origin development available.
