@@ -80,7 +80,7 @@ def main():
                 page.locator('#imageSearch').click();page.locator('#modal input[type=file]').set_input_files({'name':'bad.png','mimeType':'image/png','buffer':b'not an image'});page.get_by_role('button',name='Check image').click()
                 page.get_by_text('Invalid or unsupported image',exact=False).wait_for();page.locator('#closeModal').click()
                 # Test speech text confirmation without external microphone/network.
-                page.evaluate("window.SpeechRecognition=class {start(){this.onresult({results:[[{transcript:'shoes under 2000'}]]});this.onend()}}")
+                page.evaluate("() => {window.SpeechRecognition=class {start(){this.onresult({results:[[{transcript:'shoes under 2000'}]]});this.onend()}};}")
                 page.locator('#voice').click();assert page.locator('#input').input_value()=='shoes under 2000';assert page.get_by_text('Review the recognized text, then press Send.').is_visible()
                 for width,height in [(390,844),(360,740),(768,1024),(1024,768)]:
                     mobile=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<720,has_touch=width<720,reduced_motion='reduce')
