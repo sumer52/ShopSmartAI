@@ -4,7 +4,7 @@ Optionally set SHOPSMART_CHROMIUM to a trusted local Chromium executable.
 """
 import os, subprocess, tempfile, time, urllib.request, sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,expect
 from backend.catalog import ingest
 
 def fixture(n,name,category,price,specs=None):
@@ -74,8 +74,8 @@ def main():
                 page.locator('.refine-panel summary').last.click();page.get_by_label('Sort',exact=True).select_option('price_desc')
                 with page.expect_response(lambda r: '/api/chat' in r.url and r.request.method=='POST') as pending:page.get_by_role('button',name='Apply filters').click()
                 assert pending.value.ok
-                page.locator('#messages .response').last.locator('.product h3').first.wait_for()
-                assert page.locator('#messages .response').last.locator('.product h3').all_inner_texts()==['Blue summer dress','Linen summer dress']
+                expect(page.locator('#messages .response')).to_have_count(2)
+                expect(page.locator('#messages .response').last.locator('.product h3')).to_have_text(['Blue summer dress','Linen summer dress'])
                 page.screenshot(path=str(shots/'desktop-shopping.png'))
                 page.locator('#imageSearch').click();page.locator('#modal input[type=file]').set_input_files({'name':'bad.png','mimeType':'image/png','buffer':b'not an image'});page.get_by_role('button',name='Check image').click()
                 page.get_by_text('Invalid or unsupported image',exact=False).wait_for();page.locator('#closeModal').click()

@@ -5,7 +5,7 @@ import argparse,os
 from urllib.parse import urlparse
 from backend.catalog import load_file,ingest,stats
 from backend.memory import init_memory
-from backend import master
+from backend import master,v3
 from backend.shopping import shopping_chat
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--archive');args=ap.parse_args()
@@ -15,7 +15,7 @@ def main():
  else:
   base={'category':'Fashion & Accessories','brand':'Puma','currency':'INR','source':'https://www.kaggle.com/datasets/example/fixture','license':'CC0','snapshot':'2025','product_url':'','rating':None}
   ingest([{**base,'id':f'{i:024x}','name':n,'price':pr,'specs':{'color':col,'size':'8'}} for i,n,pr,col in [(1,'Puma Men Black Running Shoes',1200,'Black'),(2,'Puma Men Blue Running Shoes',1600,'Blue')]])
- init_memory();master.migrate(allow_postgres=True)
+ init_memory();master.migrate(allow_postgres=True);v3.ensure_schema();assert v3.schema_ready()
  count=master.dataset_statistics()['total_products'];assert count==sum(stats().values())
  first=shopping_chat('Puma running shoes');assert first['budget_slider']
  low=first['budget_slider']['min'];high=first['budget_slider']['max']
@@ -24,5 +24,10 @@ def main():
  assert master.paginated({'category':'Footwear','currency':'INR'},1,1)[1]>0
  assert master.paginated({'q':'running shoes','category':'Footwear','currency':'INR'},1,1)[1]>0
  assert master.session_get(result['session_id'],None)['criteria']['max_price']==high
+ adv=shopping_chat('shoes',shopping_mode='quick')
+ assert adv['products'] and adv['shopping_mode']=='quick'
+ r=shopping_chat('Apply selected filters',session_id=adv['session_id'],action={'type':'refine','brands':['Puma'],'sort':'price_desc'})
+ if not args.archive:assert [x['price'] for x in r['products']]==[1600,1200]
+ assert v3.reviews(adv['products'][0]['id'])['status']=='blocked'
  print(f'PASS: PostgreSQL schema, {count} records, structured/FTS search, budget and ranking, comparison, session memory')
 if __name__=='__main__':main()
