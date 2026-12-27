@@ -8,10 +8,12 @@ TRAITS=['battery','gaming','coding','programming','camera','lightweight','portab
 def clean_p(prior):
  p={}
  if not isinstance(prior,dict):return p
- for k in ('category','use_case','brand','pending_query'):
+ for k in ('category','use_case','brand','pending_query','item_query'):
   if isinstance(prior.get(k),str) and prior[k].strip():p[k]=prior[k][:120]
  if type(prior.get('budget')) in (int,float) and 0<prior['budget']<10000000:p['budget']=prior['budget']
  if prior.get('budget_answered') is True:p['budget_answered']=True
+ if p.get('brand') and prior.get('brand_only') is True:p['brand_only']=True
+ if prior.get('pending_purchase') is True:p['pending_purchase']=True
  for field,limit in (('shown_ids',100),('result_ids',12)):
   if isinstance(prior.get(field),list):p[field]=list(dict.fromkeys(x for x in prior[field] if isinstance(x,str) and re.fullmatch(r'[0-9a-f]{24}',x)))[:limit]
  p['priorities']=[s[:60].lower() for s in prior.get('priorities',[]) if isinstance(s,str) and s.strip()][:8] if isinstance(prior.get('priorities'),list) else []
@@ -36,17 +38,21 @@ def local_extract(message,prior,categories):
   p={k:v for k,v in p.items() if k in ('budget','budget_answered')};p.update(priorities=[],required={})
  if detected:p['category']=detected
  t=re.sub(r'\b(?:photos?|photography|pictures?)\b','camera',t)
- match=re.search(r'(?:₹\s*|rs\.?\s*|inr\s*|under\s+|budget\s*(?:is|of|:)?\s*|below\s+|up to\s+)([\d,]+(?:\.\d+)?)\s*(k|lakh|lac)?',t)
+ match=re.search(r'(?:₹\s*|rs\.?\s*|inr\s*|under\s+|budget\s*(?:is|of|to|:)?\s*|below\s+|up to\s+)([\d,]+(?:\.\d+)?)\s*(k|lakh|lac)?',t)
  if not match:match=re.fullmatch(r'\s*([\d,]+(?:\.\d+)?)\s*(k|lakh|lac)?\s*',t)
  if match and not re.match(r'\s*(?:gb|tb|mah|hz)\b',t[match.end():]):
   n=float(match[1].replace(',',''))*({'k':1000,'lakh':100000,'lac':100000}.get(match[2],1))
   if 0<n<10000000:p['budget']=n;p['budget_answered']=True
  if 'no budget' in t or 'any budget' in t or 'unlimited budget' in t:p.pop('budget',None);p['budget_answered']=True
  brands=['Apple','Samsung','OnePlus','Xiaomi','Redmi','Realme','Oppo','Vivo','Motorola','Google','Nothing','Poco','iQOO','Dell','HP','Lenovo','Asus','Acer','MSI','LG','Sony','JBL','boAt','Noise','Portronics','Philips','Prestige','Nike','Adidas','Puma']
- if re.search(r'\b(?:any brand|no brand preference|no preferred brand)\b',t):p.pop('brand',None)
+ if re.search(r'\b(?:any brand|no brand preference|no preferred brand)\b',t):
+  p.pop('brand',None);p.pop('brand_only',None)
  for brand in brands:
   if re.search(r'\b'+re.escape(brand.lower())+r'\b',t):
-   p['brand']=brand;break
+   if p.get('brand')!=brand:p.pop('brand_only',None)
+   p['brand']=brand
+   if re.search(r'\b(?:only|exclusively)\b',t):p['brand_only']=True
+   break
  negated=[k for k in TRAITS if re.search(r'\b(?:not|no|without|don.t need|do not need|don.t want|do not want)\s+(?:any\s+)?'+re.escape(k)+r'\b',t)]
  hits=[k for k in TRAITS if k not in negated and re.search(r'\b'+re.escape(k)+r'\b',t)]
  if negated or hits:
@@ -110,17 +116,20 @@ def evidence(term,item,m,corpus):
  if term in ('noise cancellation','anc'):return bool(re.search(r'active noise cancel|\banc\b',corpus)) and not bool(re.search(r'no anc|without anc',corpus))
  if term in ('battery','performance','durable','camera','display','gaming','coding','programming','lightweight','portable','office','college'):return False
  return bool(re.search(r'\b'+re.escape(term.lower())+r'\b',corpus))
+def brand_matches(item,brand):
+ return bool(re.search(r'\b'+re.escape(brand.lower())+r'\b',(str(item.get('brand',''))+' '+str(item.get('name',''))).lower()))
 def rank(products,p):
  rows=[];p=clean_p(p);required=p.get('required',{});budget=p.get('budget')
  priorities=[x for x in p.get('priorities',[]) if not (x in ('ram','memory') and 'ram_gb' in required) and not (x=='storage' and 'min_storage_gb' in required)]
  for item in products:
   if budget is not None and (item['currency']!='INR' or item['price']>budget):continue
+  if p.get('brand_only') and not brand_matches(item,p['brand']):continue
   m=metrics(item);corpus=(item['name']+' '+item['brand']+' '+' '.join(item['specs'].values())).lower()
   if any(m.get(k) is None or m[k]<v for k,v in required.items()):continue
   matched=[f'{k.replace("_"," ")} ≥ {v:g}' for k,v in required.items()];unknown=[]
   for term in priorities:
    (matched if evidence(term,item,m,corpus) else unknown).append(term)
-  if p.get('brand'):(matched if p['brand'].lower() in (item['brand']+' '+item['name']).lower() else unknown).append('Preferred brand')
+  if p.get('brand'):(matched if brand_matches(item,p['brand']) else unknown).append('Preferred brand')
   total=len(priorities)+len(required)+bool(p.get('brand'))
   rows.append({**item,'matched':matched,'unknown':unknown,'match_score':round(100*len(matched)/total) if total and matched else None,'budget_ok':budget is not None,'score_note':'Recorded feature thresholds, not tested product performance.'})
  rows.sort(key=lambda x:(len(x['matched']),-len(x['unknown']),len(x['specs']),-x['price']),reverse=True)

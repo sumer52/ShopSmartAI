@@ -31,3 +31,20 @@ Prices, ratings, brands and specifications are historical snapshots and may be i
 - Tavily provides live web research only when explicitly requested. Sources are separately labeled and linked; web findings are not inserted into the catalog. Use a private server-only TAVILY_API_KEY. Configure WEB_DAILY_LIMIT and WEB_MONTHLY_LIMIT for the free plan; per-user and shared guest search limits apply.
 - Signed-in users get private cloud memory. Limited guest AI uses a shared daily allowance; no paid services are required.
 - To prepare the Postgres search index with a migration/owner role: CREATE INDEX IF NOT EXISTS products_search_fts ON public.products USING gin(to_tsvector('simple', search_text)); do not grant runtime DDL privileges.
+
+## Assistant v0.3.4 — shopping conversation improvements
+- Explicit "only [brand]" is a hard catalog filter; "any brand" removes it.
+- "Show cheaper alternatives" searches below the cheapest displayed INR product, preserving category, feature minima and brand constraints. A numeric budget change remains authoritative.
+- "Compare first and third" compares precisely those displayed products; follow-up detail requests preserve the original reference order.
+- "Where can I buy it?" asks which model if several were shown, then routes to separate Tavily research. It never fabricates a purchase link. Seller pages must still be checked for price and availability.
+- The runtime router prompt now explicitly defines these behaviors and guards factual claims. Historical data remains separate from current search results.
+- Offline regression tests use isolated SQLite fixtures and mocked external providers; live Groq/Tavily and production PostgreSQL still require deployment configuration and smoke testing.
+
+## Assistant v0.3.5 — catalog-first product questions
+- Product availability questions check the imported Kaggle database before asking for preferences. Named models and product types work without Groq; exact numbered model identifiers are never replaced by similar models.
+- Catalog listings display counts and categories from the loaded database. Every catalog answer explicitly attributes its evidence to imported historical Kaggle datasets; product cards retain their original source links.
+- Product-specific budget refinements preserve the requested item rather than substituting an unrelated category product. A product that exists but fails the stated constraints is distinguished from an absent record.
+- Broad branded category requests use a deterministic brand filter; grocery and common-item recommendations do not require an unnecessary intended-use question.
+- Device search rejects common tablet, smartwatch and television accessories; explicitly requested accessories are only returned when their full title phrase matches.
+- Catalog data is not current stock, and record counts are raw dataset records, not unique in-stock products. No live retailer claim is made unless separately researched.
+- Verified 45,650 stored records across 63 category labels and six sources in the existing database (2026-12-27, read-only). The tests use isolated SQLite fixtures and sample records, not production writes.

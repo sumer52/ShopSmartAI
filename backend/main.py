@@ -24,7 +24,7 @@ async def lifespan(app):
    f=ROOT/'catalog'/'products.jsonl'
    if f.exists():load_file(f)
  yield
-app=FastAPI(title='ShopSmart AI',version='0.3.3',lifespan=lifespan)
+app=FastAPI(title='ShopSmart AI',version='0.3.5',lifespan=lifespan)
 origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','OPTIONS'],allow_headers=['Authorization','Content-Type'],allow_credentials=False)
 class ChatRequest(BaseModel):
@@ -51,7 +51,7 @@ def guest_limit(request):
   if len(_guest)>10000:
    for k in [k for k,v in _guest.items() if not v or now-v[-1]>60]:_guest.pop(k,None)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.3.3','retrieval':'hybrid structured + full-text RAG'}
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.3.5','retrieval':'hybrid structured + full-text RAG'}
 @app.get('/api/categories')
 def categories():return [{'name':k,'count':v} for k,v in stats().items()]
 @app.get('/api/config')
