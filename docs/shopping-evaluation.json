@@ -1,0 +1,668 @@
+{
+  "scenarios": 110,
+  "passed": 110,
+  "failed": 0,
+  "elapsed_seconds": 96.59,
+  "details": [
+    {
+      "prompt": "running shoes",
+      "style": "slider",
+      "passed": true,
+      "seconds": 0.864
+    },
+    {
+      "prompt": "running shoes",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.067
+    },
+    {
+      "prompt": "running shoes",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.778
+    },
+    {
+      "prompt": "running shoes",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.817
+    },
+    {
+      "prompt": "running shoes",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.571
+    },
+    {
+      "prompt": "sneakers",
+      "style": "slider",
+      "passed": true,
+      "seconds": 0.886
+    },
+    {
+      "prompt": "sneakers",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.089
+    },
+    {
+      "prompt": "sneakers",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.841
+    },
+    {
+      "prompt": "sneakers",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.784
+    },
+    {
+      "prompt": "sneakers",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.651
+    },
+    {
+      "prompt": "shirts",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.064
+    },
+    {
+      "prompt": "shirts",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.128
+    },
+    {
+      "prompt": "shirts",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.826
+    },
+    {
+      "prompt": "shirts",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.881
+    },
+    {
+      "prompt": "shirts",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.865
+    },
+    {
+      "prompt": "sarees",
+      "style": "slider",
+      "passed": true,
+      "seconds": 0.905
+    },
+    {
+      "prompt": "sarees",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.072
+    },
+    {
+      "prompt": "sarees",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.832
+    },
+    {
+      "prompt": "sarees",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.838
+    },
+    {
+      "prompt": "sarees",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.581
+    },
+    {
+      "prompt": "kurtis",
+      "style": "slider",
+      "passed": true,
+      "seconds": 0.919
+    },
+    {
+      "prompt": "kurtis",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.072
+    },
+    {
+      "prompt": "kurtis",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.787
+    },
+    {
+      "prompt": "kurtis",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.893
+    },
+    {
+      "prompt": "kurtis",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.66
+    },
+    {
+      "prompt": "watches",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.383
+    },
+    {
+      "prompt": "watches",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.177
+    },
+    {
+      "prompt": "watches",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.864
+    },
+    {
+      "prompt": "watches",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 1.199
+    },
+    {
+      "prompt": "watches",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 1.207
+    },
+    {
+      "prompt": "smartwatch",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.453
+    },
+    {
+      "prompt": "smartwatch",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.172
+    },
+    {
+      "prompt": "smartwatch",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.989
+    },
+    {
+      "prompt": "smartwatch",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.489
+    },
+    {
+      "prompt": "smartwatch",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 1.236
+    },
+    {
+      "prompt": "smartphone",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.537
+    },
+    {
+      "prompt": "smartphone",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.246
+    },
+    {
+      "prompt": "smartphone",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 2.393
+    },
+    {
+      "prompt": "smartphone",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 1.148
+    },
+    {
+      "prompt": "smartphone",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 1.493
+    },
+    {
+      "prompt": "laptop",
+      "style": "slider",
+      "passed": true,
+      "seconds": 3.621
+    },
+    {
+      "prompt": "laptop",
+      "style": "written range",
+      "passed": true,
+      "seconds": 1.344
+    },
+    {
+      "prompt": "laptop",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 1.33
+    },
+    {
+      "prompt": "laptop",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 2.772
+    },
+    {
+      "prompt": "laptop",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 5.436
+    },
+    {
+      "prompt": "television",
+      "style": "slider",
+      "passed": true,
+      "seconds": 0.886
+    },
+    {
+      "prompt": "television",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.076
+    },
+    {
+      "prompt": "television",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.854
+    },
+    {
+      "prompt": "television",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.83
+    },
+    {
+      "prompt": "television",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.695
+    },
+    {
+      "prompt": "headphones",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.341
+    },
+    {
+      "prompt": "headphones",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.182
+    },
+    {
+      "prompt": "headphones",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.896
+    },
+    {
+      "prompt": "headphones",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 1.107
+    },
+    {
+      "prompt": "headphones",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 1.189
+    },
+    {
+      "prompt": "earbuds",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.022
+    },
+    {
+      "prompt": "earbuds",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.115
+    },
+    {
+      "prompt": "earbuds",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.865
+    },
+    {
+      "prompt": "earbuds",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.847
+    },
+    {
+      "prompt": "earbuds",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.821
+    },
+    {
+      "prompt": "refrigerator",
+      "style": "slider",
+      "passed": true,
+      "seconds": 0.651
+    },
+    {
+      "prompt": "refrigerator",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.009
+    },
+    {
+      "prompt": "refrigerator",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.783
+    },
+    {
+      "prompt": "refrigerator",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.116
+    },
+    {
+      "prompt": "refrigerator",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.235
+    },
+    {
+      "prompt": "shampoo",
+      "style": "slider",
+      "passed": true,
+      "seconds": 0.053
+    },
+    {
+      "prompt": "shampoo",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.02
+    },
+    {
+      "prompt": "shampoo",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.044
+    },
+    {
+      "prompt": "shampoo",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.05
+    },
+    {
+      "prompt": "shampoo",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.183
+    },
+    {
+      "prompt": "rice",
+      "style": "slider",
+      "passed": true,
+      "seconds": 0.065
+    },
+    {
+      "prompt": "rice",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.032
+    },
+    {
+      "prompt": "rice",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.046
+    },
+    {
+      "prompt": "rice",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.071
+    },
+    {
+      "prompt": "rice",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.21
+    },
+    {
+      "prompt": "tea",
+      "style": "slider",
+      "passed": true,
+      "seconds": 0.05
+    },
+    {
+      "prompt": "tea",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.02
+    },
+    {
+      "prompt": "tea",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.047
+    },
+    {
+      "prompt": "tea",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.049
+    },
+    {
+      "prompt": "tea",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.177
+    },
+    {
+      "prompt": "furniture",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.049
+    },
+    {
+      "prompt": "furniture",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.102
+    },
+    {
+      "prompt": "furniture",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.918
+    },
+    {
+      "prompt": "furniture",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 1.045
+    },
+    {
+      "prompt": "furniture",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.871
+    },
+    {
+      "prompt": "camera",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.242
+    },
+    {
+      "prompt": "camera",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.203
+    },
+    {
+      "prompt": "camera",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 1.005
+    },
+    {
+      "prompt": "camera",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.482
+    },
+    {
+      "prompt": "camera",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 1.318
+    },
+    {
+      "prompt": "tablet",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.313
+    },
+    {
+      "prompt": "tablet",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.157
+    },
+    {
+      "prompt": "tablet",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.895
+    },
+    {
+      "prompt": "tablet",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 1.025
+    },
+    {
+      "prompt": "tablet",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 1.128
+    },
+    {
+      "prompt": "keyboard",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.096
+    },
+    {
+      "prompt": "keyboard",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.106
+    },
+    {
+      "prompt": "keyboard",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.898
+    },
+    {
+      "prompt": "keyboard",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.313
+    },
+    {
+      "prompt": "keyboard",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.833
+    },
+    {
+      "prompt": "bags",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.073
+    },
+    {
+      "prompt": "bags",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.143
+    },
+    {
+      "prompt": "bags",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.86
+    },
+    {
+      "prompt": "bags",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.873
+    },
+    {
+      "prompt": "bags",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.861
+    },
+    {
+      "prompt": "books",
+      "style": "slider",
+      "passed": true,
+      "seconds": 1.227
+    },
+    {
+      "prompt": "books",
+      "style": "written range",
+      "passed": true,
+      "seconds": 0.14
+    },
+    {
+      "prompt": "books",
+      "style": "brand and budget",
+      "passed": true,
+      "seconds": 0.889
+    },
+    {
+      "prompt": "books",
+      "style": "refinement",
+      "passed": true,
+      "seconds": 0.341
+    },
+    {
+      "prompt": "books",
+      "style": "memory and comparison",
+      "passed": true,
+      "seconds": 0.954
+    }
+  ]
+}

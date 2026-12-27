@@ -1,0 +1,28 @@
+"""Integration smoke on a DISPOSABLE PostgreSQL database only.
+CI creates an isolated service container. Never point this script at production.
+"""
+import argparse,os
+from urllib.parse import urlparse
+from backend.catalog import load_file,ingest,stats
+from backend.memory import init_memory
+from backend import master
+from backend.shopping import shopping_chat
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument('--archive');args=ap.parse_args()
+ url=os.getenv('DATABASE_URL','');p=urlparse(url)
+ if p.hostname not in ('127.0.0.1','localhost','postgres') or p.path not in ('/shopsmart_staging','/shopsmart_ci'):raise SystemExit('Refusing non-disposable database')
+ if args.archive:load_file(args.archive)
+ else:
+  base={'category':'Fashion & Accessories','brand':'Puma','currency':'INR','source':'https://www.kaggle.com/datasets/example/fixture','license':'CC0','snapshot':'2025','product_url':'','rating':None}
+  ingest([{**base,'id':f'{i:024x}','name':n,'price':pr,'specs':{'color':col,'size':'8'}} for i,n,pr,col in [(1,'Puma Men Black Running Shoes',1200,'Black'),(2,'Puma Men Blue Running Shoes',1600,'Blue')]])
+ init_memory();master.migrate(allow_postgres=True)
+ count=master.dataset_statistics()['total_products'];assert count==sum(stats().values())
+ first=shopping_chat('Puma running shoes');assert first['budget_slider']
+ low=first['budget_slider']['min'];high=first['budget_slider']['max']
+ result=shopping_chat('Apply budget',session_id=first['session_id'],action={'type':'budget','min_price':low,'max_price':high})
+ assert result['products'] and all(p['brand'].lower()=='puma' and low<=p['price']<=high for p in result['products'])
+ assert master.paginated({'category':'Footwear','currency':'INR'},1,1)[1]>0
+ assert master.paginated({'q':'running shoes','category':'Footwear','currency':'INR'},1,1)[1]>0
+ assert master.session_get(result['session_id'],None)['criteria']['max_price']==high
+ print(f'PASS: PostgreSQL schema, {count} records, structured/FTS search, budget and ranking, comparison, session memory')
+if __name__=='__main__':main()

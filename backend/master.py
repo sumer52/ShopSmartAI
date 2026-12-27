@@ -1,0 +1,437 @@
+"""Normalized, incremental shopping catalog. All recommendations resolve to stored IDs."""
+import collections, hashlib, json, math, os, re, time, uuid, threading
+from datetime import datetime,timezone
+from pathlib import Path
+from urllib.parse import urlparse
+from backend.catalog import ROOT, adapt, transaction, init
+from backend.taxonomy import classify,extract,slug,norm,UNIT,unit_for,quality_flags
+from backend.product_search import words, tokens, match_score
+VERSION='1.5'
+def now():return datetime.now(timezone.utc).isoformat()
+def j(v):return json.dumps(v,ensure_ascii=False,separators=(',',':'),allow_nan=False)
+def q(c,sql,args=()):return c.execute(adapt(sql),args)
+def many(c,sql,rows):
+ if rows:c.cursor().executemany(adapt(sql),rows)
+def ident(s):return slug(s) or hashlib.sha256(str(s).encode()).hexdigest()[:16]
+def safeurl(s):
+ try:
+  v=urlparse(s or '')
+  return s if v.scheme=='https' and v.hostname and not v.username and not v.password and len(s)<=2000 else None
+ except (ValueError,TypeError):return None
+def num(v,lo=0,hi=1e7):
+ try:
+  x=float(v)
+  return x if math.isfinite(x) and lo<=x<=hi else None
+ except (ValueError,TypeError):return None
+def source_id(url):
+ prefix='https://www.kaggle.com/datasets/'
+ if not isinstance(url,str) or not url.startswith(prefix) or not re.fullmatch('[A-Za-z0-9_-]+/[A-Za-z0-9_-]+',url[len(prefix):].rstrip('/')):raise ValueError('A valid Kaggle dataset URL is required')
+ return url[len(prefix):].rstrip('/')
+def create_schema(c):
+ for sql in (Path(__file__).with_name('master_schema.sql')).read_text().split(';'):
+  if sql.strip():c.execute(sql)
+ if os.getenv('DATABASE_URL'):
+  c.execute("CREATE INDEX IF NOT EXISTS master_search_fts ON products USING GIN (to_tsvector('simple', search_text))")
+ else:
+  # FTS table is maintained transactionally for imports. Prefix model searches still use the precise matcher.
+  c.execute("CREATE VIRTUAL TABLE IF NOT EXISTS master_fts USING fts5(product_id UNINDEXED, title, tokenize='unicode61')")
+def ready():
+ try:
+  with transaction() as c:return bool(q(c,'SELECT version FROM master_schema_version WHERE version=?',(VERSION,)).fetchone())
+ except Exception:return False
+
+# Brand labels in this list are used only when explicitly present at the start of a title.
+# Source-supplied brand always wins. Brand evidence is visible.
+TITLE_BRANDS=['OnePlus','Apple','Samsung','Google','Xiaomi','Redmi','Realme','POCO','Vivo','OPPO','Motorola','Nokia','Honor','Huawei','iQOO','Infinix','Tecno','Nothing','Sony','LG','TCL','Hisense','Panasonic','Philips','Acer','Asus','Dell','HP','Lenovo','MSI','Microsoft','JBL','boAt','Noise','Fire-Boltt','Sennheiser','Bose','Logitech','Canon','Nikon','Fossil','Casio','Titan','Timex','Fastrack','Nike','Adidas','Puma','Reebok','Kaspersky','K7','Whirlpool','Haier','Bosch','IFB','Godrej','Voltas','Daikin','Blue Star','Havells','Bajaj','Prestige','Wonderchef','Butterfly','Portronics','Ambrane','Anker','SanDisk','Seagate','Western Digital','Kingston','Razer','Zebronics','TP-Link','D-Link']
+def known_brand(p,brand_names):
+ b=str(p.get('brand') or '').strip()
+ if b and norm(b) not in ('unknown','nan','none','null','not available','n/a','generic'):return b,'source column'
+ title=norm(p['name'])
+ # Match documented brands from source records or explicitly written brand labels.
+ for candidate in brand_names.get(title.split(' ')[0],()):
+  if title==norm(candidate) or title.startswith(norm(candidate)+' ') or title.startswith(norm(candidate)+'-'):
+   return candidate,'title prefix'
+ return None,None
+
+def dataset_row(meta,stamp):
+ ds=meta['dataset'];url='https://www.kaggle.com/datasets/'+ds
+ source_id(url)
+ # The retained manifest records exact slugs, account handles and licenses, not verified display names.
+ return (ds,url,meta.get('author') or ds.split('/')[0],meta.get('dataset_name') or ds,meta.get('license'),meta.get('snapshot'),j(meta.get('original_files',[])),stamp,meta.get('quality_status','normalized archive; partial fields'),meta.get('metadata_notes','Kaggle account handle and slug from retained manifest; raw file list and full original-row counts unavailable.'))
+def _metadata(p,attrs):
+ r=num(p.get('rating'),0.01,5); reviews=num(p.get('review_count') if p.get('review_count') is not None else p.get('specs',{}).get('review_count'),0,1e9)
+ orig=num(p.get('original_price'),0.01)
+ if orig is not None and orig<p['price']:orig=None
+ discount=num(p.get('discount'),0,100)
+ if orig is None or (discount is not None and abs(discount-(1-p['price']/orig)*100)>2):discount=None
+ if discount is None and orig is not None:discount=round((1-p['price']/orig)*100,2)
+ return {'manufacturer':p.get('manufacturer'),'model':p.get('model') or p.get('model_number') or (attrs.get('model') or {}).get('value'),'description':p.get('description'),'original_price':orig,'discount':discount,'rating':r,'review_count':int(reviews) if reviews is not None and reviews.is_integer() else None,'images':list(dict.fromkeys(x for x in (p.get('images') or []) if safeurl(x))) if isinstance(p.get('images'),list) else [],'seller':p.get('seller'),'availability':p.get('availability'),'warranty':p.get('warranty') or (attrs.get('warranty') or {}).get('value'),'variants':p.get('variants') if isinstance(p.get('variants'),list) else [],'last_updated':p.get('last_updated'),'price_kind':'historical_dataset','source_id':p.get('original_id'),'original_file':p.get('original_file')}
+
+def _upsert(c,rows,meta):
+ stamp=now(); datasets={}
+ for m in meta:
+  row=dataset_row(m,stamp);datasets[row[0]]=row
+ for p in rows:
+  ds=source_id(p['source'])
+  if ds not in datasets:datasets[ds]=dataset_row({'dataset':ds,'license':p.get('license'),'snapshot':p.get('snapshot')},stamp)
+ explicit_ids={m['dataset'] for m in meta}
+ many(c,'INSERT INTO datasets VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET source_url=excluded.source_url,author=excluded.author,dataset_name=excluded.dataset_name,license=excluded.license,snapshot=excluded.snapshot,original_files=excluded.original_files,quality_status=excluded.quality_status,metadata_notes=excluded.metadata_notes',[r for k,r in datasets.items() if k in explicit_ids])
+ many(c,'INSERT INTO datasets VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',[r for k,r in datasets.items() if k not in explicit_ids])
+ existing=[r[0] for r in q(c,'SELECT name FROM brands').fetchall()]
+ # Only known explicit title brands, not arbitrary first words (e.g. "Men", "Pack").
+ explicit=existing+TITLE_BRANDS+[str(p['brand']).strip() for p in rows if p.get('brand') and len(str(p['brand']).strip())>=3 and norm(p['brand']) not in {'and','the','for','from','with','new','all','one','not','unknown','generic','none','nan','null'}]
+ brandmap=collections.defaultdict(list)
+ for b in sorted(set(explicit),key=lambda s:-len(s)):
+  brandmap[norm(b).split()[0]].append(b)
+ deps={};cats={};subs={};brands={};defs={};catdefs=set()
+ classes=[];values=[];sources=[];offers=[];reviews=[];images=[];variants=[];queue=[];fts=[]
+ for p in rows:
+  pid=p['id'];department,cat,sub,typ=classify(p)
+  did=ident(department);cid=ident(cat);sid=cid+'--'+ident(sub)
+  deps[did]=(did,department);cats[cid]=(cid,did,cat);subs[sid]=(sid,cid,sub)
+  brand,evidence=known_brand(p,brandmap);bid=ident(norm(brand)) if brand else None
+  if bid:brands[bid]=(bid,brand)
+  attrs=extract(p,cat,typ);md=_metadata(p,attrs);flags=quality_flags(p);md['data_quality_flags']=flags
+  fingerprint=hashlib.sha256((norm(p['name'])+'|'+p['currency']).encode()).hexdigest()[:32]
+  classes.append((pid,cid,sid,typ,norm(typ),bid,evidence,fingerprint,j(attrs),j(md)))
+  for k,a in attrs.items():
+   defs[k]=(k,k.replace('_',' ').title(),a['unit'],'number' if a['unit'] else 'text');catdefs.add((cid,k))
+   values.append((pid,k,a['value'],norm(a['value']),a['number'],a['raw'],a['evidence']))
+  ds=source_id(p['source'])
+  files=json.loads(datasets[ds][6]);original_file=md['original_file'] or (files[0] if len(files)==1 else None)
+  sources.append((pid,ds,md['source_id'],original_file,p['category']))
+  offers.append((pid,p['price'],p['currency'],md['original_price'],md['discount'],md['seller'],safeurl(p.get('product_url')),md['availability'],p.get('snapshot'),'historical_dataset'))
+  if md['rating'] is not None or md['review_count'] is not None:reviews.append((pid,md['rating'],md['review_count'],p.get('snapshot')))
+  for url in md['images']:images.append((pid,url))
+  for index,v in enumerate(md['variants']):
+   if isinstance(v,dict):variants.append((pid+':'+str(index),pid,j(v)))
+  if cat=='Other' or typ in ('Unclassified','Other Fashion') or flags:queue.append((pid,'; '.join((['Title/source category not specific enough'] if cat=='Other' or typ in ('Unclassified','Other Fashion') else [])+flags),'pending'))
+  fts.append((pid,p['name']+' '+(brand or '')+' '+cat+' '+typ))
+ for table,cols,rows_ in [('departments',2,deps.values()),('categories',3,cats.values()),('subcategories',3,subs.values()),('brands',2,brands.values()),('attribute_definitions',4,defs.values()),('category_attributes',2,catdefs)]:
+  many(c,'INSERT INTO '+table+' VALUES ('+','.join('?' for _ in range(cols))+') ON CONFLICT DO NOTHING',list(rows_))
+ # Refresh only imported IDs. Retain other datasets and all account/session data.
+ ids=[(p['id'],) for p in rows]
+ for table in ['product_attribute_values','product_images','product_variants','product_reviews','classification_review_queue']:
+  many(c,'DELETE FROM '+table+' WHERE product_id=?',ids)
+ many(c,'INSERT INTO product_classifications VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(product_id) DO UPDATE SET category_id=excluded.category_id,subcategory_id=excluded.subcategory_id,product_type=excluded.product_type,product_type_key=excluded.product_type_key,brand_id=excluded.brand_id,brand_evidence=excluded.brand_evidence,fingerprint=excluded.fingerprint,attributes_json=excluded.attributes_json,metadata_json=excluded.metadata_json',classes)
+ many(c,'INSERT INTO product_attribute_values VALUES (?,?,?,?,?,?,?)',values)
+ many(c,'INSERT INTO product_sources VALUES (?,?,?,?,?) ON CONFLICT(product_id,dataset_id) DO UPDATE SET original_id=excluded.original_id,original_file=excluded.original_file,source_category=excluded.source_category',sources)
+ many(c,'INSERT INTO product_offers VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(product_id) DO UPDATE SET price=excluded.price,currency=excluded.currency,original_price=excluded.original_price,discount=excluded.discount,seller=excluded.seller,product_url=excluded.product_url,availability=excluded.availability,observed_at=excluded.observed_at,price_kind=excluded.price_kind',offers)
+ for table,n,items in [('product_reviews',4,reviews),('product_images',2,images),('product_variants',3,variants),('classification_review_queue',3,queue)]:
+  many(c,'INSERT INTO '+table+' VALUES ('+','.join('?' for _ in range(n))+')',items)
+ if not os.getenv('DATABASE_URL'):
+  # Do not retain obsolete entries for re-imported products.
+  if ids:
+   idset=[x[0] for x in ids]
+   for i in range(0,len(idset),500):
+    batch=idset[i:i+500];q(c,'DELETE FROM master_fts WHERE product_id IN ('+','.join('?' for _ in batch)+')',batch)
+  many(c,'INSERT INTO master_fts VALUES (?,?)',fts)
+ return len(classes)
+
+def migrate(allow_postgres=False,force=False):
+ if os.getenv('DATABASE_URL') and not allow_postgres:raise RuntimeError('Explicit owner migration consent required for PostgreSQL')
+ if ready() and not force:return 0
+ init()
+ meta=json.loads((ROOT/'catalog'/'sources.json').read_text())
+ # One transaction: partial migrations never become visible.
+ with transaction() as c:
+  create_schema(c)
+  rows=[json.loads(r[0]) for r in q(c,'SELECT payload FROM products ORDER BY id').fetchall()]
+  # All archive rows are normalized without changing legacy records.
+  count=_upsert(c,rows,meta)
+  for ds,n in collections.Counter(source_id(p['source']) for p in rows).items():
+   q(c,'INSERT INTO import_logs VALUES (?,?,?,?,?,?,?)',(str(uuid.uuid4()),ds,now(),n,0,'success','Retained normalized archive (not original raw CSV).'))
+  q(c,'INSERT INTO master_schema_version VALUES (?,?) ON CONFLICT(version) DO NOTHING',(VERSION,now()))
+ clear_cache()
+ return count
+
+def import_records(records,meta):
+ """Incremental import of already mapped, validated records, transactional and idempotent."""
+ if not ready():raise RuntimeError('Run the owner migration first')
+ if not records or len(records)>5000:raise ValueError('Provide between 1 and 5,000 rows per batch')
+ ds=meta['dataset'];dataset_row(meta,now()); normalized=[];seen=set()
+ for r in records:
+  p=dict(r);name=str(p.get('name') or '').strip();price=num(p.get('price'),0.01);currency=str(p.get('currency') or '').upper()
+  if not name or not price or not re.fullmatch('[A-Z]{3}',currency):raise ValueError('Every row needs a name, positive price and explicit ISO currency')
+  if not isinstance(p.get('specs',{}),dict):raise ValueError('specs must be an object')
+  # Preserve independently supplied source ID. Idempotent fallback uses title, price, currency.
+  identity=str(p.get('original_id') or f'{norm(name)}|{price}|{currency}')
+  pid=hashlib.sha256((ds+'|'+identity).encode()).hexdigest()[:24]
+  if pid in seen:continue
+  seen.add(pid);p.update(id=pid,name=name[:500],price=price,currency=currency,category=str(p.get('category') or 'Other')[:100],brand=str(p.get('brand') or '')[:100],specs={str(k)[:80]:str(v)[:500] for k,v in p.get('specs',{}).items() if v is not None},source='https://www.kaggle.com/datasets/'+ds,license=meta.get('license'),snapshot=meta.get('snapshot'),product_url=safeurl(p.get('product_url')) or '')
+  normalized.append(p)
+ with transaction() as c:
+  many(c,'INSERT INTO products(id,name,category,brand,price,currency,payload,search_text) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,category=excluded.category,brand=excluded.brand,price=excluded.price,currency=excluded.currency,payload=excluded.payload,search_text=excluded.search_text',[(p['id'],p['name'],p['category'],p['brand'],p['price'],p['currency'],j(p),norm(p['name']+' '+p['brand']+' '+' '.join(p['specs'].values()))) for p in normalized])
+  _upsert(c,normalized,[meta])
+  q(c,'INSERT INTO import_logs VALUES (?,?,?,?,?,?,?)',(str(uuid.uuid4()),ds,now(),len(normalized),len(records)-len(normalized),'success','Validated mapped records.'))
+ clear_cache()
+ return {'dataset':ds,'imported':len(normalized),'duplicate_rows_in_batch':len(records)-len(normalized)}
+
+# Query layer ----------------------------------------------------------------
+BASE=' FROM products p JOIN product_classifications pc ON pc.product_id=p.id JOIN categories c ON c.id=pc.category_id JOIN subcategories sc ON sc.id=pc.subcategory_id JOIN departments d ON d.id=c.department_id LEFT JOIN brands b ON b.id=pc.brand_id'
+SELECT='SELECT p.payload,pc.attributes_json,pc.metadata_json,d.name,c.name,sc.name,pc.product_type,b.name,pc.brand_evidence,pc.fingerprint'
+def criteria(c):
+ return dict(c or {})
+def where(criteria,exclude_budget=False):
+ f=criteria or {};cl=[];args=[]
+ def add(s,*v):cl.append(s);args.extend(v)
+ if f.get('category'):add('(c.id=? OR lower(c.name)=?)',ident(f['category']),norm(f['category']))
+ if f.get('subcategory'):add('(sc.id=? OR lower(sc.name)=?)',str(f['subcategory']),norm(f['subcategory']))
+ if f.get('product_type'):
+  t=norm(f['product_type'])
+  # A broad shoe/clothing request matches the category; a specific type is exact.
+  if t not in ('shoes','footwear','clothing','fashion accessories','watches','headphones') or not f.get('category'):
+   if t=='headphones' and f.get('category')=='Headphones':pass
+   else:add('pc.product_type_key=?',t)
+ if f.get('brand'):add('pc.brand_id=?',ident(norm(f['brand'])))
+ if f.get('currency'):add('p.currency=?',str(f['currency']).upper())
+ if not exclude_budget:
+  if f.get('min_price') is not None:add('p.price>=?',f['min_price'])
+  if f.get('max_price') is not None:add('p.price<=?',f['max_price'])
+ if f.get('min_rating') is not None:add('EXISTS (SELECT 1 FROM product_reviews r WHERE r.product_id=p.id AND r.rating>=?)',f['min_rating'])
+ if f.get('q'):
+  # Strict token candidate retrieval. Named models require the correct numeric phrase below.
+  ts=tokens(str(f['q']))[:10]
+  if ts and all(re.fullmatch(r'[a-z0-9]+',t) for t in ts):
+   if os.getenv('DATABASE_URL'):
+    add("to_tsvector('simple',p.search_text) @@ to_tsquery('simple',?)",' & '.join(t+':*' for t in ts))
+   else:add("p.id IN (SELECT product_id FROM master_fts WHERE master_fts MATCH ?)",' AND '.join('"'+t+'"*' for t in ts))
+  else:
+   for t in ts:add('lower(p.name) LIKE ?', '%'+t+'%')
+ for k,v in (f.get('attributes') or {}).items():
+  if isinstance(v,dict):
+   for op,col in [('min','>='),('max','<=')]:
+    if v.get(op) is not None:add('EXISTS (SELECT 1 FROM product_attribute_values av WHERE av.product_id=p.id AND av.attribute_id=? AND av.numeric_value '+col+'?)',k,float(v[op]))
+  else:
+   vs=v if isinstance(v,list) else [v]
+   if vs:add('EXISTS (SELECT 1 FROM product_attribute_values av WHERE av.product_id=p.id AND av.attribute_id=? AND av.value_key IN ('+','.join('?' for _ in vs)+'))',k,*(norm(x) for x in vs))
+ return (' WHERE '+' AND '.join(cl) if cl else ''),args
+def record(row):
+ p=json.loads(row[0]);attrs=json.loads(row[1]);meta=json.loads(row[2])
+ p['original_specifications']=p.get('specs',{})
+ p.update(meta,department=row[3],source_category=p['category'],category=row[4],subcategory=row[5],product_type=row[6],brand=row[7],brand_evidence=row[8],attributes=attrs,fingerprint=row[9],dataset=source_id(p['source']),source_url=p['source'])
+ # Always expose original records separately; normalized fields drive the UI/comparison.
+ p['specs']={k:a['value']+((' '+a['unit']) if a['unit'] else '') for k,a in attrs.items()}
+ p['selling_price']=p['price'];p['image']=meta['images'][0] if meta['images'] else None
+ p['product_url']=safeurl(p.get('product_url'))
+ p['price_note']='Historical dataset price; current price and stock are not verified.'
+ return p
+def all_matches(f,ids=None):
+ w,args=where(f)
+ if ids is not None:
+  if not ids:return []
+  w+=(' AND ' if w else ' WHERE ')+'p.id IN ('+','.join('?' for _ in ids)+')';args+=list(ids)
+ with transaction() as c:
+  rows=q(c,SELECT+BASE+w+' ORDER BY p.price,p.id',args).fetchall()
+ out=[record(r) for r in rows]
+ if f.get('q'):
+  ts=tokens(f['q']);out=[p for p in out if ts and match_score(ts,p) is not None]
+  if not out and ts and all(not any(ch.isdigit() for ch in t) for t in ts) and any(len(t)>=5 for t in ts):
+   relaxed={k:v for k,v in f.items() if k!='q'}
+   condition,params=where(relaxed)
+   if ids is not None:
+    if not ids:return []
+    condition+=(' AND ' if condition else ' WHERE ')+'p.id IN ('+','.join('?' for _ in ids)+')';params+=list(ids)
+   matched=[]
+   with transaction() as c:
+    cursor=q(c,'SELECT p.id,p.name,b.name'+BASE+condition,params)
+    while batch:=cursor.fetchmany(512):
+     for pid,name,brand in batch:
+      if match_score(ts,{'name':name,'brand':brand or ''}) is not None:matched.append(pid)
+   # Fetch only matching rows, not the entire catalog payload, for spelling fallback.
+   out=[]
+   for i in range(0,len(matched),500):out.extend(all_matches(relaxed,matched[i:i+500]))
+   out.sort(key=lambda p:(p['price'],p['id']))
+ return out
+def paginated(f,page=1,limit=24):
+ if f.get('q'):
+  rows=list(dedup(all_matches(f)));return rows[(page-1)*limit:page*limit],len(rows)
+ w,args=where(f)
+ with transaction() as c:
+  cte='WITH eligible AS (SELECT p.id, ROW_NUMBER() OVER(PARTITION BY pc.fingerprint ORDER BY p.price,p.id) AS rn'+BASE+w+') '
+  sql=cte+SELECT+BASE+' JOIN eligible e ON e.id=p.id WHERE e.rn=1 ORDER BY p.price,p.id LIMIT ? OFFSET ?'
+  rows=q(c,sql,args+[limit,(page-1)*limit]).fetchall()
+  count=q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,args).fetchone()[0]
+ return [record(row) for row in rows],count
+def get_product(pid):
+ rows=all_matches({},[pid]);return rows[0] if rows else None
+def catalog_categories():
+ with transaction() as c:
+  rows=q(c,'SELECT c.id,c.name,d.name,COUNT(pc.product_id) FROM categories c JOIN departments d ON d.id=c.department_id JOIN product_classifications pc ON pc.category_id=c.id GROUP BY c.id,c.name,d.name ORDER BY c.name').fetchall()
+ return [{'id':r[0],'name':r[1],'department':r[2],'count':r[3]} for r in rows]
+def subcategories(category):
+ with transaction() as c:
+  rows=q(c,'SELECT sc.id,sc.name,pc.product_type,COUNT(*) FROM subcategories sc JOIN categories c ON c.id=sc.category_id JOIN product_classifications pc ON pc.subcategory_id=sc.id WHERE c.id=? OR lower(c.name)=? GROUP BY sc.id,sc.name,pc.product_type ORDER BY sc.name',(ident(category),norm(category))).fetchall()
+ return [{'id':r[0],'name':r[1],'product_type':r[2],'count':r[3]} for r in rows]
+def dedup(ps):
+ seen=set()
+ for p in ps:
+  if p['fingerprint'] not in seen:seen.add(p['fingerprint']);yield p
+_facet_cache={};_facet_lock=threading.Lock()
+def clear_cache():
+ with _facet_lock:_facet_cache.clear()
+def _sql_facets(f):
+ w,args=where(f)
+ def group(sql,join='',tail=''):
+  with transaction() as c:return q(c,sql+BASE+join+w+tail,args).fetchall()
+ count=group('SELECT COUNT(DISTINCT pc.fingerprint)')[0][0]
+ brands=[{'value':v,'count':n} for v,n in group('SELECT b.name,COUNT(DISTINCT pc.fingerprint)',tail=' GROUP BY b.name ORDER BY COUNT(DISTINCT pc.fingerprint) DESC,b.name LIMIT 201') if v]
+ types=[{'value':v,'count':n} for v,n in group('SELECT pc.product_type,COUNT(DISTINCT pc.fingerprint)',tail=' GROUP BY pc.product_type ORDER BY COUNT(DISTINCT pc.fingerprint) DESC,pc.product_type LIMIT 200')]
+ attrs=collections.defaultdict(list)
+ for k,v,n,mn,mx in group('SELECT av.attribute_id,av.value,COUNT(DISTINCT pc.fingerprint),MIN(av.numeric_value),MAX(av.numeric_value)',join=' JOIN product_attribute_values av ON av.product_id=p.id',tail=' GROUP BY av.attribute_id,av.value ORDER BY av.attribute_id,COUNT(DISTINCT pc.fingerprint) DESC,av.value'):
+  attrs[k].append((v,n,mn,mx))
+ fields=[]
+ for k,rows in attrs.items():
+  numerics=[(mn,mx) for _,_,mn,mx in rows if mn is not None and mx is not None]
+  fields.append({'id':k,'name':k.replace('_',' ').title(),'unit':unit_for(k),'values':[{'value':v,'count':n} for v,n,_,_ in rows[:200]],'distinct_values':len(rows),'coverage':sum(n for _,n,_,_ in rows),'range':{'min':min(mn for mn,_ in numerics),'max':max(mx for _,mx in numerics)} if numerics else None})
+ ratings=group('SELECT MIN(r.rating),MAX(r.rating)',join=' LEFT JOIN product_reviews r ON r.product_id=p.id')[0]
+ prices={cur:{'min':mn,'max':mx} for cur,mn,mx in group('SELECT p.currency,MIN(p.price),MAX(p.price)',tail=' GROUP BY p.currency')}
+ return {'count':count,'brands':brands[:200],'product_types':types,'attributes':fields,'price_ranges':prices,'rating_range':{'min':ratings[0],'max':ratings[1]} if ratings[0] is not None else None}
+def facets(f,ignore_budget=False):
+ base=dict(f)
+ if ignore_budget:
+  base.pop('min_price',None);base.pop('max_price',None)
+ cachekey=(os.getenv('SQLITE_FILE',''),bool(os.getenv('DATABASE_URL')),j(dict(sorted(base.items()))))
+ with _facet_lock:
+  cached=_facet_cache.get(cachekey)
+  if cached and time.monotonic()-cached[0]<45:return cached[1]
+ if not base.get('q'):
+  result=_sql_facets(base)
+  with _facet_lock:
+   if len(_facet_cache)>=96:_facet_cache.pop(next(iter(_facet_cache)))
+   _facet_cache[cachekey]=(time.monotonic(),result)
+  return result
+ # SQL filters applied before aggregation. Exact model match uses the same matcher as recommendations.
+ ps=list(dedup(all_matches(base))); brands=collections.Counter(); types=collections.Counter();attrs=collections.defaultdict(collections.Counter);ratings=[];nums=collections.defaultdict(list);currencies={}
+ for p in ps:
+  if p['brand']:brands[p['brand']]+=1
+  types[p['product_type']]+=1
+  for k,a in p['attributes'].items():
+   attrs[k][a['value']]+=1
+   if a['number'] is not None:nums[k].append(a['number'])
+  if p['rating'] is not None:ratings.append(p['rating'])
+  rng=currencies.setdefault(p['currency'],[p['price'],p['price']]);rng[0]=min(rng[0],p['price']);rng[1]=max(rng[1],p['price'])
+ def options(counter,limit=200):return [{'value':v,'count':n} for v,n in sorted(counter.items(),key=lambda x:(-x[1],norm(x[0])))[:limit]]
+ result={'count':len(ps),'brands':options(brands),'product_types':options(types),'attributes':[{'id':k,'name':k.replace('_',' ').title(),'unit':unit_for(k),'values':options(ctr),'distinct_values':len(ctr),'coverage':sum(ctr.values()),'range':{'min':min(nums[k]),'max':max(nums[k])} if nums[k] else None} for k,ctr in sorted(attrs.items())], 'price_ranges':{k:{'min':v[0],'max':v[1]} for k,v in currencies.items()},'rating_range':{'min':min(ratings),'max':max(ratings)} if ratings else None}
+ with _facet_lock:
+  if len(_facet_cache)>=96:_facet_cache.pop(next(iter(_facet_cache)))
+  _facet_cache[cachekey]=(time.monotonic(),result)
+ return result
+def price_ranges(f):
+ if f.get('q'):return facets(f)['price_ranges']
+ w,args=where(f)
+ with transaction() as c:rows=q(c,'SELECT p.currency,MIN(p.price),MAX(p.price)'+BASE+w+' GROUP BY p.currency',args).fetchall()
+ return {currency:{'min':mn,'max':mx} for currency,mn,mx in rows}
+def count_matches(f):
+ # Count independent product identities, not alternative same-name offers.
+ if f.get('q'):return len(list(dedup(all_matches(f))))
+ w,args=where(f)
+ with transaction() as c:return q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,args).fetchone()[0]
+
+def dataset_statistics():
+ with transaction() as c:
+  ds=q(c,'SELECT id,source_url,author,dataset_name,license,snapshot,original_files,imported_at,quality_status,metadata_notes FROM datasets ORDER BY id').fetchall()
+  result=[]
+  for row in ds:
+   ident_=row[0]
+   products=q(c,'SELECT COUNT(*),COUNT(DISTINCT pc.brand_id) FROM product_sources ps JOIN product_classifications pc ON ps.product_id=pc.product_id WHERE ps.dataset_id=?',(ident_,)).fetchone()
+   cats=q(c,'SELECT c.name,COUNT(*) FROM product_sources ps JOIN product_classifications pc ON pc.product_id=ps.product_id JOIN categories c ON c.id=pc.category_id WHERE ps.dataset_id=? GROUP BY c.name ORDER BY c.name',(ident_,)).fetchall()
+   sub=q(c,'SELECT c.name,sc.name,pc.product_type,COUNT(*) FROM product_sources ps JOIN product_classifications pc ON pc.product_id=ps.product_id JOIN categories c ON c.id=pc.category_id JOIN subcategories sc ON sc.id=pc.subcategory_id WHERE ps.dataset_id=? GROUP BY c.name,sc.name,pc.product_type ORDER BY c.name,sc.name',(ident_,)).fetchall()
+   attrs=q(c,'SELECT av.attribute_id,COUNT(*) FROM product_sources ps JOIN product_attribute_values av ON av.product_id=ps.product_id WHERE ps.dataset_id=? GROUP BY av.attribute_id ORDER BY av.attribute_id',(ident_,)).fetchall()
+   bs=q(c,'SELECT DISTINCT b.name FROM product_sources ps JOIN product_classifications pc ON ps.product_id=pc.product_id JOIN brands b ON b.id=pc.brand_id WHERE ps.dataset_id=? ORDER BY b.name',(ident_,)).fetchall()
+   if not products[0]:continue
+   cov=q(c,'SELECT COUNT(r.rating),COUNT(r.review_count),COUNT(o.original_price),COUNT(o.product_url),COUNT(pc.brand_id) FROM product_sources ps JOIN product_classifications pc ON pc.product_id=ps.product_id LEFT JOIN product_reviews r ON r.product_id=ps.product_id LEFT JOIN product_offers o ON o.product_id=ps.product_id WHERE ps.dataset_id=?',(ident_,)).fetchone()
+   result.append(dict(dataset=ident_,source_url=row[1],author=row[2],dataset_name=row[3],license=row[4],snapshot=row[5],original_files=json.loads(row[6]),imported_at=row[7],quality_status=row[8],metadata_notes=row[9],total_products=products[0],unique_brands=products[1],brands=[r[0] for r in bs],categories=dict(cats),subcategories=[{'category':a,'subcategory':b,'product_type':t,'count':n} for a,b,t,n in sub],attributes=dict(attrs),coverage=dict(zip(['ratings','review_counts','original_prices','product_links','brand_labels'],cov)),original_raw_row_count=None))
+  counts=q(c,'SELECT COUNT(*),COUNT(DISTINCT brand_id),COUNT(DISTINCT fingerprint),COUNT(DISTINCT category_id),COUNT(DISTINCT subcategory_id),COUNT(DISTINCT product_type_key) FROM product_classifications').fetchone()
+  data=q(c,'SELECT COUNT(*) FROM classification_review_queue').fetchone()[0]
+  av=q(c,'SELECT c.name,av.attribute_id,COUNT(*) FROM product_attribute_values av JOIN product_classifications pc ON pc.product_id=av.product_id JOIN categories c ON c.id=pc.category_id GROUP BY c.name,av.attribute_id ORDER BY c.name,av.attribute_id').fetchall()
+  coverage={k:q(c,sql).fetchone()[0] for k,sql in [('ratings','SELECT COUNT(*) FROM product_reviews WHERE rating IS NOT NULL'),('review_counts','SELECT COUNT(*) FROM product_reviews WHERE review_count IS NOT NULL'),('images','SELECT COUNT(DISTINCT product_id) FROM product_images'),('variants','SELECT COUNT(DISTINCT product_id) FROM product_variants'),('links','SELECT COUNT(*) FROM product_offers WHERE product_url IS NOT NULL'),('original_prices','SELECT COUNT(*) FROM product_offers WHERE original_price IS NOT NULL')]}
+ return {'datasets':result,'total_products':counts[0],'unique_brands':counts[1],'unique_title_currency_identities':counts[2],'category_count':counts[3],'subcategory_count':counts[4],'product_type_count':counts[5],'classification_review_count':data,'attribute_distribution':[{'category':a,'attribute':b,'count':n} for a,b,n in av],'coverage':coverage,'categories':catalog_categories()}
+
+def scoring(ps,f,priorities=()):
+ if not ps:return []
+ # Rating confidence shrinks toward a neutral documented mean. Missing review counts
+ # have minimal confidence, while missing ratings receive no positive evidence.
+ ratings=[p['rating'] for p in ps if p['rating'] is not None]
+ mean=sum(ratings)/len(ratings) if ratings else 3.5
+ prices=sorted(p['price'] for p in ps);lo,hi=prices[0],prices[-1]
+ pref=f.get('attributes') or {}
+ weights={'match':.35,'rating':.25,'value':.25,'features':.15}
+ if any('cheap' in i or 'budget' in i or 'value' in i for i in priorities):weights={'match':.35,'rating':.15,'value':.40,'features':.10}
+ if any('rating' in i for i in priorities):weights={'match':.35,'rating':.40,'value':.15,'features':.10}
+ # Value proxy: cost within eligible pool; don't compare mixed currencies.
+ for p in ps:
+  n=p['review_count'];rating=p['rating'];confidence=n/(n+50) if n is not None else .02
+  adjusted=(confidence*rating+(1-confidence)*mean) if rating is not None else None
+  rating_score=(adjusted/5)*(.5+.5*confidence) if adjusted is not None else 0
+  affordability=1-(p['price']-lo)/(hi-lo) if hi>lo else 1
+  features=p['attributes'];coverage=min(len(features)/8,1)
+  # Explicit required attributes passed SQL mandatory filters; softer priority
+  # signals only from recorded relevant data, not inferred use cases.
+  hit=[]
+  for pr in priorities:
+   pr=norm(pr)
+   if pr and any(pr in norm(a['value']) for a in features.values()):hit.append(pr)
+  feature_score=(.6*coverage+.4*len(hit)/len(priorities)) if priorities else coverage
+  match=1 if pref or f.get('brand') or f.get('q') or f.get('product_type') else .9
+  value=.65*affordability+.35*rating_score
+  parts={'match':match,'rating':rating_score,'value':value,'features':feature_score}
+  p['score']=round(100*sum(weights[k]*v for k,v in parts.items()),2)
+  p['score_breakdown']={k:round(v*100,1) for k,v in parts.items()}
+  p['scoring_weights']=weights;p['adjusted_rating']=round(adjusted,3) if adjusted is not None else None
+  p['rating_confidence']='review-count based' if n is not None else 'review count unavailable'
+  p['reason']='Within the selected budget and matches the recorded filters. '+('Recorded rating '+str(rating)+'/5; '+('review count unavailable.' if n is None else str(n)+' reviews.') if rating is not None else 'Rating not available.')+(' '+str(len(features))+' documented attributes.' if features else '')
+  p['labels']=[]
+ ps.sort(key=lambda p:(-p['score'],p['price'],p['id']))
+ return ps
+def recommend(f,priorities=(),exclude=(),limit=5):
+ all_=all_matches(f)
+ if len({p['currency'] for p in all_})>1:raise ValueError('Choose one currency before ranking.')
+ ranked=list(dedup(scoring(all_,f,priorities)));remaining=[p for p in ranked if p['id'] not in set(exclude)]
+ top=remaining[:limit];count=len(ranked)
+ if top:
+  top[0]['labels'].append('Best Overall' if not exclude else 'Top match in this batch')
+  min(top,key=lambda p:p['price'])['labels'].append('Lowest recorded price in this shortlist')
+  rated=[p for p in top if p['rating'] is not None]
+  if rated:max(rated,key=lambda p:(p['rating'],p['review_count'] or 0))['labels'].append('Highest recorded rating in this shortlist')
+  # Value is explicitly a proxy and label is conditional on actual rating evidence.
+  if any(p['review_count'] is not None and p['review_count']>0 for p in rated):max(rated,key=lambda p:p['score_breakdown']['value'])['labels'].append('Best documented value proxy in this shortlist')
+  if f.get('attributes') or f.get('brand'):top[0]['labels'].append('Matches required filters')
+ return top,count
+
+def comparison(ids):
+ if len(set(ids))!=len(ids):raise ValueError('Choose distinct products')
+ by={p['id']:p for p in all_matches({},ids)}
+ if len(by)!=len(ids):raise KeyError('Product not found')
+ ps=[by[i] for i in ids]
+ def row(name,func):return {'label':name,'values':[func(p) for p in ps]}
+ def present(v):return str(v) if v is not None and v!='' else 'Not recorded'
+ rows=[row('Brand',lambda p:present(p['brand'])),row('Model',lambda p:present(p['model'])),row('Recorded price',lambda p:f"{p['currency']} {p['price']:,.2f}"),row('Customer rating',lambda p:present(p['rating'])),row('Review count',lambda p:present(p['review_count']))]
+ # Only attributes from this comparison, not a universal list.
+ for k in sorted(set().union(*(p['attributes'] for p in ps))):
+  rows.append(row(k.replace('_',' ').title(),lambda p,k=k:p['specs'].get(k,'Not recorded')))
+ rows.extend([row('Documented strengths',lambda p: ', '.join(list(p['specs'].values())[:3]) or 'No additional features recorded'),row('Limitations',lambda p:'Review count not recorded' if p['review_count'] is None else 'Current availability unverified'),row('Value for money evidence',lambda p:'Price recorded; review count missing' if p['review_count'] is None else 'Price and review count recorded; see ranking score'),row('Recommended use (source)',lambda p: p['specs'].get('use_case','Not recorded')),row('Dataset source',lambda p:p['dataset'])])
+ return {'products':ps,'rows':rows,'note':'Historical source records, not live offers. Missing information is not evidence of a worse product.'}
+
+def session_get(sid,owner):
+ if not sid:return None
+ with transaction() as c:
+  r=q(c,'SELECT owner_id,preferences FROM chat_sessions WHERE id=?',(sid,)).fetchone()
+ if r is None:return None
+ if r[0]!=owner:raise PermissionError('Session belongs to another account')
+ return json.loads(r[1])
+def session_save(sid,owner,preferences,ids=(),comp=()):
+ sid=sid or str(uuid.uuid4());stamp=now()
+ with transaction() as c:
+  old=q(c,'SELECT owner_id FROM chat_sessions WHERE id=?',(sid,)).fetchone()
+  if old and old[0]!=owner:raise PermissionError('Session belongs to another account')
+  q(c,'INSERT INTO chat_sessions VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET preferences=excluded.preferences,updated_at=excluded.updated_at',(sid,owner,j(preferences),stamp))
+  if owner:q(c,'INSERT INTO user_preferences VALUES (?,?,?) ON CONFLICT(owner_id) DO UPDATE SET preferences=excluded.preferences,updated_at=excluded.updated_at',(owner,j(preferences),stamp))
+  if ids:q(c,'INSERT INTO recommendation_history VALUES (?,?,?,?,?)',(str(uuid.uuid4()),sid,j(list(ids)),j(preferences.get('criteria',{})),stamp))
+  if comp:q(c,'INSERT INTO comparison_history VALUES (?,?,?,?)',(str(uuid.uuid4()),sid,j(list(comp)),stamp))
+ return sid
+
+if __name__=='__main__':
+ import argparse
+ parser=argparse.ArgumentParser();parser.add_argument('--allow-postgres',action='store_true');parser.add_argument('--force',action='store_true');args=parser.parse_args()
+ print('Normalized products:',migrate(args.allow_postgres,args.force))

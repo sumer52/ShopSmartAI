@@ -1,0 +1,5 @@
+-r requirements-dev.txt
+sentence-transformers>=3,<6
+faiss-cpu>=1.8,<2
+meilisearch>=0.31,<1
+langchain-core>=0.3,<2

@@ -1,0 +1,81 @@
+/** Data-bound shopping controls. No sample product or price is synthesized. */
+export function createShoppingUI({el,btn,api,money,send,modal,icon}) {
+ const query=(f)=>{const qs=new URLSearchParams();Object.entries(f||{}).forEach(([k,v])=>{if(v!==null&&v!==undefined&&v!=='')qs.set(k,typeof v==='object'?JSON.stringify(v):String(v))});return qs};
+ const safeURL=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
+ function productImage(p,small=false){
+  const box=el('div',small?'product-photo small-photo':'product-photo');
+  const url=safeURL(p.image||p.images?.[0]);
+  if(url){const img=el('img');img.src=url;img.alt=p.name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{box.replaceChildren(icon('bag'),el('span','','Image unavailable'))};box.append(img)}
+  else box.append(icon('bag'),el('span','','Image not recorded'));
+  return box;
+ }
+ function budgetSlider(data,disabled=false){
+  const box=el('section','budget-panel'),heading=el('div','budget-header'),label=el('h3','','Your budget'),count=el('div','match-count');count.setAttribute('aria-live','polite');heading.append(label,count);box.append(heading);
+  const lo=Number(data.min),hi=Number(data.max),currency=data.currency||'INR';
+  let values=[Math.max(0,Number(data.selected_min??lo)),Math.max(0,Number(data.selected_max??hi))],seq=0,timer=null;
+  const fmt=n=>money(n,currency),summary=el('strong','range-summary');
+  const rail=el('div','dual-range'),track=el('div','range-track'),selected=el('div','range-selected');
+  track.append(selected);rail.append(track);
+  const handles=[0,1].map((i)=>{const n=el('input','range-handle');n.type='range';n.min=lo;n.max=hi;n.step=Number.isInteger(lo)&&Number.isInteger(hi)?1:.01;n.setAttribute('aria-label',i===0?'Minimum budget slider':'Maximum budget slider');n.disabled=disabled||lo===hi;rail.append(n);return n});
+  const extremes=el('div','range-extremes');extremes.append(el('span','',fmt(lo)),el('span','',fmt(hi)));
+  const fields=el('div','budget-fields');
+  const numberFields=[0,1].map(i=>{const l=el('label','',i===0?'Minimum price':'Maximum price'),n=el('input');n.type='number';n.min=0;n.max=10000000;n.step='.01';n.inputMode='decimal';n.disabled=disabled;n.value=String(values[i]);l.append(n);fields.append(l);return n});
+  const status=el('p','subtle budget-status','Recorded dataset prices, not live offers.');
+  const actions=el('div','budget-actions');
+  const apply=btn('Apply budget',()=>{if(valid())send('Apply '+fmt(values[0])+' – '+fmt(values[1]),{type:'budget',min_price:values[0],max_price:values[1]})},'action');
+  const reset=btn('Reset',()=>{values=[lo,hi];sync(true);schedule()},'choice');actions.append(reset,apply);
+  const valid=()=>numberFields.every(n=>n.value.trim()!==''&&n.validity.valid)&&Number.isFinite(values[0])&&Number.isFinite(values[1])&&values[0]>=0&&values[0]<=values[1];
+  function sync(writeFields=false){
+   if(writeFields)numberFields.forEach((n,i)=>n.value=String(values[i]));
+   handles.forEach((n,i)=>n.value=String(Math.max(lo,Math.min(hi,values[i]))));
+   const span=hi-lo||1,left= Math.max(0,Math.min(100,(values[0]-lo)/span*100)),right= Math.max(0,Math.min(100,(values[1]-lo)/span*100));
+   selected.style.left=left+'%';selected.style.width=Math.max(0,right-left)+'%';
+   summary.textContent=fmt(values[0])+' – '+fmt(values[1]);apply.disabled=disabled||!valid();
+   if(!valid())count.textContent='Enter a valid range';
+  }
+  async function loadCount(){
+   if(!valid()||disabled)return;
+   const id=++seq;count.textContent='Checking matches…';
+   try{const data2=await api('/api/products/price-range?'+query({...data.criteria,currency,min_price:values[0],max_price:values[1]}));if(id===seq&&box.isConnected)count.textContent=Number(data2.count).toLocaleString('en-IN')+(data2.count===1?' match':' matches')}
+   catch{if(id===seq&&box.isConnected)count.textContent='Count unavailable – retry'}
+  }
+  function schedule(){clearTimeout(timer);seq++;if(valid())timer=setTimeout(loadCount,200)}
+  handles.forEach((n,i)=>n.oninput=()=>{values[i]=Number(n.value);if(i===0&&values[0]>values[1])values[1]=values[0];if(i===1&&values[1]<values[0])values[0]=values[1];sync(true);schedule()});
+  numberFields.forEach((n,i)=>n.oninput=()=>{values[i]=Number(n.value);sync();schedule()});
+  count.textContent=Number(data.count??0).toLocaleString('en-IN')+(data.count===1?' match':' matches');sync(true);reset.disabled=disabled;
+  box.append(summary,rail,extremes,fields,status,actions);return box;
+ }
+ function refinements(data,disabled=false){
+  const section=el('details','refine-panel');section.append(el('summary','','Refine these results'));
+  const form=el('form','refine-grid'),criteria=data.criteria||{},chosen={...(criteria.attributes||{})};let brand=criteria.brand||'',productType=criteria.product_type||'';
+  const selectField=(label,values,current,change)=>{
+   if(!values?.length)return;
+   const field=el('label','',label),select=el('select');select.disabled=disabled;select.append(new Option('Any',''),...values.map(v=>new Option(v.value+' ('+v.count+')',v.value)));
+   if(current&&typeof current==='string'&&!Array.from(select.options).some(x=>x.value.toLowerCase()===current.toLowerCase()))select.append(new Option(current+' (selected)',current));
+   select.value=Array.from(select.options).find(o=>o.value.toLowerCase()===String(current||'').toLowerCase())?.value||'';
+   select.onchange=()=>change(select.value);field.append(select);form.append(field);
+  };
+  selectField('Brand',data.brands,brand,v=>brand=v);
+  if(data.product_types?.length>1)selectField('Product type',data.product_types,productType,v=>productType=v);
+  for(const a of data.attributes||[]){
+   if(!a.values?.length)continue;
+   const current=chosen[a.id];
+   selectField(a.name+(a.unit?' ('+a.unit+')':''),a.values,typeof current==='string'?current:'',v=>{if(v)chosen[a.id]=v;else delete chosen[a.id]});
+  }
+  const actions=el('div','budget-actions'),apply=btn('Apply filters',()=>send('Apply selected filters',{type:'refine',brand,product_type:productType,attributes:chosen}),'action'),clear=btn('Clear filters',()=>send('Clear filters',{type:'reset_filters'}),'choice');apply.disabled=clear.disabled=disabled;actions.append(clear,apply);section.append(form,actions);return section;
+ }
+ function details(p){
+  const wrap=el('div','detail-body');wrap.append(productImage(p),el('p','price',money(p.price,p.currency)),el('p','subtle',p.price_note||'Historical product record'));
+  const fields=el('dl','detail-fields');
+  const append=(key,value)=>{fields.append(el('dt','',key),el('dd','',value===null||value===undefined||value===''?'Not recorded':String(value)))};
+  for(const [k,v] of [['Brand',p.brand],['Brand evidence',p.brand_evidence],['Manufacturer',p.manufacturer],['Model',p.model],['Department',p.department],['Category',p.category],['Subcategory',p.subcategory],['Product type',p.product_type],['Rating',p.rating],['Review count',p.review_count],['Original price',p.original_price],['Discount',p.discount===null||p.discount===undefined?null:p.discount+'%'],['Seller',p.seller],['Availability (historical)',p.availability],['Warranty',p.warranty],['Snapshot',p.snapshot],['Last updated',p.last_updated],['Dataset',p.dataset],['Description',p.description]])append(k,v);
+  for(const [k,a] of Object.entries(p.attributes||{}))append(k.replaceAll('_',' '),a.value+(a.unit?' '+a.unit:'')+' — '+a.evidence+(a.raw!==a.value?' (source: '+a.raw+')':''));
+  if(p.data_quality_flags?.length)wrap.append(el('p','unknown',p.data_quality_flags.join('; ')));
+  if(p.score!=null){append('Recommendation score',p.score+' / 100 (relative to this shortlist)');for(const [k,v] of Object.entries(p.score_breakdown||{}))append(k+' evidence score',v+' / 100');append('Ranking weights',Object.entries(p.scoring_weights||{}).map(([k,v])=>k+' '+Math.round(v*100)+'%').join(', '));}
+  wrap.append(fields);
+  for(const [url,text] of [[p.source_url||p.source,'Open Kaggle dataset'],[p.product_url,'Open recorded product link']]){const href=safeURL(url);if(href){const a=el('a','source',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';wrap.append(a)}}
+  return wrap;
+ }
+ async function openDetails(p){try{const full=await api('/api/products/'+encodeURIComponent(p.id));modal(full.name,[details({...full,score:p.score,score_breakdown:p.score_breakdown,scoring_weights:p.scoring_weights})])}catch(e){modal(p.name,[el('p','subtle','Could not load additional details. '+e.message),details(p)])}}
+ return {budgetSlider,refinements,productImage,openDetails,query};
+}

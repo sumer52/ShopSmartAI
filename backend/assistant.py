@@ -244,6 +244,17 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   else:text=copy[mode]
   return result(text,options=choices[:5] if mode in ('hello','help','reset') else [])
  if mode=='categories':return result(copy['categories'].format(count=sum(available.values()),categories=len(available)),kind='catalog',options=choices+[copy['web_choice']])
+ # Explicit product searches must be grounded before calling a general-answer LLM.
+ if mode=='unknown' and re.search(r'^(?:find|search(?: for)?|show(?: me)?|looking for|i want|i need)\s+',message,re.I):
+  from backend.product_search import search_catalog
+  query=re.sub(r'^(?:find|search(?: for)?|show(?: me)?|looking for|i want|i need)\s+','',message,flags=re.I).strip(' .?!')
+  query=re.sub(r'(?i)(?:under|below|up to|budget(?: is)?|₹|rs\.?)\s*[\d,.]+\s*(?:k|lakh|lac)?','',query).strip()
+  rows=search_catalog(query,budget=p.get('budget'),limit=4)
+  if rows:
+   if len({r['category'] for r in rows})==1:p['category']=rows[0]['category']
+   return result(describe_catalog(rows,p,copy,ai,'specific',query,message),kind='catalog',products=rows,options=[copy['web_choice']])
+  p['pending_query']=query
+  return result(copy['none'],kind='catalog',options=[copy['web_choice']])
  # Model clarifies open-domain questions and difficult intent/preference extraction.
  out=None
  simple_preference=(mode=='recommend' and p.get('category') in available and (
@@ -365,7 +376,7 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   else:rows=rank(rows,p) or rows[:4]
   return result(describe_catalog(rows,p,copy,ai,'followup','',message),kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
  cat=p.get('category')
- if mode=='recommend' and any(p.get(k)!=prior.get(k) for k in ('category','budget','use_case','priorities','required','brand')):
+ if mode=='recommend' and any(p.get(k)!=prior.get(k) for k in ('category','budget','use_case','priorities','required','brand','product_type')):
   p.pop('pending_query',None);p['result_ids']=[];p['shown_ids']=[]
  if cat not in available:return result(copy['no_category'],options=choices)
  if mode=='browse':
@@ -377,7 +388,7 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
    intro={'en':'These are examples of {category} in our catalog within your ₹{budget:,.0f} maximum budget. Tell me your intended use if you want me to rank them.','hi':'आपके ₹{budget:,.0f} के अधिकतम बजट में {category} के कैटलॉग उदाहरण। बेहतर सुझाव के लिए उपयोग बताएं।','te':'మీ ₹{budget:,.0f} గరిష్ఠ బడ్జెట్‌లో {category} క్యాటలాగ్ ఉదాహరణలు. మెరుగైన సిఫార్సుల కోసం ఉపయోగం చెప్పండి.'}[lang].format(category=cat,budget=p['budget'])
   return result(intro+'\n\n'+copy['historic'],kind='catalog',products=rows,options=budget_options(cat,copy) if not p.get('budget_answered') else [copy['general_use']],retrieval={'candidates':count,'strategy':strategy})
  if mode!='more' and not p.get('budget_answered') and p.get('budget') is None:return result(copy['budget'].format(category=cat),kind='conversation',options=budget_options(cat,copy))
- if mode!='more' and not p.get('use_case') and not p.get('required'):
+ if mode!='more' and not p.get('use_case') and not p.get('required') and not p.get('product_type'):
   opts={'Laptops':['Programming and college','Gaming','Office work',copy['general_use']],'Smartphones':['Camera','Gaming','Battery',copy['general_use']],'Headphones':['Noise cancellation','Wireless','Gaming',copy['general_use']]}.get(cat,['Durability',copy['general_use']])
   return result(copy['use'],options=opts)
  excluded=list(dict.fromkeys(prior.get('shown_ids',[])+recent)) if mode=='more' else []
@@ -388,3 +399,4 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   return result(text,kind='catalog',options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
  if not rows:return result(copy['none'],kind='catalog',options=[copy['web_choice'],copy['no_budget']],retrieval={'candidates':count,'strategy':strategy})
  return result(describe_catalog(rows,p,copy,ai,'recommend','',message),kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
+

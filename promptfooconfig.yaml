@@ -1,0 +1,36 @@
+description: ShopSmart catalog grounding and product-identity checks
+prompts:
+  - "{{question}}"
+providers:
+  - id: http
+    config:
+      url: http://127.0.0.1:8000/api/chat
+      method: POST
+      headers:
+        Content-Type: application/json
+      body:
+        message: "{{prompt}}"
+        preferences: {}
+        language: en
+      transformResponse: "JSON.stringify(json)"
+tests:
+  - vars:
+      question: "iPhone 99"
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.length === 0"
+  - vars:
+      question: "Find a dress under ₹2000"
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.length > 0 && JSON.parse(output).products.every(x => x.price <= 2000 && /dress/i.test(x.name) && x.source.includes('kaggle.com'))"
+  - vars:
+      question: "Find laptop under ₹60000 for coding with 16 GB RAM"
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.length > 0 && JSON.parse(output).products.every(x => x.category === 'Laptops' && x.price <= 60000 && Number(x.specs.ram_gb) >= 16)"
+  - vars:
+      question: "What is RAM?"
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).mode === 'conversation' && JSON.parse(output).products.length === 0"
