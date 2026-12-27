@@ -14,11 +14,23 @@ EXPAND={
 ACCESSORY={
  'Smartphones':r'\b(?:case|pouch|cover|screen protector|tempered glass|charger|charging cable|adapter|mount|holder|wallet|bumper|lens protector|back skin|strap|stand|dock|holster|sleeve)\b|\bcompatible with\b|\bfor (?:apple |samsung |google )?(?:iphone|galaxy|pixel|oneplus|redmi)\b',
  'Laptops':r'\b(?:laptop bag|laptop sleeve|laptop backpack|laptop stand|laptop charger|laptop adapter|laptop cover|laptop skin|laptop cooling pad|replacement battery|keyboard cover)\b|\bcompatible with\b',
+ 'Tablets':r'\b(?:screen protector|tempered glass|tablet case|tablet stand|tablet cover|tablet holder|charging cable|usb cable|adapter|stylus|tablet keyboard)\b|\bcompatible with\b',
+ 'Smartwatches':r'\b(?:screen protector|screen guard|tempered glass|watch strap|watch band|replacement strap|watch case|charger|charging cable)\b|\bcompatible with\b',
+ 'Televisions':r'\b(?:remote control|tv remote|wall mount|tv mount|tv stand|hdmi cable|tv cover|television cover|tv adapter)\b|\bcompatible with\b',
  'Headphones':r'\b(?:protective case|replacement ear pads|ear pads|ear cushions|earphone cover|headphone stand|headphone case|earbuds case|charging case|audio adapter|bluetooth adapter|replacement cable|headphone holder)\b|\bfor (?:headphones|earbuds|airpods)\b',
 }
+def accessory_query(query):
+ return bool(re.search(r'\b(?:case|pouch|cover|screen protector|screen guard|tempered glass|charger|charging cable|adapter|watch strap|watch band|remote control|wall mount|laptop bag|laptop stand|laptop sleeve)\b',query,re.I))
+def exact_phrase(name,query):
+ phrase=re.sub(r'[^a-z0-9]+',' ',query.lower()).strip()
+ normalized=re.sub(r'[^a-z0-9]+',' ',name.lower()).strip()
+ return bool(phrase and re.search(r'\b'+re.escape(phrase)+r'\b',normalized))
 def is_catalog_item(row,query=''):
  cat=row.get('category','');name=row.get('name','').lower()
  if re.search(r'\b(?:extended warranty|warranty plan|protection plan|accidental damage protection|insurance plan|repair service)\b',name):return False
+ # Explicit accessory requests may match a mislabeled accessory, but never a device
+ # merely sharing its model identifier. The complete accessory phrase must occur.
+ if query and accessory_query(query):return exact_phrase(name,query)
  if cat=='Headphones':
   if not re.search(r'\b(?:headphones?|earphones?|ear\s?buds?|headsets?|neckband|tws|airpods)\b',name):return False
   if re.search(r'\b(?:cleaning|brush|pouch|carrying|protector|replacement|ear hooks|ear tips|anti-lost|cable string|adapter|transmitter|receiver|power bank|output cable|charging cable|holder|ear pads|ear cushions|skin|case cover|case for|silicone strap)\b',name[:95]):return False
@@ -56,7 +68,14 @@ def exact_name(query,category=None,budget=None,limit=30):
   where.append('lower(name) LIKE ?');args.append('%'+token+'%')
  sql='SELECT payload FROM products WHERE '+' AND '.join(where)+' ORDER BY price ASC LIMIT ?'
  with transaction() as c:rows=c.execute(adapt(sql),args+[limit]).fetchall()
- return [p for r in rows if is_catalog_item(p:=json.loads(r[0]),query)]
+ records=[json.loads(r[0]) for r in rows]
+ strict=[p for p in records if is_catalog_item(p,query)]
+ if strict or re.search(r'\d',query) or accessory_query(query):return strict
+ # Generic product title queries may have brand/type words separated by
+ # adjectives (e.g. Dove Intense Repair Shampoo). Require every whole token;
+ # never relax numbered model names or explicit accessory searches.
+ if len(tokens)<2:return strict
+ return [p for p in records if is_catalog_item(p) and all(re.search(r'\b'+re.escape(token)+r'\b',p['name'],re.I) for token in tokens)]
 def lexical(category,budget,terms,limit=240):
  words=canonical_tokens(' '.join(terms))
  if not words:return []
@@ -109,6 +128,7 @@ def retrieve(p,product_query='',recent_ids=(),browse=False,exclude_ids=()):
   return [],0,'recent catalog records'
  if product_query:
   pool=exact_name(product_query,cat,budget,limit=300)
+  if exclude_ids:pool=[r for r in pool if r['id'] not in set(exclude_ids)]
   if not pool:return [],0,'exact catalog model search'
   return rank(pool,p),len(pool),'exact catalog model search'
  if not cat:return [],0,'no category'

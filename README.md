@@ -39,3 +39,12 @@ Prices, ratings, brands and specifications are historical snapshots and may be i
 - "Where can I buy it?" asks which model if several were shown, then routes to separate Tavily research. It never fabricates a purchase link. Seller pages must still be checked for price and availability.
 - The runtime router prompt now explicitly defines these behaviors and guards factual claims. Historical data remains separate from current search results.
 - Offline regression tests use isolated SQLite fixtures and mocked external providers; live Groq/Tavily and production PostgreSQL still require deployment configuration and smoke testing.
+
+## Assistant v0.3.5 — catalog-first product questions
+- Product availability questions check the imported Kaggle database before asking for preferences. Named models and product types work without Groq; exact numbered model identifiers are never replaced by similar models.
+- Catalog listings display counts and categories from the loaded database. Every catalog answer explicitly attributes its evidence to imported historical Kaggle datasets; product cards retain their original source links.
+- Product-specific budget refinements preserve the requested item rather than substituting an unrelated category product. A product that exists but fails the stated constraints is distinguished from an absent record.
+- Broad branded category requests use a deterministic brand filter; grocery and common-item recommendations do not require an unnecessary intended-use question.
+- Device search rejects common tablet, smartwatch and television accessories; explicitly requested accessories are only returned when their full title phrase matches.
+- Catalog data is not current stock, and record counts are raw dataset records, not unique in-stock products. No live retailer claim is made unless separately researched.
+- Verified 45,650 stored records across 63 category labels and six sources in the existing database (2026-12-27, read-only). The tests use isolated SQLite fixtures and sample records, not production writes.

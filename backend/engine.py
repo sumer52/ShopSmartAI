@@ -8,7 +8,7 @@ TRAITS=['battery','gaming','coding','programming','camera','lightweight','portab
 def clean_p(prior):
  p={}
  if not isinstance(prior,dict):return p
- for k in ('category','use_case','brand','pending_query'):
+ for k in ('category','use_case','brand','pending_query','item_query'):
   if isinstance(prior.get(k),str) and prior[k].strip():p[k]=prior[k][:120]
  if type(prior.get('budget')) in (int,float) and 0<prior['budget']<10000000:p['budget']=prior['budget']
  if prior.get('budget_answered') is True:p['budget_answered']=True
