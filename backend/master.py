@@ -247,7 +247,8 @@ def all_matches(f,ids=None):
    out=[]
    for i in range(0,len(matched),500):out.extend(all_matches(relaxed,matched[i:i+500]))
    out.sort(key=lambda p:(p['price'],p['id']))
- return out
+ from backend.evidence import attach_images
+ return attach_images(out)
 def paginated(f,page=1,limit=24):
  if f.get('q') or f.get('sort','recommended')!='recommended':
   from backend.v3 import sort_products
@@ -259,7 +260,8 @@ def paginated(f,page=1,limit=24):
   sql=cte+SELECT+BASE+' JOIN eligible e ON e.id=p.id WHERE e.rn=1 ORDER BY p.price,p.id LIMIT ? OFFSET ?'
   rows=q(c,sql,args+[limit,(page-1)*limit]).fetchall()
   count=q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,args).fetchone()[0]
- return [record(row) for row in rows],count
+ from backend.evidence import attach_images
+ return attach_images([record(row) for row in rows]),count
 def get_product(pid):
  rows=all_matches({},[pid]);return rows[0] if rows else None
 def catalog_categories():
@@ -353,7 +355,8 @@ def dataset_statistics():
   data=q(c,'SELECT COUNT(*) FROM classification_review_queue').fetchone()[0]
   av=q(c,'SELECT c.name,av.attribute_id,COUNT(*) FROM product_attribute_values av JOIN product_classifications pc ON pc.product_id=av.product_id JOIN categories c ON c.id=pc.category_id GROUP BY c.name,av.attribute_id ORDER BY c.name,av.attribute_id').fetchall()
   coverage={k:q(c,sql).fetchone()[0] for k,sql in [('ratings','SELECT COUNT(*) FROM product_reviews WHERE rating IS NOT NULL'),('review_counts','SELECT COUNT(*) FROM product_reviews WHERE review_count IS NOT NULL'),('images','SELECT COUNT(DISTINCT product_id) FROM product_images'),('variants','SELECT COUNT(DISTINCT product_id) FROM product_variants'),('links','SELECT COUNT(*) FROM product_offers WHERE product_url IS NOT NULL'),('original_prices','SELECT COUNT(*) FROM product_offers WHERE original_price IS NOT NULL')]}
- return {'datasets':result,'total_products':counts[0],'unique_brands':counts[1],'unique_title_currency_identities':counts[2],'category_count':counts[3],'subcategory_count':counts[4],'product_type_count':counts[5],'classification_review_count':data,'attribute_distribution':[{'category':a,'attribute':b,'count':n} for a,b,n in av],'coverage':coverage,'categories':catalog_categories()}
+ from backend.evidence import counts as evidence_counts
+ return {'evidence_counts':evidence_counts(),'datasets':result,'total_products':counts[0],'unique_brands':counts[1],'unique_title_currency_identities':counts[2],'category_count':counts[3],'subcategory_count':counts[4],'product_type_count':counts[5],'classification_review_count':data,'attribute_distribution':[{'category':a,'attribute':b,'count':n} for a,b,n in av],'coverage':coverage,'categories':catalog_categories()}
 
 def scoring(ps,f,priorities=()):
  if not ps:return []

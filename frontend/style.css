@@ -192,3 +192,8 @@ dialog .action{margin-top:15px;width:fit-content;min-width:90px}.auth-form{displ
 @media(max-width:600px){.mode-strip{padding:7px 10px;gap:6px}.mode-strip label{display:none}.mode-strip select{font-size:.78rem;max-width:52%;flex:1}.mode-strip .choice{font-size:.73rem;padding:6px 8px} .input-tools .subtle{font-size:.68rem;max-width:110px;line-height:1.2}.bundle-row{grid-template-columns:minmax(0,1fr) auto}.bundle-row button{grid-column:2}.bundle-form fieldset{grid-template-columns:1fr}.advanced-panel{padding:10px}}
 
 .composebar .input-tools button{min-width:44px;background:transparent;color:var(--text);padding:8px;border:1px solid #526c71}.composebar .input-tools button:hover{background:#2d454b;color:#fff}
+.image-sources { display: flex; flex-wrap: wrap; gap: .35rem; padding-top: .25rem; font-size: .75rem; }
+.evidence-size-form { display: grid; gap: .7rem; margin-top: .8rem; }
+.evidence-size-form label { display: grid; gap: .25rem; }
+.evidence-size-form input { min-width: 0; width: 100%; }
+.evidence-theme, .evidence-excerpt { border-bottom: 1px solid var(--line, #343a40); padding: .5rem 0; overflow-wrap: anywhere; }

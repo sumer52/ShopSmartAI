@@ -12,14 +12,16 @@ ALIASES={
  'स्मार्टफोन':'smartphone','मोबाइल':'phone','फोन':'phone','लैपटॉप':'laptop','टीवी':'tv','जूते':'shoes','जूतें':'shoes','कुर्ती':'kurti','कुर्तियां':'kurti','साड़ी':'saree','कपड़े':'clothing','घड़ी':'watch','हेडफोन':'headphones','ईयरफोन':'earphones','काले':'black','काला':'black','सफेद':'white','नीले':'blue','लाल':'red','सैमसंग':'Samsung','नाइकी':'Nike','सोनी':'Sony','कपास':'cotton','कॉटन':'cotton','साइज़':'size','साइज':'size','मीडियम':'size M','बजट':'budget','के अंदर':'under','से कम':'under','तक':'under','रुपये':'','रुपए':'','दिखाओ':'show','चाहिए':'need','तुलना':'compare','सस्ता':'cheaper','उपहार':'gift','जन्मदिन':'birthday','माँ':'mother','पिता':'father',
  'స్మార్ట్‌ఫోన్':'smartphone','స్మార్ట్ ఫోన్':'smartphone','మొబైల్':'phone','ఫోన్':'phone','ల్యాప్‌టాప్':'laptop','ల్యాప్ టాప్':'laptop','ల్యాప్‌టాప్స్':'laptops','టీవీ':'tv','షూస్':'shoes','బూట్లు':'shoes','కుర్తీ':'kurti','చీర':'saree','బట్టలు':'clothing','వాచ్':'watch','హెడ్‌ఫోన్స్':'headphones','ఇయర్‌ఫోన్స్':'earphones','నలుపు':'black','తెలుపు':'white','నీలం':'blue','ఎరుపు':'red','శామ్‌సంగ్':'Samsung','నైక్':'Nike','సోనీ':'Sony','పత్తి':'cotton','సైజు':'size','పరిమాణం':'size','బడ్జెట్':'budget','లోపు':'under','కంటే తక్కువ':'under','రూపాయలు':'','చూపించు':'show','కావాలి':'need','పోల్చు':'compare','చౌక':'cheaper','బహుమతి':'gift','పుట్టినరోజు':'birthday','అమ్మ':'mother','నాన్న':'father',
  'रनिंग':'running','स्पोर्ट्स':'sports','शूज़':'shoes','शूज':'shoes','कुर्तीस':'kurtis','स्मार्ट वॉच':'smartwatch','रनिंग शूज':'running shoes','और':'and','మరియు':'and','క్రీడా':'sports','రన్నింగ్':'running','స్మార్ట్‌వాచ్':'smartwatch','jute':'shoes','joote':'shoes','kapde':'clothing','kaala':'black','kala':'black','safed':'white','neela':'blue','laal':'red','chahiye':'need','chahie':'need','dikhao':'show','dikhana':'show','ke andar':'under','se kam':'under','tak':'under','rupaye':'','sasta':'cheaper','tohfa':'gift','maa':'mother','papa':'father','janamdin':'birthday'}
+ALIASES.update({'जूता':'shoes','चप्पल':'slippers','सैंडल':'sandals','महिला':'women','पुरुष':'men','मेरे लिए':'for me','मेरी माँ':'mother','पिताजी':'father','बहन':'sister','भाई':'brother','दोस्त':'friend','बच्चे':'child','साल':'years','शादी':'wedding','हजार':'k','हज़ार':'k','किलो':'kg','दाम':'price','बिना':'without','ग्रे':'grey','गुलाबी':'pink','చెప్పులు':'slippers','సాండల్స్':'sandals','మహిళలు':'women','పురుషులు':'men','అక్క':'sister','చెల్లి':'sister','అన్న':'brother','తమ్ముడు':'brother','స్నేహితుడు':'friend','పిల్లలు':'child','పెళ్లి':'wedding','సంవత్సరాలు':'years','వేలు':'k','గులాబీ':'pink','ధర':'price','वाली':'','वाला':'','बढ़ाओ':'increase','कम करो':'decrease','के लिए':'for','పెంచు':'increase','తగ్గించు':'decrease','కోసం':'for','mujhe':'need','mere liye':'for me','dost':'friend','behen':'sister','bhai':'brother','shaadi':'wedding','hazaar':'k','hazaaron':'k','sandal':'sandals','mehenga':'expensive'})
 def detect(text,language='auto'):
  if language!='auto':return language
  if re.search('[\u0900-\u097f]',text):return 'hi'
  if re.search('[\u0c00-\u0c7f]',text):return 'te'
- if re.search(r'\b(chahiye|dikhao|joote|jute|sasta|ke andar|se kam|rupaye|tak)\b',text,re.I):return 'hinglish'
+ if re.search(r'\b(chahiye|dikhao|joote|jute|sasta|ke andar|se kam|rupaye|tak|mujhe|hazaar|behen|bhai)\b',text,re.I):return 'hinglish'
  return 'en'
 def normalize(text):
- s=text
+ import unicodedata
+ s=''.join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in text)
  for src,dest in sorted(ALIASES.items(),key=lambda x:-len(x[0])):
   s=re.sub(r'(?<!\w)'+re.escape(src)+r'(?!\w)',dest,s,flags=re.I)
  # Indian-language budget usually places "under" after amount; normalize word order.
@@ -36,6 +38,17 @@ def localize(result,lang):
  text=result['text']; key=result.pop('_v3_phrase',None)
  if not key:
   key='found' if result.get('products') else 'compare' if result.get('comparison') else 'budget' if result.get('budget_slider') and text.startswith('What is') else 'empty' if text.startswith('No ') else 'ask' if text.startswith('What product') else None
+ if not key:
+  if text.startswith('Choose at least two'):key='choose_two'
+  elif text.startswith('That specification is not recorded'):key='no_spec'
+  elif text.startswith('What is your total budget'):key='total_budget'
+  elif text.startswith('You’re welcome'):key='thanks'
+  elif text.startswith('No documented products'):key='empty'
+ for language,phrases in {
+  'hi':{'choose_two':'तुलना के लिए कम से कम दो उत्पाद चुनें।','no_spec':'यह विशेषता दर्ज नहीं है; विश्वसनीय तुलना संभव नहीं है।','total_budget':'सभी उत्पादों के लिए आपका कुल बजट कितना है?','thanks':'धन्यवाद! आप फ़िल्टर बदल सकते हैं या अन्य उत्पाद खोज सकते हैं।'},
+  'te':{'choose_two':'పోలిక కోసం కనీసం రెండు ఉత్పత్తులను ఎంచుకోండి.','no_spec':'ఈ వివరాలు నమోదు కాలేదు; నమ్మదగిన పోలిక సాధ్యం కాదు.','total_budget':'అన్ని ఉత్పత్తులకు మీ మొత్తం బడ్జెట్ ఎంత?','thanks':'ధన్యవాదాలు! మీరు ఫిల్టర్లను మార్చవచ్చు లేదా ఇతర ఉత్పత్తులను వెతకవచ్చు.'},
+  'hinglish':{'choose_two':'Compare karne ke liye kam se kam do products select karein.','no_spec':'Yeh specification recorded nahi hai; reliable comparison possible nahi hai.','total_budget':'Sabhi products ka combined budget kitna hai?','thanks':'Shukriya! Aap filters badal sakte hain ya aur products dekh sakte hain.'}
+ }.items():LOCAL[language].update(phrases)
  if key in LOCAL.get(lang,{}):
   result['text']=LOCAL[lang][key]
   if key=='gift' and result.get('gift_missing'):
@@ -150,37 +163,17 @@ def ensure_schema():
   for sql in Path(__file__).with_name('v3_schema.sql').read_text().split(';'):
    if sql.strip():c.execute(sql)
   master.q(c,"INSERT INTO v3_schema_version(version) VALUES (?) ON CONFLICT DO NOTHING",('1',))
+  master.q(c,"INSERT INTO v3_schema_version(version) VALUES (?) ON CONFLICT DO NOTHING",('2',))
 def reviews(pid):
- p=master.get_product(pid)
- if not p:raise KeyError(pid)
- # The integrated archive contains no review text. Do not turn aggregate ratings into reviews.
- return {'status':'blocked','rating':p['rating'],'review_count':p['review_count'],'summary':None,'message':'Genuine review text is not present in the integrated archive; no summary can be established.'}
+ from backend import evidence
+ return evidence.reviews(pid)
 def compatibility(a,b):
- ps=master.all_matches({},[a,b])
- if len(ps)!=2:raise KeyError('Two distinct existing products required')
- if schema_ready():
-  with master.transaction() as c:
-   row=master.q(c,'SELECT status,evidence FROM product_compatibility WHERE (product_id=? AND accessory_id=?) OR (product_id=? AND accessory_id=?)',(a,b,b,a)).fetchone()
-  if row:return {'status':row[0],'message':row[1]}
- return {'status':'unknown','message':'No verified compatibility record. Check exact model, dimensions, connector and manufacturer instructions.'}
-def size_assistance(pid):
- p=master.get_product(pid)
- if not p:raise KeyError(pid)
- return {'status':'unknown','recorded_size':p['specs'].get('size'),'size_system':p['specs'].get('size_system'),'message':'No verified brand-specific size chart is available in this archive. No fit can be recommended.'}
-
-def validate_image(encoded,mime):
- """Validate encoding, magic and dimensions; no file writes or outbound requests."""
- if len(encoded)>2_800_000:raise ValueError('Image must be at most 2 MB')
- try:raw=base64.b64decode(encoded,validate=True)
- except (ValueError,binascii.Error):raise ValueError('Invalid image encoding')
- if not raw or len(raw)>2_000_000:raise ValueError('Image must be at most 2 MB')
- # Verify with Pillow without loading arbitrary pixel buffers. Restrict decoded dimensions.
- from PIL import Image
- import io
- try:
-  with Image.open(io.BytesIO(raw)) as image:
-   if image.format not in ('PNG','JPEG','WEBP') or {'PNG':'image/png','JPEG':'image/jpeg','WEBP':'image/webp'}[image.format]!=mime:raise ValueError('Invalid image type')
-   if image.width*image.height>16_000_000:raise ValueError('Image dimensions are too large')
-   image.verify()
- except Exception as e:raise ValueError('Invalid or unsupported image') from e
- return {'status':'blocked','message':'Image validated, but the catalog has no indexed product images or visual embeddings. Describe the item to search by text.'}
+ from backend import evidence
+ if a==b or len(master.all_matches({},[a,b]))!=2:raise KeyError('Two distinct existing products required')
+ return evidence.compatibility(a,b)
+def size_assistance(pid,measurements=None):
+ from backend import evidence
+ return evidence.size_assistance(pid,measurements)
+def validate_image(encoded,mime,criteria=None):
+ from backend import evidence
+ return evidence.search_image(encoded,mime,criteria)

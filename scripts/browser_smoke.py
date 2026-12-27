@@ -6,6 +6,8 @@ import os, subprocess, tempfile, time, urllib.request, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 from backend.catalog import ingest
+from backend import master,v3,evidence
+from PIL import Image
 
 def fixture(n,name,category,price,specs=None):
     return dict(id=f'{n:024x}',name=name,category=category,brand=name.split()[0],price=price,currency='INR',specs=specs or {},source='https://www.kaggle.com/datasets/example/fixture',license='CC0',snapshot='2025',product_url='',rating=None)
@@ -14,7 +16,11 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         env={'SQLITE_FILE':tmp+'/smoke.sqlite','DATABASE_URL':'','GROQ_API_KEY':'','TAVILY_API_KEY':'','NEON_AUTH_BASE_URL':'','NEON_AUTH_JWKS_URL':''}
         os.environ.update(env)
-        ingest([fixture(1,'Apple iPhone 13','Smartphones',43900),fixture(2,'Apple iPhone 13 Pro','Smartphones',59900),fixture(3,'Linen summer dress','Fashion & Accessories',1500),fixture(4,'Blue summer dress','Fashion & Accessories',1600),fixture(5,'Phone case for iPhone 13','Smartphones',100),fixture(6,'Running shoes','Fashion & Accessories',1500)])
+        ingest([fixture(1,'Apple iPhone 13','Smartphones',43900),fixture(2,'Apple iPhone 13 Pro','Smartphones',59900),fixture(3,'Linen summer dress','Fashion & Accessories',1500),fixture(4,'Blue summer dress','Fashion & Accessories',1600),fixture(5,'Phone case for iPhone 13','Smartphones',100),fixture(6,'Running shoes','Fashion & Accessories',1500),fixture(7,'Nike Black Running Shoes Size UK 9','Fashion & Accessories',1300,{'colour':'Black','size':'9','material':'Mesh'}),fixture(8,'Puma Blue Running Shoes Size UK 8','Fashion & Accessories',1100,{'colour':'Blue','size':'8','material':'Leather'})])
+        master.migrate();v3.ensure_schema()
+        src={'product_id':f'{7:024x}','source_url':'https://example.test/browser-fixture','license':'TEST FIXTURE ONLY','author':'Test'}
+        Image.new('RGB',(24,24),'red').save(tmp+'/test.png');Image.new('RGB',(24,24),'orange').save(tmp+'/test2.png')
+        evidence.import_manifest(evidence.Manifest.model_validate({'images':[{**src,'file':'test.png'},{**src,'file':'test2.png'}],'reviews':[{**src,'review_text':'Test fixture: comfortable fit.'}],'size_charts':[{**src,'unit':'cm','measurement_type':'foot','size_system':'UK','rows':[{'size':'9','ranges':{'foot_length':[26,27]}}]}]}),tmp)
         api=subprocess.Popen([sys.executable,'-m','uvicorn','backend.main:app','--host','127.0.0.1','--port','8000'],env=os.environ.copy())
         vite=subprocess.Popen(['npm','run','dev','--','--host','127.0.0.1','--strictPort'],cwd='frontend',env=os.environ.copy())
         try:
@@ -79,9 +85,61 @@ def main():
                 page.screenshot(path=str(shots/'desktop-shopping.png'))
                 page.locator('#imageSearch').click();page.locator('#modal input[type=file]').set_input_files({'name':'bad.png','mimeType':'image/png','buffer':b'not an image'});page.get_by_role('button',name='Check image').click()
                 page.get_by_text('Invalid or unsupported image',exact=False).wait_for();page.locator('#closeModal').click()
-                # Test speech text confirmation without external microphone/network.
-                page.evaluate("() => {window.SpeechRecognition=class {start(){this.onresult({results:[[{transcript:'shoes under 2000'}]]});this.onend()}};}")
-                page.locator('#voice').click();assert page.locator('#input').input_value()=='shoes under 2000';assert page.get_by_text('Review the recognized text, then press Send.').is_visible()
+                # Actual controls exercised against disposable catalog and imported test evidence.
+                page.locator('#new').click();page.locator('#input').fill('Running shoes under ₹2000');page.locator('#send').click()
+                page.locator('#messages .product h3').first.wait_for()
+                page.locator('.refine-panel summary').last.click()
+                with page.expect_response(lambda r:'/api/chat' in r.url and r.request.method=='POST') as pending:
+                    page.locator('.refine-panel').last.get_by_role('button',name='Black (1)',exact=True).click()
+                assert pending.value.ok
+                expect(page.locator('#messages .response').last.locator('.product h3')).to_have_text(['Nike Black Running Shoes Size UK 9'])
+                page.locator('.refine-panel summary').last.click()
+                page.locator('.refine-panel').last.get_by_role('button',name='9 (1)',exact=True).click()
+                page.locator('.refine-panel').last.get_by_role('button',name='Mesh (1)',exact=True).click()
+                with page.expect_response(lambda r:'/api/chat' in r.url and r.request.method=='POST') as pending:
+                    page.get_by_role('button',name='Apply filters').click()
+                assert pending.value.ok
+                expect(page.locator('#messages .response').last.locator('.product h3')).to_have_text(['Nike Black Running Shoes Size UK 9'])
+                page.locator('#messages .response').last.get_by_role('button',name='View details').click()
+                page.locator('#modal .image-carousel img').first.wait_for()
+                expect(page.locator('#modal .image-carousel img')).to_have_count(2)
+                page.locator('#modal .image-carousel img').first.evaluate('(img)=>img.decode()')
+                page.get_by_role('button',name='Review summary').click()
+                page.get_by_text('1 imported reviews analyzed',exact=False).wait_for()
+                page.get_by_role('button',name='Size assistance').click()
+                page.get_by_label('foot length (cm)').fill('26.5')
+                page.get_by_role('button',name='Match chart sizes').click()
+                page.get_by_text('Chart-matching sizes: 9.',exact=False).wait_for()
+                page.locator('#closeModal').click()
+                page.locator('#imageSearch').click()
+                page.locator('#modal input[type=file]').set_input_files(tmp+'/test.png')
+                page.get_by_role('button',name='Check image').click()
+                expect(page.locator('#modal .product h3')).to_have_text(['Nike Black Running Shoes Size UK 9'])
+                page.locator('#closeModal').click()
+                # Quick reply executes a real backend request (not a decorative button).
+                with page.expect_response(lambda r:'/api/chat' in r.url and r.request.method=='POST') as pending:
+                    page.locator('#messages .response').last.get_by_role('button',name='Show cheaper alternatives',exact=True).click()
+                assert pending.value.ok
+                expect(page.locator('#messages .response').last.locator('.reply-text')).not_to_be_empty()
+                # Settings persist on reload and can be cleared; shortlist can be reopened and cleared.
+                page.locator('#pref').click()
+                page.locator('#modal input[name=budget]').fill('1800')
+                page.locator('#modal input[name=brand]').fill('Nike')
+                page.get_by_role('button',name='Save preferences').click()
+                page.reload();page.get_by_text('Catalog mode',exact=True).wait_for()
+                page.locator('#pref').click();expect(page.locator('#modal input[name=budget]')).to_have_value('1800')
+                page.get_by_role('button',name='Clear preferences').click()
+                page.locator('#saved').click();page.get_by_role('button',name='Clear shortlist').click()
+                page.get_by_text('Save recommended products to revisit them here.').wait_for();page.locator('#closeModal').click()
+                # Voice adapter, three languages, no auto-submit, and denial; no external microphone/network.
+                page.evaluate("""() => {window.SpeechRecognition=class {start(){window.lastSpeechLang=this.lang;this.onresult({results:[[{transcript:'shoes under 2000'}]]});this.onend()}};}""")
+                for lang,locale in [('en','en-IN'),('hi','hi-IN'),('te','te-IN')]:
+                    page.locator('#lang').select_option(lang);page.locator('#voice').click()
+                    assert page.evaluate('window.lastSpeechLang')==locale
+                    assert page.locator('#input').input_value()=='shoes under 2000'
+                    assert page.get_by_text('Review the recognized text, then press Send.').is_visible()
+                page.evaluate("() => {window.SpeechRecognition=class {start(){this.onerror({error:'not-allowed'});this.onend()}};}")
+                page.locator('#voice').click();page.get_by_text('Voice recognition failed or permission was denied.',exact=False).wait_for()
                 for width,height in [(390,844),(360,740),(768,1024),(1024,768)]:
                     mobile=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<720,has_touch=width<720,reduced_motion='reduce')
                     mobile.on('pageerror',lambda e:errors.append(str(e)))
@@ -99,7 +157,7 @@ def main():
                     mobile.close()
                 assert not errors,errors
                 browser.close()
-                print('PASS: catalog typo search, live budget count, slider apply, chat, save, automatic/manual compare, mobile drawers, mode and sorting, image failure, recent history, review limitation, mocked voice confirmation, four responsive widths, no page errors')
+                print('PASS: catalog typo search, live budget count, slider apply, chat, save, automatic/manual compare, mobile drawers, mode and sorting, image failure, recent history, review limitation, colour, size, material filters, imported image/review/size evidence, quick reply, preferences, shortlist clear, mocked voice for three locales + denial, four responsive widths, no page errors')
         finally:
             for process in (vite,api):
                 process.terminate()

@@ -28,6 +28,11 @@ GROCERY={'Chips,Namkeen & Snacks','Coffee','Ghee & Oils','Juices','Rice & Rice P
 PERSONAL={'Baby Bath & Skin Care','Creams, Lotions, Skin Care','Deos, Perfumes & Talc','Hair Care','Beauty & Personal Care','Soaps & Body Wash','Oral Care','Diapers & Wipes','Shaving Needs','Sanitary Needs','Kajal & Makeup','Wellness & Common Pharma'}
 HOUSEHOLD={'Repellants & Fresheners','Floor & Other Cleaners','Detergents & Laundry','Pooja Needs','Utensil Cleaners','Paper & Disposables'}
 DEPARTMENTS={'Pet Supplies':'Pets','Clothing':'Fashion','Footwear':'Fashion','Watches':'Fashion','Fashion Accessories':'Fashion','Smartwatches':'Electronics','Smartphones':'Electronics','Laptops':'Electronics','Televisions':'Electronics','Tablets':'Electronics','Cameras':'Electronics','Computer Accessories':'Electronics','Other Electronics':'Electronics','Headphones':'Electronics','Appliances':'Home & Living','Furniture':'Home & Living','Home & Kitchen':'Home & Living','Groceries':'Food & Grocery','Beauty & Personal Care':'Beauty & Wellness','Sports & Fitness':'Sports & Outdoors','Books & Stationery':'Books & Office','Toys & Games':'Toys & Games','Services & Plans':'Services'}
+# Flipkart's historic 20K mirror contains malformed root "categories" that are
+# actually individual product titles. Map only documented department labels.
+FLIPKART_ROOTS={
+ 'Clothing':'Clothing','Jewellery':'Fashion Accessories','Footwear':'Footwear','Mobiles & Accessories':'Computer Accessories','Automotive':'Automotive','Home Decor & Festive Needs':'Home & Kitchen','Beauty and Personal Care':'Beauty & Personal Care','Home Furnishing':'Home & Kitchen','Kitchen & Dining':'Home & Kitchen','Computers':'Computer Accessories','Watches':'Watches','Baby Care':'Baby Care','Tools & Hardware':'Tools & Hardware','Toys & School Supplies':'Toys & Games','Pens & Stationery':'Books & Stationery','Bags, Wallets & Belts':'Fashion Accessories','Furniture':'Furniture','Sports & Fitness':'Sports & Fitness','Cameras & Accessories':'Cameras','Home Improvement':'Tools & Hardware','Health & Personal Care Appliances':'Beauty & Personal Care','Sunglasses':'Fashion Accessories','Gaming':'Gaming','Pet Supplies':'Pet Supplies','Home & Kitchen':'Home & Kitchen','Home Entertainment':'Other Electronics','eBooks':'Books & Stationery','Eyewear':'Fashion Accessories','Household Supplies':'Home & Kitchen','Food & Nutrition':'Groceries','Wearable Smart Devices':'Smartwatches','Automation & Robotics':'Other Electronics'}
+DEPARTMENTS.update({'Automotive':'Automotive','Baby Care':'Baby & Kids','Tools & Hardware':'Home & Living','Gaming':'Electronics'})
 RULES=PET+FASHION+ELECTRONICS+HOME
 def slug(s):return re.sub(r'[^a-z0-9]+','-',str(s).casefold()).strip('-')
 def key(s):return slug(s).replace('-','_')
@@ -39,7 +44,21 @@ def first(rules,title):
 
 def classify(p):
  title=p['name']; old=p['category']; source=p.get('source','')
- if 'fashion-clothing-products-catalog' in source or (old=='Fashion & Accessories' and 'flipkart-products-dataset' not in source):
+ if source.lower().endswith('/promptcloudhq/flipkart-products'):
+  cat=FLIPKART_ROOTS.get(old)
+  if cat in ('Clothing','Footwear','Fashion Accessories','Watches'):
+   choices=[r for r in FASHION if r[0]==cat or cat=='Watches' and r[1]=='Smartwatches']
+   m=first(choices,title)
+   cat,typ=m or (cat,{'Clothing':'Other Clothing','Footwear':'Shoes','Fashion Accessories':'Other Fashion','Watches':'Watches'}[cat])
+  elif cat in ('Computer Accessories','Other Electronics','Cameras','Smartwatches'):
+   # Restrict electronic inference to genuinely electronic source roots.
+   m=first(ELECTRONICS,title);cat,typ=m or (cat,cat)
+  elif cat in ('Home & Kitchen','Furniture'):
+   m=first([r for r in HOME if r[0] in (cat,'Appliances')],title)
+   cat,typ=m or (cat,cat)
+  elif cat:typ=cat
+  else:cat,typ=first(FASHION+ELECTRONICS+HOME,title) or ('Other','Unclassified')
+ elif 'fashion-clothing-products-catalog' in source or (old=='Fashion & Accessories' and 'flipkart-products-dataset' not in source):
   match=first(FASHION,title)
   cat,typ=match or ('Fashion Accessories','Other Fashion')
  elif 'flipkart-products-dataset' in source:

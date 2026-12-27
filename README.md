@@ -59,3 +59,6 @@ Prices, ratings, brands and specifications are historical snapshots and may be i
 - Read the [V3 implementation, repository matrix and rollout report](docs/upgrade-v3.md), [API specification](docs/openapi.json) and [107-scenario real-catalog evaluation](docs/v3-evaluation.json).
 - Run `python -m scripts.migrate_v3` locally. For PostgreSQL, run the owner-only migration on a staging branch first, then with explicit `--allow-postgres`. Grant the runtime only SELECT on evidence tables and SELECT/INSERT on bundles. Do not grant DDL or catalog writes.
 - Browser voice depends on Web Speech API availability and provider permission. Visual similarity is disabled until genuine catalog images and embeddings exist. Historical data is never represented as a live offer.
+
+### V3 evidence and external source staging
+See [V3 verification and source import report](docs/upgrade-v3-verification.md) for the owner-only evidence importer, real-source dataset audit, migration, limitations and test results.

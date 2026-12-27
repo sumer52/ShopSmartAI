@@ -1,12 +1,14 @@
 /** Data-bound shopping controls. No sample product or price is synthesized. */
-export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advancedTools}) {
+export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advancedTools,apiBase}) {
  const query=(f)=>{const qs=new URLSearchParams();Object.entries(f||{}).forEach(([k,v])=>{if(v!==null&&v!==undefined&&v!=='')qs.set(k,typeof v==='object'?JSON.stringify(v):String(v))});return qs};
  const safeURL=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
+ const imageURL=value=>typeof value==='string'&&/^\/api\/v3\/images\/[a-f0-9]{64}$/.test(value)?apiBase+value:safeURL(value);
  function productImage(p,small=false){
   const box=el('div',small?'product-photo small-photo':'product-photo');
-  const urls=[...new Set([p.image,...(p.images||[])].map(safeURL).filter(Boolean))];
+  const urls=[...new Set([p.image,...(p.images||[])].map(imageURL).filter(Boolean))];
   if(urls.length){const rail=el('div','image-carousel');for(const url of (small?urls.slice(0,1):urls)){const img=el('img');img.src=url;img.alt=p.name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.replaceWith(el('span','subtle','Image unavailable'))};if(small)rail.append(img);else{const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=p.name;full.referrerPolicy='no-referrer';modal(p.name,[full])},'image-tile');expand.setAttribute('aria-label','Expand product image');expand.append(img);rail.append(expand)}}box.append(rail);if(urls.length>1&&!small)box.append(el('small','subtle','Swipe or scroll for '+urls.length+' recorded images'))}
   else box.append(icon('bag'),el('span','','Image not recorded'));
+  if(!small&&p.image_evidence?.length){const sources=el('div','image-sources');for(const item of p.image_evidence){const url=safeURL(item.source_url);if(!url)continue;const a=el('a','source','Image source · '+item.license);a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}box.append(sources)}
   return box;
  }
  function budgetSlider(data,disabled=false){

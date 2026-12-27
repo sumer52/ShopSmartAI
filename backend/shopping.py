@@ -131,11 +131,13 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
  if session_id and master.session_get(session_id,owner) is None:session_id=None
  original_message=message
  lang=v3.detect(message,language)
+ if language=='auto' and lang=='en' and p.get('language') in ('hi','te','hinglish') and (action or re.fullmatch(r'[\d₹, .]+',message) or message in ('Show five more products','Show cheaper alternatives','Compare products 1 and 2')):lang=p['language']
  message=v3.normalize(message);t=norm(message)
  mode=v3.mode_for(t,shopping_mode,p.get('shopping_mode'))
  if action and action.get('type') not in ('budget','refine','reset_filters'):raise ValueError('Unsupported action')
  def finish(result):
   result['preferences']['shopping_mode']=mode
+  result['preferences']['language']=lang
   result['shopping_mode']=mode
   if result.get('products') and mode=='advisor':result['tradeoffs']=v3.tradeoffs(result['products'])
   if result.get('products') and not result.get('choices'):
@@ -144,6 +146,13 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   result['session_id']=master.session_save(session_id,owner,result['preferences'],[x['id'] for x in result.get('products',[])], [x['id'] for x in result['comparison']['products']] if result.get('comparison') else [])
   return result
  f=copy.deepcopy(_base(p))
+ if not action:
+  recipient=re.search(r'\bfor (?:my )?(mother|father|friend|sister|brother|partner|child|wife|husband|teacher|colleague)\b',t)
+  if recipient:p['recipient']=recipient[1]
+  age=re.search(r'\b(\d{1,2})[ -]year[ -]old\b|\b(\d{1,2})\s+years?\b',t)
+  if age:p['recipient_age']=int(age[1] or age[2])
+  occasion=re.search(r'\b(birthday|anniversary|wedding|graduation|festival|diwali|christmas)\b',t)
+  if occasion:p['occasion']=occasion[1]
  if t in ('start over','reset','new search','clear preferences'):
   return finish(_respond('What product are you looking for?',{}))
  if not action and (re.search(r'\b(?:research online|web search|live price|latest price|current price|what is ram|how are you)\b',t)):
@@ -181,13 +190,24 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
    m=re.search(pattern,t)
    if m:p[k]=m[1]
   gcat,gtyp,gquery=target(message)
-  if gcat:p['gift_target']=[gcat,gtyp,gquery]
+  if gcat:
+   if p.get('gift_target')!=[gcat,gtyp,gquery]:p['gift_criteria']={}
+   p['gift_target']=[gcat,gtyp,gquery]
+  if p.get('gift_target'):
+   gc,gt,gq=p['gift_target']
+   scope={'category':gc,'currency':'INR',**({'product_type':gt} if gt else {}),**({'q':gq} if gq else {})}
+   gift_filters={**scope,**p.get('gift_criteria',{})}
+   gift_fac=master.facets(scope)
+   gift_filters=update_attributes(message,gift_filters,gift_fac)
+   gift_brands=[b['value'] for b in gift_fac['brands'] if len(b['value'])>=3 and re.search(boundary(norm(b['value'])),t)]
+   if gift_brands:gift_filters['brands']=gift_brands
+   p['gift_criteria']=gift_filters
   gb=extract_budget(message,p.get('gift_budget'),True)
   if gb and gb[1] is not None:p['gift_budget']=gb[1]
   missing=[label for k,label in [('recipient','recipient'),('occasion','occasion'),('gift_target','product interest or category'),('gift_budget','budget')] if not p.get(k)]
   if missing:return finish(_respond('For the gift, tell me the remaining details: '+', '.join(missing)+'.',p,choices=[x['name'] for x in master.catalog_categories() if x['name'] in ('Watches','Books & Stationery','Headphones','Fashion Accessories')] if 'product interest or category' in missing else [],_v3_phrase='gift',gift_missing=missing))
-  gcat,gtyp,gquery=p['gift_target'];message=gcat+' under ₹'+str(p['gift_budget']);t=norm(message)
-  f={'category':gcat,'currency':'INR','max_price':p['gift_budget']}
+  gcat,gtyp,gquery=p['gift_target'];message=message+' under ₹'+str(p['gift_budget']);t=norm(message)
+  f={**p.get('gift_criteria',{}),'category':gcat,'currency':'INR','max_price':p['gift_budget']}
   if gtyp:f['product_type']=gtyp
   if gquery:f['q']=gquery
   p['criteria']=f;p['budget_confirmed']=True;p['gift_pending']=False
@@ -216,7 +236,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   if typ:f['product_type']=typ
   if query:f['q']=query
   old=p
-  p={k:old[k] for k in ('recipient','occasion','gift_target','gift_budget') if k in old}
+  p={k:old[k] for k in ('recipient','recipient_age','occasion','gift_target','gift_budget','gift_criteria') if k in old}
   p['criteria']=f
   if not old.get('criteria') and old.get('budget_answered') and old.get('budget') is not None and 0<=old['budget']<=1e7:
    f['max_price']=old['budget'];p['budget_confirmed']=True

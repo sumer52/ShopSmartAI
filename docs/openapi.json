@@ -1518,6 +1518,43 @@
         }
       }
     },
+    "/api/v3/images/{image_id}": {
+      "get": {
+        "summary": "Image",
+        "operationId": "image_api_v3_images__image_id__get",
+        "parameters": [
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Image Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v3/related": {
       "post": {
         "summary": "Related",
@@ -1643,6 +1680,51 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Match Size",
+        "operationId": "match_size_api_v3_products__pid__size_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SizeRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -2176,6 +2258,9 @@
             "maxLength": 2800000,
             "minLength": 1,
             "title": "Image Base64"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/Criteria"
           }
         },
         "type": "object",
@@ -2703,6 +2788,36 @@
           "type"
         ],
         "title": "ShoppingAction"
+      },
+      "SizeRequest": {
+        "properties": {
+          "measurements": {
+            "additionalProperties": {
+              "type": "number",
+              "maximum": 300.0,
+              "exclusiveMinimum": 0.0
+            },
+            "propertyNames": {
+              "enum": [
+                "foot_length",
+                "chest",
+                "waist",
+                "hip",
+                "inseam",
+                "shoulder"
+              ]
+            },
+            "type": "object",
+            "maxProperties": 6,
+            "minProperties": 1,
+            "title": "Measurements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measurements"
+        ],
+        "title": "SizeRequest"
       },
       "ValidationError": {
         "properties": {

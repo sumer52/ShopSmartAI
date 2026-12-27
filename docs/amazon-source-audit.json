@@ -1,0 +1,16 @@
+{
+  "raw_rows": 1465,
+  "matched_rows": 361,
+  "matched_distinct_asins": 311,
+  "matched_catalog_ids": 311,
+  "images": 0,
+  "image_links": 350,
+  "reviews": 0,
+  "review_bundles": 311,
+  "compatibility": 0,
+  "size_charts": 0,
+  "source": "https://www.kaggle.com/datasets/karkavelrajaj/amazon-sales-dataset",
+  "mirror": "https://github.com/thanhmaitran/amazon-product-intelligence/blob/main/data/raw/amazon.csv",
+  "file_sha256": "4ba126c4ba8edd35e62e94ce1c853073d832de380184ab4f5f97d1e314882c77",
+  "mode": "local staging"
+}

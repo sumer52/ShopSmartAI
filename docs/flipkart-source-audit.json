@@ -1,0 +1,12 @@
+{
+  "raw_rows": 20000,
+  "recorded_image_urls": 70548,
+  "products_with_raw_images": 19917,
+  "skipped_invalid": 78,
+  "skipped_duplicate_pid": 2,
+  "integrated_products": 19920,
+  "source": "Original source: https://www.kaggle.com/datasets/PromptCloudHQ/flipkart-products ; downloaded mirror: https://github.com/Alireza-AI79/e-commerce-product-categorization/blob/main/flipkart_com-ecommerce_sample.csv.zip ; no live price or image verification. Preserve attribution and share-alike requirements.",
+  "mirror": null,
+  "file_sha256": "3ad5f16c4ef40df897c70c36e1ad3d2541e1f12f66f1227a2de7e2305a18bdfa",
+  "mode": "local staging"
+}
