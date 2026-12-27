@@ -1,7 +1,7 @@
 """Hybrid catalog retrieval: exact model names, indexed full-text and structured evidence."""
 import re, os, json
 from backend.catalog import transaction,adapt,find
-from backend.engine import rank
+from backend.engine import rank,brand_matches
 STOP=set('the a an and or for with in is it of to on my me want buy find show best good cheap under budget recommend product products latest price please'.split())
 EXPAND={
  'coding':['programming','16 GB RAM','SSD'],'programming':['coding','16 GB RAM','SSD'],
@@ -122,6 +122,8 @@ def retrieve(p,product_query='',recent_ids=(),browse=False,exclude_ids=()):
   for threshold in (30000,50000,80000,120000):pool+=find(cat,min(threshold,budget) if budget is not None else threshold,limit=75)
  excluded=set(exclude_ids)
  unique=list({r['id']:r for r in pool if is_catalog_item(r) and r['id'] not in excluded and (budget is None or (r['currency']=='INR' and r['price']<=budget))}.values())
+ if p.get('brand_only') and p.get('brand'):
+  unique=[r for r in unique if brand_matches(r,p['brand'])]
  if browse and unique:
   # Show representative stored models across the observed price range, not four
   # near-identical variants with the same price. Keep only valid category rows.

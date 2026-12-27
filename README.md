@@ -31,3 +31,11 @@ Prices, ratings, brands and specifications are historical snapshots and may be i
 - Tavily provides live web research only when explicitly requested. Sources are separately labeled and linked; web findings are not inserted into the catalog. Use a private server-only TAVILY_API_KEY. Configure WEB_DAILY_LIMIT and WEB_MONTHLY_LIMIT for the free plan; per-user and shared guest search limits apply.
 - Signed-in users get private cloud memory. Limited guest AI uses a shared daily allowance; no paid services are required.
 - To prepare the Postgres search index with a migration/owner role: CREATE INDEX IF NOT EXISTS products_search_fts ON public.products USING gin(to_tsvector('simple', search_text)); do not grant runtime DDL privileges.
+
+## Assistant v0.3.4 — shopping conversation improvements
+- Explicit "only [brand]" is a hard catalog filter; "any brand" removes it.
+- "Show cheaper alternatives" searches below the cheapest displayed INR product, preserving category, feature minima and brand constraints. A numeric budget change remains authoritative.
+- "Compare first and third" compares precisely those displayed products; follow-up detail requests preserve the original reference order.
+- "Where can I buy it?" asks which model if several were shown, then routes to separate Tavily research. It never fabricates a purchase link. Seller pages must still be checked for price and availability.
+- The runtime router prompt now explicitly defines these behaviors and guards factual claims. Historical data remains separate from current search results.
+- Offline regression tests use isolated SQLite fixtures and mocked external providers; live Groq/Tavily and production PostgreSQL still require deployment configuration and smoke testing.
