@@ -8,7 +8,7 @@ TRAITS=['battery','gaming','coding','programming','camera','lightweight','portab
 def clean_p(prior):
  p={}
  if not isinstance(prior,dict):return p
- for k in ('category','use_case','brand','pending_query'):
+ for k in ('category','use_case','brand','pending_query','product_type'):
   if isinstance(prior.get(k),str) and prior[k].strip():p[k]=prior[k][:120]
  if type(prior.get('budget')) in (int,float) and 0<prior['budget']<10000000:p['budget']=prior['budget']
  if prior.get('budget_answered') is True:p['budget_answered']=True
@@ -35,6 +35,15 @@ def local_extract(message,prior,categories):
  if detected and p.get('category') and p['category']!=detected:
   p={k:v for k,v in p.items() if k in ('budget','budget_answered')};p.update(priorities=[],required={})
  if detected:p['category']=detected
+ # Keep specific product types within a broad taxonomy, e.g. dresses vs shoes.
+ kinds={'Fashion & Accessories':r'\b(dress(?:es)?|shoes?|sneakers?|sarees?|kurta[s]?|shirts?|jeans|trousers?|jackets?|handbags?|bags?)\b',
+ 'Appliances':r'\b(refrigerators?|washing machines?|air fryers?|microwaves?|vacuum cleaners?|mixer grinders?|water purifiers?|air conditioners?)\b',
+ 'Beauty & Personal Care':r'\b(shampoo|lipstick|perfume|sunscreen|soap)\b',
+ 'Computer Accessories':r'\b(keyboards?|mouse|monitors?|routers?|printers?|chargers?|power banks?|cables?)\b'}
+ pattern=kinds.get(p.get('category'))
+ if pattern:
+  match_kind=re.search(pattern,t)
+  if match_kind:p['product_type']=match_kind[1].lower()
  t=re.sub(r'\b(?:photos?|photography|pictures?)\b','camera',t)
  match=re.search(r'(?:₹\s*|rs\.?\s*|inr\s*|under\s+|budget\s*(?:is|of|:)?\s*|below\s+|up to\s+)([\d,]+(?:\.\d+)?)\s*(k|lakh|lac)?',t)
  if not match:match=re.fullmatch(r'\s*([\d,]+(?:\.\d+)?)\s*(k|lakh|lac)?\s*',t)
@@ -154,3 +163,4 @@ def chat(message,preferences,language='auto',allow_ai=True):
  if terms:candidates+=find(cat,p.get('budget'),terms,limit=750)
  results=rank(list({x['id']:x for x in candidates}.values()),p)
  return response(4,products=results) if results else response(3,['No budget limit'])
+

@@ -3,7 +3,7 @@
 Preference-led product discovery and comparison. FastAPI, Neon PostgreSQL, Neon Auth, Groq, Vite. This is a catalog-based shopping assistant, not a live price aggregator.
 
 ## Features
-- 45,650 licensed historical Kaggle catalog records; 63 reconciled categories. See catalog/sources.json and LICENSES.md.
+- 45,650 historical Kaggle catalog records in the archived MVP; category counts depend on the loaded catalog. See catalog/sources.json and catalog/LICENSES.md.
 - Guided preference discovery, saved products, product comparison and evidence-based ranking.
 - English, Hindi and Telugu chatbot responses; rule-based guest mode and signed-in Groq preference extraction.
 - Neon managed email/password + email OTP verification. FastAPI validates signed JWTs; cloud workspaces keyed by verified subject. Guest history stays on the device.
@@ -31,3 +31,13 @@ Prices, ratings, brands and specifications are historical snapshots and may be i
 - Tavily provides live web research only when explicitly requested. Sources are separately labeled and linked; web findings are not inserted into the catalog. Use a private server-only TAVILY_API_KEY. Configure WEB_DAILY_LIMIT and WEB_MONTHLY_LIMIT for the free plan; per-user and shared guest search limits apply.
 - Signed-in users get private cloud memory. Limited guest AI uses a shared daily allowance; no paid services are required.
 - To prepare the Postgres search index with a migration/owner role: CREATE INDEX IF NOT EXISTS products_search_fts ON public.products USING gin(to_tsvector('simple', search_text)); do not grant runtime DDL privileges.
+
+
+## Assistant v0.4 — catalog quality and shopping workspace
+
+- Product-name search supports spelling errors without altering numeric model identifiers; broad categories retain specific product types across questions.
+- Compare requests preserve the selected product order and reject duplicate IDs.
+- Redesigned responsive shopping assistant, catalog search dialog, brand assets and keyboard-accessible controls.
+- `python scripts/audit_catalog.py catalog/products.jsonl` with the dev requirements validates the stored catalog. A local staging import can be evaluated using `python -m scripts.evaluate_catalog`.
+- `python -m backend.import_kaggle --import-db` refuses PostgreSQL writes unless `--allow-postgres` is explicitly provided. Stage and validate the data before any production import.
+- See [implementation details, verification and all 26 references](docs/upgrade-0.4.md). The optional semantic/search lab is not a production service.

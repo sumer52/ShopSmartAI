@@ -1,0 +1,78 @@
+"""Playwright browser checks against a disposable catalog, never production.
+Run from the project root after npm ci and playwright install chromium.
+Optionally set SHOPSMART_CHROMIUM to a trusted local Chromium executable.
+"""
+import os, subprocess, tempfile, time, urllib.request, sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from backend.catalog import ingest
+
+def fixture(n,name,category,price,specs=None):
+    return dict(id=f'{n:024x}',name=name,category=category,brand=name.split()[0],price=price,currency='INR',specs=specs or {},source='https://www.kaggle.com/datasets/example',license='CC0',snapshot='2025',product_url='',rating=None)
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        env={'SQLITE_FILE':tmp+'/smoke.sqlite','DATABASE_URL':'','GROQ_API_KEY':'','TAVILY_API_KEY':'','NEON_AUTH_BASE_URL':'','NEON_AUTH_JWKS_URL':''}
+        os.environ.update(env)
+        ingest([fixture(1,'Apple iPhone 13','Smartphones',43900),fixture(2,'Apple iPhone 13 Pro','Smartphones',59900),fixture(3,'Linen summer dress','Fashion & Accessories',1500),fixture(4,'Blue summer dress','Fashion & Accessories',1600),fixture(5,'Phone case for iPhone 13','Smartphones',100),fixture(6,'Running shoes','Fashion & Accessories',1500)])
+        api=subprocess.Popen([sys.executable,'-m','uvicorn','backend.main:app','--host','127.0.0.1','--port','8000'],env=os.environ.copy())
+        vite=subprocess.Popen(['npm','run','dev','--','--host','127.0.0.1','--strictPort'],cwd='frontend',env=os.environ.copy())
+        try:
+            for _ in range(60):
+                if api.poll() is not None or vite.poll() is not None:raise RuntimeError('Local server exited')
+                try:
+                    urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=1).close()
+                    urllib.request.urlopen('http://127.0.0.1:5173/',timeout=1).close()
+                    break
+                except OSError:time.sleep(.25)
+            else:raise RuntimeError('Servers did not start')
+            with sync_playwright() as playwright:
+                options={'headless':True}
+                if os.getenv('SHOPSMART_CHROMIUM'):options['executable_path']=os.environ['SHOPSMART_CHROMIUM']
+                browser=playwright.chromium.launch(**options)
+                errors=[]
+                page=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
+                page.on('pageerror',lambda e:errors.append(str(e)))
+                page.goto('http://127.0.0.1:5173/')
+                page.get_by_text('Catalog mode',exact=True).wait_for()
+                page.locator('#catalog').click()
+                page.locator('input[name=q]').fill('iphon 13')
+                page.get_by_role('button',name='Search catalog').click()
+                page.locator('.catalog-results .product h3').first.wait_for()
+                assert page.locator('.catalog-results .product h3').all_inner_texts()==['Apple iPhone 13']
+                page.locator('#closeModal').click()
+                page.locator('#input').fill('Find a dress under ₹2000')
+                page.locator('#send').click()
+                page.locator('#messages .product').first.wait_for()
+                assert set(page.locator('#messages .product h3').all_inner_texts())=={'Linen summer dress','Blue summer dress'}
+                page.locator('#messages .product').first.get_by_role('button',name='Save',exact=True).click()
+                page.locator('#saved').click()
+                assert page.locator('#modal .product h3').all_inner_texts()
+                page.locator('#closeModal').click()
+                for index in range(2):page.locator('#messages .product').nth(index).get_by_role('button',name='Compare',exact=True).click()
+                page.locator('#compare').click()
+                page.locator('#messages table').wait_for()
+                assert 'Recorded price' in page.locator('#messages table').inner_text()
+                for width,height in [(390,844),(360,740),(768,1024),(1024,768)]:
+                    mobile=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<720,has_touch=width<720,reduced_motion='reduce')
+                    mobile.on('pageerror',lambda e:errors.append(str(e)))
+                    mobile.goto('http://127.0.0.1:5173/')
+                    mobile.get_by_text('Catalog mode',exact=True).wait_for()
+                    assert mobile.evaluate('document.documentElement.scrollWidth===document.documentElement.clientWidth'),width
+                    if width<720:
+                        mobile.locator('#openRail').click();assert mobile.locator('#rail').is_visible()
+                        mobile.locator('#catalog').click();assert mobile.locator('#modal').is_visible()
+                        mobile.locator('#closeModal').click()
+                        mobile.locator('#contextToggle').click();assert mobile.locator('#context').is_visible()
+                        mobile.locator('#closeContext').click();assert not mobile.locator('#context').is_visible()
+                    mobile.close()
+                assert not errors,errors
+                browser.close()
+                print('PASS: catalog typo search, chat, save, compare, mobile drawers, four responsive widths, no page errors')
+        finally:
+            for process in (vite,api):
+                process.terminate()
+                try:process.wait(timeout=5)
+                except subprocess.TimeoutExpired:process.kill()
+
+if __name__=='__main__':main()

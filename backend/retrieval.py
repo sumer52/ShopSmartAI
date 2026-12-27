@@ -12,7 +12,7 @@ EXPAND={
 }
 
 ACCESSORY={
- 'Smartphones':r'\b(?:case|pouch|cover|screen protector|tempered glass|charger|charging cable|adapter|mount|holder|wallet|bumper|lens protector|back skin|strap|stand|dock|holster|sleeve)\b|\bcompatible with\b|\bfor (?:apple |samsung |google )?(?:iphone|galaxy|pixel|oneplus|redmi)\b',
+ 'Smartphones':r'\b(?:case|pouch|cover|screen protector|tempered glass|charger|charging cable|adapter|mount|holder|wallet|bumper|lens protector|back skin|strap|stand|dock|holster|sleeve|power\s?bank|arm bag|armband|monitor|splitter|charging pad|charging station|ring holder|selfie stick|tripod)\b|\bcompatible with\b|\bfor (?:apple |samsung |google )?(?:iphone|galaxy|pixel|oneplus|redmi)\b',
  'Laptops':r'\b(?:laptop bag|laptop sleeve|laptop backpack|laptop stand|laptop charger|laptop adapter|laptop cover|laptop skin|laptop cooling pad|replacement battery|keyboard cover)\b|\bcompatible with\b',
  'Headphones':r'\b(?:protective case|replacement ear pads|ear pads|ear cushions|earphone cover|headphone stand|headphone case|earbuds case|charging case|audio adapter|bluetooth adapter|replacement cable|headphone holder)\b|\bfor (?:headphones|earbuds|airpods)\b',
 }
@@ -21,7 +21,7 @@ def is_catalog_item(row,query=''):
  if re.search(r'\b(?:extended warranty|warranty plan|protection plan|accidental damage protection|insurance plan|repair service)\b',name):return False
  if cat=='Headphones':
   if not re.search(r'\b(?:headphones?|earphones?|ear\s?buds?|headsets?|neckband|tws|airpods)\b',name):return False
-  if re.search(r'\b(?:cleaning|brush|pouch|carrying|protector|replacement|ear hooks|ear tips|anti-lost|cable string|adapter|transmitter|receiver|power bank|output cable|charging cable|holder|ear pads|ear cushions|skin|case cover|case for|silicone strap)\b',name[:95]):return False
+  if re.search(r'\b(?:cleaning|brush|pouch|carrying|protector|replacement|ear hooks|ear tips|anti-lost|cable string|adapter|transmitter|receiver|power bank|splitter|audio jack|output cable|charging cable|holder|ear pads|ear cushions|skin|case cover|case for|silicone strap)\b',name[:95]):return False
   if re.search(r'\bfor (?:apple |wireless )?(?:earbuds|headphones|earphones|airpods)\b',name[:120]):return False
 
  if cat=='Laptops':
@@ -38,6 +38,7 @@ def is_catalog_item(row,query=''):
   # Named models must appear as a contiguous model phrase, not scattered numbers
   # in compatibility lists. Ignore an optional manufacturer prefix only.
   phrase=re.sub(r'[^a-z0-9]+',' ',q).strip()
+  phrase=re.sub(r'(iphone|pixel)(\d+)',r'\1 \2',phrase)
   normalized=re.sub(r'[^a-z0-9]+',' ',name).strip()
   if not re.search(r'\b'+re.escape(phrase)+r'\b',normalized):return False
   if cat=='Smartphones' and re.fullmatch(r'iphone \d{1,2}',phrase):
@@ -47,6 +48,7 @@ def is_catalog_item(row,query=''):
 def canonical_tokens(text):
  return list(dict.fromkeys(x.lower() for x in re.findall(r'[A-Za-z0-9]+',str(text)) if x.lower() not in STOP and len(x)>0))[:8]
 def exact_name(query,category=None,budget=None,limit=30):
+ query=re.sub(r'(?i)(iphone|pixel)(\d+)',r'\1 \2',query)
  tokens=canonical_tokens(query)
  if not tokens:return []
  args=[];where=[]
@@ -54,9 +56,16 @@ def exact_name(query,category=None,budget=None,limit=30):
  if budget is not None:where+=['currency=?','price<=?'];args+=['INR',budget]
  for token in tokens:
   where.append('lower(name) LIKE ?');args.append('%'+token+'%')
- sql='SELECT payload FROM products WHERE '+' AND '.join(where)+' ORDER BY price ASC LIMIT ?'
- with transaction() as c:rows=c.execute(adapt(sql),args+[limit]).fetchall()
- return [p for r in rows if is_catalog_item(p:=json.loads(r[0]),query)]
+ sql='SELECT payload FROM products WHERE '+' AND '.join(where)+' ORDER BY price ASC,id ASC'
+ result=[]
+ with transaction() as c:
+  cursor=c.execute(adapt(sql),args)
+  while batch:=cursor.fetchmany(200):
+   for row in batch:
+    p=json.loads(row[0])
+    if is_catalog_item(p,query):result.append(p)
+    if len(result)>=limit:return result
+ return result
 def lexical(category,budget,terms,limit=240):
  words=canonical_tokens(' '.join(terms))
  if not words:return []
@@ -112,6 +121,11 @@ def retrieve(p,product_query='',recent_ids=(),browse=False,exclude_ids=()):
   if not pool:return [],0,'exact catalog model search'
   return rank(pool,p),len(pool),'exact catalog model search'
  if not cat:return [],0,'no category'
+ if p.get('product_type'):
+  from backend.product_search import search_catalog
+  pool=search_catalog(p['product_type'],cat,budget,limit=500)
+  pool=[r for r in pool if r['id'] not in set(exclude_ids)]
+  return rank(pool,p),len(pool),'product type + recorded requirements'
  terms=[*p.get('priorities',[]),p.get('brand','')]
  for t in list(terms):terms.extend(EXPAND.get(t,[]))
  if p.get('required'):
@@ -134,3 +148,4 @@ def retrieve(p,product_query='',recent_ids=(),browse=False,exclude_ids=()):
      seen.add(identity);selected.append(candidate);break
   return selected[:4],len(unique),'category browse (representative recorded prices)'
  return rank(unique,p),len(unique),'category + numeric filters + lexical retrieval'
+
