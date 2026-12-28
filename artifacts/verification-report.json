@@ -24,7 +24,13 @@
     "restricted_review_bundles_checked": 311,
     "ambiguous_ram_suppressed_local_copy": 3,
     "evidence": "docs/V32_VERIFICATION.md",
-    "new_candidate_ci": "pending for voice update",
+    "new_candidate_ci": {
+      "revision": "143be2eea44d43743fb2694069d8f1e4447135c0",
+      "run_id": 52235674130,
+      "postgres": "success",
+      "regression": "success",
+      "screenshots_artifact": 18025354390
+    },
     "initial_postgres_ci_failure": {
       "run_id": 52225356954,
       "evidence": "artifacts/test-results/v32-postgres-initial-failure.log",
@@ -76,6 +82,18 @@
     "voice_tests": {
       "passed": 5,
       "scope": "input validation and mocked provider contract, no live recognition"
+    },
+    "staging_grants": {
+      "changed_tables": [
+        "workspaces",
+        "user_preferences"
+      ],
+      "permissions": [
+        "DELETE"
+      ],
+      "production_changed": false,
+      "customer_rows_deleted": false,
+      "evidence": "artifacts/test-results/v32-staging-role-grants.json"
     }
   },
   "go_no_go": "NO-GO",

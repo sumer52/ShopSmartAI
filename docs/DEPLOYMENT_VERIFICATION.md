@@ -6,3 +6,5 @@ Release procedure: review source licenses, audit classification and raw datasets
 
 ## V3.2 development status
 Hosted CI run 52235084519 passed both PostgreSQL integration and frontend regression/build/browser checks at revision 36e1346b58497c33f9191bb8fb818dc9300752ca. Five viewport screenshot artifact 18026016950. Later voice candidate needs independent CI; no main merge, no production deployment or production DB update. NO-GO remains.
+
+Latest application revision 143be2eea44d43743fb2694069d8f1e4447135c0: hosted CI 52235674130, both jobs SUCCESS; five viewport screenshots artifact 18025354390. Owner-only two-table workspace erasure grant applied to isolated existing staging branch; evidence read-only, no records deleted. Apply to production only after release authorization and full gates. Migration SQL includes manual permission rollback. No deployment smoke, no public URL verification, no production changes.
