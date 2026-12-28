@@ -62,7 +62,9 @@ def main():
                 page.locator('#input').fill('Find a dress under ₹2000')
                 page.locator('#send').click()
                 page.locator('#messages .product').first.wait_for()
-                assert set(page.locator('#messages .product h3').all_inner_texts())=={'Linen summer dress','Blue summer dress'}
+                expect(page.locator('#messages .product h3')).to_have_count(2)
+                actual_names=page.locator('#messages .product h3').all_inner_texts()
+                assert set(actual_names)=={'Linen summer dress','Blue summer dress'},actual_names
                 page.locator('#messages .product').first.get_by_role('button',name='Save',exact=True).click()
                 page.locator('#saved').click()
                 assert page.locator('#modal .product h3').all_inner_texts()
@@ -146,7 +148,7 @@ def main():
                 page.locator('#lang').select_option('en');page.locator('#new').click()
                 page.locator('#input').fill('Find a dress under 2000');page.locator('#send').click()
                 expect(page.locator('#messages .product')).to_have_count(2)
-                page.get_by_role('button',name='Regenerate',exact=True).last.click()
+                page.locator('#messages .response').last.get_by_role('button',name='Regenerate',exact=True).click()
                 expect(page.locator('#messages .product')).to_have_count(2)
                 page.locator('#messages .message.user').last.get_by_role('button',name='Edit',exact=True).click()
                 expect(page.locator('#modal')).to_be_visible()
@@ -181,7 +183,7 @@ def main():
                     mobile.close()
                 assert not errors,errors
                 browser.close()
-                print('PASS: catalog typo search, live budget count, slider apply, chat, save, automatic/manual compare, mobile drawers, mode and sorting, image failure, recent history, review limitation, colour, size, material filters, imported image/review/size evidence, quick reply, preferences, shortlist clear, mocked voice for three locales + denial, five responsive viewports, no page errors')
+                print('PASS: regenerate, edit, rename, delete, stop, catalog typo search, live budget count, slider apply, chat, save, automatic/manual compare, mobile drawers, mode and sorting, image failure, recent history, review limitation, colour, size, material filters, imported image/review/size evidence, quick reply, preferences, shortlist clear, mocked voice for three locales + denial, five responsive viewports, no page errors')
         finally:
             for process in (vite,api):
                 process.terminate()
