@@ -1,0 +1,4644 @@
+{
+  "model": "rgb-grid-hist-v1",
+  "image_associations": 70,
+  "distinct_source_images": 56,
+  "products": 10,
+  "image_cases": [
+    {
+      "image_id": "0118f2e86ffab133cb82d67a7fa3a4c1a8699266c298cea02a8d8e53027ef9c6",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/b7/b757827a.jpg",
+      "sha256": "644f5b621a66f9e93c45073bc4989945f4848cccafdec55a35abe0bf17a7574c",
+      "status": "passed",
+      "matches": [
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "0282522bef5edb0ff945893664117d9e9bff1625940df820836bb1d65b4ae64c",
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/da/da8fb5d2.jpg",
+      "sha256": "1fb3e48655014f28f4d3e2ae3c1c91f8975feefd22eb70be946e062303aa87c5",
+      "status": "passed",
+      "matches": [
+        "2d84cfe81830935d6a3da3b5",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "4a511ac164f81d1352a09845",
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "06350448af2ae19f63e73613fa2f7da43fccbc7ae5a8d8bc519512d354170276",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d6/d69d70ce.jpg",
+      "sha256": "f6a3d4494d59fc4b4da59ffbf66ecfdb23caadd2fc73b4b07af26646f3fd6ef6",
+      "status": "passed",
+      "matches": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "0bf2b04364bf3ac3796c8cb5c91c116f046823c777470420a8a235c64e7fa913",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/cf/cf1f7edf.jpg",
+      "sha256": "d868906902e333906278b2ea995b50b9ee56e5538ccd45a9d6a06a7301c02075",
+      "status": "passed",
+      "matches": [
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "13300f762b8034c0b88d496a7b922175639d5990a5bee481cd09de07617f8967",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c7/c7da3b4b.jpg",
+      "sha256": "871b34b7480fa0d3460e76af1a930b4803ca4ba99fef84a7546c13302d077486",
+      "status": "passed",
+      "matches": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "18f24b2107696936b5830ce183cf222276d049e9e708f66f116bbad10adad6b3",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/3b/3b2b946d.jpg",
+      "sha256": "113590d30fd12eb25a2375e780c65db5976fab51ae4d6503744b092a8b7aba40",
+      "status": "passed",
+      "matches": [
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "1b9b46dee54b02138f070174f05639e26ef9491ec57eadb238397f471196dcb8",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/67/67a64283.jpg",
+      "sha256": "c3ee4a261cff5a4b083b6632671b4a19a49ca5179958585c80df0ddf39af0790",
+      "status": "passed",
+      "matches": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "1c3a9e8b9f36054163a416528b9eeca0078e73fa459b14da49c9a2f79f637cfc",
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fa/fa852229.jpg",
+      "sha256": "e759bc4230b68699f4ee23963a355891d76404e5cac74b5ec22b433cc25ec11c",
+      "status": "passed",
+      "matches": [
+        "2d84cfe81830935d6a3da3b5",
+        "4a511ac164f81d1352a09845",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "1cdb697ab1e685f9595d6dbc7c5d72234d28b2eadcc84dbc6b84d62400be2aff",
+      "product_id": "bad0273279b161b47bde9a18",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/7a/7ae24b5c.jpg",
+      "sha256": "a3cdb81eec80c81f2051b9733494a4e360f7d418aa1b502affb39cdf5a619c6a",
+      "status": "passed",
+      "matches": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "1feed5599800b2c7a006586d86b4d858e7b7d9d17c5c0010d04dc6f0512220d8",
+      "product_id": "e9786b128cda7c71765b7590",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/9f/9f187101.jpg",
+      "sha256": "eabecb8beade53e3fc0a381093cd88d55666e09ee6878d399a39f247085c03b7",
+      "status": "passed",
+      "matches": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "2d84cfe81830935d6a3da3b5",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "2696e6e7163af50c325252d318c55a75cbd2cae92f2decf09fe4521cbbf6076a",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/70/7090d9d5.jpg",
+      "sha256": "6050f9af429df82751acac9140dbff070fbf1182e26100d5875996b40e2a8ea2",
+      "status": "passed",
+      "matches": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "2a47000322c4f675c9b37b79fd91a19bc027e27aa4a139fc92135a4005aedd2e",
+      "product_id": "bad0273279b161b47bde9a18",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6b/6b6af9cd.jpg",
+      "sha256": "c82fde70cd9c15495e5ad19268e37ccb999e8ffd20d04eca18160475199ec50b",
+      "status": "passed",
+      "matches": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "61ead467f3fa4d53d02b9f9f",
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "2d5716efa4dc419aaa94c212aedec8c0fa230865a14ed575d87ef57946fa0cd0",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/57/57cdd3cb.jpg",
+      "sha256": "34bc1b36c5b718aaa07622eab9af390a51af35a1398e2f2b1220d436f092b943",
+      "status": "passed",
+      "matches": [
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "32264a830e073989a4e8890e1bc8f29fb0ee4b033b77868c087dce73221cf97d",
+      "product_id": "4a511ac164f81d1352a09845",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/e8/e86ed5c5.jpg",
+      "sha256": "678cff94a14f20c974d8c8c7e094e1ece4ca6ee73d1e17db640bb47a4ce3d8ca",
+      "status": "passed",
+      "matches": [
+        "4a511ac164f81d1352a09845",
+        "e9786b128cda7c71765b7590",
+        "bad0273279b161b47bde9a18",
+        "61ead467f3fa4d53d02b9f9f",
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "325699e0fcad581dc250795bb97137930e6faa336361e20afcc0375f2b2d83db",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/12/12b3048f.jpg",
+      "sha256": "748256a892195b1564643e65445da43f87c200094f4f4c79255aec59fca419ee",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "3a1e1d55ec7ff83d03aaa996b16889820f40672fab8989d4da3d923a8e086452",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/21/217c5cb6.jpg",
+      "sha256": "b37647a6012d474b302445ac0c765abfa5b9f8d657554eba583ba4d65ce92c7b",
+      "status": "passed",
+      "matches": [
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "3afa9bd41d52810a4af81c7c64bad4eff111ff58e1329f3b1def4d036ea14ee2",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c8/c8bdeb6e.jpg",
+      "sha256": "11495e1f2a85bf09d3f79fe25e2b4fac0bfddcd2de9095b5e3b1d7155318de37",
+      "status": "passed",
+      "matches": [
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "3c56c4f97bd41bd8f1dbb637fda295f2e1d9f6423722f0df2223c77a2d57cb43",
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fe/feefa51b.jpg",
+      "sha256": "ca6aa68f8f75c4e5cb055c0fa621707b696aaa5c136b5736320d75a92395727b",
+      "status": "passed",
+      "matches": [
+        "61ead467f3fa4d53d02b9f9f",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "3e356db47a7e6bc9e6c13ecb1bb83285e7f7b10ef07aa7bfbc439277ecca8cfc",
+      "product_id": "93d3669301595ab26698bb7c",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/20/20633698.jpg",
+      "sha256": "f5522688ff2a4d17f72ee6af0aabc647bef820e2d550d976ae6b1178b388e6eb",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "434540f73145a4af84d232ee65bc52e233087936f86183becc820fc33ea85a9b",
+      "product_id": "4a511ac164f81d1352a09845",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d0/d0a2e41c.jpg",
+      "sha256": "5ce6b2a1eb3acb10acb015dc25cf7137f166ff40ee2d2cf22128d3f2bf7f145a",
+      "status": "passed",
+      "matches": [
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "4dbd7df0357351c9c36f8a31aa5302407b7d11ffd68c72e63ce264cfb0e7e7df",
+      "product_id": "93d3669301595ab26698bb7c",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6e/6ee841db.jpg",
+      "sha256": "115615f410acdef1318bc2b94b4eedaa82db3efc61cda9c468f88075fbf14aa9",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "bad0273279b161b47bde9a18",
+        "2d84cfe81830935d6a3da3b5",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "5a651a6049f956cbcbb54e92c3572fb89826e8770dee15a21fcd1bbc35f95b44",
+      "product_id": "4a511ac164f81d1352a09845",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f3/f313f61e.jpg",
+      "sha256": "b0b2f04dc5af512dc050a55dedb48a111f28663ccdd9f3fe6f2321d0cfde3a53",
+      "status": "passed",
+      "matches": [
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "61ead467f3fa4d53d02b9f9f",
+        "2d84cfe81830935d6a3da3b5"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "5e1de99766befe3abb858287f74b3a29ee97e5dd267bf447c5d8d868d3c8efce",
+      "product_id": "4a511ac164f81d1352a09845",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/5c/5c504c28.jpg",
+      "sha256": "ee81f5a743df432122fbc0781f9ad5ef33707973d1d4563a0f4dd22277e78a2a",
+      "status": "passed",
+      "matches": [
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "5f57973c9f7dfcfb3e3ffb8bd34cb7921069b93be04ea4f75a5e8dd27e65fc86",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f9/f9761d4e.jpg",
+      "sha256": "5b1e76243c6a302b9fd6a1e15c95595a7b97af014e2f3c81bc8e35e5255fb84f",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "e9786b128cda7c71765b7590",
+        "bad0273279b161b47bde9a18",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "6007d61a461936ef32eaabcad605223b0316d8d044790a5b351e1869ef20290b",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/98/98e5049e.jpg",
+      "sha256": "03d33aab6a794b9c5bb07d83a1b6b3b8a11ea3bb98258351ef162de534ec8262",
+      "status": "passed",
+      "matches": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "60915553dcd747c4cb74180d39f4a15c5d452f6bd20df28af771e9f4c15d9daa",
+      "product_id": "93d3669301595ab26698bb7c",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f7/f71283b8.jpg",
+      "sha256": "2ed0dbc4e9c554bd0bd46c0666c729b6bcba3cd5d91970c0357edcd08132af37",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "66e2db7c168294895078a6a84c53492130e18a4a9f3f45a617a06758c342eaf9",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/af/af716395.jpg",
+      "sha256": "497153c32955f8af767657ef946bdde3fd03a54287248655a89fb4072e209b5b",
+      "status": "passed",
+      "matches": [
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "67c22cd232bba226ec2b8535622257149487243b23f61681025c86864a11342d",
+      "product_id": "93d3669301595ab26698bb7c",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/cf/cf2ff78f.jpg",
+      "sha256": "d3c4adec19b4839de639af0c3763bdfd767a700c448c992d7aeaabcbaf47fa84",
+      "status": "passed",
+      "matches": [
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "690bd8e667402a3d0f41469edcd967c22ad2b0db6eeb0391945830d1796ea194",
+      "product_id": "bad0273279b161b47bde9a18",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/16/16761103.jpg",
+      "sha256": "8d4a92f4e906333805958c9d02621fc41a6cfeb8648d7bef2b77099451fde8d6",
+      "status": "passed",
+      "matches": [
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "e9786b128cda7c71765b7590",
+        "2d84cfe81830935d6a3da3b5",
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "6a2005e43979d068666e14b198d3373735fd74023db8559fc7b79944aa8e4fbb",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/67/67cc2296.jpg",
+      "sha256": "c3b4e470f73c686a51d04ee2b64ad317cb45fa5fc10369c2745347d04b3eb336",
+      "status": "passed",
+      "matches": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "6a58ad8767f8a2d64bcadf361915434140d6666da9dfbaafde56ab6462dc3944",
+      "product_id": "e9786b128cda7c71765b7590",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/7a/7ae24b5c.jpg",
+      "sha256": "a3cdb81eec80c81f2051b9733494a4e360f7d418aa1b502affb39cdf5a619c6a",
+      "status": "passed",
+      "matches": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "6acb887d9fe2476c835603ada6a661833846646c40525a91429816ddddfb355a",
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/88/880761b1.jpg",
+      "sha256": "a460641593e39faae29c93b31a82c9e64704dfa6b00340679128039348175b4f",
+      "status": "passed",
+      "matches": [
+        "61ead467f3fa4d53d02b9f9f",
+        "4a511ac164f81d1352a09845",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "2d84cfe81830935d6a3da3b5"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "730792e29556310eecccde152e4b21818f4b6cdec33b5f6ff1abd9856f17e540",
+      "product_id": "e9786b128cda7c71765b7590",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6f/6fb0d074.jpg",
+      "sha256": "af87ae3d29beb4151a41c0538daff0fada94a4371a8bfea68224baa4dd4e2785",
+      "status": "passed",
+      "matches": [
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "77b5c8bc77a652a635a95e9199601fbeafecc7969845e4c3e98b3dd553ff82fb",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/8b/8bb56f7d.jpg",
+      "sha256": "24f6cbfa6b0beeb711979fcac5db5f474dd2db6c0878a5eb60b2fde666552616",
+      "status": "passed",
+      "matches": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "79cd7f6006597cc4004df269cb46a85f0f92017d332ff6e65248b1f02464467d",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/b5/b5e044d3.jpg",
+      "sha256": "9da399b3e3919a73492038d9a55065bdabc36c1b06c2f309ceb15d2a410c49d8",
+      "status": "passed",
+      "matches": [
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "7a3a6ef6de88a0446646b4d233591076e5a93f9f7020aaad80f25fa6d75d0256",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d0/d07a542c.jpg",
+      "sha256": "6a1a044b01ea1828f4267e4e36f38fadd9f993d09e22b4d0115c465f0257bf00",
+      "status": "passed",
+      "matches": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "7a5f6380247d603c16af29810e31e1b8592928409752ec9953c9b62f23b1deef",
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/ee/ee4475aa.jpg",
+      "sha256": "32ff99b249df19a670b2ab0cedd7304af4bc05049f47bbfdd1af911b699854a7",
+      "status": "passed",
+      "matches": [
+        "61ead467f3fa4d53d02b9f9f",
+        "2d84cfe81830935d6a3da3b5",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "7b61fc950ac037b9eec2c09f1e5a38900f54b01f3c9a47d116e998f1ca3ed9a8",
+      "product_id": "e9786b128cda7c71765b7590",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/df/dfde4fae.jpg",
+      "sha256": "ca834328bb7bf0b825119f13351bc8d8471d5eaf5665f7430030b5d800d4b2f5",
+      "status": "passed",
+      "matches": [
+        "e9786b128cda7c71765b7590",
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "61ead467f3fa4d53d02b9f9f",
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "7dfb53b7231f4fe4bbdc62ce2038ff35b77fafd46e9e5ee987970f3baf02c60b",
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/31/316c3882.jpg",
+      "sha256": "88bf8f3fe3af8095b97b5127b56b6747c7c8faf176f4d7a9d9620e5a742b9d91",
+      "status": "passed",
+      "matches": [
+        "61ead467f3fa4d53d02b9f9f",
+        "2d84cfe81830935d6a3da3b5",
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "e9786b128cda7c71765b7590"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "809c4072a66063ab279083c5f66d1808393f3b51f3f4408d7f9f169aefd3cb43",
+      "product_id": "bad0273279b161b47bde9a18",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c8/c8feb664.jpg",
+      "sha256": "bb3bdf89f1777ccec9fad4d29e117adcd6c7d2cd092ec7026b354adf1d9aa226",
+      "status": "passed",
+      "matches": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "873ffb464e319a4e367364d1ef69e6cb92f8580cb17e5e56b4557abba26bf97e",
+      "product_id": "93d3669301595ab26698bb7c",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/cb/cbac36ec.jpg",
+      "sha256": "c8d865989770783c7c9b33e65ba0c54f04ef061f489992f2ec896f28c8623309",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "878b079e7205b4b16d13bb280c89e663a5b66bc4f9db5db6bb94c00282864714",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/bc/bcc4b4a2.jpg",
+      "sha256": "15cf4207cc25f0948fd49d76c908795a70f59f6de35ca7f13a0b1525d7c103cc",
+      "status": "passed",
+      "matches": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "87b2ff448d3b4d56f8239878d1eaa7e194fcd43ae25ddab2bebd2194709c0189",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d0/d07a542c.jpg",
+      "sha256": "6a1a044b01ea1828f4267e4e36f38fadd9f993d09e22b4d0115c465f0257bf00",
+      "status": "passed",
+      "matches": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "883069765945013dc947551317f049258a5a93d0449574c1313a593636c64fd3",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/5f/5fc4adfa.jpg",
+      "sha256": "275eaf3c78f96271bf6b6671caa4ebac57a8a395f16de9eabcdff0079d84e8e6",
+      "status": "passed",
+      "matches": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "8853ba8e844f4ac277afbf16c3ffbe1bc979023bebdb05a59f2fec73d6b15252",
+      "product_id": "e9786b128cda7c71765b7590",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/3e/3e650ab8.jpg",
+      "sha256": "881f2bb56a075d67b9c5a69fe4b78bfeef4d84b82e3e500e859ed5f76c4f5058",
+      "status": "passed",
+      "matches": [
+        "e9786b128cda7c71765b7590",
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "8b7f75741db4178f2a2001ae5dad0faac47557dd858381602dc7e1aa10164e08",
+      "product_id": "e9786b128cda7c71765b7590",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c2/c29a5530.jpg",
+      "sha256": "17aa62ac68502d34ac895d18a8c9a134a1ee1b730d220f8f083b873ef097eac1",
+      "status": "passed",
+      "matches": [
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "2d84cfe81830935d6a3da3b5",
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "91a5114b251c16731ca17d4b8193aa3ed295ad88a7829a271a6011d47d0d101f",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/94/9416c316.jpg",
+      "sha256": "9c99501499db1568fc8251ec7c83a220c3f66947543af4c70e8f4911ed714f89",
+      "status": "passed",
+      "matches": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "95f8c3ccb1f2c6210846742ef4b7c5e7e4de38c36dc8ce2f689d36fc8e4845a3",
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/ac/acc9a132.jpg",
+      "sha256": "0b1a013f414852abf909b5c70fa2f1d194de080763674603eec4ea130cecab73",
+      "status": "passed",
+      "matches": [
+        "2d84cfe81830935d6a3da3b5",
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "61ead467f3fa4d53d02b9f9f",
+        "e9786b128cda7c71765b7590"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "99cfc2ef18a935d030f97ff0531b4ab0f379f02372c5629163d0122849789bf2",
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/1d/1d596f8b.jpg",
+      "sha256": "d0e0a4c7c8f4159c960776005d8040a08e133b100928d5cfb753d46483f0e146",
+      "status": "passed",
+      "matches": [
+        "2d84cfe81830935d6a3da3b5",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "a5c7111a8252ff2f5df1930815a4caf88148343c4b63ff6354d3ff969dc938d9",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fd/fd9cb0f6.jpg",
+      "sha256": "a377a11e2369b11428bf0787b765d1c0c2b8f08238ff471b7f5cda68900a7e78",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "ab7fcc6bd516fb1dfc71f93ed7b16cdae640d716884446b6b0181546a6121f80",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/15/15f76645.jpg",
+      "sha256": "ba1454c6f8164a3c87ac27f92dc4b484d1da1d23b519ae4940a01b61aac0d9d6",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "abb277643316453f28a7e2c32cbe1dad317d8799b05c337ed37ee3a56fc1bac6",
+      "product_id": "93d3669301595ab26698bb7c",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/15/15f76645.jpg",
+      "sha256": "ba1454c6f8164a3c87ac27f92dc4b484d1da1d23b519ae4940a01b61aac0d9d6",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "b4db7e03b74f9742097072c07fca1f9c5c9c5131061109e0c82baadd7ee66fc2",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6e/6ee841db.jpg",
+      "sha256": "115615f410acdef1318bc2b94b4eedaa82db3efc61cda9c468f88075fbf14aa9",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "bad0273279b161b47bde9a18",
+        "2d84cfe81830935d6a3da3b5",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "b66cd37c8f3556e6dc6d7e29d1d57e5b68b082b5db65e7f54e21ccb7b11077e4",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/20/20633698.jpg",
+      "sha256": "f5522688ff2a4d17f72ee6af0aabc647bef820e2d550d976ae6b1178b388e6eb",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "b7a6c54790a8ecae427e17af551a33195a19f345d4fedcc72613fad28de59c22",
+      "product_id": "bad0273279b161b47bde9a18",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/9f/9f187101.jpg",
+      "sha256": "eabecb8beade53e3fc0a381093cd88d55666e09ee6878d399a39f247085c03b7",
+      "status": "passed",
+      "matches": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "2d84cfe81830935d6a3da3b5",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "c2507a8415438908684dcd8b29e94c2b9caf7e09524ee1b8de8bd8191e72db86",
+      "product_id": "4a511ac164f81d1352a09845",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6f/6fb0d074.jpg",
+      "sha256": "af87ae3d29beb4151a41c0538daff0fada94a4371a8bfea68224baa4dd4e2785",
+      "status": "passed",
+      "matches": [
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "c3733e41f029d98dc997e3bf8703a5f846be395b67995c297d12173b923d4293",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/a1/a160a369.jpg",
+      "sha256": "e6966de9151daf8ad0f6c1f35303be029eb888431dc588a11235b3aeed1f1290",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "cab805b4b12ce216fadcae48035effd5ff3ae4172dfa557bc8b4528564840237",
+      "product_id": "4a511ac164f81d1352a09845",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d7/d7da76b7.jpg",
+      "sha256": "76228704fea099edd7620fcb0de6c278035669dc6f61fed19fcf1877f71d717e",
+      "status": "passed",
+      "matches": [
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "2d84cfe81830935d6a3da3b5",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "cac1f95f2db31f06406fb6570e0675f28fe1fd166b5f2a4352bb524af7902511",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c0/c09a69a1.jpg",
+      "sha256": "9641269aa186a3f96d78d88136e70a4b3db97d947875512c2a41bbc0c7b83382",
+      "status": "passed",
+      "matches": [
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "d602dfc698ebd645271f068da99a6f9591b4d577685d17d6e9d8f6b17feff87d",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/38/38e66a32.jpg",
+      "sha256": "ea8cac159c8bdfaf742bd630094d3349b5fece6e8bdda627030287b990fa3dd1",
+      "status": "passed",
+      "matches": [
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "dcd0fe1bb14a99dfc906034b80fe591b250860b8063df8f64aaadc3009edc872",
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/41/415a04ad.jpg",
+      "sha256": "d0695efd3c72c0a5d67bc962ad3e2f08dfd44695cc99a00ce1fc1e6414068781",
+      "status": "passed",
+      "matches": [
+        "2d84cfe81830935d6a3da3b5",
+        "4a511ac164f81d1352a09845",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "df31bca9027fbc682d5f2e63ff996ddd18f62cb824a78bc1feba85a30b706e24",
+      "product_id": "bad0273279b161b47bde9a18",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6f/6fb0d074.jpg",
+      "sha256": "af87ae3d29beb4151a41c0538daff0fada94a4371a8bfea68224baa4dd4e2785",
+      "status": "passed",
+      "matches": [
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "e0a4ec4c6834e9fd2b9cb691ad6c57d296e2c445bc2c2939c7892826b34d6475",
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f0/f0fb95df.jpg",
+      "sha256": "d36d86ef9629da3a6f725da40f875b17c8bb75ffe8d1079c0ecc98a109d50116",
+      "status": "passed",
+      "matches": [
+        "61ead467f3fa4d53d02b9f9f",
+        "4a511ac164f81d1352a09845",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "bad0273279b161b47bde9a18"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "e28d28e5eb3cb3f9a87144bd53f7aa0a0ea56380a9411da226feaa78e3ee7303",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f7/f71283b8.jpg",
+      "sha256": "2ed0dbc4e9c554bd0bd46c0666c729b6bcba3cd5d91970c0357edcd08132af37",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "e946f182f09da34adb45f699d4148d110614b274493805f743aa8fc49629bad1",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/cb/cbac36ec.jpg",
+      "sha256": "c8d865989770783c7c9b33e65ba0c54f04ef061f489992f2ec896f28c8623309",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "edc4b8b1e5cfae0c36aa8cc4a32b283af598e450539fd4e33b90ab61162f1997",
+      "product_id": "93d3669301595ab26698bb7c",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f9/f9761d4e.jpg",
+      "sha256": "5b1e76243c6a302b9fd6a1e15c95595a7b97af014e2f3c81bc8e35e5255fb84f",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "e9786b128cda7c71765b7590",
+        "bad0273279b161b47bde9a18",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "ee6dcbbfb18741cde766588925f6fb073165c256a26a21b13d08c7d72eab4ba2",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/91/91483d7f.jpg",
+      "sha256": "114edc3349023890ed2ee1055c527d6fa05cce288c2bc431c52d94b673baeed8",
+      "status": "passed",
+      "matches": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "shared_photo": false
+    },
+    {
+      "image_id": "f044d1d419823d34cc29bb50db8f815e87cb9c480d748dc289e0f7f1c7448b40",
+      "product_id": "93d3669301595ab26698bb7c",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/12/12b3048f.jpg",
+      "sha256": "748256a892195b1564643e65445da43f87c200094f4f4c79255aec59fca419ee",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "f9009ea771cba0b200d9ab3fe8e704991fa6b1f2ec21b3f48bc510fa77b34e2d",
+      "product_id": "93d3669301595ab26698bb7c",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/a1/a160a369.jpg",
+      "sha256": "e6966de9151daf8ad0f6c1f35303be029eb888431dc588a11235b3aeed1f1290",
+      "status": "passed",
+      "matches": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53"
+      ],
+      "shared_photo": true
+    },
+    {
+      "image_id": "fce514d1a74ecd683e27b2d1389d95372b74dcac7a57aefe8a0a88dd3beb7ee1",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d0/d07a542c.jpg",
+      "sha256": "6a1a044b01ea1828f4267e4e36f38fadd9f993d09e22b4d0115c465f0257bf00",
+      "status": "passed",
+      "matches": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845"
+      ],
+      "shared_photo": true
+    }
+  ],
+  "image_tests_passed": 70,
+  "holdout": [
+    {
+      "sha256": "644f5b621a66f9e93c45073bc4989945f4848cccafdec55a35abe0bf17a7574c",
+      "source_products": [
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top5": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "1fb3e48655014f28f4d3e2ae3c1c91f8975feefd22eb70be946e062303aa87c5",
+      "source_products": [
+        "2d84cfe81830935d6a3da3b5"
+      ],
+      "top5": [
+        "2d84cfe81830935d6a3da3b5",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "4a511ac164f81d1352a09845",
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "f6a3d4494d59fc4b4da59ffbf66ecfdb23caadd2fc73b4b07af26646f3fd6ef6",
+      "source_products": [
+        "08feced307880dccc9550b53"
+      ],
+      "top5": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "d868906902e333906278b2ea995b50b9ee56e5538ccd45a9d6a06a7301c02075",
+      "source_products": [
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top5": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "871b34b7480fa0d3460e76af1a930b4803ca4ba99fef84a7546c13302d077486",
+      "source_products": [
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top5": [
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "113590d30fd12eb25a2375e780c65db5976fab51ae4d6503744b092a8b7aba40",
+      "source_products": [
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top5": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "c3ee4a261cff5a4b083b6632671b4a19a49ca5179958585c80df0ddf39af0790",
+      "source_products": [
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top5": [
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "e759bc4230b68699f4ee23963a355891d76404e5cac74b5ec22b433cc25ec11c",
+      "source_products": [
+        "2d84cfe81830935d6a3da3b5"
+      ],
+      "top5": [
+        "2d84cfe81830935d6a3da3b5",
+        "4a511ac164f81d1352a09845",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "a3cdb81eec80c81f2051b9733494a4e360f7d418aa1b502affb39cdf5a619c6a",
+      "source_products": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590"
+      ],
+      "top5": [
+        "4a511ac164f81d1352a09845",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "top1_hit": false,
+      "top5_hit": false,
+      "shared_photo": true
+    },
+    {
+      "sha256": "eabecb8beade53e3fc0a381093cd88d55666e09ee6878d399a39f247085c03b7",
+      "source_products": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590"
+      ],
+      "top5": [
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "2d84cfe81830935d6a3da3b5",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": true
+    },
+    {
+      "sha256": "6050f9af429df82751acac9140dbff070fbf1182e26100d5875996b40e2a8ea2",
+      "source_products": [
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top5": [
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "c82fde70cd9c15495e5ad19268e37ccb999e8ffd20d04eca18160475199ec50b",
+      "source_products": [
+        "bad0273279b161b47bde9a18"
+      ],
+      "top5": [
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "61ead467f3fa4d53d02b9f9f",
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "34bc1b36c5b718aaa07622eab9af390a51af35a1398e2f2b1220d436f092b943",
+      "source_products": [
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top5": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "678cff94a14f20c974d8c8c7e094e1ece4ca6ee73d1e17db640bb47a4ce3d8ca",
+      "source_products": [
+        "4a511ac164f81d1352a09845"
+      ],
+      "top5": [
+        "e9786b128cda7c71765b7590",
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "61ead467f3fa4d53d02b9f9f",
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "748256a892195b1564643e65445da43f87c200094f4f4c79255aec59fca419ee",
+      "source_products": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top5": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": true
+    },
+    {
+      "sha256": "b37647a6012d474b302445ac0c765abfa5b9f8d657554eba583ba4d65ce92c7b",
+      "source_products": [
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top5": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "11495e1f2a85bf09d3f79fe25e2b4fac0bfddcd2de9095b5e3b1d7155318de37",
+      "source_products": [
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top5": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "ca6aa68f8f75c4e5cb055c0fa621707b696aaa5c136b5736320d75a92395727b",
+      "source_products": [
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "top5": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": false,
+      "shared_photo": false
+    },
+    {
+      "sha256": "f5522688ff2a4d17f72ee6af0aabc647bef820e2d550d976ae6b1178b388e6eb",
+      "source_products": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top5": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": true
+    },
+    {
+      "sha256": "5ce6b2a1eb3acb10acb015dc25cf7137f166ff40ee2d2cf22128d3f2bf7f145a",
+      "source_products": [
+        "4a511ac164f81d1352a09845"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top1_hit": false,
+      "top5_hit": false,
+      "shared_photo": false
+    },
+    {
+      "sha256": "115615f410acdef1318bc2b94b4eedaa82db3efc61cda9c468f88075fbf14aa9",
+      "source_products": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "2d84cfe81830935d6a3da3b5",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top1_hit": false,
+      "top5_hit": false,
+      "shared_photo": true
+    },
+    {
+      "sha256": "b0b2f04dc5af512dc050a55dedb48a111f28663ccdd9f3fe6f2321d0cfde3a53",
+      "source_products": [
+        "4a511ac164f81d1352a09845"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "61ead467f3fa4d53d02b9f9f",
+        "2d84cfe81830935d6a3da3b5"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "ee81f5a743df432122fbc0781f9ad5ef33707973d1d4563a0f4dd22277e78a2a",
+      "source_products": [
+        "4a511ac164f81d1352a09845"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "5b1e76243c6a302b9fd6a1e15c95595a7b97af014e2f3c81bc8e35e5255fb84f",
+      "source_products": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top5": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "e9786b128cda7c71765b7590",
+        "bad0273279b161b47bde9a18",
+        "08feced307880dccc9550b53"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": true
+    },
+    {
+      "sha256": "03d33aab6a794b9c5bb07d83a1b6b3b8a11ea3bb98258351ef162de534ec8262",
+      "source_products": [
+        "08feced307880dccc9550b53"
+      ],
+      "top5": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "2ed0dbc4e9c554bd0bd46c0666c729b6bcba3cd5d91970c0357edcd08132af37",
+      "source_products": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top5": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": true
+    },
+    {
+      "sha256": "497153c32955f8af767657ef946bdde3fd03a54287248655a89fb4072e209b5b",
+      "source_products": [
+        "08feced307880dccc9550b53"
+      ],
+      "top5": [
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "d3c4adec19b4839de639af0c3763bdfd767a700c448c992d7aeaabcbaf47fa84",
+      "source_products": [
+        "93d3669301595ab26698bb7c"
+      ],
+      "top5": [
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "8d4a92f4e906333805958c9d02621fc41a6cfeb8648d7bef2b77099451fde8d6",
+      "source_products": [
+        "bad0273279b161b47bde9a18"
+      ],
+      "top5": [
+        "4a511ac164f81d1352a09845",
+        "e9786b128cda7c71765b7590",
+        "bad0273279b161b47bde9a18",
+        "2d84cfe81830935d6a3da3b5",
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "c3b4e470f73c686a51d04ee2b64ad317cb45fa5fc10369c2745347d04b3eb336",
+      "source_products": [
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top5": [
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "a460641593e39faae29c93b31a82c9e64704dfa6b00340679128039348175b4f",
+      "source_products": [
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "top5": [
+        "61ead467f3fa4d53d02b9f9f",
+        "4a511ac164f81d1352a09845",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "2d84cfe81830935d6a3da3b5"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "af87ae3d29beb4151a41c0538daff0fada94a4371a8bfea68224baa4dd4e2785",
+      "source_products": [
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": true
+    },
+    {
+      "sha256": "24f6cbfa6b0beeb711979fcac5db5f474dd2db6c0878a5eb60b2fde666552616",
+      "source_products": [
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top5": [
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "9da399b3e3919a73492038d9a55065bdabc36c1b06c2f309ceb15d2a410c49d8",
+      "source_products": [
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top5": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "6a1a044b01ea1828f4267e4e36f38fadd9f993d09e22b4d0115c465f0257bf00",
+      "source_products": [
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "61ead467f3fa4d53d02b9f9f",
+        "e9786b128cda7c71765b7590",
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "top1_hit": false,
+      "top5_hit": false,
+      "shared_photo": true
+    },
+    {
+      "sha256": "32ff99b249df19a670b2ab0cedd7304af4bc05049f47bbfdd1af911b699854a7",
+      "source_products": [
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "top5": [
+        "2d84cfe81830935d6a3da3b5",
+        "61ead467f3fa4d53d02b9f9f",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "ca834328bb7bf0b825119f13351bc8d8471d5eaf5665f7430030b5d800d4b2f5",
+      "source_products": [
+        "e9786b128cda7c71765b7590"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "e9786b128cda7c71765b7590",
+        "61ead467f3fa4d53d02b9f9f",
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "88bf8f3fe3af8095b97b5127b56b6747c7c8faf176f4d7a9d9620e5a742b9d91",
+      "source_products": [
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "top5": [
+        "61ead467f3fa4d53d02b9f9f",
+        "2d84cfe81830935d6a3da3b5",
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "e9786b128cda7c71765b7590"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "bb3bdf89f1777ccec9fad4d29e117adcd6c7d2cd092ec7026b354adf1d9aa226",
+      "source_products": [
+        "bad0273279b161b47bde9a18"
+      ],
+      "top5": [
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "c8d865989770783c7c9b33e65ba0c54f04ef061f489992f2ec896f28c8623309",
+      "source_products": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top5": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": true
+    },
+    {
+      "sha256": "15cf4207cc25f0948fd49d76c908795a70f59f6de35ca7f13a0b1525d7c103cc",
+      "source_products": [
+        "08feced307880dccc9550b53"
+      ],
+      "top5": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "275eaf3c78f96271bf6b6671caa4ebac57a8a395f16de9eabcdff0079d84e8e6",
+      "source_products": [
+        "08feced307880dccc9550b53"
+      ],
+      "top5": [
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "881f2bb56a075d67b9c5a69fe4b78bfeef4d84b82e3e500e859ed5f76c4f5058",
+      "source_products": [
+        "e9786b128cda7c71765b7590"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "e9786b128cda7c71765b7590",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "17aa62ac68502d34ac895d18a8c9a134a1ee1b730d220f8f083b873ef097eac1",
+      "source_products": [
+        "e9786b128cda7c71765b7590"
+      ],
+      "top5": [
+        "4a511ac164f81d1352a09845",
+        "e9786b128cda7c71765b7590",
+        "bad0273279b161b47bde9a18",
+        "2d84cfe81830935d6a3da3b5",
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "9c99501499db1568fc8251ec7c83a220c3f66947543af4c70e8f4911ed714f89",
+      "source_products": [
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top5": [
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "0b1a013f414852abf909b5c70fa2f1d194de080763674603eec4ea130cecab73",
+      "source_products": [
+        "2d84cfe81830935d6a3da3b5"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "4a511ac164f81d1352a09845",
+        "61ead467f3fa4d53d02b9f9f",
+        "e9786b128cda7c71765b7590",
+        "2d84cfe81830935d6a3da3b5"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "d0e0a4c7c8f4159c960776005d8040a08e133b100928d5cfb753d46483f0e146",
+      "source_products": [
+        "2d84cfe81830935d6a3da3b5"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "4a511ac164f81d1352a09845",
+        "2d84cfe81830935d6a3da3b5",
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "a377a11e2369b11428bf0787b765d1c0c2b8f08238ff471b7f5cda68900a7e78",
+      "source_products": [
+        "06d65aa234fb791d05e6b6b5"
+      ],
+      "top5": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "ba1454c6f8164a3c87ac27f92dc4b484d1da1d23b519ae4940a01b61aac0d9d6",
+      "source_products": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top5": [
+        "06d65aa234fb791d05e6b6b5",
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": true
+    },
+    {
+      "sha256": "e6966de9151daf8ad0f6c1f35303be029eb888431dc588a11235b3aeed1f1290",
+      "source_products": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top5": [
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": true
+    },
+    {
+      "sha256": "76228704fea099edd7620fcb0de6c278035669dc6f61fed19fcf1877f71d717e",
+      "source_products": [
+        "4a511ac164f81d1352a09845"
+      ],
+      "top5": [
+        "bad0273279b161b47bde9a18",
+        "e9786b128cda7c71765b7590",
+        "2d84cfe81830935d6a3da3b5",
+        "4a511ac164f81d1352a09845",
+        "c60a4e353d75d6c94317ae74"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "9641269aa186a3f96d78d88136e70a4b3db97d947875512c2a41bbc0c7b83382",
+      "source_products": [
+        "08feced307880dccc9550b53"
+      ],
+      "top5": [
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "4a511ac164f81d1352a09845",
+        "bad0273279b161b47bde9a18"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "ea8cac159c8bdfaf742bd630094d3349b5fece6e8bdda627030287b990fa3dd1",
+      "source_products": [
+        "08feced307880dccc9550b53"
+      ],
+      "top5": [
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "08feced307880dccc9550b53",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "d0695efd3c72c0a5d67bc962ad3e2f08dfd44695cc99a00ce1fc1e6414068781",
+      "source_products": [
+        "2d84cfe81830935d6a3da3b5"
+      ],
+      "top5": [
+        "4a511ac164f81d1352a09845",
+        "08feced307880dccc9550b53",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "c60a4e353d75d6c94317ae74",
+        "bad0273279b161b47bde9a18"
+      ],
+      "top1_hit": false,
+      "top5_hit": false,
+      "shared_photo": false
+    },
+    {
+      "sha256": "d36d86ef9629da3a6f725da40f875b17c8bb75ffe8d1079c0ecc98a109d50116",
+      "source_products": [
+        "61ead467f3fa4d53d02b9f9f"
+      ],
+      "top5": [
+        "61ead467f3fa4d53d02b9f9f",
+        "4a511ac164f81d1352a09845",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c",
+        "bad0273279b161b47bde9a18"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "shared_photo": false
+    },
+    {
+      "sha256": "114edc3349023890ed2ee1055c527d6fa05cce288c2bc431c52d94b673baeed8",
+      "source_products": [
+        "63b88a6ea22bf6ef3d5a1b1e"
+      ],
+      "top5": [
+        "08feced307880dccc9550b53",
+        "c60a4e353d75d6c94317ae74",
+        "63b88a6ea22bf6ef3d5a1b1e",
+        "06d65aa234fb791d05e6b6b5",
+        "93d3669301595ab26698bb7c"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "shared_photo": false
+    }
+  ],
+  "holdout_top1": 14,
+  "holdout_top5": 50,
+  "size_cases": [
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "3.5",
+      "measurements": {
+        "foot_length": 22.1
+      },
+      "status": "passed",
+      "actual": [
+        "3.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "4",
+      "measurements": {
+        "foot_length": 22.5
+      },
+      "status": "passed",
+      "actual": [
+        "4"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "4.5",
+      "measurements": {
+        "foot_length": 22.9
+      },
+      "status": "passed",
+      "actual": [
+        "4.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "5",
+      "measurements": {
+        "foot_length": 23.3
+      },
+      "status": "passed",
+      "actual": [
+        "5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "5.5",
+      "measurements": {
+        "foot_length": 23.8
+      },
+      "status": "passed",
+      "actual": [
+        "5.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "6",
+      "measurements": {
+        "foot_length": 24.2
+      },
+      "status": "passed",
+      "actual": [
+        "6"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "6.5",
+      "measurements": {
+        "foot_length": 24.6
+      },
+      "status": "passed",
+      "actual": [
+        "6.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "7",
+      "measurements": {
+        "foot_length": 25.0
+      },
+      "status": "passed",
+      "actual": [
+        "7"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "7.5",
+      "measurements": {
+        "foot_length": 25.5
+      },
+      "status": "passed",
+      "actual": [
+        "7.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "8",
+      "measurements": {
+        "foot_length": 25.9
+      },
+      "status": "passed",
+      "actual": [
+        "8"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "8.5",
+      "measurements": {
+        "foot_length": 26.3
+      },
+      "status": "passed",
+      "actual": [
+        "8.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "9",
+      "measurements": {
+        "foot_length": 26.7
+      },
+      "status": "passed",
+      "actual": [
+        "9"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "9.5",
+      "measurements": {
+        "foot_length": 27.1
+      },
+      "status": "passed",
+      "actual": [
+        "9.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "10",
+      "measurements": {
+        "foot_length": 27.6
+      },
+      "status": "passed",
+      "actual": [
+        "10"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "10.5",
+      "measurements": {
+        "foot_length": 28.0
+      },
+      "status": "passed",
+      "actual": [
+        "10.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "11",
+      "measurements": {
+        "foot_length": 28.4
+      },
+      "status": "passed",
+      "actual": [
+        "11"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "11.5",
+      "measurements": {
+        "foot_length": 28.8
+      },
+      "status": "passed",
+      "actual": [
+        "11.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "12",
+      "measurements": {
+        "foot_length": 29.3
+      },
+      "status": "passed",
+      "actual": [
+        "12"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "12.5",
+      "measurements": {
+        "foot_length": 29.7
+      },
+      "status": "passed",
+      "actual": [
+        "12.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "13",
+      "measurements": {
+        "foot_length": 30.1
+      },
+      "status": "passed",
+      "actual": [
+        "13"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "13.5",
+      "measurements": {
+        "foot_length": 30.5
+      },
+      "status": "passed",
+      "actual": [
+        "13.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "14",
+      "measurements": {
+        "foot_length": 31.0
+      },
+      "status": "passed",
+      "actual": [
+        "14"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "14.5",
+      "measurements": {
+        "foot_length": 31.4
+      },
+      "status": "passed",
+      "actual": [
+        "14.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "15",
+      "measurements": {
+        "foot_length": 31.8
+      },
+      "status": "passed",
+      "actual": [
+        "15"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "16",
+      "measurements": {
+        "foot_length": 32.6
+      },
+      "status": "passed",
+      "actual": [
+        "16"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "17",
+      "measurements": {
+        "foot_length": 33.5
+      },
+      "status": "passed",
+      "actual": [
+        "17"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "18",
+      "measurements": {
+        "foot_length": 34.3
+      },
+      "status": "passed",
+      "actual": [
+        "18"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "size": "19",
+      "measurements": {
+        "foot_length": 35.2
+      },
+      "status": "passed",
+      "actual": [
+        "19"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "33d956a847d8041a3ee95227",
+      "size": "XXS",
+      "measurements": {
+        "chest": 72.39,
+        "waist": 56.834999999999994,
+        "hip": 80.645
+      },
+      "status": "passed",
+      "actual": [
+        "XXS"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "33d956a847d8041a3ee95227",
+      "size": "XS",
+      "measurements": {
+        "chest": 78.74000000000001,
+        "waist": 62.865,
+        "hip": 86.995
+      },
+      "status": "passed",
+      "actual": [
+        "XS"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "33d956a847d8041a3ee95227",
+      "size": "S",
+      "measurements": {
+        "chest": 86.36,
+        "waist": 69.85,
+        "hip": 93.98
+      },
+      "status": "passed",
+      "actual": [
+        "S"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "33d956a847d8041a3ee95227",
+      "size": "M",
+      "measurements": {
+        "chest": 93.345,
+        "waist": 76.83500000000001,
+        "hip": 100.965
+      },
+      "status": "passed",
+      "actual": [
+        "M"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "33d956a847d8041a3ee95227",
+      "size": "L",
+      "measurements": {
+        "chest": 100.33,
+        "waist": 83.82,
+        "hip": 107.95
+      },
+      "status": "passed",
+      "actual": [
+        "L"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "33d956a847d8041a3ee95227",
+      "size": "XL",
+      "measurements": {
+        "chest": 108.58500000000001,
+        "waist": 92.71000000000001,
+        "hip": 115.57
+      },
+      "status": "passed",
+      "actual": [
+        "XL"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "33d956a847d8041a3ee95227",
+      "size": "XXL",
+      "measurements": {
+        "chest": 118.11,
+        "waist": 102.87,
+        "hip": 123.19
+      },
+      "status": "passed",
+      "actual": [
+        "XXL"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "3431caf1e1c7ba2879d4b13f",
+      "size": "XXS",
+      "measurements": {
+        "chest": 75.69,
+        "waist": 60.959999999999994,
+        "hip": 76.2
+      },
+      "status": "passed",
+      "actual": [
+        "XXS"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "3431caf1e1c7ba2879d4b13f",
+      "size": "XS",
+      "measurements": {
+        "chest": 84.45500000000001,
+        "waist": 69.215,
+        "hip": 84.45500000000001
+      },
+      "status": "passed",
+      "actual": [
+        "XS"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "3431caf1e1c7ba2879d4b13f",
+      "size": "S",
+      "measurements": {
+        "chest": 92.075,
+        "waist": 77.47,
+        "hip": 92.075
+      },
+      "status": "passed",
+      "actual": [
+        "S"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "3431caf1e1c7ba2879d4b13f",
+      "size": "M",
+      "measurements": {
+        "chest": 99.695,
+        "waist": 85.09,
+        "hip": 99.695
+      },
+      "status": "passed",
+      "actual": [
+        "M"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "3431caf1e1c7ba2879d4b13f",
+      "size": "L",
+      "measurements": {
+        "chest": 107.95,
+        "waist": 92.71000000000001,
+        "hip": 107.95
+      },
+      "status": "passed",
+      "actual": [
+        "L"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "3431caf1e1c7ba2879d4b13f",
+      "size": "XL",
+      "measurements": {
+        "chest": 117.475,
+        "waist": 102.87,
+        "hip": 115.57
+      },
+      "status": "passed",
+      "actual": [
+        "XL"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "3431caf1e1c7ba2879d4b13f",
+      "size": "XXL",
+      "measurements": {
+        "chest": 129.54,
+        "waist": 114.935,
+        "hip": 123.825
+      },
+      "status": "passed",
+      "actual": [
+        "XXL"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "3431caf1e1c7ba2879d4b13f",
+      "size": "3XL",
+      "measurements": {
+        "chest": 141.605,
+        "waist": 127.0,
+        "hip": 132.07999999999998
+      },
+      "status": "passed",
+      "actual": [
+        "3XL"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "3431caf1e1c7ba2879d4b13f",
+      "size": "4XL",
+      "measurements": {
+        "chest": 153.67000000000002,
+        "waist": 139.065,
+        "hip": 142.24
+      },
+      "status": "passed",
+      "actual": [
+        "4XL"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "3.5",
+      "measurements": {
+        "foot_length": 22.1
+      },
+      "status": "passed",
+      "actual": [
+        "3.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "4",
+      "measurements": {
+        "foot_length": 22.5
+      },
+      "status": "passed",
+      "actual": [
+        "4"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "4.5",
+      "measurements": {
+        "foot_length": 22.9
+      },
+      "status": "passed",
+      "actual": [
+        "4.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "5",
+      "measurements": {
+        "foot_length": 23.3
+      },
+      "status": "passed",
+      "actual": [
+        "5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "5.5",
+      "measurements": {
+        "foot_length": 23.8
+      },
+      "status": "passed",
+      "actual": [
+        "5.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "6",
+      "measurements": {
+        "foot_length": 24.2
+      },
+      "status": "passed",
+      "actual": [
+        "6"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "6.5",
+      "measurements": {
+        "foot_length": 24.6
+      },
+      "status": "passed",
+      "actual": [
+        "6.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "7",
+      "measurements": {
+        "foot_length": 25.0
+      },
+      "status": "passed",
+      "actual": [
+        "7"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "7.5",
+      "measurements": {
+        "foot_length": 25.5
+      },
+      "status": "passed",
+      "actual": [
+        "7.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "8",
+      "measurements": {
+        "foot_length": 25.9
+      },
+      "status": "passed",
+      "actual": [
+        "8"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "8.5",
+      "measurements": {
+        "foot_length": 26.3
+      },
+      "status": "passed",
+      "actual": [
+        "8.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "9",
+      "measurements": {
+        "foot_length": 26.7
+      },
+      "status": "passed",
+      "actual": [
+        "9"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "9.5",
+      "measurements": {
+        "foot_length": 27.1
+      },
+      "status": "passed",
+      "actual": [
+        "9.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "10",
+      "measurements": {
+        "foot_length": 27.6
+      },
+      "status": "passed",
+      "actual": [
+        "10"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "10.5",
+      "measurements": {
+        "foot_length": 28.0
+      },
+      "status": "passed",
+      "actual": [
+        "10.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "11",
+      "measurements": {
+        "foot_length": 28.4
+      },
+      "status": "passed",
+      "actual": [
+        "11"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "11.5",
+      "measurements": {
+        "foot_length": 28.8
+      },
+      "status": "passed",
+      "actual": [
+        "11.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "12",
+      "measurements": {
+        "foot_length": 29.3
+      },
+      "status": "passed",
+      "actual": [
+        "12"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "12.5",
+      "measurements": {
+        "foot_length": 29.7
+      },
+      "status": "passed",
+      "actual": [
+        "12.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "13",
+      "measurements": {
+        "foot_length": 30.1
+      },
+      "status": "passed",
+      "actual": [
+        "13"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "13.5",
+      "measurements": {
+        "foot_length": 30.5
+      },
+      "status": "passed",
+      "actual": [
+        "13.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "14",
+      "measurements": {
+        "foot_length": 31.0
+      },
+      "status": "passed",
+      "actual": [
+        "14"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "14.5",
+      "measurements": {
+        "foot_length": 31.4
+      },
+      "status": "passed",
+      "actual": [
+        "14.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "15",
+      "measurements": {
+        "foot_length": 31.8
+      },
+      "status": "passed",
+      "actual": [
+        "15"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "16",
+      "measurements": {
+        "foot_length": 32.6
+      },
+      "status": "passed",
+      "actual": [
+        "16"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "17",
+      "measurements": {
+        "foot_length": 33.5
+      },
+      "status": "passed",
+      "actual": [
+        "17"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "18",
+      "measurements": {
+        "foot_length": 34.3
+      },
+      "status": "passed",
+      "actual": [
+        "18"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "size": "19",
+      "measurements": {
+        "foot_length": 35.2
+      },
+      "status": "passed",
+      "actual": [
+        "19"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "4627617b9359fbb54de0e0eb",
+      "size": "XS",
+      "measurements": {
+        "waist": 72.5,
+        "hip": 83.5
+      },
+      "status": "passed",
+      "actual": [
+        "XS"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "4627617b9359fbb54de0e0eb",
+      "size": "S",
+      "measurements": {
+        "waist": 77.5,
+        "hip": 88.5
+      },
+      "status": "passed",
+      "actual": [
+        "S"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "4627617b9359fbb54de0e0eb",
+      "size": "M",
+      "measurements": {
+        "waist": 84.5,
+        "hip": 95.5
+      },
+      "status": "passed",
+      "actual": [
+        "M"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "4627617b9359fbb54de0e0eb",
+      "size": "L",
+      "measurements": {
+        "waist": 92.5,
+        "hip": 103.5
+      },
+      "status": "passed",
+      "actual": [
+        "L"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "4627617b9359fbb54de0e0eb",
+      "size": "XL",
+      "measurements": {
+        "waist": 101.5,
+        "hip": 112.0
+      },
+      "status": "passed",
+      "actual": [
+        "XL"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "4627617b9359fbb54de0e0eb",
+      "size": "2XL",
+      "measurements": {
+        "waist": 113.0,
+        "hip": 121.0
+      },
+      "status": "passed",
+      "actual": [
+        "2XL"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "4627617b9359fbb54de0e0eb",
+      "size": "3XL",
+      "measurements": {
+        "waist": 126.0,
+        "hip": 130.5
+      },
+      "status": "passed",
+      "actual": [
+        "3XL"
+      ],
+      "size_system": "Alpha (regular)"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "3.5",
+      "measurements": {
+        "foot_length": 22.1
+      },
+      "status": "passed",
+      "actual": [
+        "3.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "4",
+      "measurements": {
+        "foot_length": 22.5
+      },
+      "status": "passed",
+      "actual": [
+        "4"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "4.5",
+      "measurements": {
+        "foot_length": 22.9
+      },
+      "status": "passed",
+      "actual": [
+        "4.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "5",
+      "measurements": {
+        "foot_length": 23.3
+      },
+      "status": "passed",
+      "actual": [
+        "5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "5.5",
+      "measurements": {
+        "foot_length": 23.8
+      },
+      "status": "passed",
+      "actual": [
+        "5.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "6",
+      "measurements": {
+        "foot_length": 24.2
+      },
+      "status": "passed",
+      "actual": [
+        "6"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "6.5",
+      "measurements": {
+        "foot_length": 24.6
+      },
+      "status": "passed",
+      "actual": [
+        "6.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "7",
+      "measurements": {
+        "foot_length": 25.0
+      },
+      "status": "passed",
+      "actual": [
+        "7"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "7.5",
+      "measurements": {
+        "foot_length": 25.5
+      },
+      "status": "passed",
+      "actual": [
+        "7.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "8",
+      "measurements": {
+        "foot_length": 25.9
+      },
+      "status": "passed",
+      "actual": [
+        "8"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "8.5",
+      "measurements": {
+        "foot_length": 26.3
+      },
+      "status": "passed",
+      "actual": [
+        "8.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "9",
+      "measurements": {
+        "foot_length": 26.7
+      },
+      "status": "passed",
+      "actual": [
+        "9"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "9.5",
+      "measurements": {
+        "foot_length": 27.1
+      },
+      "status": "passed",
+      "actual": [
+        "9.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "10",
+      "measurements": {
+        "foot_length": 27.6
+      },
+      "status": "passed",
+      "actual": [
+        "10"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "10.5",
+      "measurements": {
+        "foot_length": 28.0
+      },
+      "status": "passed",
+      "actual": [
+        "10.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "11",
+      "measurements": {
+        "foot_length": 28.4
+      },
+      "status": "passed",
+      "actual": [
+        "11"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "11.5",
+      "measurements": {
+        "foot_length": 28.8
+      },
+      "status": "passed",
+      "actual": [
+        "11.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "12",
+      "measurements": {
+        "foot_length": 29.3
+      },
+      "status": "passed",
+      "actual": [
+        "12"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "12.5",
+      "measurements": {
+        "foot_length": 29.7
+      },
+      "status": "passed",
+      "actual": [
+        "12.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "13",
+      "measurements": {
+        "foot_length": 30.1
+      },
+      "status": "passed",
+      "actual": [
+        "13"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "13.5",
+      "measurements": {
+        "foot_length": 30.5
+      },
+      "status": "passed",
+      "actual": [
+        "13.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "14",
+      "measurements": {
+        "foot_length": 31.0
+      },
+      "status": "passed",
+      "actual": [
+        "14"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "14.5",
+      "measurements": {
+        "foot_length": 31.4
+      },
+      "status": "passed",
+      "actual": [
+        "14.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "15",
+      "measurements": {
+        "foot_length": 31.8
+      },
+      "status": "passed",
+      "actual": [
+        "15"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "16",
+      "measurements": {
+        "foot_length": 32.6
+      },
+      "status": "passed",
+      "actual": [
+        "16"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "17",
+      "measurements": {
+        "foot_length": 33.5
+      },
+      "status": "passed",
+      "actual": [
+        "17"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "18",
+      "measurements": {
+        "foot_length": 34.3
+      },
+      "status": "passed",
+      "actual": [
+        "18"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "size": "19",
+      "measurements": {
+        "foot_length": 35.2
+      },
+      "status": "passed",
+      "actual": [
+        "19"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "3.5",
+      "measurements": {
+        "foot_length": 22.1
+      },
+      "status": "passed",
+      "actual": [
+        "3.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "4",
+      "measurements": {
+        "foot_length": 22.5
+      },
+      "status": "passed",
+      "actual": [
+        "4"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "4.5",
+      "measurements": {
+        "foot_length": 22.9
+      },
+      "status": "passed",
+      "actual": [
+        "4.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "5",
+      "measurements": {
+        "foot_length": 23.3
+      },
+      "status": "passed",
+      "actual": [
+        "5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "5.5",
+      "measurements": {
+        "foot_length": 23.8
+      },
+      "status": "passed",
+      "actual": [
+        "5.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "6",
+      "measurements": {
+        "foot_length": 24.2
+      },
+      "status": "passed",
+      "actual": [
+        "6"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "6.5",
+      "measurements": {
+        "foot_length": 24.6
+      },
+      "status": "passed",
+      "actual": [
+        "6.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "7",
+      "measurements": {
+        "foot_length": 25.0
+      },
+      "status": "passed",
+      "actual": [
+        "7"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "7.5",
+      "measurements": {
+        "foot_length": 25.5
+      },
+      "status": "passed",
+      "actual": [
+        "7.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "8",
+      "measurements": {
+        "foot_length": 25.9
+      },
+      "status": "passed",
+      "actual": [
+        "8"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "8.5",
+      "measurements": {
+        "foot_length": 26.3
+      },
+      "status": "passed",
+      "actual": [
+        "8.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "9",
+      "measurements": {
+        "foot_length": 26.7
+      },
+      "status": "passed",
+      "actual": [
+        "9"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "9.5",
+      "measurements": {
+        "foot_length": 27.1
+      },
+      "status": "passed",
+      "actual": [
+        "9.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "10",
+      "measurements": {
+        "foot_length": 27.6
+      },
+      "status": "passed",
+      "actual": [
+        "10"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "10.5",
+      "measurements": {
+        "foot_length": 28.0
+      },
+      "status": "passed",
+      "actual": [
+        "10.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "11",
+      "measurements": {
+        "foot_length": 28.4
+      },
+      "status": "passed",
+      "actual": [
+        "11"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "11.5",
+      "measurements": {
+        "foot_length": 28.8
+      },
+      "status": "passed",
+      "actual": [
+        "11.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "12",
+      "measurements": {
+        "foot_length": 29.3
+      },
+      "status": "passed",
+      "actual": [
+        "12"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "12.5",
+      "measurements": {
+        "foot_length": 29.7
+      },
+      "status": "passed",
+      "actual": [
+        "12.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "13",
+      "measurements": {
+        "foot_length": 30.1
+      },
+      "status": "passed",
+      "actual": [
+        "13"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "13.5",
+      "measurements": {
+        "foot_length": 30.5
+      },
+      "status": "passed",
+      "actual": [
+        "13.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "14",
+      "measurements": {
+        "foot_length": 31.0
+      },
+      "status": "passed",
+      "actual": [
+        "14"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "14.5",
+      "measurements": {
+        "foot_length": 31.4
+      },
+      "status": "passed",
+      "actual": [
+        "14.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "15",
+      "measurements": {
+        "foot_length": 31.8
+      },
+      "status": "passed",
+      "actual": [
+        "15"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "16",
+      "measurements": {
+        "foot_length": 32.6
+      },
+      "status": "passed",
+      "actual": [
+        "16"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "17",
+      "measurements": {
+        "foot_length": 33.5
+      },
+      "status": "passed",
+      "actual": [
+        "17"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "18",
+      "measurements": {
+        "foot_length": 34.3
+      },
+      "status": "passed",
+      "actual": [
+        "18"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "size": "19",
+      "measurements": {
+        "foot_length": 35.2
+      },
+      "status": "passed",
+      "actual": [
+        "19"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "3.5",
+      "measurements": {
+        "foot_length": 20.8
+      },
+      "status": "passed",
+      "actual": [
+        "3.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "4.0",
+      "measurements": {
+        "foot_length": 21.11
+      },
+      "status": "passed",
+      "actual": [
+        "4.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "4.5",
+      "measurements": {
+        "foot_length": 21.59
+      },
+      "status": "passed",
+      "actual": [
+        "4.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "5.0",
+      "measurements": {
+        "foot_length": 22.07
+      },
+      "status": "passed",
+      "actual": [
+        "5.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "5.5",
+      "measurements": {
+        "foot_length": 22.38
+      },
+      "status": "passed",
+      "actual": [
+        "5.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "6.0",
+      "measurements": {
+        "foot_length": 22.86
+      },
+      "status": "passed",
+      "actual": [
+        "6.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "6.5",
+      "measurements": {
+        "foot_length": 23.34
+      },
+      "status": "passed",
+      "actual": [
+        "6.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "7.0",
+      "measurements": {
+        "foot_length": 23.65
+      },
+      "status": "passed",
+      "actual": [
+        "7.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "7.5",
+      "measurements": {
+        "foot_length": 24.13
+      },
+      "status": "passed",
+      "actual": [
+        "7.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "8.0",
+      "measurements": {
+        "foot_length": 24.61
+      },
+      "status": "passed",
+      "actual": [
+        "8.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "8.5",
+      "measurements": {
+        "foot_length": 24.92
+      },
+      "status": "passed",
+      "actual": [
+        "8.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "9.0",
+      "measurements": {
+        "foot_length": 25.4
+      },
+      "status": "passed",
+      "actual": [
+        "9.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "9.5",
+      "measurements": {
+        "foot_length": 25.88
+      },
+      "status": "passed",
+      "actual": [
+        "9.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "10.0",
+      "measurements": {
+        "foot_length": 26.19
+      },
+      "status": "passed",
+      "actual": [
+        "10.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "10.5",
+      "measurements": {
+        "foot_length": 26.67
+      },
+      "status": "passed",
+      "actual": [
+        "10.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "11.0",
+      "measurements": {
+        "foot_length": 27.15
+      },
+      "status": "passed",
+      "actual": [
+        "11.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "11.5",
+      "measurements": {
+        "foot_length": 27.46
+      },
+      "status": "passed",
+      "actual": [
+        "11.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "12.0",
+      "measurements": {
+        "foot_length": 27.94
+      },
+      "status": "passed",
+      "actual": [
+        "12.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "12.5",
+      "measurements": {
+        "foot_length": 28.42
+      },
+      "status": "passed",
+      "actual": [
+        "12.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "13.0",
+      "measurements": {
+        "foot_length": 28.73
+      },
+      "status": "passed",
+      "actual": [
+        "13.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "13.5",
+      "measurements": {
+        "foot_length": 29.21
+      },
+      "status": "passed",
+      "actual": [
+        "13.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "14.0",
+      "measurements": {
+        "foot_length": 29.69
+      },
+      "status": "passed",
+      "actual": [
+        "14.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "14.5",
+      "measurements": {
+        "foot_length": 30.0
+      },
+      "status": "passed",
+      "actual": [
+        "14.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "15.0",
+      "measurements": {
+        "foot_length": 30.48
+      },
+      "status": "passed",
+      "actual": [
+        "15.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "15.5",
+      "measurements": {
+        "foot_length": 30.96
+      },
+      "status": "passed",
+      "actual": [
+        "15.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "16.0",
+      "measurements": {
+        "foot_length": 31.27
+      },
+      "status": "passed",
+      "actual": [
+        "16.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "16.5",
+      "measurements": {
+        "foot_length": 31.75
+      },
+      "status": "passed",
+      "actual": [
+        "16.5"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "size": "17.0",
+      "measurements": {
+        "foot_length": 32.23
+      },
+      "status": "passed",
+      "actual": [
+        "17.0"
+      ],
+      "size_system": "US women"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "3.5",
+      "measurements": {
+        "foot_length": 22.1
+      },
+      "status": "passed",
+      "actual": [
+        "3.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "4",
+      "measurements": {
+        "foot_length": 22.5
+      },
+      "status": "passed",
+      "actual": [
+        "4"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "4.5",
+      "measurements": {
+        "foot_length": 22.9
+      },
+      "status": "passed",
+      "actual": [
+        "4.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "5",
+      "measurements": {
+        "foot_length": 23.3
+      },
+      "status": "passed",
+      "actual": [
+        "5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "5.5",
+      "measurements": {
+        "foot_length": 23.8
+      },
+      "status": "passed",
+      "actual": [
+        "5.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "6",
+      "measurements": {
+        "foot_length": 24.2
+      },
+      "status": "passed",
+      "actual": [
+        "6"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "6.5",
+      "measurements": {
+        "foot_length": 24.6
+      },
+      "status": "passed",
+      "actual": [
+        "6.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "7",
+      "measurements": {
+        "foot_length": 25.0
+      },
+      "status": "passed",
+      "actual": [
+        "7"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "7.5",
+      "measurements": {
+        "foot_length": 25.5
+      },
+      "status": "passed",
+      "actual": [
+        "7.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "8",
+      "measurements": {
+        "foot_length": 25.9
+      },
+      "status": "passed",
+      "actual": [
+        "8"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "8.5",
+      "measurements": {
+        "foot_length": 26.3
+      },
+      "status": "passed",
+      "actual": [
+        "8.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "9",
+      "measurements": {
+        "foot_length": 26.7
+      },
+      "status": "passed",
+      "actual": [
+        "9"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "9.5",
+      "measurements": {
+        "foot_length": 27.1
+      },
+      "status": "passed",
+      "actual": [
+        "9.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "10",
+      "measurements": {
+        "foot_length": 27.6
+      },
+      "status": "passed",
+      "actual": [
+        "10"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "10.5",
+      "measurements": {
+        "foot_length": 28.0
+      },
+      "status": "passed",
+      "actual": [
+        "10.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "11",
+      "measurements": {
+        "foot_length": 28.4
+      },
+      "status": "passed",
+      "actual": [
+        "11"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "11.5",
+      "measurements": {
+        "foot_length": 28.8
+      },
+      "status": "passed",
+      "actual": [
+        "11.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "12",
+      "measurements": {
+        "foot_length": 29.3
+      },
+      "status": "passed",
+      "actual": [
+        "12"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "12.5",
+      "measurements": {
+        "foot_length": 29.7
+      },
+      "status": "passed",
+      "actual": [
+        "12.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "13",
+      "measurements": {
+        "foot_length": 30.1
+      },
+      "status": "passed",
+      "actual": [
+        "13"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "13.5",
+      "measurements": {
+        "foot_length": 30.5
+      },
+      "status": "passed",
+      "actual": [
+        "13.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "14",
+      "measurements": {
+        "foot_length": 31.0
+      },
+      "status": "passed",
+      "actual": [
+        "14"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "14.5",
+      "measurements": {
+        "foot_length": 31.4
+      },
+      "status": "passed",
+      "actual": [
+        "14.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "15",
+      "measurements": {
+        "foot_length": 31.8
+      },
+      "status": "passed",
+      "actual": [
+        "15"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "16",
+      "measurements": {
+        "foot_length": 32.6
+      },
+      "status": "passed",
+      "actual": [
+        "16"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "17",
+      "measurements": {
+        "foot_length": 33.5
+      },
+      "status": "passed",
+      "actual": [
+        "17"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "18",
+      "measurements": {
+        "foot_length": 34.3
+      },
+      "status": "passed",
+      "actual": [
+        "18"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "size": "19",
+      "measurements": {
+        "foot_length": 35.2
+      },
+      "status": "passed",
+      "actual": [
+        "19"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "3.5",
+      "measurements": {
+        "foot_length": 22.1
+      },
+      "status": "passed",
+      "actual": [
+        "3.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "4",
+      "measurements": {
+        "foot_length": 22.5
+      },
+      "status": "passed",
+      "actual": [
+        "4"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "4.5",
+      "measurements": {
+        "foot_length": 22.9
+      },
+      "status": "passed",
+      "actual": [
+        "4.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "5",
+      "measurements": {
+        "foot_length": 23.3
+      },
+      "status": "passed",
+      "actual": [
+        "5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "5.5",
+      "measurements": {
+        "foot_length": 23.8
+      },
+      "status": "passed",
+      "actual": [
+        "5.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "6",
+      "measurements": {
+        "foot_length": 24.2
+      },
+      "status": "passed",
+      "actual": [
+        "6"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "6.5",
+      "measurements": {
+        "foot_length": 24.6
+      },
+      "status": "passed",
+      "actual": [
+        "6.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "7",
+      "measurements": {
+        "foot_length": 25.0
+      },
+      "status": "passed",
+      "actual": [
+        "7"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "7.5",
+      "measurements": {
+        "foot_length": 25.5
+      },
+      "status": "passed",
+      "actual": [
+        "7.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "8",
+      "measurements": {
+        "foot_length": 25.9
+      },
+      "status": "passed",
+      "actual": [
+        "8"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "8.5",
+      "measurements": {
+        "foot_length": 26.3
+      },
+      "status": "passed",
+      "actual": [
+        "8.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "9",
+      "measurements": {
+        "foot_length": 26.7
+      },
+      "status": "passed",
+      "actual": [
+        "9"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "9.5",
+      "measurements": {
+        "foot_length": 27.1
+      },
+      "status": "passed",
+      "actual": [
+        "9.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "10",
+      "measurements": {
+        "foot_length": 27.6
+      },
+      "status": "passed",
+      "actual": [
+        "10"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "10.5",
+      "measurements": {
+        "foot_length": 28.0
+      },
+      "status": "passed",
+      "actual": [
+        "10.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "11",
+      "measurements": {
+        "foot_length": 28.4
+      },
+      "status": "passed",
+      "actual": [
+        "11"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "11.5",
+      "measurements": {
+        "foot_length": 28.8
+      },
+      "status": "passed",
+      "actual": [
+        "11.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "12",
+      "measurements": {
+        "foot_length": 29.3
+      },
+      "status": "passed",
+      "actual": [
+        "12"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "12.5",
+      "measurements": {
+        "foot_length": 29.7
+      },
+      "status": "passed",
+      "actual": [
+        "12.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "13",
+      "measurements": {
+        "foot_length": 30.1
+      },
+      "status": "passed",
+      "actual": [
+        "13"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "13.5",
+      "measurements": {
+        "foot_length": 30.5
+      },
+      "status": "passed",
+      "actual": [
+        "13.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "14",
+      "measurements": {
+        "foot_length": 31.0
+      },
+      "status": "passed",
+      "actual": [
+        "14"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "14.5",
+      "measurements": {
+        "foot_length": 31.4
+      },
+      "status": "passed",
+      "actual": [
+        "14.5"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "15",
+      "measurements": {
+        "foot_length": 31.8
+      },
+      "status": "passed",
+      "actual": [
+        "15"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "16",
+      "measurements": {
+        "foot_length": 32.6
+      },
+      "status": "passed",
+      "actual": [
+        "16"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "17",
+      "measurements": {
+        "foot_length": 33.5
+      },
+      "status": "passed",
+      "actual": [
+        "17"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "18",
+      "measurements": {
+        "foot_length": 34.3
+      },
+      "status": "passed",
+      "actual": [
+        "18"
+      ],
+      "size_system": "UK"
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "size": "19",
+      "measurements": {
+        "foot_length": 35.2
+      },
+      "status": "passed",
+      "actual": [
+        "19"
+      ],
+      "size_system": "UK"
+    }
+  ],
+  "size_tests_passed": 219,
+  "limits": "Exact-source matches and held-out photos from ten historical listing IDs only. Similarity is not SKU recognition. No real-time prices."
+}

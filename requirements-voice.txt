@@ -1,0 +1,2 @@
+# Optional offline speech provider. Configure a local CTranslate2 Whisper model directory.
+faster-whisper>=1.1,<2

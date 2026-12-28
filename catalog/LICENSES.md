@@ -18,3 +18,6 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## V3.4 image and measurement sources
+Amazon Berkeley Objects (ABO), Amazon.com, accessed 2026-12-28: https://registry.opendata.aws/amazon-berkeley-objects/. All original source asset licenses were updated to CC BY 4.0 in 2023. License: https://creativecommons.org/licenses/by/4.0/. Stored JPEGs are resized where required and metadata stripped, not created by AI. Per-image source links and hashes are retained. No claim of endorsement; shared or cross-market imagery may not confirm the current size, pack, or colour. Official numeric adidas and Nike size references are factual measurement ranges/points; no general website content redistribution rights are asserted.

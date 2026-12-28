@@ -26,7 +26,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
    }
   }
   else box.append(icon('bag'),el('span','','Image not recorded'));
-  if(!small&&p.image_evidence?.length){const sources=el('details','image-sources');sources.append(el('summary','','Photo credits & sources'));for(const [i,item] of p.image_evidence.entries()){const url=safeURL(item.source_url);if(!url)continue;const a=el('a','source','Photo '+(i+1)+' · '+item.author+' · '+item.license);a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}box.append(sources)}
+  if(!small&&p.image_evidence?.length){const sources=el('details','image-sources');sources.append(el('summary','','Photo credits & sources'),el('p','subtle','Source listing photographs may be shared across variants or markets. Confirm exact colour, pack and size with the seller.'));for(const [i,item] of p.image_evidence.entries()){const url=safeURL(item.source_url);if(!url)continue;const a=el('a','source','Photo '+(i+1)+' · '+item.author+' · '+item.license);a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}if(p.image_evidence.some(i=>i.license==='CC BY 4.0')){const license=el('a','source','CC BY 4.0 licence terms');license.href='https://creativecommons.org/licenses/by/4.0/';license.target='_blank';license.rel='noopener noreferrer';sources.append(license)}box.append(sources)}
   return box;
  }
  function budgetSlider(data,disabled=false){

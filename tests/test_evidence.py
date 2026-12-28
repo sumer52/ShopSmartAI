@@ -66,6 +66,11 @@ class EvidenceTests(unittest.TestCase):
   self.assertEqual(d['imported_review_count'],2);self.assertEqual(d['summary'][0]['theme'],'fit');self.assertTrue(d['summary'][0]['recurring']);self.assertIsNone(d['review_count'])
   self.assertEqual(d['summary'][0]['examples'][0]['source_url'],source(1)['source_url'])
   self.assertEqual(self.get('/api/v3/products/'+pid(2)+'/reviews')['status'],'blocked')
+ def test_v34_negated_praise_not_positive(self):
+  self.imp(reviews=[{**source(1),'review_text':'This is not excellent. I was disappointed.'},{**source(1),'review_text':'Excellent comfort.'}])
+  d=self.get('/api/v3/products/'+pid(1)+'/reviews')
+  self.assertEqual(d['statements']['praise_cues']['mentions'],1)
+  self.assertEqual(d['statements']['complaint_cues']['mentions'],1)
  def test_aggregate_reviews_not_counted_as_individual(self):
   self.imp(review_bundles=[{**source(1),'review_text':'Fixture: the battery was good, but the screen was slow.','reported_ids':8}])
   d=self.get('/api/v3/products/'+pid(1)+'/reviews')
@@ -171,4 +176,3 @@ class EvidenceTests(unittest.TestCase):
    self.assertIsNone(master.session_get(d['session_id'],'fixture-a'))
    self.assertEqual(self.client.get('/api/workspace',headers=a).json()['data']['saved'],[])
    self.assertEqual(self.client.get('/api/workspace',headers=b).json()['data'],payload)
-

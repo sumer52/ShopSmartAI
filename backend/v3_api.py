@@ -2,7 +2,7 @@
 from typing import Literal,Annotated
 from fastapi import APIRouter,HTTPException,Depends,Response,Request
 from pydantic import BaseModel,Field
-from backend import v3,master,evidence,voice,semantic
+from backend import v3,master,evidence,voice,semantic,visual
 from backend.master_api import Criteria
 from backend.auth import optional_user
 from backend.session_security import owner_for,epoch_for,SessionMissing
@@ -40,7 +40,7 @@ def product(pid):
 @router.get('/capabilities')
 def capabilities():
  c=evidence.counts()
- return {'modes':v3.MODES[1:],'schema_ready':v3.schema_ready(),'evidence_schema_ready':evidence.ready(),'evidence_counts':c,'semantic_search':'configured' if semantic.enabled() else 'blocked: optional index not configured','image_carousel':'available' if c['images'] or c['image_links'] else 'blocked: no source images','image_search':'available' if c['images'] else 'blocked: no indexed images','voice':'browser speech recognition if supported; opt-in server transcription','review_summary':'available for imported reviews' if c['reviews'] or c['review_bundles'] else 'blocked: no genuine review text','size_assistance':'available for imported product-specific or official brand charts' if c['size_charts'] else 'blocked: no verified size charts','compatibility':'source evidence or explicit catalog model claim; otherwise unknown','price_kind':'historical_dataset'}
+ return {'modes':v3.MODES[1:],'schema_ready':v3.schema_ready(),'evidence_schema_ready':evidence.ready(),'evidence_counts':c,'semantic_search':'configured' if semantic.enabled() else 'blocked: optional index not configured','image_carousel':'available' if c['images'] or c['image_links'] else 'blocked: no source images','image_search':'available' if c['images'] else 'blocked: no indexed images','visual_model':'optional CLIP configured; legacy fallback' if visual.configured() else 'legacy local colour/layout matcher','voice':'browser speech recognition if supported; opt-in server transcription','review_summary':'available for imported reviews' if c['reviews'] or c['review_bundles'] else 'blocked: no genuine review text','size_assistance':'available for imported product-specific or official brand charts' if c['size_charts'] else 'blocked: no verified size charts','compatibility':'source evidence or explicit catalog model claim; otherwise unknown','price_kind':'historical_dataset'}
 @router.get('/images/{image_id}')
 def image(image_id:str):
  if not __import__('re').fullmatch('[0-9a-f]{64}',image_id):raise HTTPException(404,'Image not found')

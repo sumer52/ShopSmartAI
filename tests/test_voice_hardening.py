@@ -49,3 +49,30 @@ class VoiceHardeningTests(unittest.TestCase):
                 post.return_value.json.return_value=payload
                 with self.assertRaises(HTTPException) as err:voice.transcribe(req(wav()),lambda:True)
                 self.assertEqual(err.exception.status_code,503)
+
+class CompressedVoiceTests(unittest.TestCase):
+    def test_valid_compressed_and_oversized_decoded_duration(self):
+        import shutil,subprocess
+        if not shutil.which('ffmpeg'):self.skipTest('FFmpeg unavailable')
+        def compressed(seconds):
+            return subprocess.check_output(['ffmpeg','-hide_banner','-loglevel','error','-f','lavfi','-i','anullsrc=r=16000:cl=mono','-t',str(seconds),'-f','webm','-c:a','libopus','pipe:1'])
+        for seconds,expected in ((1,503),(31,422)):
+            r=voice.VoiceRequest(mime='audio/webm',audio_base64=base64.b64encode(compressed(seconds)).decode())
+            with patch.dict(os.environ,{'VOICE_TRANSCRIPTION_ENABLED':'false'}):
+                with self.assertRaises(HTTPException) as err:voice.transcribe(r)
+                self.assertEqual(err.exception.status_code,expected)
+
+    def test_magic_only_compressed_payload_rejected(self):
+        import shutil
+        if not shutil.which('ffmpeg'):self.skipTest('FFmpeg unavailable')
+        r=voice.VoiceRequest(mime='audio/webm',audio_base64=base64.b64encode(bytes.fromhex('1a45dfa3')+b'junk').decode())
+        reserve=Mock(return_value=True)
+        with patch.dict(os.environ,{'VOICE_TRANSCRIPTION_ENABLED':'true','GROQ_API_KEY':'fixture'}),patch('backend.voice.httpx.Client') as client:
+            with self.assertRaises(HTTPException) as err:voice.transcribe(r,reserve)
+            self.assertEqual(err.exception.status_code,422);reserve.assert_not_called();client.assert_not_called()
+
+    def test_local_provider_requires_confirmation(self):
+        data=wav(800)
+        with patch.dict(os.environ,{'VOICE_TRANSCRIPTION_ENABLED':'true','VOICE_TRANSCRIPTION_PROVIDER':'local','VOICE_LOCAL_MODEL_PATH':'/operator/model'}),patch('backend.voice.local_transcribe',return_value='typed preview') as local,patch('backend.voice.validated_pcm',side_effect=lambda raw,*a,**k:raw),patch('backend.voice.httpx.Client') as cloud:
+            self.assertEqual(voice.transcribe(req(data),lambda:True),{'transcript':'typed preview','confirmation_required':True})
+            local.assert_called_once();cloud.assert_not_called()

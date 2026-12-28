@@ -1,0 +1,11 @@
+{
+  "status_code": 200,
+  "response": {
+    "transcript": "When you call someone who is thousands of miles away, you are using a satellite.",
+    "confirmation_required": true
+  },
+  "elapsed_seconds": 4.343,
+  "model": "Systran/faster-whisper-base",
+  "sample": "google/fleurs en_us dev row 10010138729160973689.wav (normalized PCM16)",
+  "note": "Real offline API test, not live microphone or browser recognition"
+}

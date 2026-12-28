@@ -7,7 +7,7 @@ from collections import Counter
 from typing import Annotated,Literal
 from PIL import Image,ImageOps
 from pydantic import BaseModel,ConfigDict,Field,model_validator
-from backend import master
+from backend import master,visual
 from backend.evidence_policy import access
 
 MODEL='rgb-grid-hist-v1'
@@ -184,18 +184,21 @@ def search_image(encoded,mime,criteria=None):
  _,vec=image_data(raw,mime)
  if not ready():rows=[]
  else:
-  with master.transaction() as c:rows=master.q(c,'SELECT product_id,descriptor,license FROM evidence_images LIMIT ?',(MAX_IMAGES+1,)).fetchall()
- rows=[r for r in rows if access(r[2])]
+  with master.transaction() as c:rows=master.q(c,'SELECT id,product_id,descriptor,license,sha256 FROM evidence_images LIMIT ?',(MAX_IMAGES+1,)).fetchall()
+ rows=[r for r in rows if access(r[3])]
  if not rows:return {'status':'blocked','products':[],'message':'Image validated, but no permitted catalog images are indexed. Describe the item to search by text.'}
  if len(rows)>MAX_IMAGES:raise ValueError('Visual index exceeds supported capacity')
+ scores=visual.similarities(raw,rows)
+ model=visual.MODEL if scores is not None else MODEL
  best={}
- for pid,data,license_ in rows:
+ for image_id,pid,data,license_,digest in rows:
   if not access(license_):continue
   emb=json.loads(data)
   if len(emb)!=len(vec):continue
   distance=.7*sum(abs(a-b) for a,b in zip(vec[:192],emb[:192]))/192+.3*sum(abs(a-b) for a,b in zip(vec[192:],emb[192:]))/6
-  best[pid]=max(best.get(pid,0),max(0,1-distance))
- ranked=[(pid,score) for pid,score in sorted(best.items(),key=lambda x:(-x[1],x[0])) if score>=.65]
+  score=max(0,min(1,scores[image_id])) if scores is not None else max(0,1-distance)
+  best[pid]=max(best.get(pid,0),score)
+ ranked=[(pid,score) for pid,score in sorted(best.items(),key=lambda x:(-x[1],x[0])) if score>=(.60 if scores is not None else .65)]
  matches=[];seen=set()
  for i in range(0,len(ranked),100):
   batch=ranked[i:i+100]
@@ -206,7 +209,7 @@ def search_image(encoded,mime,criteria=None):
    p['visual_similarity']=round(score,3);matches.append(p);seen.add(p['fingerprint'])
    if len(matches)==5:break
   if len(matches)==5:break
- return {'status':'available','products':matches,'model':MODEL,'message':'Visual resemblance based on recorded images (colour and layout, not product identification). Historical catalog prices.' if matches else 'No visually similar indexed products match your filters.'}
+ return {'status':'available','products':matches,'model':model,'message':('Visual resemblance using CLIP image embeddings; shared or similar photographs do not confirm an exact SKU. Historical catalog prices.' if scores is not None else 'Visual resemblance based on recorded images (colour and layout, not product identification). Historical catalog prices.') if matches else 'No visually similar indexed products match your filters.'}
 
 # Extractive evidence: distinct reviews, not generated sentiment or fabricated quotes.
 def reviews(pid):
@@ -226,7 +229,7 @@ def reviews(pid):
    if allowed:
     bundles=master.q(c,'SELECT review_text,source_url,reported_ids FROM evidence_review_bundles WHERE product_id=? AND license IN ('+','.join('?' for _ in allowed)+') ORDER BY id LIMIT 50',[pid,*allowed]).fetchall()
  else:n=0
- if not rows and not bundles:return {**base,'status':'blocked','summary':None,'message':'Genuine review text is not present for this product; no summary can be established.'}
+ if not rows and not bundles:return {**base,'status':'blocked','summary':None,'message':'No permitted individual review text is available for this product. Recorded rating and review count (if present) are historical catalog fields, not a review summary.'}
  groups={'fit':r'\b(?:fit|size|sizing|tight|loose)\b','battery':r'\b(?:battery|charging|charge)\b','build quality':r'\b(?:build|durability|material|quality)\b','comfort':r'\b(?:comfort|comfortable|uncomfortable)\b','delivery':r'\b(?:delivery|packaging|shipping)\b','performance':r'\b(?:performance|speed|slow|fast|lag)\b','value':r'\b(?:price|value|expensive|cheap)\b','display':r'\b(?:display|screen|picture)\b','sound':r'\b(?:sound|audio|volume)\b'}
  themes=[]
  for label,pattern in groups.items():
@@ -236,10 +239,16 @@ def reviews(pid):
  # Only quote reviews with explicit praise/complaint cue phrases; no inferred sentiment.
  praise=r'\b(?:works well|great quality|excellent|very comfortable|good value|fits well|highly recommend)\b'
  complaint=r'\b(?:does not work|doesn.t work|poor quality|too tight|too loose|uncomfortable|battery drains|not worth|disappointed|broke|defective)\b'
- def cited(pattern):
-  matches=[(t,u) for t,u in rows if re.search(pattern,t,re.I)]
+ def cited(pattern,positive=False):
+  def has_cue(t):
+   for m in re.finditer(pattern,t,re.I):
+    prefix=t[max(0,m.start()-45):m.start()]
+    if positive and re.search(r"\b(?:not|never|hardly|isn.t|wasn.t|don.t|doesn.t|no)\b[^.!?;]{0,36}$",prefix,re.I):continue
+    return True
+   return False
+  matches=[(t,u) for t,u in rows if has_cue(t)]
   return {'mentions':len(matches),'examples':[{'excerpt':t[:180],'source_url':u} for t,u in matches[:3]]}
- statements={'praise_cues':cited(praise),'complaint_cues':cited(complaint)}
+ statements={'praise_cues':cited(praise,positive=True),'complaint_cues':cited(complaint)}
  aggregate_themes=[]
  for label,pattern in groups.items():
   hits=[(t,u) for t,u,_ in bundles if re.search(pattern,t,re.I)]
@@ -280,7 +289,7 @@ def size_assistance(pid,measurements=None):
  if measurements is None or not set(keys).issubset(measurements):return {**base,'status':'measurements_required','message':'Enter the required measurements in centimetres using the source chart instructions.'}
  sizes=[r['size'] for r in chart['rows'] if all(r['ranges'][k][0]<=measurements[k]<=r['ranges'][k][1] for k in keys)]
  if chart.get('scope')=='brand_guidance':
-  hint='Official brand-level UK guide; not a product-specific fit or availability claim.'
+  hint='Official brand-level '+chart['size_system']+' guide; not a product-specific fit or availability claim.'
   if not sizes and keys==['foot_length']:
    x=measurements['foot_length'];points=sorted((r['ranges']['foot_length'][0],r['size']) for r in chart['rows'])
    below=[p for p in points if p[0]<x];above=[p for p in points if p[0]>x]

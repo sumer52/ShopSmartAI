@@ -173,5 +173,78 @@
     "main_revision": "d846ba514cbf86a63138c0535ab5a133f45777d8",
     "production_changed": false,
     "evidence": "docs/V33_VERIFICATION.md"
+  },
+  "v34_media_checkpoint": {
+    "date": "2026-12-28",
+    "status": "NO-GO",
+    "tested_environment": "isolated SQLite actual product catalogue, staging PostgreSQL evidence counts, local CPU inference and frontend build",
+    "units": {
+      "passed": 111,
+      "total": 111
+    },
+    "images": {
+      "source_listings_scanned": 147702,
+      "product_ids": 10,
+      "associations": 70,
+      "distinct_photos": 56,
+      "exact_source_checks_passed": 70,
+      "holdout_top1": 14,
+      "holdout_top5": 50,
+      "holdout_total": 56
+    },
+    "size": {
+      "products": 10,
+      "checks_passed": 219,
+      "checks_total": 219
+    },
+    "reviews": {
+      "permitted_individual_reviews": 0,
+      "status": "BLOCKED"
+    },
+    "voice": {
+      "status": "PARTIALLY VERIFIED",
+      "small_model": {
+        "en": {
+          "samples": 3,
+          "passed_wer_le_25pct": 3,
+          "word_errors": 8,
+          "reference_words": 69,
+          "wer": 0.1159,
+          "inference_errors": 0
+        },
+        "hi": {
+          "samples": 3,
+          "passed_wer_le_25pct": 0,
+          "word_errors": 45,
+          "reference_words": 91,
+          "wer": 0.4945,
+          "inference_errors": 0
+        },
+        "te": {
+          "samples": 3,
+          "passed_wer_le_25pct": 0,
+          "word_errors": 47,
+          "reference_words": 47,
+          "wer": 1.0,
+          "inference_errors": 1
+        }
+      },
+      "real_offline_api_english_status": 200,
+      "live_mic_verified": false
+    },
+    "clip": {
+      "status": "BLOCKED: potential telemetry; documented disable added; user approval and isolated test pending"
+    },
+    "strict_verified_features": 4,
+    "total_features": 40,
+    "production_changed": false,
+    "evidence": [
+      "artifacts/test-results/v34-source-media.json",
+      "artifacts/test-results/v34-real-media-legacy.json",
+      "artifacts/test-results/v34-staging-counts.json",
+      "artifacts/test-results/v34-real-voice-small.json",
+      "artifacts/test-results/v34-real-voice-api.json",
+      "artifacts/test-results/v34-unit.log"
+    ]
   }
 }

@@ -1,0 +1,4330 @@
+{
+  "listings_scanned": 147702,
+  "exact_products": 10,
+  "distinct_photo_ids": 56,
+  "image_associations": 70,
+  "images": [
+    {
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "asin": "B077TGBB72",
+      "catalog_title": "amazon basics Whiteboard Drywipe Magnetic With Pen Tray And Aluminium Trim,Includes 6 Magnets, 1 Eraser, And 2 Dry-Erase Markers, 1.96 Ft X 1.47 Ft (Wxh)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Pizarra blanca magnética de borrado en seco con bandeja para bolígrafos y borde de aluminio, 23.6 in x 17.7 in (ancho x alto)"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 60 cm x 45 cm (WxH)"
+        }
+      ],
+      "image_id": "518voHRjl-L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/cb/cbac36ec.jpg",
+      "sha256": "c8d865989770783c7c9b33e65ba0c54f04ef061f489992f2ec896f28c8623309"
+    },
+    {
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "asin": "B077TGBB72",
+      "catalog_title": "amazon basics Whiteboard Drywipe Magnetic With Pen Tray And Aluminium Trim,Includes 6 Magnets, 1 Eraser, And 2 Dry-Erase Markers, 1.96 Ft X 1.47 Ft (Wxh)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Pizarra blanca magnética de borrado en seco con bandeja para bolígrafos y borde de aluminio, 23.6 in x 17.7 in (ancho x alto)"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 60 cm x 45 cm (WxH)"
+        }
+      ],
+      "image_id": "51MQOkAPBeL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/20/20633698.jpg",
+      "sha256": "f5522688ff2a4d17f72ee6af0aabc647bef820e2d550d976ae6b1178b388e6eb"
+    },
+    {
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "asin": "B077TGBB72",
+      "catalog_title": "amazon basics Whiteboard Drywipe Magnetic With Pen Tray And Aluminium Trim,Includes 6 Magnets, 1 Eraser, And 2 Dry-Erase Markers, 1.96 Ft X 1.47 Ft (Wxh)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Pizarra blanca magnética de borrado en seco con bandeja para bolígrafos y borde de aluminio, 23.6 in x 17.7 in (ancho x alto)"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 60 cm x 45 cm (WxH)"
+        }
+      ],
+      "image_id": "51cGz5JZ9sL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/a1/a160a369.jpg",
+      "sha256": "e6966de9151daf8ad0f6c1f35303be029eb888431dc588a11235b3aeed1f1290"
+    },
+    {
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "asin": "B077TGBB72",
+      "catalog_title": "amazon basics Whiteboard Drywipe Magnetic With Pen Tray And Aluminium Trim,Includes 6 Magnets, 1 Eraser, And 2 Dry-Erase Markers, 1.96 Ft X 1.47 Ft (Wxh)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Pizarra blanca magnética de borrado en seco con bandeja para bolígrafos y borde de aluminio, 23.6 in x 17.7 in (ancho x alto)"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 60 cm x 45 cm (WxH)"
+        }
+      ],
+      "image_id": "415I4BXYyTL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fd/fd9cb0f6.jpg",
+      "sha256": "a377a11e2369b11428bf0787b765d1c0c2b8f08238ff471b7f5cda68900a7e78"
+    },
+    {
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "asin": "B077TGBB72",
+      "catalog_title": "amazon basics Whiteboard Drywipe Magnetic With Pen Tray And Aluminium Trim,Includes 6 Magnets, 1 Eraser, And 2 Dry-Erase Markers, 1.96 Ft X 1.47 Ft (Wxh)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Pizarra blanca magnética de borrado en seco con bandeja para bolígrafos y borde de aluminio, 23.6 in x 17.7 in (ancho x alto)"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 60 cm x 45 cm (WxH)"
+        }
+      ],
+      "image_id": "51-kafffTLL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/15/15f76645.jpg",
+      "sha256": "ba1454c6f8164a3c87ac27f92dc4b484d1da1d23b519ae4940a01b61aac0d9d6"
+    },
+    {
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "asin": "B077TGBB72",
+      "catalog_title": "amazon basics Whiteboard Drywipe Magnetic With Pen Tray And Aluminium Trim,Includes 6 Magnets, 1 Eraser, And 2 Dry-Erase Markers, 1.96 Ft X 1.47 Ft (Wxh)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Pizarra blanca magnética de borrado en seco con bandeja para bolígrafos y borde de aluminio, 23.6 in x 17.7 in (ancho x alto)"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 60 cm x 45 cm (WxH)"
+        }
+      ],
+      "image_id": "51AlXGduC8L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/12/12b3048f.jpg",
+      "sha256": "748256a892195b1564643e65445da43f87c200094f4f4c79255aec59fca419ee"
+    },
+    {
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "asin": "B077TGBB72",
+      "catalog_title": "amazon basics Whiteboard Drywipe Magnetic With Pen Tray And Aluminium Trim,Includes 6 Magnets, 1 Eraser, And 2 Dry-Erase Markers, 1.96 Ft X 1.47 Ft (Wxh)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Pizarra blanca magnética de borrado en seco con bandeja para bolígrafos y borde de aluminio, 23.6 in x 17.7 in (ancho x alto)"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 60 cm x 45 cm (WxH)"
+        }
+      ],
+      "image_id": "51mxXfsTWDL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f9/f9761d4e.jpg",
+      "sha256": "5b1e76243c6a302b9fd6a1e15c95595a7b97af014e2f3c81bc8e35e5255fb84f"
+    },
+    {
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "asin": "B077TGBB72",
+      "catalog_title": "amazon basics Whiteboard Drywipe Magnetic With Pen Tray And Aluminium Trim,Includes 6 Magnets, 1 Eraser, And 2 Dry-Erase Markers, 1.96 Ft X 1.47 Ft (Wxh)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Pizarra blanca magnética de borrado en seco con bandeja para bolígrafos y borde de aluminio, 23.6 in x 17.7 in (ancho x alto)"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 60 cm x 45 cm (WxH)"
+        }
+      ],
+      "image_id": "51bAtTiHA2L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f7/f71283b8.jpg",
+      "sha256": "2ed0dbc4e9c554bd0bd46c0666c729b6bcba3cd5d91970c0357edcd08132af37"
+    },
+    {
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "asin": "B077TGBB72",
+      "catalog_title": "amazon basics Whiteboard Drywipe Magnetic With Pen Tray And Aluminium Trim,Includes 6 Magnets, 1 Eraser, And 2 Dry-Erase Markers, 1.96 Ft X 1.47 Ft (Wxh)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Pizarra blanca magnética de borrado en seco con bandeja para bolígrafos y borde de aluminio, 23.6 in x 17.7 in (ancho x alto)"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 60 cm x 45 cm (WxH)"
+        }
+      ],
+      "image_id": "61WK19zIesL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6e/6ee841db.jpg",
+      "sha256": "115615f410acdef1318bc2b94b4eedaa82db3efc61cda9c468f88075fbf14aa9"
+    },
+    {
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "asin": "B01DN8TEA2",
+      "catalog_title": "AmazonBasics Classic Notebook, Squared - (130mm x 210mm) - 240 pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典网格笔记本，240 页，精装 - 方格"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "دفتر ملاحظات شبكي كلاسيكي من أمازون بيسيكس، 240 صفحة، غلاف صلب - مربع"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Grid Notebook, 240 Pages, Hardcover - Squared"
+        }
+      ],
+      "image_id": "81mX4Sa0xzL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/94/9416c316.jpg",
+      "sha256": "9c99501499db1568fc8251ec7c83a220c3f66947543af4c70e8f4911ed714f89"
+    },
+    {
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "asin": "B01DN8TEA2",
+      "catalog_title": "AmazonBasics Classic Notebook, Squared - (130mm x 210mm) - 240 pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典网格笔记本，240 页，精装 - 方格"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "دفتر ملاحظات شبكي كلاسيكي من أمازون بيسيكس، 240 صفحة، غلاف صلب - مربع"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Grid Notebook, 240 Pages, Hardcover - Squared"
+        }
+      ],
+      "image_id": "219EzAEFmcL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/70/7090d9d5.jpg",
+      "sha256": "6050f9af429df82751acac9140dbff070fbf1182e26100d5875996b40e2a8ea2"
+    },
+    {
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "asin": "B01DN8TEA2",
+      "catalog_title": "AmazonBasics Classic Notebook, Squared - (130mm x 210mm) - 240 pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典网格笔记本，240 页，精装 - 方格"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "دفتر ملاحظات شبكي كلاسيكي من أمازون بيسيكس، 240 صفحة، غلاف صلب - مربع"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Grid Notebook, 240 Pages, Hardcover - Squared"
+        }
+      ],
+      "image_id": "91S7nkmhYEL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/67/67a64283.jpg",
+      "sha256": "c3ee4a261cff5a4b083b6632671b4a19a49ca5179958585c80df0ddf39af0790"
+    },
+    {
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "asin": "B01DN8TEA2",
+      "catalog_title": "AmazonBasics Classic Notebook, Squared - (130mm x 210mm) - 240 pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典网格笔记本，240 页，精装 - 方格"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "دفتر ملاحظات شبكي كلاسيكي من أمازون بيسيكس، 240 صفحة، غلاف صلب - مربع"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Grid Notebook, 240 Pages, Hardcover - Squared"
+        }
+      ],
+      "image_id": "81ujQr+bC9L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/91/91483d7f.jpg",
+      "sha256": "114edc3349023890ed2ee1055c527d6fa05cce288c2bc431c52d94b673baeed8"
+    },
+    {
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "asin": "B01DN8TEA2",
+      "catalog_title": "AmazonBasics Classic Notebook, Squared - (130mm x 210mm) - 240 pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典网格笔记本，240 页，精装 - 方格"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "دفتر ملاحظات شبكي كلاسيكي من أمازون بيسيكس، 240 صفحة، غلاف صلب - مربع"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Grid Notebook, 240 Pages, Hardcover - Squared"
+        }
+      ],
+      "image_id": "71OljLztzJL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c7/c7da3b4b.jpg",
+      "sha256": "871b34b7480fa0d3460e76af1a930b4803ca4ba99fef84a7546c13302d077486"
+    },
+    {
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "asin": "B01DN8TEA2",
+      "catalog_title": "AmazonBasics Classic Notebook, Squared - (130mm x 210mm) - 240 pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典网格笔记本，240 页，精装 - 方格"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "دفتر ملاحظات شبكي كلاسيكي من أمازون بيسيكس، 240 صفحة، غلاف صلب - مربع"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Grid Notebook, 240 Pages, Hardcover - Squared"
+        }
+      ],
+      "image_id": "81OAuAvqYjL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/67/67cc2296.jpg",
+      "sha256": "c3b4e470f73c686a51d04ee2b64ad317cb45fa5fc10369c2745347d04b3eb336"
+    },
+    {
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "asin": "B01DN8TEA2",
+      "catalog_title": "AmazonBasics Classic Notebook, Squared - (130mm x 210mm) - 240 pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典网格笔记本，240 页，精装 - 方格"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "دفتر ملاحظات شبكي كلاسيكي من أمازون بيسيكس، 240 صفحة، غلاف صلب - مربع"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Grid Notebook, 240 Pages, Hardcover - Squared"
+        }
+      ],
+      "image_id": "A1fCoYzx0aL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d0/d07a542c.jpg",
+      "sha256": "6a1a044b01ea1828f4267e4e36f38fadd9f993d09e22b4d0115c465f0257bf00"
+    },
+    {
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "asin": "B01DN8TEA2",
+      "catalog_title": "AmazonBasics Classic Notebook, Squared - (130mm x 210mm) - 240 pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典网格笔记本，240 页，精装 - 方格"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "دفتر ملاحظات شبكي كلاسيكي من أمازون بيسيكس، 240 صفحة، غلاف صلب - مربع"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Grid Notebook, 240 Pages, Hardcover - Squared"
+        }
+      ],
+      "image_id": "712OhDIyBZL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/8b/8bb56f7d.jpg",
+      "sha256": "24f6cbfa6b0beeb711979fcac5db5f474dd2db6c0878a5eb60b2fde666552616"
+    },
+    {
+      "product_id": "e9786b128cda7c71765b7590",
+      "asin": "B00O869QUC",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Non-Rechargeable Batteries (8-Pack) - Appearance May Vary",
+      "source_market": "amazon.sg",
+      "source_titles": [
+        {
+          "language_tag": "en_SG",
+          "value": "AmazonBasics AAA Performance Alkaline Batteries (8-Pack) - Packaging May Vary"
+        }
+      ],
+      "image_id": "61G0boUe3ZL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c2/c29a5530.jpg",
+      "sha256": "17aa62ac68502d34ac895d18a8c9a134a1ee1b730d220f8f083b873ef097eac1"
+    },
+    {
+      "product_id": "e9786b128cda7c71765b7590",
+      "asin": "B00O869QUC",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Non-Rechargeable Batteries (8-Pack) - Appearance May Vary",
+      "source_market": "amazon.sg",
+      "source_titles": [
+        {
+          "language_tag": "en_SG",
+          "value": "AmazonBasics AAA Performance Alkaline Batteries (8-Pack) - Packaging May Vary"
+        }
+      ],
+      "image_id": "61t3whlj-7L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/3e/3e650ab8.jpg",
+      "sha256": "881f2bb56a075d67b9c5a69fe4b78bfeef4d84b82e3e500e859ed5f76c4f5058"
+    },
+    {
+      "product_id": "e9786b128cda7c71765b7590",
+      "asin": "B00O869QUC",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Non-Rechargeable Batteries (8-Pack) - Appearance May Vary",
+      "source_market": "amazon.sg",
+      "source_titles": [
+        {
+          "language_tag": "en_SG",
+          "value": "AmazonBasics AAA Performance Alkaline Batteries (8-Pack) - Packaging May Vary"
+        }
+      ],
+      "image_id": "61g0men8CyL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/7a/7ae24b5c.jpg",
+      "sha256": "a3cdb81eec80c81f2051b9733494a4e360f7d418aa1b502affb39cdf5a619c6a"
+    },
+    {
+      "product_id": "e9786b128cda7c71765b7590",
+      "asin": "B00O869QUC",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Non-Rechargeable Batteries (8-Pack) - Appearance May Vary",
+      "source_market": "amazon.sg",
+      "source_titles": [
+        {
+          "language_tag": "en_SG",
+          "value": "AmazonBasics AAA Performance Alkaline Batteries (8-Pack) - Packaging May Vary"
+        }
+      ],
+      "image_id": "71gfnsDd3-L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6f/6fb0d074.jpg",
+      "sha256": "af87ae3d29beb4151a41c0538daff0fada94a4371a8bfea68224baa4dd4e2785"
+    },
+    {
+      "product_id": "e9786b128cda7c71765b7590",
+      "asin": "B00O869QUC",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Non-Rechargeable Batteries (8-Pack) - Appearance May Vary",
+      "source_market": "amazon.sg",
+      "source_titles": [
+        {
+          "language_tag": "en_SG",
+          "value": "AmazonBasics AAA Performance Alkaline Batteries (8-Pack) - Packaging May Vary"
+        }
+      ],
+      "image_id": "818OJhDKsyL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/df/dfde4fae.jpg",
+      "sha256": "ca834328bb7bf0b825119f13351bc8d8471d5eaf5665f7430030b5d800d4b2f5"
+    },
+    {
+      "product_id": "e9786b128cda7c71765b7590",
+      "asin": "B00O869QUC",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Non-Rechargeable Batteries (8-Pack) - Appearance May Vary",
+      "source_market": "amazon.sg",
+      "source_titles": [
+        {
+          "language_tag": "en_SG",
+          "value": "AmazonBasics AAA Performance Alkaline Batteries (8-Pack) - Packaging May Vary"
+        }
+      ],
+      "image_id": "712AnFUHbDL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/9f/9f187101.jpg",
+      "sha256": "eabecb8beade53e3fc0a381093cd88d55666e09ee6878d399a39f247085c03b7"
+    },
+    {
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "asin": "B07DHK5DHN",
+      "catalog_title": "amazon basics Monitor Stand, Height Adjustable Arm Mount- Steel",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 单台电脑显示器支架 – 高度可调节桌面臂架，钢"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 싱글 컴퓨터 모니터 스탠드 - 높이 조절 가능한 책상 암 마운트, 스틸"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Soporte para monitor de computadora individual – Soporte de brazo de escritorio ajustable en altura de acero"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics Single Computer Monitor Stand – Height Adjustable Desk Arm Mount, Steel 黑色"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "Suporte para monitor de computador único AmazonBasics – Montagem de braço de mesa ajustável de altura, aço"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מעמד לצג למחשב יחיד של AmazonBasics – הרכבה מתכווננת לשולחן, פלדה"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "حامل شاشة أجهزة الحاسوب فردي من أمازون بيسكس - بارتفاع قابل للتعديل مع ذراع تثبيت، مصنوع من الفولاذ"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics Einzel-Computer-Monitorständer - höhenverstellbare Tischarmhalterung, Stahl"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Single Computer Monitor Stand – Height Adjustable Desk Arm Mount, Steel"
+        }
+      ],
+      "image_id": "71LoJcCSlkL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/da/da8fb5d2.jpg",
+      "sha256": "1fb3e48655014f28f4d3e2ae3c1c91f8975feefd22eb70be946e062303aa87c5"
+    },
+    {
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "asin": "B07DHK5DHN",
+      "catalog_title": "amazon basics Monitor Stand, Height Adjustable Arm Mount- Steel",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 单台电脑显示器支架 – 高度可调节桌面臂架，钢"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 싱글 컴퓨터 모니터 스탠드 - 높이 조절 가능한 책상 암 마운트, 스틸"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Soporte para monitor de computadora individual – Soporte de brazo de escritorio ajustable en altura de acero"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics Single Computer Monitor Stand – Height Adjustable Desk Arm Mount, Steel 黑色"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "Suporte para monitor de computador único AmazonBasics – Montagem de braço de mesa ajustável de altura, aço"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מעמד לצג למחשב יחיד של AmazonBasics – הרכבה מתכווננת לשולחן, פלדה"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "حامل شاشة أجهزة الحاسوب فردي من أمازون بيسكس - بارتفاع قابل للتعديل مع ذراع تثبيت، مصنوع من الفولاذ"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics Einzel-Computer-Monitorständer - höhenverstellbare Tischarmhalterung, Stahl"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Single Computer Monitor Stand – Height Adjustable Desk Arm Mount, Steel"
+        }
+      ],
+      "image_id": "71AjfmH8dUL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fa/fa852229.jpg",
+      "sha256": "e759bc4230b68699f4ee23963a355891d76404e5cac74b5ec22b433cc25ec11c"
+    },
+    {
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "asin": "B07DHK5DHN",
+      "catalog_title": "amazon basics Monitor Stand, Height Adjustable Arm Mount- Steel",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 单台电脑显示器支架 – 高度可调节桌面臂架，钢"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 싱글 컴퓨터 모니터 스탠드 - 높이 조절 가능한 책상 암 마운트, 스틸"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Soporte para monitor de computadora individual – Soporte de brazo de escritorio ajustable en altura de acero"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics Single Computer Monitor Stand – Height Adjustable Desk Arm Mount, Steel 黑色"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "Suporte para monitor de computador único AmazonBasics – Montagem de braço de mesa ajustável de altura, aço"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מעמד לצג למחשב יחיד של AmazonBasics – הרכבה מתכווננת לשולחן, פלדה"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "حامل شاشة أجهزة الحاسوب فردي من أمازون بيسكس - بارتفاع قابل للتعديل مع ذراع تثبيت، مصنوع من الفولاذ"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics Einzel-Computer-Monitorständer - höhenverstellbare Tischarmhalterung, Stahl"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Single Computer Monitor Stand – Height Adjustable Desk Arm Mount, Steel"
+        }
+      ],
+      "image_id": "61EyAcSGRTL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/1d/1d596f8b.jpg",
+      "sha256": "d0e0a4c7c8f4159c960776005d8040a08e133b100928d5cfb753d46483f0e146"
+    },
+    {
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "asin": "B07DHK5DHN",
+      "catalog_title": "amazon basics Monitor Stand, Height Adjustable Arm Mount- Steel",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 单台电脑显示器支架 – 高度可调节桌面臂架，钢"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 싱글 컴퓨터 모니터 스탠드 - 높이 조절 가능한 책상 암 마운트, 스틸"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Soporte para monitor de computadora individual – Soporte de brazo de escritorio ajustable en altura de acero"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics Single Computer Monitor Stand – Height Adjustable Desk Arm Mount, Steel 黑色"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "Suporte para monitor de computador único AmazonBasics – Montagem de braço de mesa ajustável de altura, aço"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מעמד לצג למחשב יחיד של AmazonBasics – הרכבה מתכווננת לשולחן, פלדה"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "حامل شاشة أجهزة الحاسوب فردي من أمازون بيسكس - بارتفاع قابل للتعديل مع ذراع تثبيت، مصنوع من الفولاذ"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics Einzel-Computer-Monitorständer - höhenverstellbare Tischarmhalterung, Stahl"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Single Computer Monitor Stand – Height Adjustable Desk Arm Mount, Steel"
+        }
+      ],
+      "image_id": "71Qu5Vv1oJL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/41/415a04ad.jpg",
+      "sha256": "d0695efd3c72c0a5d67bc962ad3e2f08dfd44695cc99a00ce1fc1e6414068781"
+    },
+    {
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "asin": "B07DHK5DHN",
+      "catalog_title": "amazon basics Monitor Stand, Height Adjustable Arm Mount- Steel",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 单台电脑显示器支架 – 高度可调节桌面臂架，钢"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 싱글 컴퓨터 모니터 스탠드 - 높이 조절 가능한 책상 암 마운트, 스틸"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "AmazonBasics - Soporte para monitor de computadora individual – Soporte de brazo de escritorio ajustable en altura de acero"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics Single Computer Monitor Stand – Height Adjustable Desk Arm Mount, Steel 黑色"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "Suporte para monitor de computador único AmazonBasics – Montagem de braço de mesa ajustável de altura, aço"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מעמד לצג למחשב יחיד של AmazonBasics – הרכבה מתכווננת לשולחן, פלדה"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "حامل شاشة أجهزة الحاسوب فردي من أمازون بيسكس - بارتفاع قابل للتعديل مع ذراع تثبيت، مصنوع من الفولاذ"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics Einzel-Computer-Monitorständer - höhenverstellbare Tischarmhalterung, Stahl"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Single Computer Monitor Stand – Height Adjustable Desk Arm Mount, Steel"
+        }
+      ],
+      "image_id": "61hrcLdKrvL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/ac/acc9a132.jpg",
+      "sha256": "0b1a013f414852abf909b5c70fa2f1d194de080763674603eec4ea130cecab73"
+    },
+    {
+      "product_id": "4a511ac164f81d1352a09845",
+      "asin": "B00NTCH52W",
+      "catalog_title": "AmazonBasics AA Performance Alkaline Non-rechargeable Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com/go",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics AA Batteries, 20 pack"
+        }
+      ],
+      "image_id": "71CjeIL3c5L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f3/f313f61e.jpg",
+      "sha256": "b0b2f04dc5af512dc050a55dedb48a111f28663ccdd9f3fe6f2321d0cfde3a53"
+    },
+    {
+      "product_id": "4a511ac164f81d1352a09845",
+      "asin": "B00NTCH52W",
+      "catalog_title": "AmazonBasics AA Performance Alkaline Non-rechargeable Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com/go",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics AA Batteries, 20 pack"
+        }
+      ],
+      "image_id": "815V5gLCbSL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d7/d7da76b7.jpg",
+      "sha256": "76228704fea099edd7620fcb0de6c278035669dc6f61fed19fcf1877f71d717e"
+    },
+    {
+      "product_id": "4a511ac164f81d1352a09845",
+      "asin": "B00NTCH52W",
+      "catalog_title": "AmazonBasics AA Performance Alkaline Non-rechargeable Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com/go",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics AA Batteries, 20 pack"
+        }
+      ],
+      "image_id": "71gfnsDd3-L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6f/6fb0d074.jpg",
+      "sha256": "af87ae3d29beb4151a41c0538daff0fada94a4371a8bfea68224baa4dd4e2785"
+    },
+    {
+      "product_id": "4a511ac164f81d1352a09845",
+      "asin": "B00NTCH52W",
+      "catalog_title": "AmazonBasics AA Performance Alkaline Non-rechargeable Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com/go",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics AA Batteries, 20 pack"
+        }
+      ],
+      "image_id": "61S2qlMWh6L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d0/d0a2e41c.jpg",
+      "sha256": "5ce6b2a1eb3acb10acb015dc25cf7137f166ff40ee2d2cf22128d3f2bf7f145a"
+    },
+    {
+      "product_id": "4a511ac164f81d1352a09845",
+      "asin": "B00NTCH52W",
+      "catalog_title": "AmazonBasics AA Performance Alkaline Non-rechargeable Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com/go",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics AA Batteries, 20 pack"
+        }
+      ],
+      "image_id": "912ut9BHJrL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/e8/e86ed5c5.jpg",
+      "sha256": "678cff94a14f20c974d8c8c7e094e1ece4ca6ee73d1e17db640bb47a4ce3d8ca"
+    },
+    {
+      "product_id": "4a511ac164f81d1352a09845",
+      "asin": "B00NTCH52W",
+      "catalog_title": "AmazonBasics AA Performance Alkaline Non-rechargeable Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com/go",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics AA Batteries, 20 pack"
+        }
+      ],
+      "image_id": "615DyBoeNqL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/5c/5c504c28.jpg",
+      "sha256": "ee81f5a743df432122fbc0781f9ad5ef33707973d1d4563a0f4dd22277e78a2a"
+    },
+    {
+      "product_id": "08feced307880dccc9550b53",
+      "asin": "B01DN8TCEU",
+      "catalog_title": "amazon basics Classic Notebook, Ruled - (130 Mm X 210 Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典横线笔记本，240 页，精装 - 横格"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "مفكرة كلاسيكية مسطرة من أمازون – ذات أوراق مُقَلّمة."
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Lined Notebook, 240 Pages, Hardcover - Ruled"
+        }
+      ],
+      "image_id": "81JOJN5PDkL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c0/c09a69a1.jpg",
+      "sha256": "9641269aa186a3f96d78d88136e70a4b3db97d947875512c2a41bbc0c7b83382"
+    },
+    {
+      "product_id": "08feced307880dccc9550b53",
+      "asin": "B01DN8TCEU",
+      "catalog_title": "amazon basics Classic Notebook, Ruled - (130 Mm X 210 Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典横线笔记本，240 页，精装 - 横格"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "مفكرة كلاسيكية مسطرة من أمازون – ذات أوراق مُقَلّمة."
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Lined Notebook, 240 Pages, Hardcover - Ruled"
+        }
+      ],
+      "image_id": "91LaLtxy3hL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/98/98e5049e.jpg",
+      "sha256": "03d33aab6a794b9c5bb07d83a1b6b3b8a11ea3bb98258351ef162de534ec8262"
+    },
+    {
+      "product_id": "08feced307880dccc9550b53",
+      "asin": "B01DN8TCEU",
+      "catalog_title": "amazon basics Classic Notebook, Ruled - (130 Mm X 210 Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典横线笔记本，240 页，精装 - 横格"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "مفكرة كلاسيكية مسطرة من أمازون – ذات أوراق مُقَلّمة."
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Lined Notebook, 240 Pages, Hardcover - Ruled"
+        }
+      ],
+      "image_id": "71C+RUIy1SL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d6/d69d70ce.jpg",
+      "sha256": "f6a3d4494d59fc4b4da59ffbf66ecfdb23caadd2fc73b4b07af26646f3fd6ef6"
+    },
+    {
+      "product_id": "08feced307880dccc9550b53",
+      "asin": "B01DN8TCEU",
+      "catalog_title": "amazon basics Classic Notebook, Ruled - (130 Mm X 210 Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典横线笔记本，240 页，精装 - 横格"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "مفكرة كلاسيكية مسطرة من أمازون – ذات أوراق مُقَلّمة."
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Lined Notebook, 240 Pages, Hardcover - Ruled"
+        }
+      ],
+      "image_id": "21SQsJYQtXL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/af/af716395.jpg",
+      "sha256": "497153c32955f8af767657ef946bdde3fd03a54287248655a89fb4072e209b5b"
+    },
+    {
+      "product_id": "08feced307880dccc9550b53",
+      "asin": "B01DN8TCEU",
+      "catalog_title": "amazon basics Classic Notebook, Ruled - (130 Mm X 210 Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典横线笔记本，240 页，精装 - 横格"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "مفكرة كلاسيكية مسطرة من أمازون – ذات أوراق مُقَلّمة."
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Lined Notebook, 240 Pages, Hardcover - Ruled"
+        }
+      ],
+      "image_id": "71aVzyFkwEL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/5f/5fc4adfa.jpg",
+      "sha256": "275eaf3c78f96271bf6b6671caa4ebac57a8a395f16de9eabcdff0079d84e8e6"
+    },
+    {
+      "product_id": "08feced307880dccc9550b53",
+      "asin": "B01DN8TCEU",
+      "catalog_title": "amazon basics Classic Notebook, Ruled - (130 Mm X 210 Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典横线笔记本，240 页，精装 - 横格"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "مفكرة كلاسيكية مسطرة من أمازون – ذات أوراق مُقَلّمة."
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Lined Notebook, 240 Pages, Hardcover - Ruled"
+        }
+      ],
+      "image_id": "81dKIANgYWL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/bc/bcc4b4a2.jpg",
+      "sha256": "15cf4207cc25f0948fd49d76c908795a70f59f6de35ca7f13a0b1525d7c103cc"
+    },
+    {
+      "product_id": "08feced307880dccc9550b53",
+      "asin": "B01DN8TCEU",
+      "catalog_title": "amazon basics Classic Notebook, Ruled - (130 Mm X 210 Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典横线笔记本，240 页，精装 - 横格"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "مفكرة كلاسيكية مسطرة من أمازون – ذات أوراق مُقَلّمة."
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Lined Notebook, 240 Pages, Hardcover - Ruled"
+        }
+      ],
+      "image_id": "71sH7jhXwfL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/38/38e66a32.jpg",
+      "sha256": "ea8cac159c8bdfaf742bd630094d3349b5fece6e8bdda627030287b990fa3dd1"
+    },
+    {
+      "product_id": "08feced307880dccc9550b53",
+      "asin": "B01DN8TCEU",
+      "catalog_title": "amazon basics Classic Notebook, Ruled - (130 Mm X 210 Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典横线笔记本，240 页，精装 - 横格"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "ar_AE",
+          "value": "مفكرة كلاسيكية مسطرة من أمازون – ذات أوراق مُقَلّمة."
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Lined Notebook, 240 Pages, Hardcover - Ruled"
+        }
+      ],
+      "image_id": "A1fCoYzx0aL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d0/d07a542c.jpg",
+      "sha256": "6a1a044b01ea1828f4267e4e36f38fadd9f993d09e22b4d0115c465f0257bf00"
+    },
+    {
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "asin": "B015OW3M1W",
+      "catalog_title": "AmazonBasics 6-Feet DisplayPort (not USB port) to HDMI Cable, Black",
+      "source_market": "fresh.amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Uni-Directional DisplayPort to HDMI Display Cable - 6 Feet"
+        }
+      ],
+      "image_id": "61NBWAdhjsL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f0/f0fb95df.jpg",
+      "sha256": "d36d86ef9629da3a6f725da40f875b17c8bb75ffe8d1079c0ecc98a109d50116"
+    },
+    {
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "asin": "B015OW3M1W",
+      "catalog_title": "AmazonBasics 6-Feet DisplayPort (not USB port) to HDMI Cable, Black",
+      "source_market": "fresh.amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Uni-Directional DisplayPort to HDMI Display Cable - 6 Feet"
+        }
+      ],
+      "image_id": "61Ln8OYfecL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/ee/ee4475aa.jpg",
+      "sha256": "32ff99b249df19a670b2ab0cedd7304af4bc05049f47bbfdd1af911b699854a7"
+    },
+    {
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "asin": "B015OW3M1W",
+      "catalog_title": "AmazonBasics 6-Feet DisplayPort (not USB port) to HDMI Cable, Black",
+      "source_market": "fresh.amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Uni-Directional DisplayPort to HDMI Display Cable - 6 Feet"
+        }
+      ],
+      "image_id": "81ZP2o5WtvL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fe/feefa51b.jpg",
+      "sha256": "ca6aa68f8f75c4e5cb055c0fa621707b696aaa5c136b5736320d75a92395727b"
+    },
+    {
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "asin": "B015OW3M1W",
+      "catalog_title": "AmazonBasics 6-Feet DisplayPort (not USB port) to HDMI Cable, Black",
+      "source_market": "fresh.amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Uni-Directional DisplayPort to HDMI Display Cable - 6 Feet"
+        }
+      ],
+      "image_id": "61bGIAWuICL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/31/316c3882.jpg",
+      "sha256": "88bf8f3fe3af8095b97b5127b56b6747c7c8faf176f4d7a9d9620e5a742b9d91"
+    },
+    {
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "asin": "B015OW3M1W",
+      "catalog_title": "AmazonBasics 6-Feet DisplayPort (not USB port) to HDMI Cable, Black",
+      "source_market": "fresh.amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Uni-Directional DisplayPort to HDMI Display Cable - 6 Feet"
+        }
+      ],
+      "image_id": "61gqZKySoLL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/88/880761b1.jpg",
+      "sha256": "a460641593e39faae29c93b31a82c9e64704dfa6b00340679128039348175b4f"
+    },
+    {
+      "product_id": "bad0273279b161b47bde9a18",
+      "asin": "B00NTCHCU2",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com.mx",
+      "source_titles": [
+        {
+          "language_tag": "es_MX",
+          "value": "AmazonBasics AAA Baterías - Paquete de 20 pilas"
+        }
+      ],
+      "image_id": "71lNFmE8i8L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/16/16761103.jpg",
+      "sha256": "8d4a92f4e906333805958c9d02621fc41a6cfeb8648d7bef2b77099451fde8d6"
+    },
+    {
+      "product_id": "bad0273279b161b47bde9a18",
+      "asin": "B00NTCHCU2",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com.mx",
+      "source_titles": [
+        {
+          "language_tag": "es_MX",
+          "value": "AmazonBasics AAA Baterías - Paquete de 20 pilas"
+        }
+      ],
+      "image_id": "61g0men8CyL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/7a/7ae24b5c.jpg",
+      "sha256": "a3cdb81eec80c81f2051b9733494a4e360f7d418aa1b502affb39cdf5a619c6a"
+    },
+    {
+      "product_id": "bad0273279b161b47bde9a18",
+      "asin": "B00NTCHCU2",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com.mx",
+      "source_titles": [
+        {
+          "language_tag": "es_MX",
+          "value": "AmazonBasics AAA Baterías - Paquete de 20 pilas"
+        }
+      ],
+      "image_id": "71gfnsDd3-L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6f/6fb0d074.jpg",
+      "sha256": "af87ae3d29beb4151a41c0538daff0fada94a4371a8bfea68224baa4dd4e2785"
+    },
+    {
+      "product_id": "bad0273279b161b47bde9a18",
+      "asin": "B00NTCHCU2",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com.mx",
+      "source_titles": [
+        {
+          "language_tag": "es_MX",
+          "value": "AmazonBasics AAA Baterías - Paquete de 20 pilas"
+        }
+      ],
+      "image_id": "61e16WZa19L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c8/c8feb664.jpg",
+      "sha256": "bb3bdf89f1777ccec9fad4d29e117adcd6c7d2cd092ec7026b354adf1d9aa226"
+    },
+    {
+      "product_id": "bad0273279b161b47bde9a18",
+      "asin": "B00NTCHCU2",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com.mx",
+      "source_titles": [
+        {
+          "language_tag": "es_MX",
+          "value": "AmazonBasics AAA Baterías - Paquete de 20 pilas"
+        }
+      ],
+      "image_id": "81+IDSGHP5L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6b/6b6af9cd.jpg",
+      "sha256": "c82fde70cd9c15495e5ad19268e37ccb999e8ffd20d04eca18160475199ec50b"
+    },
+    {
+      "product_id": "bad0273279b161b47bde9a18",
+      "asin": "B00NTCHCU2",
+      "catalog_title": "AmazonBasics AAA Performance Alkaline Batteries (20-Pack) - Packaging May Vary",
+      "source_market": "amazon.com.mx",
+      "source_titles": [
+        {
+          "language_tag": "es_MX",
+          "value": "AmazonBasics AAA Baterías - Paquete de 20 pilas"
+        }
+      ],
+      "image_id": "712AnFUHbDL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/9f/9f187101.jpg",
+      "sha256": "eabecb8beade53e3fc0a381093cd88d55666e09ee6878d399a39f247085c03b7"
+    },
+    {
+      "product_id": "93d3669301595ab26698bb7c",
+      "asin": "B077TD1JRS",
+      "catalog_title": "Amazon Basics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 90 cm x 60 cm (WxH)",
+      "source_market": "amazon.co.jp",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "亚马逊基本款 白板 带磁力板、铝制饰品, 白色"
+        },
+        {
+          "language_tag": "ja_JP",
+          "value": "Amazonベーシック ホワイトボード 磁気ペントレイ、アルミニウムトリム付き 90×60cm"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics Whiteboard Magnetic Pen Tray with Aluminum Trim, white"
+        }
+      ],
+      "image_id": "518voHRjl-L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/cb/cbac36ec.jpg",
+      "sha256": "c8d865989770783c7c9b33e65ba0c54f04ef061f489992f2ec896f28c8623309"
+    },
+    {
+      "product_id": "93d3669301595ab26698bb7c",
+      "asin": "B077TD1JRS",
+      "catalog_title": "Amazon Basics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 90 cm x 60 cm (WxH)",
+      "source_market": "amazon.co.jp",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "亚马逊基本款 白板 带磁力板、铝制饰品, 白色"
+        },
+        {
+          "language_tag": "ja_JP",
+          "value": "Amazonベーシック ホワイトボード 磁気ペントレイ、アルミニウムトリム付き 90×60cm"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics Whiteboard Magnetic Pen Tray with Aluminum Trim, white"
+        }
+      ],
+      "image_id": "51MQOkAPBeL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/20/20633698.jpg",
+      "sha256": "f5522688ff2a4d17f72ee6af0aabc647bef820e2d550d976ae6b1178b388e6eb"
+    },
+    {
+      "product_id": "93d3669301595ab26698bb7c",
+      "asin": "B077TD1JRS",
+      "catalog_title": "Amazon Basics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 90 cm x 60 cm (WxH)",
+      "source_market": "amazon.co.jp",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "亚马逊基本款 白板 带磁力板、铝制饰品, 白色"
+        },
+        {
+          "language_tag": "ja_JP",
+          "value": "Amazonベーシック ホワイトボード 磁気ペントレイ、アルミニウムトリム付き 90×60cm"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics Whiteboard Magnetic Pen Tray with Aluminum Trim, white"
+        }
+      ],
+      "image_id": "51cGz5JZ9sL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/a1/a160a369.jpg",
+      "sha256": "e6966de9151daf8ad0f6c1f35303be029eb888431dc588a11235b3aeed1f1290"
+    },
+    {
+      "product_id": "93d3669301595ab26698bb7c",
+      "asin": "B077TD1JRS",
+      "catalog_title": "Amazon Basics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 90 cm x 60 cm (WxH)",
+      "source_market": "amazon.co.jp",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "亚马逊基本款 白板 带磁力板、铝制饰品, 白色"
+        },
+        {
+          "language_tag": "ja_JP",
+          "value": "Amazonベーシック ホワイトボード 磁気ペントレイ、アルミニウムトリム付き 90×60cm"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics Whiteboard Magnetic Pen Tray with Aluminum Trim, white"
+        }
+      ],
+      "image_id": "51-kafffTLL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/15/15f76645.jpg",
+      "sha256": "ba1454c6f8164a3c87ac27f92dc4b484d1da1d23b519ae4940a01b61aac0d9d6"
+    },
+    {
+      "product_id": "93d3669301595ab26698bb7c",
+      "asin": "B077TD1JRS",
+      "catalog_title": "Amazon Basics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 90 cm x 60 cm (WxH)",
+      "source_market": "amazon.co.jp",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "亚马逊基本款 白板 带磁力板、铝制饰品, 白色"
+        },
+        {
+          "language_tag": "ja_JP",
+          "value": "Amazonベーシック ホワイトボード 磁気ペントレイ、アルミニウムトリム付き 90×60cm"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics Whiteboard Magnetic Pen Tray with Aluminum Trim, white"
+        }
+      ],
+      "image_id": "51AlXGduC8L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/12/12b3048f.jpg",
+      "sha256": "748256a892195b1564643e65445da43f87c200094f4f4c79255aec59fca419ee"
+    },
+    {
+      "product_id": "93d3669301595ab26698bb7c",
+      "asin": "B077TD1JRS",
+      "catalog_title": "Amazon Basics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 90 cm x 60 cm (WxH)",
+      "source_market": "amazon.co.jp",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "亚马逊基本款 白板 带磁力板、铝制饰品, 白色"
+        },
+        {
+          "language_tag": "ja_JP",
+          "value": "Amazonベーシック ホワイトボード 磁気ペントレイ、アルミニウムトリム付き 90×60cm"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics Whiteboard Magnetic Pen Tray with Aluminum Trim, white"
+        }
+      ],
+      "image_id": "41YAIQU7leL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/cf/cf2ff78f.jpg",
+      "sha256": "d3c4adec19b4839de639af0c3763bdfd767a700c448c992d7aeaabcbaf47fa84"
+    },
+    {
+      "product_id": "93d3669301595ab26698bb7c",
+      "asin": "B077TD1JRS",
+      "catalog_title": "Amazon Basics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 90 cm x 60 cm (WxH)",
+      "source_market": "amazon.co.jp",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "亚马逊基本款 白板 带磁力板、铝制饰品, 白色"
+        },
+        {
+          "language_tag": "ja_JP",
+          "value": "Amazonベーシック ホワイトボード 磁気ペントレイ、アルミニウムトリム付き 90×60cm"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics Whiteboard Magnetic Pen Tray with Aluminum Trim, white"
+        }
+      ],
+      "image_id": "51mxXfsTWDL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f9/f9761d4e.jpg",
+      "sha256": "5b1e76243c6a302b9fd6a1e15c95595a7b97af014e2f3c81bc8e35e5255fb84f"
+    },
+    {
+      "product_id": "93d3669301595ab26698bb7c",
+      "asin": "B077TD1JRS",
+      "catalog_title": "Amazon Basics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 90 cm x 60 cm (WxH)",
+      "source_market": "amazon.co.jp",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "亚马逊基本款 白板 带磁力板、铝制饰品, 白色"
+        },
+        {
+          "language_tag": "ja_JP",
+          "value": "Amazonベーシック ホワイトボード 磁気ペントレイ、アルミニウムトリム付き 90×60cm"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics Whiteboard Magnetic Pen Tray with Aluminum Trim, white"
+        }
+      ],
+      "image_id": "51bAtTiHA2L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f7/f71283b8.jpg",
+      "sha256": "2ed0dbc4e9c554bd0bd46c0666c729b6bcba3cd5d91970c0357edcd08132af37"
+    },
+    {
+      "product_id": "93d3669301595ab26698bb7c",
+      "asin": "B077TD1JRS",
+      "catalog_title": "Amazon Basics Whiteboard Drywipe Magnetic with Pen Tray and Aluminium Trim, 90 cm x 60 cm (WxH)",
+      "source_market": "amazon.co.jp",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "亚马逊基本款 白板 带磁力板、铝制饰品, 白色"
+        },
+        {
+          "language_tag": "ja_JP",
+          "value": "Amazonベーシック ホワイトボード 磁気ペントレイ、アルミニウムトリム付き 90×60cm"
+        },
+        {
+          "language_tag": "en_US",
+          "value": "Amazon Basics Whiteboard Magnetic Pen Tray with Aluminum Trim, white"
+        }
+      ],
+      "image_id": "61WK19zIesL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/6e/6ee841db.jpg",
+      "sha256": "115615f410acdef1318bc2b94b4eedaa82db3efc61cda9c468f88075fbf14aa9"
+    },
+    {
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "asin": "B01DN8TB5U",
+      "catalog_title": "amazon basics Classic Paper Notebook, Plain - (130Mm X 210Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典空白笔记本，240 页，精装 - 纯色"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Blank Notebook, 240 Pages, Hardcover - Plain"
+        }
+      ],
+      "image_id": "91DHOv07HDL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/21/217c5cb6.jpg",
+      "sha256": "b37647a6012d474b302445ac0c765abfa5b9f8d657554eba583ba4d65ce92c7b"
+    },
+    {
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "asin": "B01DN8TB5U",
+      "catalog_title": "amazon basics Classic Paper Notebook, Plain - (130Mm X 210Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典空白笔记本，240 页，精装 - 纯色"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Blank Notebook, 240 Pages, Hardcover - Plain"
+        }
+      ],
+      "image_id": "71lRs0zuOmL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/3b/3b2b946d.jpg",
+      "sha256": "113590d30fd12eb25a2375e780c65db5976fab51ae4d6503744b092a8b7aba40"
+    },
+    {
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "asin": "B01DN8TB5U",
+      "catalog_title": "amazon basics Classic Paper Notebook, Plain - (130Mm X 210Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典空白笔记本，240 页，精装 - 纯色"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Blank Notebook, 240 Pages, Hardcover - Plain"
+        }
+      ],
+      "image_id": "91dDSb2J+NL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c8/c8bdeb6e.jpg",
+      "sha256": "11495e1f2a85bf09d3f79fe25e2b4fac0bfddcd2de9095b5e3b1d7155318de37"
+    },
+    {
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "asin": "B01DN8TB5U",
+      "catalog_title": "amazon basics Classic Paper Notebook, Plain - (130Mm X 210Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典空白笔记本，240 页，精装 - 纯色"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Blank Notebook, 240 Pages, Hardcover - Plain"
+        }
+      ],
+      "image_id": "71gtg2BhtWL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/b7/b757827a.jpg",
+      "sha256": "644f5b621a66f9e93c45073bc4989945f4848cccafdec55a35abe0bf17a7574c"
+    },
+    {
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "asin": "B01DN8TB5U",
+      "catalog_title": "amazon basics Classic Paper Notebook, Plain - (130Mm X 210Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典空白笔记本，240 页，精装 - 纯色"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Blank Notebook, 240 Pages, Hardcover - Plain"
+        }
+      ],
+      "image_id": "71rjs1qNTXL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/b5/b5e044d3.jpg",
+      "sha256": "9da399b3e3919a73492038d9a55065bdabc36c1b06c2f309ceb15d2a410c49d8"
+    },
+    {
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "asin": "B01DN8TB5U",
+      "catalog_title": "amazon basics Classic Paper Notebook, Plain - (130Mm X 210Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典空白笔记本，240 页，精装 - 纯色"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Blank Notebook, 240 Pages, Hardcover - Plain"
+        }
+      ],
+      "image_id": "21azqGu2IaL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/cf/cf1f7edf.jpg",
+      "sha256": "d868906902e333906278b2ea995b50b9ee56e5538ccd45a9d6a06a7301c02075"
+    },
+    {
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "asin": "B01DN8TB5U",
+      "catalog_title": "amazon basics Classic Paper Notebook, Plain - (130Mm X 210Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典空白笔记本，240 页，精装 - 纯色"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Blank Notebook, 240 Pages, Hardcover - Plain"
+        }
+      ],
+      "image_id": "717ZNTB2B0L",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/57/57cdd3cb.jpg",
+      "sha256": "34bc1b36c5b718aaa07622eab9af390a51af35a1398e2f2b1220d436f092b943"
+    },
+    {
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "asin": "B01DN8TB5U",
+      "catalog_title": "amazon basics Classic Paper Notebook, Plain - (130Mm X 210Mm) - 240 Pages (Black)",
+      "source_market": "amazon.com",
+      "source_titles": [
+        {
+          "language_tag": "zh_CN",
+          "value": "AmazonBasics 亚马逊倍思 经典空白笔记本，240 页，精装 - 纯色"
+        },
+        {
+          "language_tag": "ko_KR",
+          "value": "AmazonBasics 클래식 노트북"
+        },
+        {
+          "language_tag": "es_US",
+          "value": "Cuaderno AmazonBasics&nbsp;cl&aacute;sico, Negro"
+        },
+        {
+          "language_tag": "zh_TW",
+          "value": "AmazonBasics 經典筆記本"
+        },
+        {
+          "language_tag": "pt_BR",
+          "value": "AmazonBasics Notebook clássico"
+        },
+        {
+          "language_tag": "he_IL",
+          "value": "מחברת קלאסית של AmazonBasics"
+        },
+        {
+          "language_tag": "de_DE",
+          "value": "AmazonBasics klassiches Notizbuch."
+        },
+        {
+          "language_tag": "en_US",
+          "value": "AmazonBasics Classic Blank Notebook, 240 Pages, Hardcover - Plain"
+        }
+      ],
+      "image_id": "A1fCoYzx0aL",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d0/d07a542c.jpg",
+      "sha256": "6a1a044b01ea1828f4267e4e36f38fadd9f993d09e22b4d0115c465f0257bf00"
+    }
+  ],
+  "size_charts": [
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "source_url": "https://www.adidas.co.uk/help/size_charts/men-shoes",
+      "license": "published factual measurement references; no general content redistribution rights asserted",
+      "author": "adidas",
+      "scope": "brand_guidance",
+      "size_system": "UK",
+      "measurement_type": "foot",
+      "unit": "cm",
+      "rows": [
+        {
+          "size": "3.5",
+          "ranges": {
+            "foot_length": [
+              22.1,
+              22.1
+            ]
+          }
+        },
+        {
+          "size": "4",
+          "ranges": {
+            "foot_length": [
+              22.5,
+              22.5
+            ]
+          }
+        },
+        {
+          "size": "4.5",
+          "ranges": {
+            "foot_length": [
+              22.9,
+              22.9
+            ]
+          }
+        },
+        {
+          "size": "5",
+          "ranges": {
+            "foot_length": [
+              23.3,
+              23.3
+            ]
+          }
+        },
+        {
+          "size": "5.5",
+          "ranges": {
+            "foot_length": [
+              23.8,
+              23.8
+            ]
+          }
+        },
+        {
+          "size": "6",
+          "ranges": {
+            "foot_length": [
+              24.2,
+              24.2
+            ]
+          }
+        },
+        {
+          "size": "6.5",
+          "ranges": {
+            "foot_length": [
+              24.6,
+              24.6
+            ]
+          }
+        },
+        {
+          "size": "7",
+          "ranges": {
+            "foot_length": [
+              25,
+              25
+            ]
+          }
+        },
+        {
+          "size": "7.5",
+          "ranges": {
+            "foot_length": [
+              25.5,
+              25.5
+            ]
+          }
+        },
+        {
+          "size": "8",
+          "ranges": {
+            "foot_length": [
+              25.9,
+              25.9
+            ]
+          }
+        },
+        {
+          "size": "8.5",
+          "ranges": {
+            "foot_length": [
+              26.3,
+              26.3
+            ]
+          }
+        },
+        {
+          "size": "9",
+          "ranges": {
+            "foot_length": [
+              26.7,
+              26.7
+            ]
+          }
+        },
+        {
+          "size": "9.5",
+          "ranges": {
+            "foot_length": [
+              27.1,
+              27.1
+            ]
+          }
+        },
+        {
+          "size": "10",
+          "ranges": {
+            "foot_length": [
+              27.6,
+              27.6
+            ]
+          }
+        },
+        {
+          "size": "10.5",
+          "ranges": {
+            "foot_length": [
+              28,
+              28
+            ]
+          }
+        },
+        {
+          "size": "11",
+          "ranges": {
+            "foot_length": [
+              28.4,
+              28.4
+            ]
+          }
+        },
+        {
+          "size": "11.5",
+          "ranges": {
+            "foot_length": [
+              28.8,
+              28.8
+            ]
+          }
+        },
+        {
+          "size": "12",
+          "ranges": {
+            "foot_length": [
+              29.3,
+              29.3
+            ]
+          }
+        },
+        {
+          "size": "12.5",
+          "ranges": {
+            "foot_length": [
+              29.7,
+              29.7
+            ]
+          }
+        },
+        {
+          "size": "13",
+          "ranges": {
+            "foot_length": [
+              30.1,
+              30.1
+            ]
+          }
+        },
+        {
+          "size": "13.5",
+          "ranges": {
+            "foot_length": [
+              30.5,
+              30.5
+            ]
+          }
+        },
+        {
+          "size": "14",
+          "ranges": {
+            "foot_length": [
+              31,
+              31
+            ]
+          }
+        },
+        {
+          "size": "14.5",
+          "ranges": {
+            "foot_length": [
+              31.4,
+              31.4
+            ]
+          }
+        },
+        {
+          "size": "15",
+          "ranges": {
+            "foot_length": [
+              31.8,
+              31.8
+            ]
+          }
+        },
+        {
+          "size": "16",
+          "ranges": {
+            "foot_length": [
+              32.6,
+              32.6
+            ]
+          }
+        },
+        {
+          "size": "17",
+          "ranges": {
+            "foot_length": [
+              33.5,
+              33.5
+            ]
+          }
+        },
+        {
+          "size": "18",
+          "ranges": {
+            "foot_length": [
+              34.3,
+              34.3
+            ]
+          }
+        },
+        {
+          "size": "19",
+          "ranges": {
+            "foot_length": [
+              35.2,
+              35.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "source_url": "https://www.adidas.co.uk/help/size_charts/men-shoes",
+      "license": "published factual measurement references; no general content redistribution rights asserted",
+      "author": "adidas",
+      "scope": "brand_guidance",
+      "size_system": "UK",
+      "measurement_type": "foot",
+      "unit": "cm",
+      "rows": [
+        {
+          "size": "3.5",
+          "ranges": {
+            "foot_length": [
+              22.1,
+              22.1
+            ]
+          }
+        },
+        {
+          "size": "4",
+          "ranges": {
+            "foot_length": [
+              22.5,
+              22.5
+            ]
+          }
+        },
+        {
+          "size": "4.5",
+          "ranges": {
+            "foot_length": [
+              22.9,
+              22.9
+            ]
+          }
+        },
+        {
+          "size": "5",
+          "ranges": {
+            "foot_length": [
+              23.3,
+              23.3
+            ]
+          }
+        },
+        {
+          "size": "5.5",
+          "ranges": {
+            "foot_length": [
+              23.8,
+              23.8
+            ]
+          }
+        },
+        {
+          "size": "6",
+          "ranges": {
+            "foot_length": [
+              24.2,
+              24.2
+            ]
+          }
+        },
+        {
+          "size": "6.5",
+          "ranges": {
+            "foot_length": [
+              24.6,
+              24.6
+            ]
+          }
+        },
+        {
+          "size": "7",
+          "ranges": {
+            "foot_length": [
+              25,
+              25
+            ]
+          }
+        },
+        {
+          "size": "7.5",
+          "ranges": {
+            "foot_length": [
+              25.5,
+              25.5
+            ]
+          }
+        },
+        {
+          "size": "8",
+          "ranges": {
+            "foot_length": [
+              25.9,
+              25.9
+            ]
+          }
+        },
+        {
+          "size": "8.5",
+          "ranges": {
+            "foot_length": [
+              26.3,
+              26.3
+            ]
+          }
+        },
+        {
+          "size": "9",
+          "ranges": {
+            "foot_length": [
+              26.7,
+              26.7
+            ]
+          }
+        },
+        {
+          "size": "9.5",
+          "ranges": {
+            "foot_length": [
+              27.1,
+              27.1
+            ]
+          }
+        },
+        {
+          "size": "10",
+          "ranges": {
+            "foot_length": [
+              27.6,
+              27.6
+            ]
+          }
+        },
+        {
+          "size": "10.5",
+          "ranges": {
+            "foot_length": [
+              28,
+              28
+            ]
+          }
+        },
+        {
+          "size": "11",
+          "ranges": {
+            "foot_length": [
+              28.4,
+              28.4
+            ]
+          }
+        },
+        {
+          "size": "11.5",
+          "ranges": {
+            "foot_length": [
+              28.8,
+              28.8
+            ]
+          }
+        },
+        {
+          "size": "12",
+          "ranges": {
+            "foot_length": [
+              29.3,
+              29.3
+            ]
+          }
+        },
+        {
+          "size": "12.5",
+          "ranges": {
+            "foot_length": [
+              29.7,
+              29.7
+            ]
+          }
+        },
+        {
+          "size": "13",
+          "ranges": {
+            "foot_length": [
+              30.1,
+              30.1
+            ]
+          }
+        },
+        {
+          "size": "13.5",
+          "ranges": {
+            "foot_length": [
+              30.5,
+              30.5
+            ]
+          }
+        },
+        {
+          "size": "14",
+          "ranges": {
+            "foot_length": [
+              31,
+              31
+            ]
+          }
+        },
+        {
+          "size": "14.5",
+          "ranges": {
+            "foot_length": [
+              31.4,
+              31.4
+            ]
+          }
+        },
+        {
+          "size": "15",
+          "ranges": {
+            "foot_length": [
+              31.8,
+              31.8
+            ]
+          }
+        },
+        {
+          "size": "16",
+          "ranges": {
+            "foot_length": [
+              32.6,
+              32.6
+            ]
+          }
+        },
+        {
+          "size": "17",
+          "ranges": {
+            "foot_length": [
+              33.5,
+              33.5
+            ]
+          }
+        },
+        {
+          "size": "18",
+          "ranges": {
+            "foot_length": [
+              34.3,
+              34.3
+            ]
+          }
+        },
+        {
+          "size": "19",
+          "ranges": {
+            "foot_length": [
+              35.2,
+              35.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "source_url": "https://www.adidas.co.uk/help/size_charts/men-shoes",
+      "license": "published factual measurement references; no general content redistribution rights asserted",
+      "author": "adidas",
+      "scope": "brand_guidance",
+      "size_system": "UK",
+      "measurement_type": "foot",
+      "unit": "cm",
+      "rows": [
+        {
+          "size": "3.5",
+          "ranges": {
+            "foot_length": [
+              22.1,
+              22.1
+            ]
+          }
+        },
+        {
+          "size": "4",
+          "ranges": {
+            "foot_length": [
+              22.5,
+              22.5
+            ]
+          }
+        },
+        {
+          "size": "4.5",
+          "ranges": {
+            "foot_length": [
+              22.9,
+              22.9
+            ]
+          }
+        },
+        {
+          "size": "5",
+          "ranges": {
+            "foot_length": [
+              23.3,
+              23.3
+            ]
+          }
+        },
+        {
+          "size": "5.5",
+          "ranges": {
+            "foot_length": [
+              23.8,
+              23.8
+            ]
+          }
+        },
+        {
+          "size": "6",
+          "ranges": {
+            "foot_length": [
+              24.2,
+              24.2
+            ]
+          }
+        },
+        {
+          "size": "6.5",
+          "ranges": {
+            "foot_length": [
+              24.6,
+              24.6
+            ]
+          }
+        },
+        {
+          "size": "7",
+          "ranges": {
+            "foot_length": [
+              25,
+              25
+            ]
+          }
+        },
+        {
+          "size": "7.5",
+          "ranges": {
+            "foot_length": [
+              25.5,
+              25.5
+            ]
+          }
+        },
+        {
+          "size": "8",
+          "ranges": {
+            "foot_length": [
+              25.9,
+              25.9
+            ]
+          }
+        },
+        {
+          "size": "8.5",
+          "ranges": {
+            "foot_length": [
+              26.3,
+              26.3
+            ]
+          }
+        },
+        {
+          "size": "9",
+          "ranges": {
+            "foot_length": [
+              26.7,
+              26.7
+            ]
+          }
+        },
+        {
+          "size": "9.5",
+          "ranges": {
+            "foot_length": [
+              27.1,
+              27.1
+            ]
+          }
+        },
+        {
+          "size": "10",
+          "ranges": {
+            "foot_length": [
+              27.6,
+              27.6
+            ]
+          }
+        },
+        {
+          "size": "10.5",
+          "ranges": {
+            "foot_length": [
+              28,
+              28
+            ]
+          }
+        },
+        {
+          "size": "11",
+          "ranges": {
+            "foot_length": [
+              28.4,
+              28.4
+            ]
+          }
+        },
+        {
+          "size": "11.5",
+          "ranges": {
+            "foot_length": [
+              28.8,
+              28.8
+            ]
+          }
+        },
+        {
+          "size": "12",
+          "ranges": {
+            "foot_length": [
+              29.3,
+              29.3
+            ]
+          }
+        },
+        {
+          "size": "12.5",
+          "ranges": {
+            "foot_length": [
+              29.7,
+              29.7
+            ]
+          }
+        },
+        {
+          "size": "13",
+          "ranges": {
+            "foot_length": [
+              30.1,
+              30.1
+            ]
+          }
+        },
+        {
+          "size": "13.5",
+          "ranges": {
+            "foot_length": [
+              30.5,
+              30.5
+            ]
+          }
+        },
+        {
+          "size": "14",
+          "ranges": {
+            "foot_length": [
+              31,
+              31
+            ]
+          }
+        },
+        {
+          "size": "14.5",
+          "ranges": {
+            "foot_length": [
+              31.4,
+              31.4
+            ]
+          }
+        },
+        {
+          "size": "15",
+          "ranges": {
+            "foot_length": [
+              31.8,
+              31.8
+            ]
+          }
+        },
+        {
+          "size": "16",
+          "ranges": {
+            "foot_length": [
+              32.6,
+              32.6
+            ]
+          }
+        },
+        {
+          "size": "17",
+          "ranges": {
+            "foot_length": [
+              33.5,
+              33.5
+            ]
+          }
+        },
+        {
+          "size": "18",
+          "ranges": {
+            "foot_length": [
+              34.3,
+              34.3
+            ]
+          }
+        },
+        {
+          "size": "19",
+          "ranges": {
+            "foot_length": [
+              35.2,
+              35.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "36d9a90eea3d6a58be8e56cb",
+      "source_url": "https://www.adidas.co.uk/help/size_charts/men-shoes",
+      "license": "published factual measurement references; no general content redistribution rights asserted",
+      "author": "adidas",
+      "scope": "brand_guidance",
+      "size_system": "UK",
+      "measurement_type": "foot",
+      "unit": "cm",
+      "rows": [
+        {
+          "size": "3.5",
+          "ranges": {
+            "foot_length": [
+              22.1,
+              22.1
+            ]
+          }
+        },
+        {
+          "size": "4",
+          "ranges": {
+            "foot_length": [
+              22.5,
+              22.5
+            ]
+          }
+        },
+        {
+          "size": "4.5",
+          "ranges": {
+            "foot_length": [
+              22.9,
+              22.9
+            ]
+          }
+        },
+        {
+          "size": "5",
+          "ranges": {
+            "foot_length": [
+              23.3,
+              23.3
+            ]
+          }
+        },
+        {
+          "size": "5.5",
+          "ranges": {
+            "foot_length": [
+              23.8,
+              23.8
+            ]
+          }
+        },
+        {
+          "size": "6",
+          "ranges": {
+            "foot_length": [
+              24.2,
+              24.2
+            ]
+          }
+        },
+        {
+          "size": "6.5",
+          "ranges": {
+            "foot_length": [
+              24.6,
+              24.6
+            ]
+          }
+        },
+        {
+          "size": "7",
+          "ranges": {
+            "foot_length": [
+              25,
+              25
+            ]
+          }
+        },
+        {
+          "size": "7.5",
+          "ranges": {
+            "foot_length": [
+              25.5,
+              25.5
+            ]
+          }
+        },
+        {
+          "size": "8",
+          "ranges": {
+            "foot_length": [
+              25.9,
+              25.9
+            ]
+          }
+        },
+        {
+          "size": "8.5",
+          "ranges": {
+            "foot_length": [
+              26.3,
+              26.3
+            ]
+          }
+        },
+        {
+          "size": "9",
+          "ranges": {
+            "foot_length": [
+              26.7,
+              26.7
+            ]
+          }
+        },
+        {
+          "size": "9.5",
+          "ranges": {
+            "foot_length": [
+              27.1,
+              27.1
+            ]
+          }
+        },
+        {
+          "size": "10",
+          "ranges": {
+            "foot_length": [
+              27.6,
+              27.6
+            ]
+          }
+        },
+        {
+          "size": "10.5",
+          "ranges": {
+            "foot_length": [
+              28,
+              28
+            ]
+          }
+        },
+        {
+          "size": "11",
+          "ranges": {
+            "foot_length": [
+              28.4,
+              28.4
+            ]
+          }
+        },
+        {
+          "size": "11.5",
+          "ranges": {
+            "foot_length": [
+              28.8,
+              28.8
+            ]
+          }
+        },
+        {
+          "size": "12",
+          "ranges": {
+            "foot_length": [
+              29.3,
+              29.3
+            ]
+          }
+        },
+        {
+          "size": "12.5",
+          "ranges": {
+            "foot_length": [
+              29.7,
+              29.7
+            ]
+          }
+        },
+        {
+          "size": "13",
+          "ranges": {
+            "foot_length": [
+              30.1,
+              30.1
+            ]
+          }
+        },
+        {
+          "size": "13.5",
+          "ranges": {
+            "foot_length": [
+              30.5,
+              30.5
+            ]
+          }
+        },
+        {
+          "size": "14",
+          "ranges": {
+            "foot_length": [
+              31,
+              31
+            ]
+          }
+        },
+        {
+          "size": "14.5",
+          "ranges": {
+            "foot_length": [
+              31.4,
+              31.4
+            ]
+          }
+        },
+        {
+          "size": "15",
+          "ranges": {
+            "foot_length": [
+              31.8,
+              31.8
+            ]
+          }
+        },
+        {
+          "size": "16",
+          "ranges": {
+            "foot_length": [
+              32.6,
+              32.6
+            ]
+          }
+        },
+        {
+          "size": "17",
+          "ranges": {
+            "foot_length": [
+              33.5,
+              33.5
+            ]
+          }
+        },
+        {
+          "size": "18",
+          "ranges": {
+            "foot_length": [
+              34.3,
+              34.3
+            ]
+          }
+        },
+        {
+          "size": "19",
+          "ranges": {
+            "foot_length": [
+              35.2,
+              35.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "bc7fbce75bde6cfbd13824ff",
+      "source_url": "https://www.adidas.co.uk/help/size_charts/men-shoes",
+      "license": "published factual measurement references; no general content redistribution rights asserted",
+      "author": "adidas",
+      "scope": "brand_guidance",
+      "size_system": "UK",
+      "measurement_type": "foot",
+      "unit": "cm",
+      "rows": [
+        {
+          "size": "3.5",
+          "ranges": {
+            "foot_length": [
+              22.1,
+              22.1
+            ]
+          }
+        },
+        {
+          "size": "4",
+          "ranges": {
+            "foot_length": [
+              22.5,
+              22.5
+            ]
+          }
+        },
+        {
+          "size": "4.5",
+          "ranges": {
+            "foot_length": [
+              22.9,
+              22.9
+            ]
+          }
+        },
+        {
+          "size": "5",
+          "ranges": {
+            "foot_length": [
+              23.3,
+              23.3
+            ]
+          }
+        },
+        {
+          "size": "5.5",
+          "ranges": {
+            "foot_length": [
+              23.8,
+              23.8
+            ]
+          }
+        },
+        {
+          "size": "6",
+          "ranges": {
+            "foot_length": [
+              24.2,
+              24.2
+            ]
+          }
+        },
+        {
+          "size": "6.5",
+          "ranges": {
+            "foot_length": [
+              24.6,
+              24.6
+            ]
+          }
+        },
+        {
+          "size": "7",
+          "ranges": {
+            "foot_length": [
+              25,
+              25
+            ]
+          }
+        },
+        {
+          "size": "7.5",
+          "ranges": {
+            "foot_length": [
+              25.5,
+              25.5
+            ]
+          }
+        },
+        {
+          "size": "8",
+          "ranges": {
+            "foot_length": [
+              25.9,
+              25.9
+            ]
+          }
+        },
+        {
+          "size": "8.5",
+          "ranges": {
+            "foot_length": [
+              26.3,
+              26.3
+            ]
+          }
+        },
+        {
+          "size": "9",
+          "ranges": {
+            "foot_length": [
+              26.7,
+              26.7
+            ]
+          }
+        },
+        {
+          "size": "9.5",
+          "ranges": {
+            "foot_length": [
+              27.1,
+              27.1
+            ]
+          }
+        },
+        {
+          "size": "10",
+          "ranges": {
+            "foot_length": [
+              27.6,
+              27.6
+            ]
+          }
+        },
+        {
+          "size": "10.5",
+          "ranges": {
+            "foot_length": [
+              28,
+              28
+            ]
+          }
+        },
+        {
+          "size": "11",
+          "ranges": {
+            "foot_length": [
+              28.4,
+              28.4
+            ]
+          }
+        },
+        {
+          "size": "11.5",
+          "ranges": {
+            "foot_length": [
+              28.8,
+              28.8
+            ]
+          }
+        },
+        {
+          "size": "12",
+          "ranges": {
+            "foot_length": [
+              29.3,
+              29.3
+            ]
+          }
+        },
+        {
+          "size": "12.5",
+          "ranges": {
+            "foot_length": [
+              29.7,
+              29.7
+            ]
+          }
+        },
+        {
+          "size": "13",
+          "ranges": {
+            "foot_length": [
+              30.1,
+              30.1
+            ]
+          }
+        },
+        {
+          "size": "13.5",
+          "ranges": {
+            "foot_length": [
+              30.5,
+              30.5
+            ]
+          }
+        },
+        {
+          "size": "14",
+          "ranges": {
+            "foot_length": [
+              31,
+              31
+            ]
+          }
+        },
+        {
+          "size": "14.5",
+          "ranges": {
+            "foot_length": [
+              31.4,
+              31.4
+            ]
+          }
+        },
+        {
+          "size": "15",
+          "ranges": {
+            "foot_length": [
+              31.8,
+              31.8
+            ]
+          }
+        },
+        {
+          "size": "16",
+          "ranges": {
+            "foot_length": [
+              32.6,
+              32.6
+            ]
+          }
+        },
+        {
+          "size": "17",
+          "ranges": {
+            "foot_length": [
+              33.5,
+              33.5
+            ]
+          }
+        },
+        {
+          "size": "18",
+          "ranges": {
+            "foot_length": [
+              34.3,
+              34.3
+            ]
+          }
+        },
+        {
+          "size": "19",
+          "ranges": {
+            "foot_length": [
+              35.2,
+              35.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "1010685c45906d1b21b22bc7",
+      "source_url": "https://www.adidas.co.uk/help/size_charts/men-shoes",
+      "license": "published factual measurement references; no general content redistribution rights asserted",
+      "author": "adidas",
+      "scope": "brand_guidance",
+      "size_system": "UK",
+      "measurement_type": "foot",
+      "unit": "cm",
+      "rows": [
+        {
+          "size": "3.5",
+          "ranges": {
+            "foot_length": [
+              22.1,
+              22.1
+            ]
+          }
+        },
+        {
+          "size": "4",
+          "ranges": {
+            "foot_length": [
+              22.5,
+              22.5
+            ]
+          }
+        },
+        {
+          "size": "4.5",
+          "ranges": {
+            "foot_length": [
+              22.9,
+              22.9
+            ]
+          }
+        },
+        {
+          "size": "5",
+          "ranges": {
+            "foot_length": [
+              23.3,
+              23.3
+            ]
+          }
+        },
+        {
+          "size": "5.5",
+          "ranges": {
+            "foot_length": [
+              23.8,
+              23.8
+            ]
+          }
+        },
+        {
+          "size": "6",
+          "ranges": {
+            "foot_length": [
+              24.2,
+              24.2
+            ]
+          }
+        },
+        {
+          "size": "6.5",
+          "ranges": {
+            "foot_length": [
+              24.6,
+              24.6
+            ]
+          }
+        },
+        {
+          "size": "7",
+          "ranges": {
+            "foot_length": [
+              25,
+              25
+            ]
+          }
+        },
+        {
+          "size": "7.5",
+          "ranges": {
+            "foot_length": [
+              25.5,
+              25.5
+            ]
+          }
+        },
+        {
+          "size": "8",
+          "ranges": {
+            "foot_length": [
+              25.9,
+              25.9
+            ]
+          }
+        },
+        {
+          "size": "8.5",
+          "ranges": {
+            "foot_length": [
+              26.3,
+              26.3
+            ]
+          }
+        },
+        {
+          "size": "9",
+          "ranges": {
+            "foot_length": [
+              26.7,
+              26.7
+            ]
+          }
+        },
+        {
+          "size": "9.5",
+          "ranges": {
+            "foot_length": [
+              27.1,
+              27.1
+            ]
+          }
+        },
+        {
+          "size": "10",
+          "ranges": {
+            "foot_length": [
+              27.6,
+              27.6
+            ]
+          }
+        },
+        {
+          "size": "10.5",
+          "ranges": {
+            "foot_length": [
+              28,
+              28
+            ]
+          }
+        },
+        {
+          "size": "11",
+          "ranges": {
+            "foot_length": [
+              28.4,
+              28.4
+            ]
+          }
+        },
+        {
+          "size": "11.5",
+          "ranges": {
+            "foot_length": [
+              28.8,
+              28.8
+            ]
+          }
+        },
+        {
+          "size": "12",
+          "ranges": {
+            "foot_length": [
+              29.3,
+              29.3
+            ]
+          }
+        },
+        {
+          "size": "12.5",
+          "ranges": {
+            "foot_length": [
+              29.7,
+              29.7
+            ]
+          }
+        },
+        {
+          "size": "13",
+          "ranges": {
+            "foot_length": [
+              30.1,
+              30.1
+            ]
+          }
+        },
+        {
+          "size": "13.5",
+          "ranges": {
+            "foot_length": [
+              30.5,
+              30.5
+            ]
+          }
+        },
+        {
+          "size": "14",
+          "ranges": {
+            "foot_length": [
+              31,
+              31
+            ]
+          }
+        },
+        {
+          "size": "14.5",
+          "ranges": {
+            "foot_length": [
+              31.4,
+              31.4
+            ]
+          }
+        },
+        {
+          "size": "15",
+          "ranges": {
+            "foot_length": [
+              31.8,
+              31.8
+            ]
+          }
+        },
+        {
+          "size": "16",
+          "ranges": {
+            "foot_length": [
+              32.6,
+              32.6
+            ]
+          }
+        },
+        {
+          "size": "17",
+          "ranges": {
+            "foot_length": [
+              33.5,
+              33.5
+            ]
+          }
+        },
+        {
+          "size": "18",
+          "ranges": {
+            "foot_length": [
+              34.3,
+              34.3
+            ]
+          }
+        },
+        {
+          "size": "19",
+          "ranges": {
+            "foot_length": [
+              35.2,
+              35.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "766708cb9a9216ec44b56823",
+      "source_url": "https://www.nike.com/gb/size-fit/womens-footwear",
+      "license": "published factual measurement references; no general content redistribution rights asserted",
+      "author": "Nike",
+      "scope": "brand_guidance",
+      "size_system": "US women",
+      "measurement_type": "foot",
+      "unit": "cm",
+      "rows": [
+        {
+          "size": "3.5",
+          "ranges": {
+            "foot_length": [
+              20.8,
+              20.8
+            ]
+          }
+        },
+        {
+          "size": "4.0",
+          "ranges": {
+            "foot_length": [
+              21.11,
+              21.11
+            ]
+          }
+        },
+        {
+          "size": "4.5",
+          "ranges": {
+            "foot_length": [
+              21.59,
+              21.59
+            ]
+          }
+        },
+        {
+          "size": "5.0",
+          "ranges": {
+            "foot_length": [
+              22.07,
+              22.07
+            ]
+          }
+        },
+        {
+          "size": "5.5",
+          "ranges": {
+            "foot_length": [
+              22.38,
+              22.38
+            ]
+          }
+        },
+        {
+          "size": "6.0",
+          "ranges": {
+            "foot_length": [
+              22.86,
+              22.86
+            ]
+          }
+        },
+        {
+          "size": "6.5",
+          "ranges": {
+            "foot_length": [
+              23.34,
+              23.34
+            ]
+          }
+        },
+        {
+          "size": "7.0",
+          "ranges": {
+            "foot_length": [
+              23.65,
+              23.65
+            ]
+          }
+        },
+        {
+          "size": "7.5",
+          "ranges": {
+            "foot_length": [
+              24.13,
+              24.13
+            ]
+          }
+        },
+        {
+          "size": "8.0",
+          "ranges": {
+            "foot_length": [
+              24.61,
+              24.61
+            ]
+          }
+        },
+        {
+          "size": "8.5",
+          "ranges": {
+            "foot_length": [
+              24.92,
+              24.92
+            ]
+          }
+        },
+        {
+          "size": "9.0",
+          "ranges": {
+            "foot_length": [
+              25.4,
+              25.4
+            ]
+          }
+        },
+        {
+          "size": "9.5",
+          "ranges": {
+            "foot_length": [
+              25.88,
+              25.88
+            ]
+          }
+        },
+        {
+          "size": "10.0",
+          "ranges": {
+            "foot_length": [
+              26.19,
+              26.19
+            ]
+          }
+        },
+        {
+          "size": "10.5",
+          "ranges": {
+            "foot_length": [
+              26.67,
+              26.67
+            ]
+          }
+        },
+        {
+          "size": "11.0",
+          "ranges": {
+            "foot_length": [
+              27.15,
+              27.15
+            ]
+          }
+        },
+        {
+          "size": "11.5",
+          "ranges": {
+            "foot_length": [
+              27.46,
+              27.46
+            ]
+          }
+        },
+        {
+          "size": "12.0",
+          "ranges": {
+            "foot_length": [
+              27.94,
+              27.94
+            ]
+          }
+        },
+        {
+          "size": "12.5",
+          "ranges": {
+            "foot_length": [
+              28.42,
+              28.42
+            ]
+          }
+        },
+        {
+          "size": "13.0",
+          "ranges": {
+            "foot_length": [
+              28.73,
+              28.73
+            ]
+          }
+        },
+        {
+          "size": "13.5",
+          "ranges": {
+            "foot_length": [
+              29.21,
+              29.21
+            ]
+          }
+        },
+        {
+          "size": "14.0",
+          "ranges": {
+            "foot_length": [
+              29.69,
+              29.69
+            ]
+          }
+        },
+        {
+          "size": "14.5",
+          "ranges": {
+            "foot_length": [
+              30.0,
+              30.0
+            ]
+          }
+        },
+        {
+          "size": "15.0",
+          "ranges": {
+            "foot_length": [
+              30.48,
+              30.48
+            ]
+          }
+        },
+        {
+          "size": "15.5",
+          "ranges": {
+            "foot_length": [
+              30.96,
+              30.96
+            ]
+          }
+        },
+        {
+          "size": "16.0",
+          "ranges": {
+            "foot_length": [
+              31.27,
+              31.27
+            ]
+          }
+        },
+        {
+          "size": "16.5",
+          "ranges": {
+            "foot_length": [
+              31.75,
+              31.75
+            ]
+          }
+        },
+        {
+          "size": "17.0",
+          "ranges": {
+            "foot_length": [
+              32.23,
+              32.23
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "4627617b9359fbb54de0e0eb",
+      "author": "adidas",
+      "source_url": "https://www.adidas.co.uk/help/size_charts/men-pants_shorts",
+      "license": "published factual measurement references; no general content redistribution rights asserted",
+      "scope": "brand_guidance",
+      "size_system": "Alpha (regular)",
+      "measurement_type": "body",
+      "unit": "cm",
+      "rows": [
+        {
+          "size": "XS",
+          "ranges": {
+            "waist": [
+              71,
+              74
+            ],
+            "hip": [
+              82,
+              85
+            ]
+          }
+        },
+        {
+          "size": "S",
+          "ranges": {
+            "waist": [
+              75,
+              80
+            ],
+            "hip": [
+              86,
+              91
+            ]
+          }
+        },
+        {
+          "size": "M",
+          "ranges": {
+            "waist": [
+              81,
+              88
+            ],
+            "hip": [
+              92,
+              99
+            ]
+          }
+        },
+        {
+          "size": "L",
+          "ranges": {
+            "waist": [
+              89,
+              96
+            ],
+            "hip": [
+              100,
+              107
+            ]
+          }
+        },
+        {
+          "size": "XL",
+          "ranges": {
+            "waist": [
+              97,
+              106
+            ],
+            "hip": [
+              108,
+              116
+            ]
+          }
+        },
+        {
+          "size": "2XL",
+          "ranges": {
+            "waist": [
+              107,
+              119
+            ],
+            "hip": [
+              117,
+              125
+            ]
+          }
+        },
+        {
+          "size": "3XL",
+          "ranges": {
+            "waist": [
+              120,
+              132
+            ],
+            "hip": [
+              126,
+              135
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "3431caf1e1c7ba2879d4b13f",
+      "author": "Nike",
+      "source_url": "https://www.nike.com/gb/size-fit/mens-tops-alpha",
+      "license": "published factual measurement references; no general content redistribution rights asserted",
+      "scope": "brand_guidance",
+      "size_system": "Alpha (regular)",
+      "measurement_type": "body",
+      "unit": "cm",
+      "rows": [
+        {
+          "size": "XXS",
+          "ranges": {
+            "chest": [
+              71.37,
+              80.01
+            ],
+            "waist": [
+              57.15,
+              64.77
+            ],
+            "hip": [
+              72.39,
+              80.01
+            ]
+          }
+        },
+        {
+          "size": "XS",
+          "ranges": {
+            "chest": [
+              80.01,
+              88.9
+            ],
+            "waist": [
+              64.77,
+              73.66
+            ],
+            "hip": [
+              80.01,
+              88.9
+            ]
+          }
+        },
+        {
+          "size": "S",
+          "ranges": {
+            "chest": [
+              88.9,
+              95.25
+            ],
+            "waist": [
+              73.66,
+              81.28
+            ],
+            "hip": [
+              88.9,
+              95.25
+            ]
+          }
+        },
+        {
+          "size": "M",
+          "ranges": {
+            "chest": [
+              95.25,
+              104.14
+            ],
+            "waist": [
+              81.28,
+              88.9
+            ],
+            "hip": [
+              95.25,
+              104.14
+            ]
+          }
+        },
+        {
+          "size": "L",
+          "ranges": {
+            "chest": [
+              104.14,
+              111.76
+            ],
+            "waist": [
+              88.9,
+              96.52
+            ],
+            "hip": [
+              104.14,
+              111.76
+            ]
+          }
+        },
+        {
+          "size": "XL",
+          "ranges": {
+            "chest": [
+              111.76,
+              123.19
+            ],
+            "waist": [
+              96.52,
+              109.22
+            ],
+            "hip": [
+              111.76,
+              119.38
+            ]
+          }
+        },
+        {
+          "size": "XXL",
+          "ranges": {
+            "chest": [
+              123.19,
+              135.89
+            ],
+            "waist": [
+              109.22,
+              120.65
+            ],
+            "hip": [
+              119.38,
+              128.27
+            ]
+          }
+        },
+        {
+          "size": "3XL",
+          "ranges": {
+            "chest": [
+              135.89,
+              147.32
+            ],
+            "waist": [
+              120.65,
+              133.35
+            ],
+            "hip": [
+              128.27,
+              135.89
+            ]
+          }
+        },
+        {
+          "size": "4XL",
+          "ranges": {
+            "chest": [
+              147.32,
+              160.02
+            ],
+            "waist": [
+              133.35,
+              144.78
+            ],
+            "hip": [
+              135.89,
+              148.59
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "33d956a847d8041a3ee95227",
+      "author": "Nike",
+      "source_url": "https://www.nike.com/gb/size-fit/womens-tops-alpha",
+      "license": "published factual measurement references; no general content redistribution rights asserted",
+      "scope": "brand_guidance",
+      "size_system": "Alpha (regular)",
+      "measurement_type": "body",
+      "unit": "cm",
+      "rows": [
+        {
+          "size": "XXS",
+          "ranges": {
+            "chest": [
+              69.85,
+              74.93
+            ],
+            "waist": [
+              53.98,
+              59.69
+            ],
+            "hip": [
+              77.47,
+              83.82
+            ]
+          }
+        },
+        {
+          "size": "XS",
+          "ranges": {
+            "chest": [
+              74.93,
+              82.55
+            ],
+            "waist": [
+              59.69,
+              66.04
+            ],
+            "hip": [
+              83.82,
+              90.17
+            ]
+          }
+        },
+        {
+          "size": "S",
+          "ranges": {
+            "chest": [
+              82.55,
+              90.17
+            ],
+            "waist": [
+              66.04,
+              73.66
+            ],
+            "hip": [
+              90.17,
+              97.79
+            ]
+          }
+        },
+        {
+          "size": "M",
+          "ranges": {
+            "chest": [
+              90.17,
+              96.52
+            ],
+            "waist": [
+              73.66,
+              80.01
+            ],
+            "hip": [
+              97.79,
+              104.14
+            ]
+          }
+        },
+        {
+          "size": "L",
+          "ranges": {
+            "chest": [
+              96.52,
+              104.14
+            ],
+            "waist": [
+              80.01,
+              87.63
+            ],
+            "hip": [
+              104.14,
+              111.76
+            ]
+          }
+        },
+        {
+          "size": "XL",
+          "ranges": {
+            "chest": [
+              104.14,
+              113.03
+            ],
+            "waist": [
+              87.63,
+              97.79
+            ],
+            "hip": [
+              111.76,
+              119.38
+            ]
+          }
+        },
+        {
+          "size": "XXL",
+          "ranges": {
+            "chest": [
+              113.03,
+              123.19
+            ],
+            "waist": [
+              97.79,
+              107.95
+            ],
+            "hip": [
+              119.38,
+              127.0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "source": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/README.md",
+  "license": "CC BY 4.0 (ABO images); factual manufacturer charts only",
+  "notes": "Exact ASIN; documented cross-market listing photos; shared imagery is not variant confirmation. No prices or reviews changed.",
+  "before": {
+    "images": 0,
+    "image_links": 0,
+    "reviews": 0,
+    "review_bundles": 0,
+    "compatibility": 0,
+    "size_charts": 0
+  },
+  "after": {
+    "images": 70,
+    "image_links": 0,
+    "reviews": 0,
+    "review_bundles": 0,
+    "compatibility": 0,
+    "size_charts": 10
+  }
+}
