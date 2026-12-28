@@ -1,0 +1,387 @@
+[
+  {
+    "query": "shoes under ₹2000",
+    "criteria": {
+      "category": "Footwear",
+      "currency": "INR",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "items": [
+      {
+        "id": "08efa7efaabbcfea90605753",
+        "title": "Campus Women Grey Mesh Running Shoes",
+        "price": 589.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      },
+      {
+        "id": "2c2efdce15149b972df725ce",
+        "title": "Campus Women Navy Blue Mesh Running Shoes",
+        "price": 524.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      },
+      {
+        "id": "3e036084106562445c348448",
+        "title": "HIROLAS Men Black & Grey Colourblocked Thong Flip-Flops",
+        "price": 363.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      },
+      {
+        "id": "70b07f7a941f2b9b76f3e647",
+        "title": "Hush Puppies Men's Slip-on Fisherman Sandal",
+        "price": 1492.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "c8954a614aee9fdeedfbb43d",
+        "title": "Campus Women Blue Mesh Running Shoes",
+        "price": 539.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "query": "watches under ₹2000",
+    "criteria": {
+      "category": "Watches",
+      "currency": "INR",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "items": [
+      {
+        "id": "15147122b3efa6432de81c6d",
+        "title": "TIMESMITH Women White Analogue Watch TSC-054",
+        "price": 499.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      },
+      {
+        "id": "5da7eed36c9fc6030bef021f",
+        "title": "Sonata Men Charcoal Grey Printed Leather Straps Analogue Watch 77085PL01",
+        "price": 875.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      },
+      {
+        "id": "a81e9720a084b4a68f03f437",
+        "title": "Acnos 6 Colours Luminous LED Display Fashionable Children Kids Digital Watches Waterproof Sports Square Electronic Led Watch for Kids Boy Baby Girls Digital Watch for Kids",
+        "price": 174.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "eb25c67704cb44246c9bdeb9",
+        "title": "Sonata Men Black Printed Leather Strap Analogue Watch 77086PL01",
+        "price": 875.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      },
+      {
+        "id": "f3fa6720b4e6f7bd2898ba0d",
+        "title": "Acnos® Premium Luxury Analogue Girl's Stainless Steel Watch(Multicolour Dial 1-Multicolour Colored Strap)",
+        "price": 370.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "query": "Samsung smartphones under ₹30000",
+    "criteria": {
+      "category": "Smartphones",
+      "currency": "INR",
+      "product_type": "Smartphones",
+      "brand": "Samsung",
+      "attributes": {},
+      "max_price": 30000.0
+    },
+    "items": [
+      {
+        "id": "022f9ae1399449ec7ed3ac80",
+        "title": "Samsung Galaxy M06 5G (Sage Green, 4GB RAM, 64GB Storage) | MediaTek Dimensity 6300 | AnTuTu Score 422K+ | 12 5G Bands| 25W Fast Charging | 4 Gen of OS Upgrades | Without Charger",
+        "price": 7499.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "0450ecdae8a9b198788bc083",
+        "title": "Samsung Galaxy M06 5G (Sage Green, 4GB RAM, 128 GB Storage) | MediaTek Dimensity 6300 | AnTuTu Score 422K+ | 12 5G Bands| 25W Fast Charging | 4 Gen of OS Upgrades | Without Charger",
+        "price": 7999.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "0db5f44fb8165fc23e6e348f",
+        "title": "Samsung Galaxy M05 (Mint Green, 4GB RAM, 64 GB Storage) | 50MP Dual Camera | Bigger 6.7\" HD+ Display | 5000mAh Battery | 25W Fast Charging | 2 Gen OS Upgrade & 4 Year Security Update | Without Charger",
+        "price": 6249.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "2283b41dbf1a9e85ba1f6275",
+        "title": "Samsung Galaxy M07 (Black, 4GB RAM, 64GB Storage) | MediaTek Helio G99 | IP54 Rating | 50MP Auto Focus Camera | 7.6mm Slim | 5000mAh Battery| 25W Fast Charging | 6 Gen of OS Upgrades | Without Charger",
+        "price": 6999.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "4b3609264047c665ab5db0cb",
+        "title": "Samsung Galaxy M06 5G (Blazing Black, 4GB RAM, 64GB Storage) | MediaTek Dimensity 6300 | AnTuTu Score 422K+ | 12 5G Bands | 25W Fast Charging | 4 Gen of OS Upgrades | Without Charger",
+        "price": 7499.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "query": "cameras under ₹2000",
+    "criteria": {
+      "category": "Cameras",
+      "currency": "INR",
+      "product_type": "Cameras",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "items": [
+      {
+        "id": "223b05e32b69644ab7d6d02e",
+        "title": "New Mini Wireless WiFi Spy Camera Hidden for Home Outdoor High HD Focus Spy Magnet Mini Live Stream Night Vision IP Wireless 1080P Audio Video Hidden Indoor Outdoor Camera for Home and Office Monitor.",
+        "price": 499.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "9e518e5f798085d6e43d308f",
+        "title": "Maizic Smarthome Mini Fox 5MP UHD Wi-Fi Outdoor CCTV Camera for Home with Color Night Vision, Motion Tracking, Two Way Talk and Multi Users View, 2 Years Warranty",
+        "price": 889.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "a5626243ee3d68bb4cc8935f",
+        "title": "Mini Wi-Fi Full HD 720P-1080P Wireless Magnet Camera Motion Camera Audio and Video Live with Wireless Recorded Magnet Cam with Light Vision and Motion Detection (Magnet)",
+        "price": 754.3,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "dc872dd03bac558d756e2cbb",
+        "title": "Mini WiFi Spy Camera Hidden for Home Outdoor High HD Focus Spy Magnet Mini Live Stream Night Vision IP Wireless 1080P Audio Video Hidden Indoor Nanny Camera for Home Offices Security, (Black)",
+        "price": 629.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "f0da2e999b226514dd6fee6f",
+        "title": "CP PLUS 2.4MP Full HD IP Indoor Wired Dome Camera CP-URC-DC24PL3 Compatible with DVR only | 30 Meters IR Black & White Night Vision | 3.6mm Lens | Motion Detection, White",
+        "price": 737.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "query": "furniture under ₹2000",
+    "criteria": {
+      "category": "Furniture",
+      "currency": "INR",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "items": [
+      {
+        "id": "16bb0368c725e5d400e20b7b",
+        "title": "VISBY INDIA Height Adjustable Multipurpose Office Table for Home/Writing Desk for Office/Folding Table for School/Folding Study Table/Work from Home Table(60 X 60 X 40 Cm) (Wood Adjustable)",
+        "price": 749.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "22379316f4e780c118dbfbc6",
+        "title": "OPTIFINE Wooden Multipurpose Adjustable Height Table with Wheels for Work from Home, Study, Office and Bedroom (Black Flower Adjustable)",
+        "price": 999.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "2254fa7f87f4fde1ccd48406",
+        "title": "Tarkan Stud Foldable Wooden Mini Lapdesk for Couch, Sofa Bed, Study Tray Table Stand for Writing (Walnut)",
+        "price": 539.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "a4bcaf106746d387f9f59c90",
+        "title": "VISBY INDIA Height Adjustable Multipurpose Office Table for Home/Writing Desk for Office/Folding Table for School/Folding Study Table/Work from Home Table(60 X 60 X 40 Cm) (Black Adjustable)",
+        "price": 749.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "a5166b2a310acd7204bc7e9f",
+        "title": "SOLIAM Each Study Table/Bed Table/Foldable and Portable Wooden/Writing Desk for Office/Home/School (Black)",
+        "price": 325.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "query": "tablets under ₹2000",
+    "criteria": {
+      "category": "Tablets",
+      "currency": "INR",
+      "product_type": "Tablets",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "items": []
+  },
+  {
+    "query": "books under ₹2000",
+    "criteria": {
+      "category": "Books & Stationery",
+      "currency": "INR",
+      "product_type": "Books",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "items": []
+  },
+  {
+    "query": "smartwatches under ₹2500",
+    "criteria": {
+      "category": "Smartwatches",
+      "currency": "INR",
+      "product_type": "Smartwatches",
+      "attributes": {},
+      "max_price": 2500.0
+    },
+    "items": [
+      {
+        "id": "48d03f82cc7975f65ba59bcd",
+        "title": "Bouncefit D20 Y68 Fitness Band Smartwatch – Single Touch Interface, Water Resistant, Workout Modes, Quick Charge Sports Smartwatch for Boys and Girls (Suitable for Kids and Teens only) – Jet Black",
+        "price": 399.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "71f393049cff71c4788b64c4",
+        "title": "M I D116 Fitness Band Smart Watch for Men, Women, Boys, Girls, Kids – Single Touch Interface, Water Resistant, Workout Modes,Quick Charge Sports Smartwatch – Blue (BB)",
+        "price": 399.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "a281faf7941bd4f1ffd0369a",
+        "title": "Bouncefit D20 Y68 Fitness Band Smartwatch – Single Touch Interface, Water Resistant, Workout Modes, Quick Charge Sports Smartwatch for Boys and Girls – Jet Black (Pink)",
+        "price": 399.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "ac20959d726a06ad95ed1864",
+        "title": "M I D116 Fitness Band Smart Watch for Men, Women, Boys, Girls, Kids – Single Touch Interface, Water Resistant, Workout Modes,Quick Charge Sports Smartwatch – Black I",
+        "price": 399.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "f6c20c0cd4c355df148c8170",
+        "title": "mi Smart Watch for Kids, Boys Girls Men Women ID116 Plus Activity Tracker with HR, BP, Spo2 & Waterproof Build – Black",
+        "price": 449.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "query": "red shoes under ₹2000",
+    "criteria": {
+      "category": "Footwear",
+      "currency": "INR",
+      "attributes": {
+        "colour": "red"
+      },
+      "max_price": 2000.0
+    },
+    "items": [
+      {
+        "id": "1f5ee34f657ca3101e4bae5c",
+        "title": "Force 10 Men Red Mesh Running Shoes",
+        "price": 779.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      },
+      {
+        "id": "43c07c0b8a134f884e62de41",
+        "title": "GNIST Women Red Solid Suede Open Toe Flats",
+        "price": 699.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      },
+      {
+        "id": "50b0c3136add30c88c5ad720",
+        "title": "Duke Men Red & Black Sports Sandals",
+        "price": 519.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      },
+      {
+        "id": "7ecf40cc8b910a55f4fd0afa",
+        "title": "FAUSTO Women Red Solid Slip-On Sneakers",
+        "price": 629.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      },
+      {
+        "id": "d96ca2673de99dd712d81b2e",
+        "title": "Campus Women Red Mesh Running Shoes",
+        "price": 629.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "grade": null
+      }
+    ]
+  }
+]

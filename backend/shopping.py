@@ -44,6 +44,9 @@ def target(text):
  # Specific exact multi-word catalog category overrides generic aliases/rules.
  for c in sorted(master.catalog_categories() if master.ready() else [],key=lambda c:-len(c['name'])):
   if ' ' in c['name'] and re.search(boundary(norm(c['name'])),t):return c['name'],None,None
+ # A book request may not produce office stationery from the shared department.
+ if re.search(r'\b(?:books?|novels?|textbooks?)\b',t):return 'Books & Stationery','Books',None
+ if re.search(r'\bstationery\b',t):return 'Books & Stationery',None,None
  # Explicit categories and type names; never treat an accessory as a device.
  for cat,typ,pattern in RULES:
   if re.search(pattern,t,re.I):

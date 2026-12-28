@@ -1,0 +1,323 @@
+{
+  "records": 45650,
+  "raw_payload_sha256_before": "91ec3f836caa10d422d785230f54689e1e41e83bdf658bcab1c14308e395d03f",
+  "raw_payload_sha256_after": "91ec3f836caa10d422d785230f54689e1e41e83bdf658bcab1c14308e395d03f",
+  "sources": {
+    "promptcloud/flipkart-products-dataset": 6697,
+    "prothomeshmistry/amazon-electronics-and-accessories-2025": 9153,
+    "sanskar21072005/amazon-best-sellers-2025": 99,
+    "shivamb/fashion-clothing-products-catalog": 11778,
+    "shrutiambekar/smartphone-specifications-and-prices-in-india": 1020,
+    "vibishjoe/2026-laptop-prices-and-specifications-in16k-items": 16903
+  },
+  "category_counts_before": {
+    "Computer Accessories": 5136,
+    "Laptops": 17047,
+    "Toys & Games": 33,
+    "Clothing": 7158,
+    "Smartwatches": 272,
+    "Fashion Accessories": 3283,
+    "Other": 1109,
+    "Groceries": 4227,
+    "Headphones": 720,
+    "Footwear": 1151,
+    "Watches": 309,
+    "Smartphones": 1228,
+    "Sports & Fitness": 36,
+    "Beauty & Personal Care": 1894,
+    "Books & Stationery": 527,
+    "Cameras": 332,
+    "Televisions": 101,
+    "Home & Kitchen": 592,
+    "Tablets": 145,
+    "Appliances": 30,
+    "Other Electronics": 148,
+    "Services & Plans": 130,
+    "Furniture": 7,
+    "Baby Care": 2,
+    "Pet Supplies": 30,
+    "Tools & Hardware": 2,
+    "Automotive": 1
+  },
+  "category_counts_after": {
+    "Computer Accessories": 5231,
+    "Laptops": 17047,
+    "Toys & Games": 33,
+    "Clothing": 7158,
+    "Smartwatches": 272,
+    "Fashion Accessories": 3283,
+    "Smartphones": 1410,
+    "Groceries": 4227,
+    "Headphones": 734,
+    "Footwear": 1151,
+    "Watches": 309,
+    "Other": 1124,
+    "Sports & Fitness": 36,
+    "Beauty & Personal Care": 1894,
+    "Books & Stationery": 527,
+    "Televisions": 101,
+    "Home & Kitchen": 592,
+    "Appliances": 33,
+    "Other Electronics": 153,
+    "Services & Plans": 130,
+    "Furniture": 6,
+    "Baby Care": 2,
+    "Cameras": 104,
+    "Tablets": 60,
+    "Pet Supplies": 30,
+    "Tools & Hardware": 2,
+    "Automotive": 1
+  },
+  "changed_category_or_type": 715,
+  "transitions": [
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "count": 173
+    },
+    {
+      "before": [
+        "Cameras",
+        "Cameras"
+      ],
+      "after": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "count": 110
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Other",
+        "Unclassified"
+      ],
+      "count": 101
+    },
+    {
+      "before": [
+        "Tablets",
+        "Tablets"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 84
+    },
+    {
+      "before": [
+        "Cameras",
+        "Cameras"
+      ],
+      "after": [
+        "Other",
+        "Unclassified"
+      ],
+      "count": 81
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Camera Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 44
+    },
+    {
+      "before": [
+        "Cameras",
+        "Cameras"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 33
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "after": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "count": 25
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 16
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Headphones",
+        "Headphones"
+      ],
+      "count": 12
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Chargers"
+      ],
+      "after": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "count": 9
+    },
+    {
+      "before": [
+        "Tablets",
+        "Tablets"
+      ],
+      "after": [
+        "Other",
+        "Unclassified"
+      ],
+      "count": 5
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Other Electronics",
+        "Feature Phones"
+      ],
+      "count": 5
+    },
+    {
+      "before": [
+        "Cameras",
+        "Cameras"
+      ],
+      "after": [
+        "Tablets",
+        "Tablets"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Camera Accessories"
+      ],
+      "after": [
+        "Other",
+        "Unclassified"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Headphones",
+        "Earphones"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "after": [
+        "Appliances",
+        "Fans"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Furniture",
+        "Tables"
+      ],
+      "after": [
+        "Appliances",
+        "Fans"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Appliances",
+        "Fans"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "after": [
+        "Tablets",
+        "Tablets"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Tablets",
+        "Tablets"
+      ],
+      "after": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "count": 1
+    }
+  ],
+  "conflicting_colour_count": 536,
+  "conflicting_colour_searchable_after": 0,
+  "foreign_key_errors": 0,
+  "elapsed_s": 46.96,
+  "query_count": 9,
+  "constraint_checks_passed": 9,
+  "not_human_relevance_metric": true
+}

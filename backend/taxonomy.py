@@ -5,7 +5,7 @@ from backend.retrieval import is_catalog_item
 # Every rule is an explicit title/record match. More specific types come first.
 FASHION=[
  ('Footwear','Running Shoes',r'\brunning shoes?\b'),('Footwear','Sports Shoes',r'\b(?:sports?|training|walking|gym|football|basketball) shoes?\b'),
- ('Footwear','Sneakers',r'\bsneakers?\b'),('Footwear','Formal Shoes',r'\bformal shoes?\b'),('Footwear','Sandals',r'\bsandals?\b'),('Footwear','Slippers',r'\b(?:slippers?|flip[ -]flops?)\b'),('Footwear','Boots',r'\bboots?\b'),('Footwear','Shoes',r'\b(?:shoes?|loafers?|heels?|flats?|footwear)\b'),
+ ('Footwear','Sneakers',r'\bsneakers?\b'),('Footwear','Formal Shoes',r'\bformal shoes?\b'),('Footwear','Sandals',r'\bsandals?\b'),('Footwear','Slippers',r'\b(?:slippers?|flip[ -]flops?)\b'),('Footwear','Boots',r'\bboots?\b'),('Footwear','Shoes',r'\b(?:shoes?|loafers?|heels?|flats|footwear)\b'),
  ('Watches','Smartwatches',r'\b(?:smart ?watches?|fitness bands?)\b'),('Watches','Watches',r'\b(?:watches|watch)\b'),
  ('Clothing','Kurtis',r'\bkurtis?\b'),('Clothing','Kurtas',r'\bkurtas?\b'),('Clothing','Sarees',r'\bsarees?\b'),('Clothing','T-Shirts',r'\bt[ -]?shirts?\b'),('Clothing','Shirts',r'\bshirts?\b'),
  ('Clothing','Jeans',r'\bjeans?\b'),('Clothing','Dresses',r'\bdress(?:es)?\b'),('Clothing','Trousers',r'\b(?:trousers?|chinos?|pants?)\b'),('Clothing','Jackets',r'\b(?:jackets?|coats?|blazers?)\b'),
@@ -41,6 +41,62 @@ def first(rules,title):
  for cat,typ,pattern in rules:
   if re.search(pattern,title,re.I):return cat,typ
  return None
+
+# Rules for mixed retail listings, where title mentions are often compatibility
+# or intended-use phrases, not the identity of the product. Dedicated source
+# schemas are handled separately. Specific object phrases take precedence.
+BOOK_EVIDENCE=r'\b(?:paperback|hardcover|hardback|textbooks?|novels?|storybooks?|ebooks?|isbn)\b'
+STATIONERY_EVIDENCE=r'\b(?:pen refills?|ballpoint pens?|ball pens?|gel pens?|fountain pens?|pencils?|markers?|notebooks?|sketchbooks?|sketch ?pads?|planners?|calendars?|paperweights?|paper weights?|desk mats?|desk pads?|desk organi[sz]ers?|staplers?|paper punches?|whiteboards?|pen knives?|pen knife|stationery|paint brush(?:es)?|sheet protectors?|button bags?|writing pads?|writing tablet|magic slate)\b'
+MIXED_OBJECT_RULES=[
+ ('Books & Stationery','Writing Boards',r'\b(?:lcd writing (?:tablet|pad)|re-writable lcd|writing tablet|magic slate)\b'),
+ ('Automotive','Wiper Blades',r'\bwiper blades?\b'),
+ ('Computer Accessories','Power Accessories',r'\b(?:extension cords?|extension boards?|multiplugs?|male-female socket|flat wire|plug tops?)\b'),
+ ('Computer Accessories','Storage Devices',r'\b(?:micro[ -]?sd(?:hc|xc)?|sd[ -]?card|sd(?:hc|xc)\s+(?:[a-z0-9-]+\s+){0,3}card|memory cards?|flash drives?|external hard drives?)\b'),
+ ('Computer Accessories','Device Accessories',r'\b(?:camera lens protectors?|camera glass lens protector|back (?:case|cover)|case cover|screen guard|screen protectors?|tempered glass|tablet sleeves?|laptop sleeves?|stylus pens?|stylus pen nibs|pen nibs|replacement tips|phone holders?|mobile holders?|mobile stands?|router holders?|router shelf|cable protectors?|mesh stickers|usb (?:c|port) hub|shutter remote)\b'),
+ ('Computer Accessories','Watch Accessories',r'\b(?:watch|smartwatch|smart watch|fitness band)\s+(?:usb |magnetic |fast |silicone |charging )*(?:charging cables?|charger cables?|chargers?|strap bands?|straps?|cases?)\b|\b(?:charger|charging cable|strap|band|case|cover)\s+(?:compatible )?for\s+(?:apple |samsung |galaxy |noise |boat )?(?:watch|smart ?watch|fitness band|colorfit)\b|\b(?:coin batter(?:y|ies)|button cell batteries)\b'),
+ ('Computer Accessories','Cables',r'\b(?:charging cables?|data sync (?:usb )?cables?|audio cables?|stereo audio cables?|usb(?: [a-c])? cables?)\b'),
+ ('Computer Accessories','Microphones',r'\b(?:lapel|collar)\s+(?:mic|microphone)\b'),
+ ('Books & Stationery','Stationery',STATIONERY_EVIDENCE),
+ ('Tools & Hardware','Adhesives',r'\b(?:glue for adhesion|adhesive for|heat transfer paper|heat transfer vinyl)\b'),
+ ('Appliances','Fans',r'\b(?:desk fans?|desktop (?:table )?(?:cooling )?fans?|handheld fans?|hand fans?|portable (?:usb )?(?:powered )?fans?)\b'),
+ ('Baby Care','Diapers',r'\bdiapers?\b'),
+]
+def mixed_identity(title,old):
+ # Restrict ambiguous electronics accessory matches to the lead listing
+ # phrase, or explicit object patterns. A phone with an included charger,
+ # a tablet with a pen or a watch with a strap is still the primary device.
+ lead=re.split(r'[|;]',title,maxsplit=1)[0][:145]
+ if old in ('Tablets','Books & Stationery','Other','Other Electronics','Computer Accessories') and re.search(r'\b(?:ipad|galaxy tab|redmi pad|xiaomi pad|lenovo (?:tab|yoga tab)|oneplus pad|realme pad|honor pad)\b',lead,re.I) and re.search(r'\b(?:display|screen|ram|storage|chip|snapdragon|[0-9]+\s*gb)\b',title,re.I) and not re.search(DEVICE_ACCESSORY,lead,re.I):
+  return 'Tablets','Tablets'
+ if old in ('Watches','Smartwatches','Other','Other Electronics','Fashion & Accessories') and re.search(r'\b(?:watch|smartwatch|smart watch|watches|fitness band)\b',title,re.I):
+  if re.search(r'\b(?:screen guard|screen protector|strap band|silicone strap band|watch charger|charging cable|charger cable|coin batter(?:y|ies)|button cell batteries|protective case)\b',lead,re.I) or re.search(r'\b(?:for|compatible with)\b.{0,70}\b(?:watch|smartwatch|smart watch|colorfit)\b',lead,re.I) or re.search(r'\bwatch\b.{0,30}\b(?:case|cover)\b',lead,re.I):
+   return 'Computer Accessories','Watch Accessories'
+ if old=='Tablets' and re.search(r'\b(?:ayurved|ayurvedic|tablet[- ]?\d+ tab|pack of [0-9]+ tablets|mg tablets)\b',title,re.I):return 'Beauty & Personal Care','Wellness'
+ # Prefer the object in the first listing segment rather than feature mentions.
+ for cat,typ,pattern in MIXED_OBJECT_RULES:
+  if re.search(pattern,lead,re.I):return cat,typ
+ if old=='Books & Stationery':
+  return ('Books & Stationery','Books') if re.search(BOOK_EVIDENCE,lead,re.I) else ('Books & Stationery','Stationery')
+ return None
+
+PHONE_MODEL=r'\b(?:iphone\s*\d+|(?:samsung\s+)?galaxy\s+[amsfz]\d+|galaxy\s+z\s+(?:fold|flip)\s*\d+|(?:redmi|realme|vivo|oppo|iqoo|oneplus|pixel|moto|motorola|poco|infinix|tecno)\s+(?:[a-z]+\s+){0,3}[a-z]?\d+[a-z]?)\b'
+TABLET_MODEL=r'\b(?:ipad|galaxy tab|redmi pad|xiaomi pad|lenovo (?:tab|yoga tab)|oneplus pad|realme pad|honor pad|oppo pad)\b'
+DEVICE_ACCESSORY=r'\b(?:case|cover|protector|guard|tempered glass|charger|cable|adapter|accessor(?:y|ies)|holder|stand|bracket|mount|sleeve|stylus|nibs?|wipes?|cleaner|cleaning|remote|capture card|junction box|battery pack|rechargeable battery|batteries|external hard drive|sdhc|sdxc|dummy|fake security|connector|earphones?|headphones?|microphone|receiver|transmitter|hub|pen nibs)\b'
+def identity_device(title,cat):
+ lead=re.split(r'[|;]',title,maxsplit=1)[0][:145]
+ # The explicit accessory object must occur before or alongside the first
+ # device name. An included feature elsewhere in a confirmed primary listing
+ # is not a positive product identifier by itself.
+ if cat=='Tablets':
+  if re.search(DEVICE_ACCESSORY,lead,re.I):return False
+  return bool(re.search(TABLET_MODEL,lead,re.I) or re.search(r'\btablet\b',lead,re.I)) and bool(re.search(r'\b(?:[0-9]+\s*gb|display|snapdragon|processor|chip|ram|storage)\b',title,re.I))
+ if cat=='Smartphones':
+  if re.search(DEVICE_ACCESSORY,lead,re.I):return False
+  return bool(re.search(PHONE_MODEL,lead,re.I) or (re.search(r'\b(?:smartphone|mobile phone)\b',lead,re.I) and re.search(r'\b(?:[0-9]+\s*gb|ram|storage|5g|4g|android|snapdragon|processor|chip|display)\b',title,re.I)))
+ if cat=='Cameras':
+  if re.search(DEVICE_ACCESSORY,lead,re.I) or re.search(r'\b(?:dummy|fake security)\b',title,re.I) or re.search(r'\b(?:for|compatible with)\s+(?:[a-z0-9-]+\s+){0,4}(?:camera|cameras|dslr|camcorder)\b',lead,re.I):return False
+  return bool(re.search(r'\b(?:camera|camcorder|dslr)\b',lead,re.I)) and bool(re.search(r'\b(?:[0-9]+\s*mp|megapixels?|1080p|2k|4k|8k|sensor|mirrorless|dslr|video recording|night vision|optical zoom)\b',title,re.I))
+ return False
 
 def classify(p):
  title=p['name']; old=p['category']; source=p.get('source','')
@@ -88,6 +144,30 @@ def classify(p):
   match=first(ELECTRONICS+HOME+FASHION,title)
   cat,typ=match or (old,old if old!='Other' else 'Unclassified')
  else:cat,typ=old,old
+ mixed=not any(x in source for x in ('flipkart-products-dataset','fashion-clothing-products-catalog','laptop-prices','smartphone-specifications','/promptcloudhq/flipkart-products'))
+ if mixed:
+  override=mixed_identity(title,old)
+  if override:cat,typ=override
+  elif cat in ('Cameras','Tablets','Smartphones','Books & Stationery','Other Electronics','Other','Computer Accessories') and identity_device(title,'Tablets'):cat,typ='Tablets','Tablets'
+  elif cat in ('Cameras','Tablets','Smartphones','Books & Stationery','Other Electronics','Other','Computer Accessories') and identity_device(title,'Smartphones'):cat,typ='Smartphones','Smartphones'
+  elif cat in ('Cameras','Tablets','Smartphones') and not identity_device(title,cat):
+   # Prefer a supported alternate primary type; otherwise quarantine the
+   # uncertain classification. No speculative device recommendation.
+   other=first([r for r in ELECTRONICS if r[0]=='Headphones'],title)
+   if other and is_catalog_item(dict(p,category='Headphones')):cat,typ=other
+   elif re.search(DEVICE_ACCESSORY,title[:145],re.I):cat,typ='Computer Accessories','Device Accessories'
+   else:cat,typ='Other','Unclassified'
+  # Refuse unsupported generic classifications rather than guessing products.
+  elif cat=='Clothing' and typ=='Tops' and not re.search(r'\b(?:women|men|girls|boys|fashion|sleeve|blouse|cotton|neck)\b',title,re.I):cat,typ='Other','Unclassified'
+  elif cat=='Footwear' and not first(FASHION[:8],title):cat,typ='Other','Unclassified'
+  elif cat=='Cameras' and re.search(r'\b(?:cover|protector|camera protection|case|mount|tripod|accessory)\b',title[:145],re.I):cat,typ='Computer Accessories','Camera Accessories'
+  elif cat=='Tablets' and not re.search(r'\b(?:ipad|galaxy tab|redmi pad|xiaomi pad|lenovo tab|oneplus pad|realme pad|honor pad|tablet)\b',title,re.I):cat,typ='Other','Unclassified'
+  elif cat=='Smartwatches' and re.search(r'\b(?:chargers?|charging cables?|screen guard|strap band)\b',title[:145],re.I):cat,typ='Computer Accessories','Watch Accessories'
+  elif cat=='Smartphones' and not is_catalog_item(p):cat,typ='Computer Accessories','Device Accessories'
+ if cat=='Smartphones' and 'smartphone-specifications' in source:
+  specs=p.get('specs',{})
+  display=re.search(r'([0-9]+(?:\.[0-9]+)?)\s*inches?',str(specs.get('display','')),re.I)
+  if display and float(display[1])<=2.8 and re.search(r'\bno wi[ -]?fi\b',str(specs.get('processor','')),re.I):cat,typ='Other Electronics','Feature Phones'
  if cat=='Watches' and typ=='Smartwatches':cat='Smartwatches'
  # Prevent accessories, warranty services and incidental title mentions from becoming products of the wrong type.
  if not ('flipkart-products-dataset' in source or 'laptop-prices' in source or 'smartphone-specifications' in source):
@@ -124,6 +204,22 @@ UNIT={'ram_gb':'GB','storage_gb':'GB','screen_inches':'in','refresh_rate_hz':'Hz
 # Values below are extracted verbatim; conversions only for unambiguous units.
 def unit_for(k):
  return UNIT.get(k) or next((u for suffix,u in [('_cm','cm'),('_mm','mm'),('_kg','kg'),('_gb','GB'),('_tb','TB'),('_ml','ml'),('_g','g'),('_hz','Hz'),('_w','W'),('_mah','mAh'),('_inch','in')] if k.endswith(suffix)),None)
+def colour_conflict(p):
+ if 'fashion-clothing-products-catalog' not in p.get('source',''):return False
+ raw=p.get('specs',{}); recorded=next((raw[k] for k in ('primarycolor','primaryColor','primary_color','color','colour') if raw.get(k)),None)
+ if not recorded:return False
+ # The fashion title template places the colour immediately after gender.
+ # Do not interpret a colour in a brand name or arbitrary title prose.
+ colours=r'navy blue|sky blue|off-white|rose gold|gold-toned|silver-toned|tan brown|peach|multicolou?r(?:ed)?|'+COLORS
+ m=re.search(r'\b(?:men|women|boys|girls|unisex|kids)(?:[’\']s)?\s+((?:'+colours+r')(?:[- ]colou?red)?(?:\s*(?:&|and|/|,)\s+|\s+)*(?:(?:'+colours+r')(?:[- ]colou?red)?(?:\s*(?:&|and|/|,)\s+|\s+)*)*)',p['name'],re.I)
+ if not m:return False
+ def canonical(v):
+  v=norm(v).replace('grey','gray').replace('multicoloured','multicolor').replace('multicolored','multicolor').replace('multicolour','multicolor')
+  return {'navy blue':'blue','sky blue':'blue','off-white':'white','tan brown':'brown','gold-toned':'gold','silver-toned':'silver','rose gold':'gold'}.get(v,v)
+ actual={canonical(v) for v in re.findall(r'\b('+colours+r')\b',m[1],re.I)}
+ return canonical(recorded) not in actual
+
+
 def extract(p,cat,typ):
  out={}; title=p['name']
  def put(k,v,source='title',raw=None):
@@ -237,10 +333,12 @@ def extract(p,cat,typ):
  # Conflicting evidence remains in source payload and human-review queue, not searchable facts.
  if 'Title RAM conflicts with source RAM' in quality_flags(p):out.pop('ram_gb',None)
  # Data supplied in future imports can add unforeseen attributes.
+ if colour_conflict(p):out.pop('colour',None)
  return out
 
 def quality_flags(p):
  flags=[];specs=p.get('specs',{})
+ if colour_conflict(p):flags.append('Title colour conflicts with structured source colour; excluded from filters')
  if p.get('category')=='Laptops':
   for k,minimum in [('screen_size_inches',1),('refresh_rate_hz',20)]:
    v=specs.get(k)

@@ -1,0 +1,9 @@
+{
+  "environment": "isolated existing Neon staging branch shopsmart-v05-migration-test",
+  "migration": "backend/migrations/v33_workspace_epochs.sql",
+  "database": "shopsmart",
+  "before": {"products":45650,"epoch_table":null,"runtime_role_exists":true},
+  "after": {"products":45650,"epoch_rows":0,"runtime_can_read":true,"runtime_can_insert":true,"runtime_can_update":true,"runtime_can_delete":false,"runtime_can_modify_catalog":false},
+  "production_changed":false,
+  "taxonomy_migration_applied_to_staging":false
+}

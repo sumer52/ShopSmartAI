@@ -1,0 +1,1279 @@
+[
+  {
+    "observed_contradictions": [],
+    "id": "Q01",
+    "query": "shoes under ₹2000",
+    "criteria": {
+      "category": "Footwear",
+      "currency": "INR",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "response": "Found 638 matching catalog products. Here are 5 ranked matches.",
+    "products": [
+      {
+        "id": "70b07f7a941f2b9b76f3e647",
+        "name": "Hush Puppies Men's Slip-on Fisherman Sandal",
+        "category": "Footwear",
+        "product_type": "Sandals",
+        "brand": null,
+        "price": 1492.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Men",
+            "number": null,
+            "unit": null,
+            "raw": "Men",
+            "evidence": "title"
+          },
+          "closure_type": {
+            "value": "Slip-on",
+            "number": null,
+            "unit": null,
+            "raw": "Slip-on",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 54.05
+      },
+      {
+        "id": "2c2efdce15149b972df725ce",
+        "name": "Campus Women Navy Blue Mesh Running Shoes",
+        "category": "Footwear",
+        "product_type": "Running Shoes",
+        "brand": "Campus",
+        "price": 524.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Women",
+            "number": null,
+            "unit": null,
+            "raw": "Women",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Blue",
+            "number": null,
+            "unit": null,
+            "raw": "Blue",
+            "evidence": "source column"
+          },
+          "material": {
+            "value": "Mesh",
+            "number": null,
+            "unit": null,
+            "raw": "Mesh",
+            "evidence": "title"
+          },
+          "occasion": {
+            "value": "Running",
+            "number": null,
+            "unit": null,
+            "raw": "Running",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 52.62
+      },
+      {
+        "id": "c8954a614aee9fdeedfbb43d",
+        "name": "Campus Women Blue Mesh Running Shoes",
+        "category": "Footwear",
+        "product_type": "Running Shoes",
+        "brand": "Campus",
+        "price": 539.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Women",
+            "number": null,
+            "unit": null,
+            "raw": "Women",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Blue",
+            "number": null,
+            "unit": null,
+            "raw": "Blue",
+            "evidence": "source column"
+          },
+          "material": {
+            "value": "Mesh",
+            "number": null,
+            "unit": null,
+            "raw": "Mesh",
+            "evidence": "title"
+          },
+          "occasion": {
+            "value": "Running",
+            "number": null,
+            "unit": null,
+            "raw": "Running",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 52.48
+      },
+      {
+        "id": "3e036084106562445c348448",
+        "name": "HIROLAS Men Black & Grey Colourblocked Thong Flip-Flops",
+        "category": "Footwear",
+        "product_type": "Slippers",
+        "brand": "HIROLAS",
+        "price": 363.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Men",
+            "number": null,
+            "unit": null,
+            "raw": "Men",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "Black",
+            "evidence": "source column"
+          },
+          "pattern": {
+            "value": "Colourblocked",
+            "number": null,
+            "unit": null,
+            "raw": "Colourblocked",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 52.23
+      },
+      {
+        "id": "08efa7efaabbcfea90605753",
+        "name": "Campus Women Grey Mesh Running Shoes",
+        "category": "Footwear",
+        "product_type": "Running Shoes",
+        "brand": "Campus",
+        "price": 589.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Women",
+            "number": null,
+            "unit": null,
+            "raw": "Women",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Grey",
+            "number": null,
+            "unit": null,
+            "raw": "Grey",
+            "evidence": "source column"
+          },
+          "material": {
+            "value": "Mesh",
+            "number": null,
+            "unit": null,
+            "raw": "Mesh",
+            "evidence": "title"
+          },
+          "occasion": {
+            "value": "Running",
+            "number": null,
+            "unit": null,
+            "raw": "Running",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 52.02
+      }
+    ],
+    "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q02",
+    "query": "watches under ₹2000",
+    "criteria": {
+      "category": "Watches",
+      "currency": "INR",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "response": "Found 126 matching catalog products. Here are 5 ranked matches.",
+    "products": [
+      {
+        "id": "a81e9720a084b4a68f03f437",
+        "name": "Acnos 6 Colours Luminous LED Display Fashionable Children Kids Digital Watches Waterproof Sports Square Electronic Led Watch for Kids Boy Baby Girls Digital Watch for Kids",
+        "category": "Watches",
+        "product_type": "Watches",
+        "brand": null,
+        "price": 174.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Kids",
+            "number": null,
+            "unit": null,
+            "raw": "Kids",
+            "evidence": "title"
+          },
+          "occasion": {
+            "value": "Sports",
+            "number": null,
+            "unit": null,
+            "raw": "Sports",
+            "evidence": "title"
+          },
+          "watch_type": {
+            "value": "Digital",
+            "number": null,
+            "unit": null,
+            "raw": "Digital",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 67.04
+      },
+      {
+        "id": "f3fa6720b4e6f7bd2898ba0d",
+        "name": "Acnos® Premium Luxury Analogue Girl's Stainless Steel Watch(Multicolour Dial 1-Multicolour Colored Strap)",
+        "category": "Watches",
+        "product_type": "Watches",
+        "brand": null,
+        "price": 370.0,
+        "currency": "INR",
+        "attributes": {
+          "material": {
+            "value": "Stainless Steel",
+            "number": null,
+            "unit": null,
+            "raw": "Stainless Steel",
+            "evidence": "title"
+          },
+          "watch_type": {
+            "value": "Analogue",
+            "number": null,
+            "unit": null,
+            "raw": "Analogue",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 63.45
+      },
+      {
+        "id": "eb25c67704cb44246c9bdeb9",
+        "name": "Sonata Men Black Printed Leather Strap Analogue Watch 77086PL01",
+        "category": "Watches",
+        "product_type": "Watches",
+        "brand": "Sonata",
+        "price": 875.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Men",
+            "number": null,
+            "unit": null,
+            "raw": "Men",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "Black",
+            "evidence": "source column"
+          },
+          "material": {
+            "value": "Leather",
+            "number": null,
+            "unit": null,
+            "raw": "Leather",
+            "evidence": "title"
+          },
+          "pattern": {
+            "value": "Printed",
+            "number": null,
+            "unit": null,
+            "raw": "Printed",
+            "evidence": "title"
+          },
+          "watch_type": {
+            "value": "Analogue",
+            "number": null,
+            "unit": null,
+            "raw": "Analogue",
+            "evidence": "title"
+          },
+          "strap_material": {
+            "value": "Leather",
+            "number": null,
+            "unit": null,
+            "raw": "Leather Strap",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 52.76
+      },
+      {
+        "id": "5da7eed36c9fc6030bef021f",
+        "name": "Sonata Men Charcoal Grey Printed Leather Straps Analogue Watch 77085PL01",
+        "category": "Watches",
+        "product_type": "Watches",
+        "brand": "Sonata",
+        "price": 875.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Men",
+            "number": null,
+            "unit": null,
+            "raw": "Men",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Grey",
+            "number": null,
+            "unit": null,
+            "raw": "Grey",
+            "evidence": "source column"
+          },
+          "material": {
+            "value": "Leather",
+            "number": null,
+            "unit": null,
+            "raw": "Leather",
+            "evidence": "title"
+          },
+          "pattern": {
+            "value": "Printed",
+            "number": null,
+            "unit": null,
+            "raw": "Printed",
+            "evidence": "title"
+          },
+          "watch_type": {
+            "value": "Analogue",
+            "number": null,
+            "unit": null,
+            "raw": "Analogue",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 50.88
+      },
+      {
+        "id": "15147122b3efa6432de81c6d",
+        "name": "TIMESMITH Women White Analogue Watch TSC-054",
+        "category": "Watches",
+        "product_type": "Watches",
+        "brand": "TIMESMITH",
+        "price": 499.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Women",
+            "number": null,
+            "unit": null,
+            "raw": "Women",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "White",
+            "number": null,
+            "unit": null,
+            "raw": "White",
+            "evidence": "source column"
+          },
+          "watch_type": {
+            "value": "Analogue",
+            "number": null,
+            "unit": null,
+            "raw": "Analogue",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 50.48
+      }
+    ],
+    "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q03",
+    "query": "Samsung smartphones under ₹30000",
+    "criteria": {
+      "category": "Smartphones",
+      "currency": "INR",
+      "product_type": "Smartphones",
+      "brand": "Samsung",
+      "attributes": {},
+      "max_price": 30000.0
+    },
+    "response": "Found 123 matching catalog products. Here are 5 ranked matches.",
+    "products": [
+      {
+        "id": "0db5f44fb8165fc23e6e348f",
+        "name": "Samsung Galaxy M05 (Mint Green, 4GB RAM, 64 GB Storage) | 50MP Dual Camera | Bigger 6.7\" HD+ Display | 5000mAh Battery | 25W Fast Charging | 2 Gen OS Upgrade & 4 Year Security Update | Without Charger",
+        "category": "Smartphones",
+        "product_type": "Smartphones",
+        "brand": "Samsung",
+        "price": 6249.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "64",
+            "number": 64.0,
+            "unit": "GB",
+            "raw": "64 GB Storage",
+            "evidence": "title"
+          },
+          "screen_inches": {
+            "value": "6.7",
+            "number": 6.7,
+            "unit": "in",
+            "raw": "6.7\"",
+            "evidence": "title"
+          },
+          "battery_mah": {
+            "value": "5000",
+            "number": 5000.0,
+            "unit": "mAh",
+            "raw": "5000mAh",
+            "evidence": "title"
+          },
+          "charging_w": {
+            "value": "25",
+            "number": 25.0,
+            "unit": "W",
+            "raw": "25W Fast Charg",
+            "evidence": "title"
+          },
+          "model": {
+            "value": "Galaxy M05",
+            "number": null,
+            "unit": null,
+            "raw": "Galaxy M05",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 73.69
+      },
+      {
+        "id": "2283b41dbf1a9e85ba1f6275",
+        "name": "Samsung Galaxy M07 (Black, 4GB RAM, 64GB Storage) | MediaTek Helio G99 | IP54 Rating | 50MP Auto Focus Camera | 7.6mm Slim | 5000mAh Battery| 25W Fast Charging | 6 Gen of OS Upgrades | Without Charger",
+        "category": "Smartphones",
+        "product_type": "Smartphones",
+        "brand": "Samsung",
+        "price": 6999.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "64",
+            "number": 64.0,
+            "unit": "GB",
+            "raw": "64GB Storage",
+            "evidence": "title"
+          },
+          "battery_mah": {
+            "value": "5000",
+            "number": 5000.0,
+            "unit": "mAh",
+            "raw": "5000mAh",
+            "evidence": "title"
+          },
+          "charging_w": {
+            "value": "25",
+            "number": 25.0,
+            "unit": "W",
+            "raw": "25W Fast Charg",
+            "evidence": "title"
+          },
+          "model": {
+            "value": "Galaxy M07",
+            "number": null,
+            "unit": null,
+            "raw": "Galaxy M07",
+            "evidence": "title"
+          },
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "(Black",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 73.25
+      },
+      {
+        "id": "022f9ae1399449ec7ed3ac80",
+        "name": "Samsung Galaxy M06 5G (Sage Green, 4GB RAM, 64GB Storage) | MediaTek Dimensity 6300 | AnTuTu Score 422K+ | 12 5G Bands| 25W Fast Charging | 4 Gen of OS Upgrades | Without Charger",
+        "category": "Smartphones",
+        "product_type": "Smartphones",
+        "brand": "Samsung",
+        "price": 7499.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "64",
+            "number": 64.0,
+            "unit": "GB",
+            "raw": "64GB Storage",
+            "evidence": "title"
+          },
+          "charging_w": {
+            "value": "25",
+            "number": 25.0,
+            "unit": "W",
+            "raw": "25W Fast Charg",
+            "evidence": "title"
+          },
+          "model": {
+            "value": "Galaxy M06",
+            "number": null,
+            "unit": null,
+            "raw": "Galaxy M06",
+            "evidence": "title"
+          },
+          "network": {
+            "value": "5G",
+            "number": null,
+            "unit": null,
+            "raw": "5G",
+            "evidence": "source column or title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 71.07
+      },
+      {
+        "id": "4b3609264047c665ab5db0cb",
+        "name": "Samsung Galaxy M06 5G (Blazing Black, 4GB RAM, 64GB Storage) | MediaTek Dimensity 6300 | AnTuTu Score 422K+ | 12 5G Bands | 25W Fast Charging | 4 Gen of OS Upgrades | Without Charger",
+        "category": "Smartphones",
+        "product_type": "Smartphones",
+        "brand": "Samsung",
+        "price": 7499.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "64",
+            "number": 64.0,
+            "unit": "GB",
+            "raw": "64GB Storage",
+            "evidence": "title"
+          },
+          "charging_w": {
+            "value": "25",
+            "number": 25.0,
+            "unit": "W",
+            "raw": "25W Fast Charg",
+            "evidence": "title"
+          },
+          "model": {
+            "value": "Galaxy M06",
+            "number": null,
+            "unit": null,
+            "raw": "Galaxy M06",
+            "evidence": "title"
+          },
+          "network": {
+            "value": "5G",
+            "number": null,
+            "unit": null,
+            "raw": "5G",
+            "evidence": "source column or title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 71.07
+      },
+      {
+        "id": "0450ecdae8a9b198788bc083",
+        "name": "Samsung Galaxy M06 5G (Sage Green, 4GB RAM, 128 GB Storage) | MediaTek Dimensity 6300 | AnTuTu Score 422K+ | 12 5G Bands| 25W Fast Charging | 4 Gen of OS Upgrades | Without Charger",
+        "category": "Smartphones",
+        "product_type": "Smartphones",
+        "brand": "Samsung",
+        "price": 7999.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "128",
+            "number": 128.0,
+            "unit": "GB",
+            "raw": "128 GB Storage",
+            "evidence": "title"
+          },
+          "charging_w": {
+            "value": "25",
+            "number": 25.0,
+            "unit": "W",
+            "raw": "25W Fast Charg",
+            "evidence": "title"
+          },
+          "model": {
+            "value": "Galaxy M06",
+            "number": null,
+            "unit": null,
+            "raw": "Galaxy M06",
+            "evidence": "title"
+          },
+          "network": {
+            "value": "5G",
+            "number": null,
+            "unit": null,
+            "raw": "5G",
+            "evidence": "source column or title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 70.77
+      }
+    ],
+    "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q04",
+    "query": "cameras under ₹2000",
+    "criteria": {
+      "category": "Cameras",
+      "currency": "INR",
+      "product_type": "Cameras",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "response": "Found 43 matching catalog products. Here are 5 ranked matches.",
+    "products": [
+      {
+        "id": "223b05e32b69644ab7d6d02e",
+        "name": "New Mini Wireless WiFi Spy Camera Hidden for Home Outdoor High HD Focus Spy Magnet Mini Live Stream Night Vision IP Wireless 1080P Audio Video Hidden Indoor Outdoor Camera for Home and Office Monitor.",
+        "category": "Cameras",
+        "product_type": "Cameras",
+        "brand": null,
+        "price": 499.0,
+        "currency": "INR",
+        "attributes": {},
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 63.57
+      },
+      {
+        "id": "dc872dd03bac558d756e2cbb",
+        "name": "Mini WiFi Spy Camera Hidden for Home Outdoor High HD Focus Spy Magnet Mini Live Stream Night Vision IP Wireless 1080P Audio Video Hidden Indoor Nanny Camera for Home Offices Security, (Black)",
+        "category": "Cameras",
+        "product_type": "Cameras",
+        "brand": null,
+        "price": 629.0,
+        "currency": "INR",
+        "attributes": {},
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 62.23
+      },
+      {
+        "id": "9e518e5f798085d6e43d308f",
+        "name": "Maizic Smarthome Mini Fox 5MP UHD Wi-Fi Outdoor CCTV Camera for Home with Color Night Vision, Motion Tracking, Two Way Talk and Multi Users View, 2 Years Warranty",
+        "category": "Cameras",
+        "product_type": "Cameras",
+        "brand": null,
+        "price": 889.0,
+        "currency": "INR",
+        "attributes": {
+          "warranty": {
+            "value": "2 Years Warranty",
+            "number": null,
+            "unit": null,
+            "raw": "2 Years Warranty",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 61.36
+      },
+      {
+        "id": "f0da2e999b226514dd6fee6f",
+        "name": "CP PLUS 2.4MP Full HD IP Indoor Wired Dome Camera CP-URC-DC24PL3 Compatible with DVR only | 30 Meters IR Black & White Night Vision | 3.6mm Lens | Motion Detection, White",
+        "category": "Cameras",
+        "product_type": "Cameras",
+        "brand": null,
+        "price": 737.0,
+        "currency": "INR",
+        "attributes": {},
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 61.16
+      },
+      {
+        "id": "a5626243ee3d68bb4cc8935f",
+        "name": "Mini Wi-Fi Full HD 720P-1080P Wireless Magnet Camera Motion Camera Audio and Video Live with Wireless Recorded Magnet Cam with Light Vision and Motion Detection (Magnet)",
+        "category": "Cameras",
+        "product_type": "Cameras",
+        "brand": null,
+        "price": 754.3,
+        "currency": "INR",
+        "attributes": {},
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 60.95
+      }
+    ],
+    "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q05",
+    "query": "furniture under ₹2000",
+    "criteria": {
+      "category": "Furniture",
+      "currency": "INR",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "response": "Found 5 matching catalog products. Here are 5 ranked matches.",
+    "products": [
+      {
+        "id": "a5166b2a310acd7204bc7e9f",
+        "name": "SOLIAM Each Study Table/Bed Table/Foldable and Portable Wooden/Writing Desk for Office/Home/School (Black)",
+        "category": "Furniture",
+        "product_type": "Tables",
+        "brand": null,
+        "price": 325.0,
+        "currency": "INR",
+        "attributes": {
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "Black",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 63.04
+      },
+      {
+        "id": "2254fa7f87f4fde1ccd48406",
+        "name": "Tarkan Stud Foldable Wooden Mini Lapdesk for Couch, Sofa Bed, Study Tray Table Stand for Writing (Walnut)",
+        "category": "Furniture",
+        "product_type": "Sofas",
+        "brand": "Tarkan",
+        "price": 539.0,
+        "currency": "INR",
+        "attributes": {},
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 56.03
+      },
+      {
+        "id": "16bb0368c725e5d400e20b7b",
+        "name": "VISBY INDIA Height Adjustable Multipurpose Office Table for Home/Writing Desk for Office/Folding Table for School/Folding Study Table/Work from Home Table(60 X 60 X 40 Cm) (Wood Adjustable)",
+        "category": "Furniture",
+        "product_type": "Tables",
+        "brand": null,
+        "price": 749.0,
+        "currency": "INR",
+        "attributes": {
+          "material": {
+            "value": "Wood",
+            "number": null,
+            "unit": null,
+            "raw": "Wood",
+            "evidence": "title"
+          },
+          "dimensions": {
+            "value": "60 X 60 X 40 Cm",
+            "number": null,
+            "unit": null,
+            "raw": "60 X 60 X 40 Cm",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 54.71
+      },
+      {
+        "id": "a4bcaf106746d387f9f59c90",
+        "name": "VISBY INDIA Height Adjustable Multipurpose Office Table for Home/Writing Desk for Office/Folding Table for School/Folding Study Table/Work from Home Table(60 X 60 X 40 Cm) (Black Adjustable)",
+        "category": "Furniture",
+        "product_type": "Tables",
+        "brand": null,
+        "price": 749.0,
+        "currency": "INR",
+        "attributes": {
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "Black",
+            "evidence": "title"
+          },
+          "dimensions": {
+            "value": "60 X 60 X 40 Cm",
+            "number": null,
+            "unit": null,
+            "raw": "60 X 60 X 40 Cm",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 54.71
+      },
+      {
+        "id": "22379316f4e780c118dbfbc6",
+        "name": "OPTIFINE Wooden Multipurpose Adjustable Height Table with Wheels for Work from Home, Study, Office and Bedroom (Black Flower Adjustable)",
+        "category": "Furniture",
+        "product_type": "Tables",
+        "brand": null,
+        "price": 999.0,
+        "currency": "INR",
+        "attributes": {
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "Black",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 46.78
+      }
+    ],
+    "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q06",
+    "query": "tablets under ₹2000",
+    "criteria": {
+      "category": "Tablets",
+      "currency": "INR",
+      "product_type": "Tablets",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "response": "No products match this budget and these filters. Adjust the range or remove a filter.",
+    "products": [],
+    "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q07",
+    "query": "books under ₹2000",
+    "criteria": {
+      "category": "Books & Stationery",
+      "currency": "INR",
+      "product_type": "Books",
+      "attributes": {},
+      "max_price": 2000.0
+    },
+    "response": "No documented products match those requirements. You can change the brand, product type, or filters. I will not invent alternatives.",
+    "products": [],
+    "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q08",
+    "query": "smartwatches under ₹2500",
+    "criteria": {
+      "category": "Smartwatches",
+      "currency": "INR",
+      "product_type": "Smartwatches",
+      "attributes": {},
+      "max_price": 2500.0
+    },
+    "response": "Found 195 matching catalog products. Here are 5 ranked matches.",
+    "products": [
+      {
+        "id": "ac20959d726a06ad95ed1864",
+        "name": "M I D116 Fitness Band Smart Watch for Men, Women, Boys, Girls, Kids – Single Touch Interface, Water Resistant, Workout Modes,Quick Charge Sports Smartwatch – Black I",
+        "category": "Smartwatches",
+        "product_type": "Smartwatches",
+        "brand": null,
+        "price": 399.0,
+        "currency": "INR",
+        "attributes": {
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "Black",
+            "evidence": "title"
+          },
+          "watch_type": {
+            "value": "Smartwatch",
+            "number": null,
+            "unit": null,
+            "raw": "Smartwatch",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 68.36
+      },
+      {
+        "id": "71f393049cff71c4788b64c4",
+        "name": "M I D116 Fitness Band Smart Watch for Men, Women, Boys, Girls, Kids – Single Touch Interface, Water Resistant, Workout Modes,Quick Charge Sports Smartwatch – Blue (BB)",
+        "category": "Smartwatches",
+        "product_type": "Smartwatches",
+        "brand": null,
+        "price": 399.0,
+        "currency": "INR",
+        "attributes": {
+          "colour": {
+            "value": "Blue",
+            "number": null,
+            "unit": null,
+            "raw": "Blue",
+            "evidence": "title"
+          },
+          "watch_type": {
+            "value": "Smartwatch",
+            "number": null,
+            "unit": null,
+            "raw": "Smartwatch",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 68.35
+      },
+      {
+        "id": "48d03f82cc7975f65ba59bcd",
+        "name": "Bouncefit D20 Y68 Fitness Band Smartwatch – Single Touch Interface, Water Resistant, Workout Modes, Quick Charge Sports Smartwatch for Boys and Girls (Suitable for Kids and Teens only) – Jet Black",
+        "category": "Smartwatches",
+        "product_type": "Smartwatches",
+        "brand": null,
+        "price": 399.0,
+        "currency": "INR",
+        "attributes": {
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "Black",
+            "evidence": "title"
+          },
+          "watch_type": {
+            "value": "Smartwatch",
+            "number": null,
+            "unit": null,
+            "raw": "Smartwatch",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 68.34
+      },
+      {
+        "id": "a281faf7941bd4f1ffd0369a",
+        "name": "Bouncefit D20 Y68 Fitness Band Smartwatch – Single Touch Interface, Water Resistant, Workout Modes, Quick Charge Sports Smartwatch for Boys and Girls – Jet Black (Pink)",
+        "category": "Smartwatches",
+        "product_type": "Smartwatches",
+        "brand": null,
+        "price": 399.0,
+        "currency": "INR",
+        "attributes": {
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "Black",
+            "evidence": "title"
+          },
+          "watch_type": {
+            "value": "Smartwatch",
+            "number": null,
+            "unit": null,
+            "raw": "Smartwatch",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 68.34
+      },
+      {
+        "id": "f6c20c0cd4c355df148c8170",
+        "name": "mi Smart Watch for Kids, Boys Girls Men Women ID116 Plus Activity Tracker with HR, BP, Spo2 & Waterproof Build – Black",
+        "category": "Smartwatches",
+        "product_type": "Smartwatches",
+        "brand": null,
+        "price": 449.0,
+        "currency": "INR",
+        "attributes": {
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "Black",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 66.14
+      }
+    ],
+    "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q09",
+    "query": "red shoes under ₹2000",
+    "criteria": {
+      "category": "Footwear",
+      "currency": "INR",
+      "attributes": {
+        "colour": "red"
+      },
+      "max_price": 2000.0
+    },
+    "response": "Found 35 matching catalog products. Here are 5 ranked matches.",
+    "products": [
+      {
+        "id": "7ecf40cc8b910a55f4fd0afa",
+        "name": "FAUSTO Women Red Solid Slip-On Sneakers",
+        "category": "Footwear",
+        "product_type": "Sneakers",
+        "brand": "FAUSTO",
+        "price": 629.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Women",
+            "number": null,
+            "unit": null,
+            "raw": "Women",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Red",
+            "number": null,
+            "unit": null,
+            "raw": "Red",
+            "evidence": "source column"
+          },
+          "pattern": {
+            "value": "Solid",
+            "number": null,
+            "unit": null,
+            "raw": "Solid",
+            "evidence": "title"
+          },
+          "closure_type": {
+            "value": "Slip-On",
+            "number": null,
+            "unit": null,
+            "raw": "Slip-On",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 57.54
+      },
+      {
+        "id": "d96ca2673de99dd712d81b2e",
+        "name": "Campus Women Red Mesh Running Shoes",
+        "category": "Footwear",
+        "product_type": "Running Shoes",
+        "brand": "Campus",
+        "price": 629.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Women",
+            "number": null,
+            "unit": null,
+            "raw": "Women",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Red",
+            "number": null,
+            "unit": null,
+            "raw": "Red",
+            "evidence": "source column"
+          },
+          "material": {
+            "value": "Mesh",
+            "number": null,
+            "unit": null,
+            "raw": "Mesh",
+            "evidence": "title"
+          },
+          "occasion": {
+            "value": "Running",
+            "number": null,
+            "unit": null,
+            "raw": "Running",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 57.54
+      },
+      {
+        "id": "50b0c3136add30c88c5ad720",
+        "name": "Duke Men Red & Black Sports Sandals",
+        "category": "Footwear",
+        "product_type": "Sandals",
+        "brand": "Duke",
+        "price": 519.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Men",
+            "number": null,
+            "unit": null,
+            "raw": "Men",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Red",
+            "number": null,
+            "unit": null,
+            "raw": "Red",
+            "evidence": "source column"
+          },
+          "occasion": {
+            "value": "Sports",
+            "number": null,
+            "unit": null,
+            "raw": "Sports",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 56.88
+      },
+      {
+        "id": "43c07c0b8a134f884e62de41",
+        "name": "GNIST Women Red Solid Suede Open Toe Flats",
+        "category": "Footwear",
+        "product_type": "Shoes",
+        "brand": "GNIST",
+        "price": 699.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Women",
+            "number": null,
+            "unit": null,
+            "raw": "Women",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Red",
+            "number": null,
+            "unit": null,
+            "raw": "Red",
+            "evidence": "source column"
+          },
+          "material": {
+            "value": "Suede",
+            "number": null,
+            "unit": null,
+            "raw": "Suede",
+            "evidence": "title"
+          },
+          "pattern": {
+            "value": "Solid",
+            "number": null,
+            "unit": null,
+            "raw": "Solid",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 56.77
+      },
+      {
+        "id": "1f5ee34f657ca3101e4bae5c",
+        "name": "Force 10 Men Red Mesh Running Shoes",
+        "category": "Footwear",
+        "product_type": "Running Shoes",
+        "brand": "Force 10",
+        "price": 779.0,
+        "currency": "INR",
+        "attributes": {
+          "gender": {
+            "value": "Men",
+            "number": null,
+            "unit": null,
+            "raw": "Men",
+            "evidence": "source column"
+          },
+          "colour": {
+            "value": "Red",
+            "number": null,
+            "unit": null,
+            "raw": "Red",
+            "evidence": "source column"
+          },
+          "material": {
+            "value": "Mesh",
+            "number": null,
+            "unit": null,
+            "raw": "Mesh",
+            "evidence": "title"
+          },
+          "occasion": {
+            "value": "Running",
+            "number": null,
+            "unit": null,
+            "raw": "Running",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog",
+        "score": 55.9
+      }
+    ],
+    "constraint_check": true
+  }
+]

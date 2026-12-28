@@ -7,7 +7,7 @@ from backend.session_security import guard_epoch,SessionMissing
 from backend.catalog import ROOT, adapt, transaction, init
 from backend.taxonomy import classify,extract,slug,norm,UNIT,unit_for,quality_flags
 from backend.product_search import words, tokens, match_score
-VERSION='1.5'
+VERSION='1.6'
 def now():return datetime.now(timezone.utc).isoformat()
 def j(v):return json.dumps(v,ensure_ascii=False,separators=(',',':'),allow_nan=False)
 def q(c,sql,args=()):return c.execute(adapt(sql),args)
