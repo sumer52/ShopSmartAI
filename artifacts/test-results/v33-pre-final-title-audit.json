@@ -1,0 +1,169 @@
+{
+  "cases": 115,
+  "cases_with_matches": 107,
+  "returned_product_occurrences": 511,
+  "known_title_contradictions": 20,
+  "findings": [
+    {
+      "case_id": "C009",
+      "query": "phone under ₹30000",
+      "product_id": "538d1c51b25f78972bc7d0e6",
+      "title": "HEAVY DRIVER® Phone Holster for Men Belt Clip Pouch, for iPhone 14 Plus, Pro Max, 13, 12, 11 and More, 6.8\" Nylon Cell Phone Holster Mobile Card Holder Case (XL, Black)",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "phone holster|phone pouch|micro\\s?sd|memory card|guru music|back case cover|charging cable for"
+    },
+    {
+      "case_id": "C010",
+      "query": "फोन 30000 रुपये से कम चाहिए",
+      "product_id": "538d1c51b25f78972bc7d0e6",
+      "title": "HEAVY DRIVER® Phone Holster for Men Belt Clip Pouch, for iPhone 14 Plus, Pro Max, 13, 12, 11 and More, 6.8\" Nylon Cell Phone Holster Mobile Card Holder Case (XL, Black)",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "phone holster|phone pouch|micro\\s?sd|memory card|guru music|back case cover|charging cable for"
+    },
+    {
+      "case_id": "C011",
+      "query": "ఫోన్ 30000 లోపు కావాలి",
+      "product_id": "538d1c51b25f78972bc7d0e6",
+      "title": "HEAVY DRIVER® Phone Holster for Men Belt Clip Pouch, for iPhone 14 Plus, Pro Max, 13, 12, 11 and More, 6.8\" Nylon Cell Phone Holster Mobile Card Holder Case (XL, Black)",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "phone holster|phone pouch|micro\\s?sd|memory card|guru music|back case cover|charging cable for"
+    },
+    {
+      "case_id": "C012",
+      "query": "phone 30000 ke andar chahiye",
+      "product_id": "538d1c51b25f78972bc7d0e6",
+      "title": "HEAVY DRIVER® Phone Holster for Men Belt Clip Pouch, for iPhone 14 Plus, Pro Max, 13, 12, 11 and More, 6.8\" Nylon Cell Phone Holster Mobile Card Holder Case (XL, Black)",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "phone holster|phone pouch|micro\\s?sd|memory card|guru music|back case cover|charging cable for"
+    },
+    {
+      "case_id": "C013",
+      "query": "smartphone under ₹30000",
+      "product_id": "538d1c51b25f78972bc7d0e6",
+      "title": "HEAVY DRIVER® Phone Holster for Men Belt Clip Pouch, for iPhone 14 Plus, Pro Max, 13, 12, 11 and More, 6.8\" Nylon Cell Phone Holster Mobile Card Holder Case (XL, Black)",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "phone holster|phone pouch|micro\\s?sd|memory card|guru music|back case cover|charging cable for"
+    },
+    {
+      "case_id": "C014",
+      "query": "स्मार्टफोन 30000 रुपये से कम चाहिए",
+      "product_id": "538d1c51b25f78972bc7d0e6",
+      "title": "HEAVY DRIVER® Phone Holster for Men Belt Clip Pouch, for iPhone 14 Plus, Pro Max, 13, 12, 11 and More, 6.8\" Nylon Cell Phone Holster Mobile Card Holder Case (XL, Black)",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "phone holster|phone pouch|micro\\s?sd|memory card|guru music|back case cover|charging cable for"
+    },
+    {
+      "case_id": "C015",
+      "query": "స్మార్ట్‌ఫోన్ 30000 లోపు కావాలి",
+      "product_id": "538d1c51b25f78972bc7d0e6",
+      "title": "HEAVY DRIVER® Phone Holster for Men Belt Clip Pouch, for iPhone 14 Plus, Pro Max, 13, 12, 11 and More, 6.8\" Nylon Cell Phone Holster Mobile Card Holder Case (XL, Black)",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "phone holster|phone pouch|micro\\s?sd|memory card|guru music|back case cover|charging cable for"
+    },
+    {
+      "case_id": "C016",
+      "query": "smartphone 30000 ke andar chahiye",
+      "product_id": "538d1c51b25f78972bc7d0e6",
+      "title": "HEAVY DRIVER® Phone Holster for Men Belt Clip Pouch, for iPhone 14 Plus, Pro Max, 13, 12, 11 and More, 6.8\" Nylon Cell Phone Holster Mobile Card Holder Case (XL, Black)",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "phone holster|phone pouch|micro\\s?sd|memory card|guru music|back case cover|charging cable for"
+    },
+    {
+      "case_id": "C017",
+      "query": "laptop under ₹30000",
+      "product_id": "cd197c9193bfab625f945fb4",
+      "title": "ARVOX USB Type C to HDMI 6.6FT 4K@30Hz, 2K@144Hz Resolution, 48Gbps Ultra High Speed Cord for Laptop, MacBook Pro/Air, Ps5, Chromebook, TV, iPad & Tab 2 Meter",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "usb type c to hdmi|usb c to vga|converter cable|laptop sleeve|laptop bag|charger for laptop"
+    },
+    {
+      "case_id": "C017",
+      "query": "laptop under ₹30000",
+      "product_id": "569b8db6722dce994e8492e2",
+      "title": "USB C to VGA Adatper for Monitor, Thunderbolt 3 Multi-Display Video Converter Cable for MacBook Pro iPad Chromebook Surface and More Type C Laptop Tablet Android Phone",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "usb type c to hdmi|usb c to vga|converter cable|laptop sleeve|laptop bag|charger for laptop"
+    },
+    {
+      "case_id": "C018",
+      "query": "लैपटॉप 30000 रुपये से कम चाहिए",
+      "product_id": "cd197c9193bfab625f945fb4",
+      "title": "ARVOX USB Type C to HDMI 6.6FT 4K@30Hz, 2K@144Hz Resolution, 48Gbps Ultra High Speed Cord for Laptop, MacBook Pro/Air, Ps5, Chromebook, TV, iPad & Tab 2 Meter",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "usb type c to hdmi|usb c to vga|converter cable|laptop sleeve|laptop bag|charger for laptop"
+    },
+    {
+      "case_id": "C018",
+      "query": "लैपटॉप 30000 रुपये से कम चाहिए",
+      "product_id": "569b8db6722dce994e8492e2",
+      "title": "USB C to VGA Adatper for Monitor, Thunderbolt 3 Multi-Display Video Converter Cable for MacBook Pro iPad Chromebook Surface and More Type C Laptop Tablet Android Phone",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "usb type c to hdmi|usb c to vga|converter cable|laptop sleeve|laptop bag|charger for laptop"
+    },
+    {
+      "case_id": "C019",
+      "query": "ల్యాప్‌టాప్ 30000 లోపు కావాలి",
+      "product_id": "cd197c9193bfab625f945fb4",
+      "title": "ARVOX USB Type C to HDMI 6.6FT 4K@30Hz, 2K@144Hz Resolution, 48Gbps Ultra High Speed Cord for Laptop, MacBook Pro/Air, Ps5, Chromebook, TV, iPad & Tab 2 Meter",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "usb type c to hdmi|usb c to vga|converter cable|laptop sleeve|laptop bag|charger for laptop"
+    },
+    {
+      "case_id": "C019",
+      "query": "ల్యాప్‌టాప్ 30000 లోపు కావాలి",
+      "product_id": "569b8db6722dce994e8492e2",
+      "title": "USB C to VGA Adatper for Monitor, Thunderbolt 3 Multi-Display Video Converter Cable for MacBook Pro iPad Chromebook Surface and More Type C Laptop Tablet Android Phone",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "usb type c to hdmi|usb c to vga|converter cable|laptop sleeve|laptop bag|charger for laptop"
+    },
+    {
+      "case_id": "C020",
+      "query": "laptop 30000 ke andar chahiye",
+      "product_id": "cd197c9193bfab625f945fb4",
+      "title": "ARVOX USB Type C to HDMI 6.6FT 4K@30Hz, 2K@144Hz Resolution, 48Gbps Ultra High Speed Cord for Laptop, MacBook Pro/Air, Ps5, Chromebook, TV, iPad & Tab 2 Meter",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "usb type c to hdmi|usb c to vga|converter cable|laptop sleeve|laptop bag|charger for laptop"
+    },
+    {
+      "case_id": "C020",
+      "query": "laptop 30000 ke andar chahiye",
+      "product_id": "569b8db6722dce994e8492e2",
+      "title": "USB C to VGA Adatper for Monitor, Thunderbolt 3 Multi-Display Video Converter Cable for MacBook Pro iPad Chromebook Surface and More Type C Laptop Tablet Android Phone",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "usb type c to hdmi|usb c to vga|converter cable|laptop sleeve|laptop bag|charger for laptop"
+    },
+    {
+      "case_id": "C103",
+      "query": "naku phone 3000 lopu kavali",
+      "product_id": "538d1c51b25f78972bc7d0e6",
+      "title": "HEAVY DRIVER® Phone Holster for Men Belt Clip Pouch, for iPhone 14 Plus, Pro Max, 13, 12, 11 and More, 6.8\" Nylon Cell Phone Holster Mobile Card Holder Case (XL, Black)",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "phone holster|phone pouch|micro\\s?sd|memory card|guru music|back case cover|charging cable for"
+    },
+    {
+      "case_id": "C104",
+      "query": "naku smartphone 3000 lopu kavali",
+      "product_id": "538d1c51b25f78972bc7d0e6",
+      "title": "HEAVY DRIVER® Phone Holster for Men Belt Clip Pouch, for iPhone 14 Plus, Pro Max, 13, 12, 11 and More, 6.8\" Nylon Cell Phone Holster Mobile Card Holder Case (XL, Black)",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "phone holster|phone pouch|micro\\s?sd|memory card|guru music|back case cover|charging cable for"
+    },
+    {
+      "case_id": "C105",
+      "query": "naku laptop 3000 lopu kavali",
+      "product_id": "cd197c9193bfab625f945fb4",
+      "title": "ARVOX USB Type C to HDMI 6.6FT 4K@30Hz, 2K@144Hz Resolution, 48Gbps Ultra High Speed Cord for Laptop, MacBook Pro/Air, Ps5, Chromebook, TV, iPad & Tab 2 Meter",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "usb type c to hdmi|usb c to vga|converter cable|laptop sleeve|laptop bag|charger for laptop"
+    },
+    {
+      "case_id": "C105",
+      "query": "naku laptop 3000 lopu kavali",
+      "product_id": "569b8db6722dce994e8492e2",
+      "title": "USB C to VGA Adatper for Monitor, Thunderbolt 3 Multi-Display Video Converter Cable for MacBook Pro iPad Chromebook Surface and More Type C Laptop Tablet Android Phone",
+      "source": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "pattern": "usb type c to hdmi|usb c to vga|converter cable|laptop sleeve|laptop bag|charger for laptop"
+    }
+  ],
+  "scope": "observed false-positive patterns only; not human judgments or exhaustive relevance"
+}

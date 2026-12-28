@@ -37,6 +37,10 @@ class TaxonomyV33Tests(unittest.TestCase):
    ('Ultra SDHC UHS-I Card 32GB for DSLR Cameras','Cameras','Computer Accessories'),
    ('Twin Cool Dual Head Portable USB Powered Fan','Furniture','Appliances'),
    ('Wired Earphones with Mic Phone/Tablet Compatible','Smartphones','Headphones'),
+   ('Phone Holster for Men Belt Clip Pouch for iPhone 14 Plus','Smartphones','Computer Accessories'),
+   ('USB Type C to HDMI Ultra High Speed Cord for Laptop MacBook Pro','Other','Computer Accessories'),
+   ('USB C to VGA Adapter for Monitor MacBook Pro iPad Chromebook','Laptops','Computer Accessories'),
+   ('Logitech Signature M650 Wireless Mouse - for Medium Sized Hands, Bluetooth, PC/Mac/Chromebook','Laptops','Computer Accessories'),
    ('Ayurvedic Tablet-50 Tab (Pack Of 2)','Tablets','Beauty & Personal Care'),
   ]
   for title,source_category,expected in cases:
@@ -57,6 +61,13 @@ class TaxonomyV33Tests(unittest.TestCase):
   for title,value in [('Men Red Running Shoes','Red'),('Men Navy Blue Shoes','Blue'),('Women Off-White & Pink Shoes','Pink'),('Women Black & Yellow Shoes','Yellow'),('Men Tan Brown Shoes','Brown')]:
    p=product(title,'Fashion & Accessories',FASHION,{'color':value})
    self.assertEqual(extract(p,'Footwear','Shoes')['colour']['value'],value)
+ def test_rice_grain_distinguished_from_processed_food(self):
+  src='https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset'
+  for title,expected in [('Tamil Ponni Boiled Rice (1 kg)','Rice'),('Puffed Rice (250 g)','Rice Products'),('Thick Poha (500 g)','Rice Products')]:
+   p=product(title,'Rice & Rice Products',src,{'catalog_category':'Rice & Rice Products'})
+   self.assertEqual(classify(p)[3],expected)
+  self.assertEqual(target('rice under ₹500')[:2],('Groceries','Rice'))
+  self.assertEqual(target('puffed rice under ₹500'),('Groceries',None,'puffed rice'))
  def test_books_are_explicit_type(self):
   self.assertEqual(target('books under ₹2000')[:2],('Books & Stationery','Books'))
 

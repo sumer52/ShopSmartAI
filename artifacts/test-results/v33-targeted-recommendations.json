@@ -1275,5 +1275,759 @@
       }
     ],
     "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q10",
+    "query": "phone under ₹30000",
+    "criteria": {
+      "category": "Smartphones",
+      "currency": "INR",
+      "product_type": "Smartphones",
+      "attributes": {},
+      "max_price": 30000.0
+    },
+    "response": "Found 1,020 matching catalog products. Here are 5 ranked matches.",
+    "products": [
+      {
+        "id": "0db5f44fb8165fc23e6e348f",
+        "name": "Samsung Galaxy M05 (Mint Green, 4GB RAM, 64 GB Storage) | 50MP Dual Camera | Bigger 6.7\" HD+ Display | 5000mAh Battery | 25W Fast Charging | 2 Gen OS Upgrade & 4 Year Security Update | Without Charger",
+        "category": "Smartphones",
+        "product_type": "Smartphones",
+        "brand": "Samsung",
+        "price": 6249.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "64",
+            "number": 64.0,
+            "unit": "GB",
+            "raw": "64 GB Storage",
+            "evidence": "title"
+          },
+          "screen_inches": {
+            "value": "6.7",
+            "number": 6.7,
+            "unit": "in",
+            "raw": "6.7\"",
+            "evidence": "title"
+          },
+          "battery_mah": {
+            "value": "5000",
+            "number": 5000.0,
+            "unit": "mAh",
+            "raw": "5000mAh",
+            "evidence": "title"
+          },
+          "charging_w": {
+            "value": "25",
+            "number": 25.0,
+            "unit": "W",
+            "raw": "25W Fast Charg",
+            "evidence": "title"
+          },
+          "model": {
+            "value": "Galaxy M05",
+            "number": null,
+            "unit": null,
+            "raw": "Galaxy M05",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 73.21
+      },
+      {
+        "id": "2283b41dbf1a9e85ba1f6275",
+        "name": "Samsung Galaxy M07 (Black, 4GB RAM, 64GB Storage) | MediaTek Helio G99 | IP54 Rating | 50MP Auto Focus Camera | 7.6mm Slim | 5000mAh Battery| 25W Fast Charging | 6 Gen of OS Upgrades | Without Charger",
+        "category": "Smartphones",
+        "product_type": "Smartphones",
+        "brand": "Samsung",
+        "price": 6999.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "64",
+            "number": 64.0,
+            "unit": "GB",
+            "raw": "64GB Storage",
+            "evidence": "title"
+          },
+          "battery_mah": {
+            "value": "5000",
+            "number": 5000.0,
+            "unit": "mAh",
+            "raw": "5000mAh",
+            "evidence": "title"
+          },
+          "charging_w": {
+            "value": "25",
+            "number": 25.0,
+            "unit": "W",
+            "raw": "25W Fast Charg",
+            "evidence": "title"
+          },
+          "model": {
+            "value": "Galaxy M07",
+            "number": null,
+            "unit": null,
+            "raw": "Galaxy M07",
+            "evidence": "title"
+          },
+          "colour": {
+            "value": "Black",
+            "number": null,
+            "unit": null,
+            "raw": "(Black",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 72.8
+      },
+      {
+        "id": "1e4ea0c7198ca152036b0f70",
+        "name": "Motorola G45 5G (Brilliant Green, 8GB RAM, 128GB Storage) | 6.5\" FHD+ Display | Snapdragon 6 Gen1 Processor | 50MP Camera | 16MP Front Camera | 5000mAh Battery | 33W Charging",
+        "category": "Smartphones",
+        "product_type": "Smartphones",
+        "brand": "Motorola",
+        "price": 12100.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "8",
+            "number": 8.0,
+            "unit": "GB",
+            "raw": "8GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "128",
+            "number": 128.0,
+            "unit": "GB",
+            "raw": "128GB Storage",
+            "evidence": "title"
+          },
+          "screen_inches": {
+            "value": "6.5",
+            "number": 6.5,
+            "unit": "in",
+            "raw": "6.5\"",
+            "evidence": "title"
+          },
+          "resolution": {
+            "value": "FHD",
+            "number": null,
+            "unit": null,
+            "raw": "FHD",
+            "evidence": "title"
+          },
+          "battery_mah": {
+            "value": "5000",
+            "number": 5000.0,
+            "unit": "mAh",
+            "raw": "5000mAh",
+            "evidence": "title"
+          },
+          "charging_w": {
+            "value": "33",
+            "number": 33.0,
+            "unit": "W",
+            "raw": "33W Charg",
+            "evidence": "title"
+          },
+          "network": {
+            "value": "5G",
+            "number": null,
+            "unit": null,
+            "raw": "5G",
+            "evidence": "source column or title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 71.9
+      },
+      {
+        "id": "022f9ae1399449ec7ed3ac80",
+        "name": "Samsung Galaxy M06 5G (Sage Green, 4GB RAM, 64GB Storage) | MediaTek Dimensity 6300 | AnTuTu Score 422K+ | 12 5G Bands| 25W Fast Charging | 4 Gen of OS Upgrades | Without Charger",
+        "category": "Smartphones",
+        "product_type": "Smartphones",
+        "brand": "Samsung",
+        "price": 7499.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "64",
+            "number": 64.0,
+            "unit": "GB",
+            "raw": "64GB Storage",
+            "evidence": "title"
+          },
+          "charging_w": {
+            "value": "25",
+            "number": 25.0,
+            "unit": "W",
+            "raw": "25W Fast Charg",
+            "evidence": "title"
+          },
+          "model": {
+            "value": "Galaxy M06",
+            "number": null,
+            "unit": null,
+            "raw": "Galaxy M06",
+            "evidence": "title"
+          },
+          "network": {
+            "value": "5G",
+            "number": null,
+            "unit": null,
+            "raw": "5G",
+            "evidence": "source column or title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 70.64
+      },
+      {
+        "id": "4b3609264047c665ab5db0cb",
+        "name": "Samsung Galaxy M06 5G (Blazing Black, 4GB RAM, 64GB Storage) | MediaTek Dimensity 6300 | AnTuTu Score 422K+ | 12 5G Bands | 25W Fast Charging | 4 Gen of OS Upgrades | Without Charger",
+        "category": "Smartphones",
+        "product_type": "Smartphones",
+        "brand": "Samsung",
+        "price": 7499.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "64",
+            "number": 64.0,
+            "unit": "GB",
+            "raw": "64GB Storage",
+            "evidence": "title"
+          },
+          "charging_w": {
+            "value": "25",
+            "number": 25.0,
+            "unit": "W",
+            "raw": "25W Fast Charg",
+            "evidence": "title"
+          },
+          "model": {
+            "value": "Galaxy M06",
+            "number": null,
+            "unit": null,
+            "raw": "Galaxy M06",
+            "evidence": "title"
+          },
+          "network": {
+            "value": "5G",
+            "number": null,
+            "unit": null,
+            "raw": "5G",
+            "evidence": "source column or title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 70.64
+      }
+    ],
+    "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q11",
+    "query": "laptop under ₹30000",
+    "criteria": {
+      "category": "Laptops",
+      "currency": "INR",
+      "product_type": "Laptops",
+      "attributes": {},
+      "max_price": 30000.0
+    },
+    "response": "Found 2,812 matching catalog products. Here are 5 ranked matches.",
+    "products": [
+      {
+        "id": "8f6dc5b89432913ea55f0d31",
+        "name": "Walker Best Student &Office Work Laptop|Thin & Light|14.1\" 1920 * 1080 Resolution FHD IPS Display |4GB RAM,128GB SSD|Celeron Processor N4020 (Gemini Lake)| Windows 11 Home | Silver",
+        "category": "Laptops",
+        "product_type": "Laptops",
+        "brand": "Walker",
+        "price": 12190.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_gb": {
+            "value": "128",
+            "number": 128.0,
+            "unit": "GB",
+            "raw": "128GB SSD",
+            "evidence": "title"
+          },
+          "storage_type": {
+            "value": "SSD",
+            "number": null,
+            "unit": null,
+            "raw": "SSD",
+            "evidence": "title"
+          },
+          "screen_inches": {
+            "value": "14.1",
+            "number": 14.1,
+            "unit": "in",
+            "raw": "14.1\"",
+            "evidence": "title"
+          },
+          "resolution": {
+            "value": "FHD",
+            "number": null,
+            "unit": null,
+            "raw": "FHD",
+            "evidence": "title"
+          },
+          "display_type": {
+            "value": "IPS",
+            "number": null,
+            "unit": null,
+            "raw": "IPS",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 71.59
+      },
+      {
+        "id": "5e863c8e58d6b1efe6943d14",
+        "name": "Lenovo {SmartChoice)Chromebook Intel Celeron N4500 (4GB RAM/64GB eMMC 5.1/11.6 Inch (29.46cm)/HD Display/2Wx2 Stereo Speakers/HD Camera/Chrome OS/Blue/1.21Kg), 82UY0014HA",
+        "category": "Laptops",
+        "product_type": "Laptops",
+        "brand": "Lenovo",
+        "price": 10990.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_type": {
+            "value": "eMMC",
+            "number": null,
+            "unit": null,
+            "raw": "eMMC",
+            "evidence": "title"
+          },
+          "screen_inches": {
+            "value": "11.6",
+            "number": 11.6,
+            "unit": "in",
+            "raw": "11.6 Inch",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 66.84
+      },
+      {
+        "id": "5e44f0d5f4cdee14cdc849a7",
+        "name": "JioBook 11 with Lifetime Office/Android 4G Laptop Mediatek 8788 (JioOS) / Octa-core/ 4GB RAM / 64 eMMC Storage/Thin and Light Laptop (11.6 inch, 990 Grams)/ Dual Band WiFi + SIM/Blue",
+        "category": "Laptops",
+        "product_type": "Laptops",
+        "brand": null,
+        "price": 10990.0,
+        "currency": "INR",
+        "attributes": {
+          "ram_gb": {
+            "value": "4",
+            "number": 4.0,
+            "unit": "GB",
+            "raw": "4GB RAM",
+            "evidence": "title"
+          },
+          "storage_type": {
+            "value": "eMMC",
+            "number": null,
+            "unit": null,
+            "raw": "eMMC",
+            "evidence": "title"
+          },
+          "screen_inches": {
+            "value": "11.6",
+            "number": 11.6,
+            "unit": "in",
+            "raw": "11.6 inch",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "score": 66.77
+      },
+      {
+        "id": "94d6c5927c39460aac9cc109",
+        "name": "Lenovo Miix 320 (80XF00DBIN) Laptop (Atom X5-Z8350/ 2GB/ 32GB/ Win10)",
+        "category": "Laptops",
+        "product_type": "Laptops",
+        "brand": "Lenovo",
+        "price": 6244.0,
+        "currency": "INR",
+        "attributes": {
+          "processor": {
+            "value": "Intel Atom Quad Core X5-Z8350",
+            "number": null,
+            "unit": null,
+            "raw": "Intel Atom Quad Core X5-Z8350",
+            "evidence": "source column"
+          },
+          "graphics_card": {
+            "value": "Intel HD Graphics",
+            "number": null,
+            "unit": null,
+            "raw": "Intel HD Graphics",
+            "evidence": "source column"
+          },
+          "battery": {
+            "value": "2 Cell Battery",
+            "number": null,
+            "unit": null,
+            "raw": "2 Cell Battery",
+            "evidence": "source column"
+          },
+          "ram_gb": {
+            "value": "2",
+            "number": 2.0,
+            "unit": "GB",
+            "raw": "2",
+            "evidence": "source column"
+          },
+          "storage_gb": {
+            "value": "32",
+            "number": 32.0,
+            "unit": "GB",
+            "raw": "32",
+            "evidence": "source column"
+          },
+          "weight_kg": {
+            "value": "1.8",
+            "number": 1.8,
+            "unit": "kg",
+            "raw": "1.8",
+            "evidence": "source column"
+          },
+          "screen_inches": {
+            "value": "10.1",
+            "number": 10.1,
+            "unit": "in",
+            "raw": "10.1",
+            "evidence": "source column"
+          },
+          "refresh_rate_hz": {
+            "value": "60",
+            "number": 60.0,
+            "unit": "Hz",
+            "raw": "60",
+            "evidence": "source column"
+          },
+          "use_case": {
+            "value": "Everyday Use",
+            "number": null,
+            "unit": null,
+            "raw": "Everyday Use",
+            "evidence": "source column"
+          },
+          "display_type": {
+            "value": "LCD",
+            "number": null,
+            "unit": null,
+            "raw": "LCD",
+            "evidence": "source column"
+          },
+          "operating_system": {
+            "value": "Windows 10 Professional (64-bit)",
+            "number": null,
+            "unit": null,
+            "raw": "Windows 10 Professional (64-bit)",
+            "evidence": "source column"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/vibishjoe/2026-laptop-prices-and-specifications-in16k-items",
+        "score": 66.25
+      },
+      {
+        "id": "4d973ca9a1629054d2992298",
+        "name": "Reach Cosmos RCN 021 Netbook (Atom Quad Core/ 2GB/ 32GB SSD/ FreeDOS)",
+        "category": "Laptops",
+        "product_type": "Laptops",
+        "brand": "Reach",
+        "price": 7750.0,
+        "currency": "INR",
+        "attributes": {
+          "processor": {
+            "value": "5th Gen Intel Atom Quad Core Z3735F",
+            "number": null,
+            "unit": null,
+            "raw": "5th Gen Intel Atom Quad Core Z3735F",
+            "evidence": "source column"
+          },
+          "graphics_card": {
+            "value": "Intel HD Graphics",
+            "number": null,
+            "unit": null,
+            "raw": "Intel HD Graphics",
+            "evidence": "source column"
+          },
+          "ram_gb": {
+            "value": "2",
+            "number": 2.0,
+            "unit": "GB",
+            "raw": "2",
+            "evidence": "source column"
+          },
+          "storage_gb": {
+            "value": "512",
+            "number": 512.0,
+            "unit": "GB",
+            "raw": "512",
+            "evidence": "source column"
+          },
+          "weight_kg": {
+            "value": "1.8",
+            "number": 1.8,
+            "unit": "kg",
+            "raw": "1.8",
+            "evidence": "source column"
+          },
+          "screen_inches": {
+            "value": "10.1",
+            "number": 10.1,
+            "unit": "in",
+            "raw": "10.1",
+            "evidence": "source column"
+          },
+          "refresh_rate_hz": {
+            "value": "60",
+            "number": 60.0,
+            "unit": "Hz",
+            "raw": "60",
+            "evidence": "source column"
+          },
+          "use_case": {
+            "value": "Everyday Use",
+            "number": null,
+            "unit": null,
+            "raw": "Everyday Use",
+            "evidence": "source column"
+          },
+          "display_type": {
+            "value": "LCD",
+            "number": null,
+            "unit": null,
+            "raw": "LCD",
+            "evidence": "source column"
+          },
+          "operating_system": {
+            "value": "DOS (32-bit)",
+            "number": null,
+            "unit": null,
+            "raw": "DOS (32-bit)",
+            "evidence": "source column"
+          },
+          "storage_type": {
+            "value": "SSD",
+            "number": null,
+            "unit": null,
+            "raw": "SSD",
+            "evidence": "title"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/vibishjoe/2026-laptop-prices-and-specifications-in16k-items",
+        "score": 65.22
+      }
+    ],
+    "constraint_check": true
+  },
+  {
+    "observed_contradictions": [],
+    "id": "Q12",
+    "query": "rice under ₹1000",
+    "criteria": {
+      "category": "Groceries",
+      "currency": "INR",
+      "product_type": "Rice",
+      "attributes": {},
+      "max_price": 1000.0
+    },
+    "response": "Found 125 matching catalog products. Here are 5 ranked matches.",
+    "products": [
+      {
+        "id": "0afb669712ee3dbdebeba212",
+        "name": "Shree Akshara Premium Tamil Ponni Boiled Rice (1 kg)",
+        "category": "Groceries",
+        "product_type": "Rice",
+        "brand": "Shree Akshara",
+        "price": 1.0,
+        "currency": "INR",
+        "attributes": {
+          "pack_size": {
+            "value": "1 kg",
+            "number": null,
+            "unit": null,
+            "raw": "1 kg",
+            "evidence": "source column"
+          },
+          "net_weight_g": {
+            "value": "1000",
+            "number": 1000.0,
+            "unit": "g",
+            "raw": "1 kg",
+            "evidence": "source column"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset",
+        "score": 55.0
+      },
+      {
+        "id": "3d1812f0d3f2382fd27d2b23",
+        "name": "Prasaar Rice (Broken Grain) (1 kg)",
+        "category": "Groceries",
+        "product_type": "Rice",
+        "brand": "Prasaar",
+        "price": 41.0,
+        "currency": "INR",
+        "attributes": {
+          "pack_size": {
+            "value": "1 kg",
+            "number": null,
+            "unit": null,
+            "raw": "1 kg",
+            "evidence": "source column"
+          },
+          "net_weight_g": {
+            "value": "1000",
+            "number": 1000.0,
+            "unit": "g",
+            "raw": "1 kg",
+            "evidence": "source column"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset",
+        "score": 54.31
+      },
+      {
+        "id": "ded20562fcf4bbc8e40a1266",
+        "name": "India Gate Sweet Indulgence Rice (1 kg)",
+        "category": "Groceries",
+        "product_type": "Rice",
+        "brand": "India Gate",
+        "price": 47.0,
+        "currency": "INR",
+        "attributes": {
+          "pack_size": {
+            "value": "1 kg",
+            "number": null,
+            "unit": null,
+            "raw": "1 kg",
+            "evidence": "source column"
+          },
+          "net_weight_g": {
+            "value": "1000",
+            "number": 1000.0,
+            "unit": "g",
+            "raw": "1 kg",
+            "evidence": "source column"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset",
+        "score": 54.21
+      },
+      {
+        "id": "fb3689d2908e551b90e15dc7",
+        "name": "Master Cook Idli Rice (Small Grain, Parboiled) (1 kg)",
+        "category": "Groceries",
+        "product_type": "Rice",
+        "brand": "Master Cook",
+        "price": 48.0,
+        "currency": "INR",
+        "attributes": {
+          "pack_size": {
+            "value": "1 kg",
+            "number": null,
+            "unit": null,
+            "raw": "1 kg",
+            "evidence": "source column"
+          },
+          "net_weight_g": {
+            "value": "1000",
+            "number": 1000.0,
+            "unit": "g",
+            "raw": "1 kg",
+            "evidence": "source column"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset",
+        "score": 54.19
+      },
+      {
+        "id": "d23cc8937a81c7d9f20869ec",
+        "name": "Flipkart Supermart Select Ponni Rice (Boiled) (1 kg)",
+        "category": "Groceries",
+        "product_type": "Rice",
+        "brand": "Flipkart Supermart Select",
+        "price": 50.0,
+        "currency": "INR",
+        "attributes": {
+          "pack_size": {
+            "value": "1 kg",
+            "number": null,
+            "unit": null,
+            "raw": "1 kg",
+            "evidence": "source column"
+          },
+          "net_weight_g": {
+            "value": "1000",
+            "number": 1000.0,
+            "unit": "g",
+            "raw": "1 kg",
+            "evidence": "source column"
+          }
+        },
+        "source_url": "https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset",
+        "score": 54.15
+      }
+    ],
+    "constraint_check": true
   }
 ]

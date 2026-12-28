@@ -52,7 +52,11 @@ def target(text):
   if re.search(pattern,t,re.I):
    if typ=='Shoes':return 'Footwear',None,None
    if cat=='Watches' and typ=='Smartwatches':return 'Smartwatches','Smartwatches',None
-   if cat=='Groceries':return cat,None,typ.lower().rstrip('s')
+   if cat=='Groceries':
+    if typ=='Rice':
+     if re.search(r'\b(?:puffed rice|rice flakes?|rice flour|rice powder|rice paste|flattened rice|poha)\b',t):return cat,None,re.search(r'\b(?:puffed rice|rice flakes?|rice flour|rice powder|rice paste|flattened rice|poha)\b',t)[0]
+     return cat,'Rice',None
+    return cat,None,typ.lower().rstrip('s')
    if cat=='Beauty & Personal Care' and typ not in ('Beauty & Personal Care',):return cat,None,typ.lower() if typ in ('Shampoo','Soap') else None
    return cat,typ if typ not in ('Headphones','Watches') else None,None
  for phrase,cat in sorted(CATEGORY_ALIASES.items(),key=lambda p:-len(p[0])):

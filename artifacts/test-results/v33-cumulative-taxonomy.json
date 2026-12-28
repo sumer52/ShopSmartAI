@@ -2,14 +2,14 @@
   "products": 45650,
   "unique_recorded_brands": 1523,
   "distinct_attribute_definitions_with_values": 53,
-  "attribute_values": 250423,
+  "attribute_values": 250391,
   "category_count": 27,
-  "changed_unique_category_or_type": 2225,
-  "changed_unique_category": 1679,
+  "changed_unique_category_or_type": 2582,
+  "changed_unique_category": 1676,
   "category_distribution": [
     {
       "category": "Laptops",
-      "product_count": 17046
+      "product_count": 17031
     },
     {
       "category": "Clothing",
@@ -17,7 +17,7 @@
     },
     {
       "category": "Computer Accessories",
-      "product_count": 5237
+      "product_count": 5278
     },
     {
       "category": "Groceries",
@@ -33,7 +33,7 @@
     },
     {
       "category": "Smartphones",
-      "product_count": 1410
+      "product_count": 1408
     },
     {
       "category": "Footwear",
@@ -41,11 +41,11 @@
     },
     {
       "category": "Other",
-      "product_count": 1133
+      "product_count": 1128
     },
     {
       "category": "Headphones",
-      "product_count": 733
+      "product_count": 732
     },
     {
       "category": "Home & Kitchen",
@@ -53,7 +53,7 @@
     },
     {
       "category": "Books & Stationery",
-      "product_count": 527
+      "product_count": 509
     },
     {
       "category": "Watches",
@@ -88,11 +88,11 @@
       "product_count": 36
     },
     {
-      "category": "Toys & Games",
+      "category": "Appliances",
       "product_count": 33
     },
     {
-      "category": "Appliances",
+      "category": "Toys & Games",
       "product_count": 33
     },
     {
@@ -104,11 +104,11 @@
       "product_count": 6
     },
     {
-      "category": "Tools & Hardware",
+      "category": "Baby Care",
       "product_count": 2
     },
     {
-      "category": "Baby Care",
+      "category": "Tools & Hardware",
       "product_count": 2
     },
     {
@@ -234,12 +234,12 @@
     },
     {
       "category": "Fashion Accessories",
-      "attribute": "warranty",
+      "attribute": "size",
       "products": 1
     },
     {
       "category": "Fashion Accessories",
-      "attribute": "size",
+      "attribute": "warranty",
       "products": 1
     },
     {
@@ -305,17 +305,17 @@
     {
       "category": "Headphones",
       "attribute": "connection_type",
-      "products": 669
+      "products": 668
     },
     {
       "category": "Headphones",
       "attribute": "colour",
-      "products": 622
+      "products": 621
     },
     {
       "category": "Headphones",
       "attribute": "driver_size",
-      "products": 168
+      "products": 167
     },
     {
       "category": "Headphones",
@@ -324,12 +324,12 @@
     },
     {
       "category": "Headphones",
-      "attribute": "battery_life_h",
+      "attribute": "battery_life",
       "products": 146
     },
     {
       "category": "Headphones",
-      "attribute": "battery_life",
+      "attribute": "battery_life_h",
       "products": 146
     },
     {
@@ -355,17 +355,17 @@
     {
       "category": "Laptops",
       "attribute": "storage_gb",
-      "products": 17022
+      "products": 17018
     },
     {
       "category": "Laptops",
       "attribute": "display_type",
-      "products": 16937
+      "products": 16933
     },
     {
       "category": "Laptops",
       "attribute": "refresh_rate_hz",
-      "products": 16920
+      "products": 16919
     },
     {
       "category": "Laptops",
@@ -375,12 +375,12 @@
     {
       "category": "Laptops",
       "attribute": "ram_gb",
-      "products": 15564
+      "products": 15560
     },
     {
       "category": "Laptops",
       "attribute": "screen_inches",
-      "products": 15234
+      "products": 15229
     },
     {
       "category": "Laptops",
@@ -410,21 +410,21 @@
     {
       "category": "Laptops",
       "attribute": "storage_type",
-      "products": 10510
+      "products": 10506
     },
     {
       "category": "Laptops",
       "attribute": "resolution",
-      "products": 99
-    },
-    {
-      "category": "Laptops",
-      "attribute": "warranty",
-      "products": 3
+      "products": 97
     },
     {
       "category": "Laptops",
       "attribute": "battery_mah",
+      "products": 3
+    },
+    {
+      "category": "Laptops",
+      "attribute": "warranty",
       "products": 3
     },
     {
@@ -434,22 +434,7 @@
     },
     {
       "category": "Other Electronics",
-      "attribute": "sim",
-      "products": 5
-    },
-    {
-      "category": "Other Electronics",
-      "attribute": "ram",
-      "products": 5
-    },
-    {
-      "category": "Other Electronics",
-      "attribute": "processor",
-      "products": 5
-    },
-    {
-      "category": "Other Electronics",
-      "attribute": "display",
+      "attribute": "battery",
       "products": 5
     },
     {
@@ -459,7 +444,22 @@
     },
     {
       "category": "Other Electronics",
-      "attribute": "battery",
+      "attribute": "display",
+      "products": 5
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "processor",
+      "products": 5
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "ram",
+      "products": 5
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "sim",
       "products": 5
     },
     {
@@ -474,12 +474,12 @@
     },
     {
       "category": "Pet Supplies",
-      "attribute": "pack_size",
+      "attribute": "net_weight_g",
       "products": 30
     },
     {
       "category": "Pet Supplies",
-      "attribute": "net_weight_g",
+      "attribute": "pack_size",
       "products": 30
     },
     {
@@ -504,12 +504,7 @@
     },
     {
       "category": "Smartphones",
-      "attribute": "sim",
-      "products": 1015
-    },
-    {
-      "category": "Smartphones",
-      "attribute": "processor",
+      "attribute": "battery",
       "products": 1015
     },
     {
@@ -519,7 +514,12 @@
     },
     {
       "category": "Smartphones",
-      "attribute": "battery",
+      "attribute": "processor",
+      "products": 1015
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "sim",
       "products": 1015
     },
     {
@@ -535,7 +535,7 @@
     {
       "category": "Smartphones",
       "attribute": "screen_inches",
-      "products": 1008
+      "products": 1007
     },
     {
       "category": "Smartphones",
@@ -570,7 +570,7 @@
     {
       "category": "Smartphones",
       "attribute": "model",
-      "products": 251
+      "products": 249
     },
     {
       "category": "Smartphones",
@@ -580,16 +580,16 @@
     {
       "category": "Smartphones",
       "attribute": "colour",
-      "products": 48
-    },
-    {
-      "category": "Smartphones",
-      "attribute": "battery_life_h",
-      "products": 4
+      "products": 46
     },
     {
       "category": "Smartphones",
       "attribute": "battery_life",
+      "products": 4
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "battery_life_h",
       "products": 4
     },
     {
@@ -609,12 +609,12 @@
     },
     {
       "category": "Smartwatches",
-      "attribute": "battery_life_h",
+      "attribute": "battery_life",
       "products": 6
     },
     {
       "category": "Smartwatches",
-      "attribute": "battery_life",
+      "attribute": "battery_life_h",
       "products": 6
     },
     {
@@ -634,12 +634,12 @@
     },
     {
       "category": "Tablets",
-      "attribute": "storage_gb",
+      "attribute": "ram_gb",
       "products": 25
     },
     {
       "category": "Tablets",
-      "attribute": "ram_gb",
+      "attribute": "storage_gb",
       "products": 25
     },
     {
@@ -669,7 +669,7 @@
     },
     {
       "category": "Televisions",
-      "attribute": "screen_inches",
+      "attribute": "display_type",
       "products": 99
     },
     {
@@ -679,7 +679,7 @@
     },
     {
       "category": "Televisions",
-      "attribute": "display_type",
+      "attribute": "screen_inches",
       "products": 99
     },
     {
@@ -734,12 +734,12 @@
     },
     {
       "category": "Watches",
-      "attribute": "strap_material",
+      "attribute": "occasion",
       "products": 1
     },
     {
       "category": "Watches",
-      "attribute": "occasion",
+      "attribute": "strap_material",
       "products": 1
     }
   ],
@@ -756,7 +756,7 @@
       "before_type": "Tablets",
       "after_category": "Computer Accessories",
       "after_type": "Device Accessories",
-      "count": 232
+      "count": 231
     },
     {
       "before_category": "Cameras",
@@ -773,18 +773,18 @@
       "count": 173
     },
     {
-      "before_category": "Computer Accessories",
-      "before_type": "Device Accessories",
-      "after_category": "Computer Accessories",
-      "after_type": "Cables",
-      "count": 121
+      "before_category": "Groceries",
+      "before_type": "Rice & Rice Products",
+      "after_category": "Groceries",
+      "after_type": "Rice",
+      "count": 153
     },
     {
       "before_category": "Computer Accessories",
       "before_type": "Device Accessories",
-      "after_category": "Books & Stationery",
-      "after_type": "Stationery",
-      "count": 117
+      "after_category": "Computer Accessories",
+      "after_type": "Cables",
+      "count": 119
     },
     {
       "before_category": "Cameras",
@@ -794,11 +794,25 @@
       "count": 110
     },
     {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Mice",
+      "count": 109
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 103
+    },
+    {
       "before_category": "Smartphones",
       "before_type": "Smartphones",
       "after_category": "Other",
       "after_type": "Unclassified",
-      "count": 101
+      "count": 97
     },
     {
       "before_category": "Cameras",
@@ -822,6 +836,13 @@
       "count": 66
     },
     {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
+      "count": 64
+    },
+    {
       "before_category": "Other",
       "before_type": "Unclassified",
       "after_category": "Books & Stationery",
@@ -843,18 +864,18 @@
       "count": 31
     },
     {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 31
+    },
+    {
       "before_category": "Smartwatches",
       "before_type": "Smartwatches",
       "after_category": "Computer Accessories",
       "after_type": "Watch Accessories",
       "count": 31
-    },
-    {
-      "before_category": "Smartphones",
-      "before_type": "Smartphones",
-      "after_category": "Computer Accessories",
-      "after_type": "Device Accessories",
-      "count": 30
     },
     {
       "before_category": "Computer Accessories",
@@ -864,11 +885,11 @@
       "count": 29
     },
     {
-      "before_category": "Computer Accessories",
-      "before_type": "Device Accessories",
-      "after_category": "Smartphones",
-      "after_type": "Smartphones",
-      "count": 25
+      "before_category": "Groceries",
+      "before_type": "Rice & Rice Products",
+      "after_category": "Groceries",
+      "after_type": "Rice Products",
+      "count": 27
     },
     {
       "before_category": "Cameras",
@@ -883,6 +904,13 @@
       "after_category": "Computer Accessories",
       "after_type": "Power Accessories",
       "count": 24
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Smartphones",
+      "after_type": "Smartphones",
+      "count": 23
     },
     {
       "before_category": "Smartphones",
@@ -941,6 +969,13 @@
       "count": 11
     },
     {
+      "before_category": "Laptops",
+      "before_type": "Laptops",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 10
+    },
+    {
       "before_category": "Computer Accessories",
       "before_type": "Chargers",
       "after_category": "Computer Accessories",
@@ -953,6 +988,13 @@
       "after_category": "Smartphones",
       "after_type": "Smartphones",
       "count": 9
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Keyboards",
+      "after_category": "Computer Accessories",
+      "after_type": "Mice",
+      "count": 8
     },
     {
       "before_category": "Other",
@@ -1018,17 +1060,17 @@
       "count": 6
     },
     {
-      "before_category": "Computer Accessories",
-      "before_type": "Mice",
-      "after_category": "Books & Stationery",
-      "after_type": "Stationery",
-      "count": 5
-    },
-    {
       "before_category": "Headphones",
       "before_type": "Headphones",
       "after_category": "Computer Accessories",
       "after_type": "Storage Devices",
+      "count": 5
+    },
+    {
+      "before_category": "Laptops",
+      "before_type": "Laptops",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
       "count": 5
     },
     {
@@ -1144,6 +1186,13 @@
       "count": 3
     },
     {
+      "before_category": "Computer Accessories",
+      "before_type": "TV Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
+      "count": 3
+    },
+    {
       "before_category": "Fashion Accessories",
       "before_type": "Bags",
       "after_category": "Books & Stationery",
@@ -1176,6 +1225,13 @@
       "before_type": "Other Electronics",
       "after_category": "Computer Accessories",
       "after_type": "Watch Accessories",
+      "count": 3
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
       "count": 3
     },
     {
@@ -1236,6 +1292,13 @@
     },
     {
       "before_category": "Computer Accessories",
+      "before_type": "Mice",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 2
+    },
+    {
+      "before_category": "Computer Accessories",
       "before_type": "TV Accessories",
       "after_category": "Computer Accessories",
       "after_type": "Power Accessories",
@@ -1273,7 +1336,7 @@
       "before_category": "Laptops",
       "before_type": "Laptops",
       "after_category": "Computer Accessories",
-      "after_type": "Device Accessories",
+      "after_type": "Mice",
       "count": 2
     },
     {
@@ -1342,27 +1405,6 @@
     {
       "before_category": "Computer Accessories",
       "before_type": "Chargers",
-      "after_category": "Computer Accessories",
-      "after_type": "Power Accessories",
-      "count": 1
-    },
-    {
-      "before_category": "Computer Accessories",
-      "before_type": "Keyboards",
-      "after_category": "Books & Stationery",
-      "after_type": "Stationery",
-      "count": 1
-    },
-    {
-      "before_category": "Computer Accessories",
-      "before_type": "Mice",
-      "after_category": "Computer Accessories",
-      "after_type": "Cables",
-      "count": 1
-    },
-    {
-      "before_category": "Computer Accessories",
-      "before_type": "Mice",
       "after_category": "Computer Accessories",
       "after_type": "Power Accessories",
       "count": 1
@@ -1452,6 +1494,13 @@
       "count": 1
     },
     {
+      "before_category": "Headphones",
+      "before_type": "Headphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
+      "count": 1
+    },
+    {
       "before_category": "Home & Kitchen",
       "before_type": "Appliance Accessories",
       "after_category": "Books & Stationery",
@@ -1487,6 +1536,13 @@
       "count": 1
     },
     {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Computer Accessories",
+      "after_type": "Input Devices",
+      "count": 1
+    },
+    {
       "before_category": "Other Electronics",
       "before_type": "Other Electronics",
       "after_category": "Computer Accessories",
@@ -1505,6 +1561,13 @@
       "before_type": "Tablets",
       "after_category": "Beauty & Personal Care",
       "after_type": "Wellness",
+      "count": 1
+    },
+    {
+      "before_category": "Tablets",
+      "before_type": "Tablets",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
       "count": 1
     },
     {

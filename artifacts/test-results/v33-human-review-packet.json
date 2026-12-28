@@ -383,5 +383,161 @@
         "grade": null
       }
     ]
+  },
+  {
+    "query": "phone under ₹30000",
+    "criteria": {
+      "category": "Smartphones",
+      "currency": "INR",
+      "product_type": "Smartphones",
+      "attributes": {},
+      "max_price": 30000.0
+    },
+    "items": [
+      {
+        "id": "022f9ae1399449ec7ed3ac80",
+        "title": "Samsung Galaxy M06 5G (Sage Green, 4GB RAM, 64GB Storage) | MediaTek Dimensity 6300 | AnTuTu Score 422K+ | 12 5G Bands| 25W Fast Charging | 4 Gen of OS Upgrades | Without Charger",
+        "price": 7499.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "0db5f44fb8165fc23e6e348f",
+        "title": "Samsung Galaxy M05 (Mint Green, 4GB RAM, 64 GB Storage) | 50MP Dual Camera | Bigger 6.7\" HD+ Display | 5000mAh Battery | 25W Fast Charging | 2 Gen OS Upgrade & 4 Year Security Update | Without Charger",
+        "price": 6249.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "1e4ea0c7198ca152036b0f70",
+        "title": "Motorola G45 5G (Brilliant Green, 8GB RAM, 128GB Storage) | 6.5\" FHD+ Display | Snapdragon 6 Gen1 Processor | 50MP Camera | 16MP Front Camera | 5000mAh Battery | 33W Charging",
+        "price": 12100.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "2283b41dbf1a9e85ba1f6275",
+        "title": "Samsung Galaxy M07 (Black, 4GB RAM, 64GB Storage) | MediaTek Helio G99 | IP54 Rating | 50MP Auto Focus Camera | 7.6mm Slim | 5000mAh Battery| 25W Fast Charging | 6 Gen of OS Upgrades | Without Charger",
+        "price": 6999.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "4b3609264047c665ab5db0cb",
+        "title": "Samsung Galaxy M06 5G (Blazing Black, 4GB RAM, 64GB Storage) | MediaTek Dimensity 6300 | AnTuTu Score 422K+ | 12 5G Bands | 25W Fast Charging | 4 Gen of OS Upgrades | Without Charger",
+        "price": 7499.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "query": "laptop under ₹30000",
+    "criteria": {
+      "category": "Laptops",
+      "currency": "INR",
+      "product_type": "Laptops",
+      "attributes": {},
+      "max_price": 30000.0
+    },
+    "items": [
+      {
+        "id": "4d973ca9a1629054d2992298",
+        "title": "Reach Cosmos RCN 021 Netbook (Atom Quad Core/ 2GB/ 32GB SSD/ FreeDOS)",
+        "price": 7750.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/vibishjoe/2026-laptop-prices-and-specifications-in16k-items",
+        "grade": null
+      },
+      {
+        "id": "5e44f0d5f4cdee14cdc849a7",
+        "title": "JioBook 11 with Lifetime Office/Android 4G Laptop Mediatek 8788 (JioOS) / Octa-core/ 4GB RAM / 64 eMMC Storage/Thin and Light Laptop (11.6 inch, 990 Grams)/ Dual Band WiFi + SIM/Blue",
+        "price": 10990.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "5e863c8e58d6b1efe6943d14",
+        "title": "Lenovo {SmartChoice)Chromebook Intel Celeron N4500 (4GB RAM/64GB eMMC 5.1/11.6 Inch (29.46cm)/HD Display/2Wx2 Stereo Speakers/HD Camera/Chrome OS/Blue/1.21Kg), 82UY0014HA",
+        "price": 10990.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "8f6dc5b89432913ea55f0d31",
+        "title": "Walker Best Student &Office Work Laptop|Thin & Light|14.1\" 1920 * 1080 Resolution FHD IPS Display |4GB RAM,128GB SSD|Celeron Processor N4020 (Gemini Lake)| Windows 11 Home | Silver",
+        "price": 12190.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025",
+        "grade": null
+      },
+      {
+        "id": "94d6c5927c39460aac9cc109",
+        "title": "Lenovo Miix 320 (80XF00DBIN) Laptop (Atom X5-Z8350/ 2GB/ 32GB/ Win10)",
+        "price": 6244.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/vibishjoe/2026-laptop-prices-and-specifications-in16k-items",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "query": "rice under ₹1000",
+    "criteria": {
+      "category": "Groceries",
+      "currency": "INR",
+      "product_type": "Rice",
+      "attributes": {},
+      "max_price": 1000.0
+    },
+    "items": [
+      {
+        "id": "0afb669712ee3dbdebeba212",
+        "title": "Shree Akshara Premium Tamil Ponni Boiled Rice (1 kg)",
+        "price": 1.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset",
+        "grade": null
+      },
+      {
+        "id": "3d1812f0d3f2382fd27d2b23",
+        "title": "Prasaar Rice (Broken Grain) (1 kg)",
+        "price": 41.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset",
+        "grade": null
+      },
+      {
+        "id": "d23cc8937a81c7d9f20869ec",
+        "title": "Flipkart Supermart Select Ponni Rice (Boiled) (1 kg)",
+        "price": 50.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset",
+        "grade": null
+      },
+      {
+        "id": "ded20562fcf4bbc8e40a1266",
+        "title": "India Gate Sweet Indulgence Rice (1 kg)",
+        "price": 47.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset",
+        "grade": null
+      },
+      {
+        "id": "fb3689d2908e551b90e15dc7",
+        "title": "Master Cook Idli Rice (Small Grain, Parboiled) (1 kg)",
+        "price": 48.0,
+        "currency": "INR",
+        "source_url": "https://www.kaggle.com/datasets/promptcloud/flipkart-products-dataset",
+        "grade": null
+      }
+    ]
   }
 ]

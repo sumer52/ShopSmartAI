@@ -72,6 +72,12 @@ def mixed_identity(title,old):
   if re.search(r'\b(?:screen guard|screen protector|strap band|silicone strap band|watch charger|charging cable|charger cable|coin batter(?:y|ies)|button cell batteries|protective case)\b',lead,re.I) or re.search(r'\b(?:for|compatible with)\b.{0,70}\b(?:watch|smartwatch|smart watch|colorfit)\b',lead,re.I) or re.search(r'\bwatch\b.{0,30}\b(?:case|cover)\b',lead,re.I):
    return 'Computer Accessories','Watch Accessories'
  if old=='Tablets' and re.search(r'\b(?:ayurved|ayurvedic|tablet[- ]?\d+ tab|pack of [0-9]+ tablets|mg tablets)\b',title,re.I):return 'Beauty & Personal Care','Wellness'
+ # A named peripheral precedes compatibility references (e.g. "Mouse ... for Chromebook").
+ primary=re.search(r'\b(mouse|mice|keyboard|trackpad|touchpad)\b',lead,re.I)
+ laptop=re.search(r'\b(laptop|notebook|macbook|chromebook|thinkpad|ideapad|vivobook)\b',lead,re.I)
+ if primary and (not laptop or primary.start()<laptop.start()):
+  typ={'mouse':'Mice','mice':'Mice','keyboard':'Keyboards','trackpad':'Input Devices','touchpad':'Input Devices'}[primary[1].lower()]
+  return 'Computer Accessories',typ
  # Prefer the object in the first listing segment rather than feature mentions.
  for cat,typ,pattern in MIXED_OBJECT_RULES:
   if re.search(pattern,lead,re.I):return cat,typ
@@ -81,7 +87,7 @@ def mixed_identity(title,old):
 
 PHONE_MODEL=r'\b(?:iphone\s*\d+|(?:samsung\s+)?galaxy\s+[amsfz]\d+|galaxy\s+z\s+(?:fold|flip)\s*\d+|(?:redmi|realme|vivo|oppo|iqoo|oneplus|pixel|moto|motorola|poco|infinix|tecno)\s+(?:[a-z]+\s+){0,3}[a-z]?\d+[a-z]?)\b'
 TABLET_MODEL=r'\b(?:ipad|galaxy tab|redmi pad|xiaomi pad|lenovo (?:tab|yoga tab)|oneplus pad|realme pad|honor pad|oppo pad)\b'
-DEVICE_ACCESSORY=r'\b(?:case|cover|protector|guard|tempered glass|charger|cable|adapter|accessor(?:y|ies)|holder|stand|bracket|mount|sleeve|stylus|nibs?|wipes?|cleaner|cleaning|remote|capture card|junction box|battery pack|rechargeable battery|batteries|external hard drive|sdhc|sdxc|dummy|fake security|connector|earphones?|headphones?|microphone|receiver|transmitter|hub|pen nibs)\b'
+DEVICE_ACCESSORY=r'\b(?:case|cover|protector|guard|tempered glass|holster|pouch|wallet|bumper|charger|cable|adapter|adaptor|converter|cord|accessor(?:y|ies)|holder|stand|bracket|mount|sleeve|stylus|nibs?|wipes?|cleaner|cleaning|remote|capture card|junction box|battery pack|rechargeable battery|batteries|external hard drive|sdhc|sdxc|dummy|fake security|connector|earphones?|headphones?|microphone|receiver|transmitter|hub|pen nibs)\b'
 def identity_device(title,cat):
  lead=re.split(r'[|;]',title,maxsplit=1)[0][:145]
  # The explicit accessory object must occur before or alongside the first
@@ -121,6 +127,8 @@ def classify(p):
   # Source categories are authoritative over ambiguous words such as "tablet" in grocery.
   sub=p.get('specs',{}).get('catalog_category') or old
   if sub=='Household Care|Pet Food':cat,typ=first(PET,title) or ('Pet Supplies','Pet Food')
+  elif sub=='Rice & Rice Products':
+   cat,typ='Groceries',('Rice' if re.search(r'\brice\b',title,re.I) and not re.search(r'\b(?:puffed|flattened|flakes?|poha|rice flour|rice powder|rice paste|rice cakes?|rice noodles?|rice chips?|rice crackers?)\b',title,re.I) else 'Rice Products')
   elif sub in GROCERY:cat,typ='Groceries',sub
   elif sub in PERSONAL:cat,typ='Beauty & Personal Care',sub
   elif sub in HOUSEHOLD:cat,typ='Home & Kitchen',sub
@@ -158,6 +166,7 @@ def classify(p):
    elif re.search(DEVICE_ACCESSORY,title[:145],re.I):cat,typ='Computer Accessories','Device Accessories'
    else:cat,typ='Other','Unclassified'
   # Refuse unsupported generic classifications rather than guessing products.
+  elif cat=='Laptops' and (not is_catalog_item(dict(p,category='Laptops')) or re.search(DEVICE_ACCESSORY,re.split(r'[|;]',title,maxsplit=1)[0][:145],re.I)):cat,typ='Computer Accessories','Device Accessories'
   elif cat=='Clothing' and typ=='Tops' and not re.search(r'\b(?:women|men|girls|boys|fashion|sleeve|blouse|cotton|neck)\b',title,re.I):cat,typ='Other','Unclassified'
   elif cat=='Footwear' and not first(FASHION[:8],title):cat,typ='Other','Unclassified'
   elif cat=='Cameras' and re.search(r'\b(?:cover|protector|camera protection|case|mount|tripod|accessory)\b',title[:145],re.I):cat,typ='Computer Accessories','Camera Accessories'

@@ -11,47 +11,18 @@
     "vibishjoe/2026-laptop-prices-and-specifications-in16k-items": 16903
   },
   "category_counts_before": {
-    "Computer Accessories": 5231,
-    "Laptops": 17047,
+    "Computer Accessories": 5248,
+    "Laptops": 17038,
     "Toys & Games": 33,
     "Clothing": 7158,
     "Smartwatches": 272,
     "Fashion Accessories": 3283,
-    "Smartphones": 1410,
-    "Groceries": 4227,
-    "Headphones": 734,
-    "Footwear": 1151,
-    "Watches": 309,
-    "Other": 1124,
-    "Sports & Fitness": 36,
-    "Beauty & Personal Care": 1894,
-    "Books & Stationery": 527,
-    "Televisions": 101,
-    "Home & Kitchen": 592,
-    "Appliances": 33,
-    "Other Electronics": 153,
-    "Services & Plans": 130,
-    "Furniture": 6,
-    "Baby Care": 2,
-    "Cameras": 104,
-    "Tablets": 60,
-    "Pet Supplies": 30,
-    "Tools & Hardware": 2,
-    "Automotive": 1
-  },
-  "category_counts_after": {
-    "Computer Accessories": 5237,
-    "Laptops": 17046,
-    "Toys & Games": 33,
-    "Clothing": 7158,
-    "Smartwatches": 272,
-    "Fashion Accessories": 3283,
-    "Smartphones": 1410,
+    "Smartphones": 1408,
     "Groceries": 4227,
     "Headphones": 733,
     "Footwear": 1151,
     "Watches": 309,
-    "Other": 1133,
+    "Other": 1132,
     "Sports & Fitness": 36,
     "Beauty & Personal Care": 1894,
     "Books & Stationery": 527,
@@ -68,7 +39,36 @@
     "Tools & Hardware": 2,
     "Automotive": 1
   },
-  "changed_category_or_type": 38,
+  "category_counts_after": {
+    "Computer Accessories": 5278,
+    "Laptops": 17031,
+    "Toys & Games": 33,
+    "Clothing": 7158,
+    "Smartwatches": 272,
+    "Fashion Accessories": 3283,
+    "Smartphones": 1408,
+    "Groceries": 4227,
+    "Headphones": 732,
+    "Footwear": 1151,
+    "Watches": 309,
+    "Other": 1128,
+    "Sports & Fitness": 36,
+    "Beauty & Personal Care": 1894,
+    "Books & Stationery": 509,
+    "Televisions": 101,
+    "Home & Kitchen": 592,
+    "Appliances": 33,
+    "Other Electronics": 153,
+    "Services & Plans": 130,
+    "Furniture": 6,
+    "Baby Care": 2,
+    "Cameras": 93,
+    "Tablets": 58,
+    "Pet Supplies": 30,
+    "Tools & Hardware": 2,
+    "Automotive": 1
+  },
+  "changed_category_or_type": 202,
   "transitions": [
     {
       "before": [
@@ -77,97 +77,42 @@
       ],
       "after": [
         "Computer Accessories",
-        "Storage Devices"
+        "Mice"
       ],
-      "count": 17
+      "count": 97
     },
     {
       "before": [
-        "Cameras",
-        "Cameras"
+        "Computer Accessories",
+        "Device Accessories"
       ],
       "after": [
-        "Other",
-        "Unclassified"
+        "Computer Accessories",
+        "Keyboards"
+      ],
+      "count": 61
+    },
+    {
+      "before": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Mice"
+      ],
+      "count": 16
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Keyboards"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Mice"
       ],
       "count": 7
-    },
-    {
-      "before": [
-        "Computer Accessories",
-        "Camera Accessories"
-      ],
-      "after": [
-        "Other",
-        "Unclassified"
-      ],
-      "count": 3
-    },
-    {
-      "before": [
-        "Cameras",
-        "Cameras"
-      ],
-      "after": [
-        "Computer Accessories",
-        "Device Accessories"
-      ],
-      "count": 3
-    },
-    {
-      "before": [
-        "Cameras",
-        "Cameras"
-      ],
-      "after": [
-        "Computer Accessories",
-        "Storage Devices"
-      ],
-      "count": 1
-    },
-    {
-      "before": [
-        "Tablets",
-        "Tablets"
-      ],
-      "after": [
-        "Computer Accessories",
-        "Device Accessories"
-      ],
-      "count": 1
-    },
-    {
-      "before": [
-        "Headphones",
-        "Earphones"
-      ],
-      "after": [
-        "Computer Accessories",
-        "Storage Devices"
-      ],
-      "count": 1
-    },
-    {
-      "before": [
-        "Other",
-        "Unclassified"
-      ],
-      "after": [
-        "Computer Accessories",
-        "Device Accessories"
-      ],
-      "count": 1
-    },
-    {
-      "before": [
-        "Computer Accessories",
-        "Cables"
-      ],
-      "after": [
-        "Computer Accessories",
-        "Storage Devices"
-      ],
-      "count": 1
     },
     {
       "before": [
@@ -176,20 +121,20 @@
       ],
       "after": [
         "Computer Accessories",
-        "Storage Devices"
+        "Keyboards"
       ],
-      "count": 1
+      "count": 5
     },
     {
       "before": [
-        "Tablets",
-        "Tablets"
+        "Other",
+        "Unclassified"
       ],
       "after": [
         "Computer Accessories",
-        "Storage Devices"
+        "Keyboards"
       ],
-      "count": 1
+      "count": 3
     },
     {
       "before": [
@@ -198,7 +143,84 @@
       ],
       "after": [
         "Computer Accessories",
-        "Storage Devices"
+        "Keyboards"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Laptops",
+        "Laptops"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Mice"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Keyboards"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Keyboards"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Mice"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Mice"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Headphones",
+        "Headphones"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Keyboards"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Input Devices"
       ],
       "count": 1
     }
@@ -206,9 +228,9 @@
   "conflicting_colour_count": 536,
   "conflicting_colour_searchable_after": 0,
   "foreign_key_errors": 0,
-  "elapsed_s": 47.81,
-  "query_count": 9,
-  "constraint_checks_passed": 9,
+  "elapsed_s": 57.65,
+  "query_count": 12,
+  "constraint_checks_passed": 12,
   "known_title_contradictions": 0,
   "not_human_relevance_metric": true
 }

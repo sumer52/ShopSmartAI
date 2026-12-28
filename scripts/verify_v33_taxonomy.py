@@ -38,6 +38,9 @@ queries=[
  ('Q07','books under ₹2000','Books & Stationery',2000),
  ('Q08','smartwatches under ₹2500','Smartwatches',2500),
  ('Q09','red shoes under ₹2000','Footwear',2000),
+ ('Q10','phone under ₹30000','Smartphones',30000),
+ ('Q11','laptop under ₹30000','Laptops',30000),
+ ('Q12','rice under ₹1000','Groceries',1000),
 ]
 # Independent checks for the observed failures, not a claim of human relevance.
 contradictions={
@@ -49,6 +52,9 @@ contradictions={
  'Q06':r'cover case|case cover|tempered glass|screen protector|tablet stand|writing tablet|external hard drive|stylus pen',
  'Q07':r'pen knife|ballpoint pen|marker pen',
  'Q08':r'charging cable|screen guard|charger cable|strap band',
+ 'Q10':r'phone holster|phone pouch|micro\s?sd|memory card|charger cable',
+ 'Q11':r'usb type c to hdmi|usb c to vga|converter cable|charger for|laptop sleeve|laptop bag',
+ 'Q12':r'rice paste|rice powder|puffed rice|poha|rice flour',
 }
 checks=[]
 for cid,query,cat,budget in queries:
@@ -59,6 +65,7 @@ for cid,query,cat,budget in queries:
   stored=master.get_product(p['id']);valid &= bool(stored and stored['price']==p['price'] and p['category']==cat and p['price']<=budget and p['currency']=='INR')
   if cid=='Q03':valid &= norm(p['brand'])=='samsung'
   if cid=='Q07':valid &= p['product_type']=='Books'
+  if cid=='Q12':valid &= p['product_type']=='Rice'
   if cid=='Q09':valid &= norm(p['attributes'].get('colour',{}).get('value'))=='red'
  violations=[p['id'] for p in products if cid in contradictions and re.search(contradictions[cid],p['name'],re.I)]
  checks.append({'observed_contradictions':violations,'id':cid,'query':query,'criteria':criteria,'response':result['text'],'products':recs,'constraint_check':bool(valid)})
