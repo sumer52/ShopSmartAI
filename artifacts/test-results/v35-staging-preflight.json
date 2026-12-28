@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-29",
+  "scope": "read-only isolated Neon staging check; no production writes",
+  "candidate_commit": "b64422d08cc1e215896564d8c813767ff7edb855",
+  "workflow": {
+    "run": 52366884367,
+    "regression": "success",
+    "postgres_integration": "success"
+  },
+  "staging": {
+    "branch": "br-crimson-haze-bfne9fkt",
+    "master_schema_versions": [
+      "1.5"
+    ],
+    "required_master_version": "1.6",
+    "products": 45650,
+    "classified_products": 45650,
+    "populated_categories": 24,
+    "recorded_brands": 1472,
+    "attribute_values": 250623,
+    "classification_review_queue_count": 5425,
+    "evidence_image_associations": 70,
+    "official_size_chart_references": 10,
+    "review_bundles": 0,
+    "raw_id_fingerprint": "b4fc0be045781427ccf679bb9360aae5",
+    "raw_canonical_fingerprint_buckets": [
+      {
+        "bucket": "0",
+        "n": "2859",
+        "hash": "e83ee7bad22c3062c891a3fa05e8c2c5"
+      },
+      {
+        "bucket": "1",
+        "n": "2899",
+        "hash": "c97d4fe457ee1764837be6dca38d57c4"
+      },
+      {
+        "bucket": "2",
+        "n": "2848",
+        "hash": "81f2ce8d3ab7bbb4f15d88cdd63bcfae"
+      },
+      {
+        "bucket": "3",
+        "n": "2824",
+        "hash": "0f87b115c41f14f556fcb288ae7f5190"
+      },
+      {
+        "bucket": "4",
+        "n": "2880",
+        "hash": "4ef8106eb8081a091c29dd9d7b3b58f5"
+      },
+      {
+        "bucket": "5",
+        "n": "2959",
+        "hash": "673f47a171d44cbc5478ae8516853bd2"
+      },
+      {
+        "bucket": "6",
+        "n": "2867",
+        "hash": "40af955bf1340f1e82f9dcd52a09a692"
+      },
+      {
+        "bucket": "7",
+        "n": "2903",
+        "hash": "13ed2cfe69d5d644f6c4cd5d6e6047f8"
+      },
+      {
+        "bucket": "8",
+        "n": "2821",
+        "hash": "d8c3a968c94bf7ef0401fcf31d663733"
+      },
+      {
+        "bucket": "9",
+        "n": "2826",
+        "hash": "5cbbdbc781774553f34710dd96679d62"
+      },
+      {
+        "bucket": "a",
+        "n": "2869",
+        "hash": "e8c17d8a4e0384ca7ed50c49cf21668c"
+      },
+      {
+        "bucket": "b",
+        "n": "2793",
+        "hash": "0fdfe9e616ae553efe69362a3a7d862d"
+      },
+      {
+        "bucket": "c",
+        "n": "2816",
+        "hash": "8bd6cb4a600d95325178e1c8e2d8e0e6"
+      },
+      {
+        "bucket": "d",
+        "n": "2829",
+        "hash": "b20a8b1a0499ed5590485068b0a28cec"
+      },
+      {
+        "bucket": "e",
+        "n": "2790",
+        "hash": "afc4630731b1081f9f69b4b5a9607dbf"
+      },
+      {
+        "bucket": "f",
+        "n": "2867",
+        "hash": "aec4b97a8a54bc4a1114f93440c58852"
+      }
+    ],
+    "raw_canonical_buckets_matched": 16,
+    "raw_comparison": "normalize numeric price/rating scale and JSON ordering; compare all source payloads in 16 ID-prefix buckets",
+    "old_classification_key_buckets_matched": 16,
+    "old_relational_attribute_buckets_matched": 16,
+    "raw_samples_matched": 12
+  },
+  "migration": {
+    "applied": false,
+    "reason": "staging owner approval pending; direct local PostgreSQL DNS unavailable; runtime cannot migrate; keep production unchanged"
+  },
+  "preview": {
+    "created": false,
+    "reason": "candidate startup requires master schema 1.6"
+  },
+  "release": "NO-GO",
+  "remaining": [
+    "owner-run staging catalog migration",
+    "authenticated isolated deployed smoke test",
+    "manual relevance judgments",
+    "rights-cleared review text",
+    "production release gates"
+  ]
+}
