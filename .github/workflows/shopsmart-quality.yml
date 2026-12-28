@@ -2,7 +2,7 @@ name: ShopSmart quality checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, shopsmart-v3-conversational]
 permissions:
   contents: read
 jobs:
