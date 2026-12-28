@@ -76,3 +76,11 @@ class CompressedVoiceTests(unittest.TestCase):
         with patch.dict(os.environ,{'VOICE_TRANSCRIPTION_ENABLED':'true','VOICE_TRANSCRIPTION_PROVIDER':'local','VOICE_LOCAL_MODEL_PATH':'/operator/model'}),patch('backend.voice.local_transcribe',return_value='typed preview') as local,patch('backend.voice.validated_pcm',side_effect=lambda raw,*a,**k:raw),patch('backend.voice.httpx.Client') as cloud:
             self.assertEqual(voice.transcribe(req(data),lambda:True),{'transcript':'typed preview','confirmation_required':True})
             local.assert_called_once();cloud.assert_not_called()
+
+    def test_local_unvalidated_language_is_not_sent_to_any_provider(self):
+        reserve=Mock(return_value=True)
+        with patch.dict(os.environ,{'VOICE_TRANSCRIPTION_ENABLED':'true','VOICE_TRANSCRIPTION_PROVIDER':'local','VOICE_LOCAL_MODEL_PATH':'/operator/model','VOICE_LOCAL_ALLOWED_LANGUAGES':'en'}),patch('backend.voice.local_transcribe') as local,patch('backend.voice.httpx.Client') as cloud:
+            for lang in ('hi','te'):
+                with self.assertRaises(HTTPException) as err:voice.transcribe(req(wav(),lang),reserve)
+                self.assertEqual(err.exception.status_code,503)
+            local.assert_not_called();cloud.assert_not_called();reserve.assert_not_called()

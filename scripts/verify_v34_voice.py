@@ -17,7 +17,7 @@ def errors(a,b):
  return d[-1]
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--samples',type=Path,required=True);p.add_argument('--model',type=Path,required=True);p.add_argument('--report',type=Path,required=True);a=p.parse_args()
- os.environ.update(VOICE_TRANSCRIPTION_ENABLED='true',VOICE_TRANSCRIPTION_PROVIDER='local',VOICE_LOCAL_MODEL_PATH=str(a.model))
+ os.environ.update(VOICE_TRANSCRIPTION_ENABLED='true',VOICE_TRANSCRIPTION_PROVIDER='local',VOICE_LOCAL_MODEL_PATH=str(a.model),VOICE_LOCAL_ALLOWED_LANGUAGES='en,hi,te')
  results=[]
  for meta in sorted(a.samples.glob('*.json')):
   file=meta.with_suffix('.wav')

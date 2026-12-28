@@ -70,6 +70,8 @@ def transcribe(req,reserve=None):
  local_path=os.getenv('VOICE_LOCAL_MODEL_PATH','')
  if os.getenv('VOICE_TRANSCRIPTION_ENABLED','').lower()!='true' or (provider=='groq' and not os.getenv('GROQ_API_KEY')) or (provider=='local' and not local_path) or provider not in ('groq','local'):
   raise HTTPException(503,'Server transcription is unavailable. Use supported browser voice or type your query.')
+ if provider=='local' and req.language not in {x.strip() for x in os.getenv('VOICE_LOCAL_ALLOWED_LANGUAGES','en').split(',')}:
+  raise HTTPException(503,'This language is not validated for the configured local speech model. Use browser voice, another configured provider, or type.')
  if provider=='local' and req.mime=='audio/wav':
   with wave.open(io.BytesIO(raw)) as w:needs_normalize=(w.getframerate(),w.getnchannels(),w.getsampwidth())!=(16000,1,2)
   if needs_normalize:raw=validated_pcm(raw,'audio/wav',normalize=True)

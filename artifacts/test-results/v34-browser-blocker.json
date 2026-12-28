@@ -1,0 +1,6 @@
+{
+  "local_browser": "BLOCKED",
+  "fixture_launch": "Chromium wrapper exists but /usr/lib/chromium/chromium is absent (exit 127)",
+  "playwright_install": "Chromium browser download failed (exit 1)",
+  "note": "No browser test success asserted. GitHub Actions pending; source/UI built locally."
+}

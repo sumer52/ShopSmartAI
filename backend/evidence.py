@@ -1,5 +1,6 @@
 """Owner-imported source evidence; no scraping, invented reviews, or inferred fit.
-Image matching is bounded low-level visual similarity, not semantic recognition.
+Image similarity uses the legacy colour/layout matcher or an optional operator-built
+CLIP index; neither establishes exact SKU identity.
 """
 import base64,binascii,hashlib,io,json,math,re
 from pathlib import Path
@@ -229,7 +230,7 @@ def reviews(pid):
    if allowed:
     bundles=master.q(c,'SELECT review_text,source_url,reported_ids FROM evidence_review_bundles WHERE product_id=? AND license IN ('+','.join('?' for _ in allowed)+') ORDER BY id LIMIT 50',[pid,*allowed]).fetchall()
  else:n=0
- if not rows and not bundles:return {**base,'status':'blocked','summary':None,'message':'No permitted individual review text is available for this product. Recorded rating and review count (if present) are historical catalog fields, not a review summary.'}
+ if not rows and not bundles:return {**base,'status':'blocked','summary':None,'message':'Genuine review text is not present for this product in the permitted catalogue. Recorded rating and review count (if present) are historical catalog fields, not a review summary.'}
  groups={'fit':r'\b(?:fit|size|sizing|tight|loose)\b','battery':r'\b(?:battery|charging|charge)\b','build quality':r'\b(?:build|durability|material|quality)\b','comfort':r'\b(?:comfort|comfortable|uncomfortable)\b','delivery':r'\b(?:delivery|packaging|shipping)\b','performance':r'\b(?:performance|speed|slow|fast|lag)\b','value':r'\b(?:price|value|expensive|cheap)\b','display':r'\b(?:display|screen|picture)\b','sound':r'\b(?:sound|audio|volume)\b'}
  themes=[]
  for label,pattern in groups.items():

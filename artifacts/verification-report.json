@@ -179,8 +179,8 @@
     "status": "NO-GO",
     "tested_environment": "isolated SQLite actual product catalogue, staging PostgreSQL evidence counts, local CPU inference and frontend build",
     "units": {
-      "passed": 111,
-      "total": 111
+      "passed": 112,
+      "total": 112
     },
     "images": {
       "source_listings_scanned": 147702,
@@ -230,7 +230,10 @@
         }
       },
       "real_offline_api_english_status": 200,
-      "live_mic_verified": false
+      "live_mic_verified": false,
+      "local_default_allowed_languages": [
+        "en"
+      ]
     },
     "clip": {
       "status": "BLOCKED: potential telemetry; documented disable added; user approval and isolated test pending"
@@ -245,6 +248,7 @@
       "artifacts/test-results/v34-real-voice-small.json",
       "artifacts/test-results/v34-real-voice-api.json",
       "artifacts/test-results/v34-unit.log"
-    ]
+    ],
+    "local_browser": "BLOCKED: Chromium executable absent; Playwright download failed"
   }
 }
