@@ -48,7 +48,7 @@ def main():
  try:master.session_delete(a,'pg-bob');raise AssertionError('cross-owner deletion succeeded')
  except PermissionError:pass
  assert erase_workspace('pg-alice')['sessions_deleted']==1
- assert master.session_get(a,'pg-alice') is None and master.session_get(b,'pg-bob')
+ assert master.session_get(a,'pg-alice') is None and master.session_get(b,'pg-bob') is not None
  assert workspace('pg-bob')['data']['sessions'][0]['title']=='separate'
  try:master.session_save(a,'pg-alice',{});raise AssertionError('deleted session recreated')
  except PermissionError:pass

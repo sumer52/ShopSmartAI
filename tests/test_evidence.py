@@ -150,3 +150,10 @@ class EvidenceTests(unittest.TestCase):
    self.assertEqual(self.client.post('/api/chat',headers=b,json={'message':'show more','session_id':d['session_id']}).status_code,403)
    self.assertEqual(self.client.put('/api/workspace',headers=a,json={}).status_code,200)
    self.assertEqual(self.client.get('/api/workspace',headers=a).json()['data']['profile'],{})
+   self.assertEqual(self.client.put('/api/workspace',headers=b,json=payload).status_code,200)
+   self.assertEqual(self.client.post('/api/workspace/erase',headers=a,json={'confirmation':'wrong'}).status_code,422)
+   self.assertEqual(self.client.post('/api/workspace/erase',headers=a,json={'confirmation':'ERASE_SHOPPING_DATA'}).status_code,200)
+   self.assertIsNone(master.session_get(d['session_id'],'fixture-a'))
+   self.assertEqual(self.client.get('/api/workspace',headers=a).json()['data']['saved'],[])
+   self.assertEqual(self.client.get('/api/workspace',headers=b).json()['data'],payload)
+

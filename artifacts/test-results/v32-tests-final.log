@@ -90,6 +90,6 @@ test_session_deleted_cannot_be_recreated_by_existing_update (test_v32.V32Tests.t
 test_unrecognized_rights_not_rendered (test_v32.V32Tests.test_unrecognized_rights_not_rendered) ... ok
 
 ----------------------------------------------------------------------
-Ran 88 tests in 3.315s
+Ran 88 tests in 3.533s
 
 OK

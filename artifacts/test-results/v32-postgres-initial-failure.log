@@ -1,0 +1,13 @@
+2026-12-28T04:36:54.8604348Z Traceback (most recent call last):
+2026-12-28T04:36:54.8626324Z   File "<frozen runpy>", line 198, in _run_module_as_main
+2026-12-28T04:36:54.8627490Z   File "<frozen runpy>", line 88, in _run_code
+2026-12-28T04:36:54.8628574Z   File "/home/runner/work/ShopSmartAI/ShopSmartAI/scripts/postgres_smoke.py", line 57, in <module>
+2026-12-28T04:36:54.8629510Z     if __name__=='__main__':main()
+2026-12-28T04:36:54.8630037Z                             ^^^^^^
+2026-12-28T04:36:54.8630848Z   File "/home/runner/work/ShopSmartAI/ShopSmartAI/scripts/postgres_smoke.py", line 51, in main
+2026-12-28T04:36:54.8631946Z     assert master.session_get(a,'pg-alice') is None and master.session_get(b,'pg-bob')
+2026-12-28T04:36:54.8632769Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-28T04:36:54.8633741Z AssertionError
+2026-12-28T04:36:54.9452650Z ##[error]Process completed with exit code 1.
+2026-12-28T04:36:54.9577358Z Post job cleanup.
+2026-12-28T04:36:55.0675099Z [command]/usr/bin/git version

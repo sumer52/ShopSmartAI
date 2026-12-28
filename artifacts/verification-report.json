@@ -24,7 +24,12 @@
     "restricted_review_bundles_checked": 311,
     "ambiguous_ram_suppressed_local_copy": 3,
     "evidence": "docs/V32_VERIFICATION.md",
-    "new_candidate_ci": "pending"
+    "new_candidate_ci": "pending",
+    "initial_postgres_ci_failure": {
+      "run_id": 52225356954,
+      "evidence": "artifacts/test-results/v32-postgres-initial-failure.log",
+      "reason": "existing empty-dict session evaluated false in smoke assertion; explicit existence check added"
+    }
   },
   "go_no_go": "NO-GO",
   "blockers": [
