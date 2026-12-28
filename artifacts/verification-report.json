@@ -179,8 +179,8 @@
     "status": "NO-GO",
     "tested_environment": "isolated SQLite actual product catalogue, staging PostgreSQL evidence counts, local CPU inference and frontend build",
     "units": {
-      "passed": 112,
-      "total": 112
+      "passed": 113,
+      "total": 113
     },
     "images": {
       "source_listings_scanned": 147702,
@@ -236,7 +236,19 @@
       ]
     },
     "clip": {
-      "status": "BLOCKED: potential telemetry; documented disable added; user approval and isolated test pending"
+      "status": "PARTIALLY VERIFIED",
+      "user_approved_isolated_test": true,
+      "telemetry_disabled": true,
+      "kernel_network_denied": true,
+      "exact_source_checks_passed": 70,
+      "holdout_top1": 17,
+      "holdout_top5": 53,
+      "holdout_total": 56,
+      "holdout_threshold": 0.6,
+      "p50_ms": 104.695,
+      "p95_ms": 180.73,
+      "p99_ms": 1922.98,
+      "not_deployed": true
     },
     "strict_verified_features": 4,
     "total_features": 40,
@@ -247,8 +259,18 @@
       "artifacts/test-results/v34-staging-counts.json",
       "artifacts/test-results/v34-real-voice-small.json",
       "artifacts/test-results/v34-real-voice-api.json",
-      "artifacts/test-results/v34-unit.log"
+      "artifacts/test-results/v34-unit.log",
+      "artifacts/test-results/v34-real-media-clip.json",
+      "artifacts/test-results/v34-clip-offline-index.log",
+      "artifacts/test-results/v34-clip-offline-test.log",
+      "artifacts/test-results/v34-ci-observed-failure.json"
     ],
-    "local_browser": "BLOCKED: Chromium executable absent; Playwright download failed"
+    "local_browser": "BLOCKED: Chromium executable absent; Playwright download failed",
+    "ci_observed_failure": {
+      "run_id": 52308697228,
+      "postgres": "success",
+      "regression": "browser failed: FFmpeg unavailable and expected disabled transcription message not displayed",
+      "fixed": "provider availability gate before compressed decoding, CI FFmpeg dependency, regression test; rerun pending"
+    }
   }
 }

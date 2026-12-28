@@ -65,11 +65,11 @@ def transcribe(req,reserve=None):
     if not frames or not 8000<=rate<=96000 or channels not in (1,2) or width not in (1,2,3,4) or frames/rate>30:raise ValueError()
     if len(w.readframes(frames))!=frames*channels*width:raise ValueError()
   except Exception:raise HTTPException(422,'Invalid WAV or audio longer than 30 seconds')
- raw=validated_pcm(raw,req.mime)
  provider=os.getenv('VOICE_TRANSCRIPTION_PROVIDER','groq').lower()
  local_path=os.getenv('VOICE_LOCAL_MODEL_PATH','')
  if os.getenv('VOICE_TRANSCRIPTION_ENABLED','').lower()!='true' or (provider=='groq' and not os.getenv('GROQ_API_KEY')) or (provider=='local' and not local_path) or provider not in ('groq','local'):
   raise HTTPException(503,'Server transcription is unavailable. Use supported browser voice or type your query.')
+ raw=validated_pcm(raw,req.mime)
  if provider=='local' and req.language not in {x.strip() for x in os.getenv('VOICE_LOCAL_ALLOWED_LANGUAGES','en').split(',')}:
   raise HTTPException(503,'This language is not validated for the configured local speech model. Use browser voice, another configured provider, or type.')
  if provider=='local' and req.mime=='audio/wav':

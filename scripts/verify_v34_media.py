@@ -1,7 +1,7 @@
 """Actual catalog integration; input images from permitted source (not fixtures).
 Holdout evaluation excludes every listing association of the query original image.
 """
-import argparse,base64,io,json,os,hashlib
+import argparse,base64,io,json,os,hashlib,time
 from collections import defaultdict
 from pathlib import Path
 from fastapi.testclient import TestClient
@@ -29,7 +29,7 @@ def main():
    product=client.get('/api/products/'+pid).json();assert '/api/v3/images/'+i in product['images']
    c=TestClient(app,client=(i[:12],5000))
    req={'mime':'image/jpeg','image_base64':base64.b64encode(raw.content).decode(),'criteria':{'currency':'INR'}}
-   d=c.post('/api/v3/image-search',json=req);assert d.status_code==200,d.text
+   started=time.monotonic();d=c.post('/api/v3/image-search',json=req);case['search_ms']=round((time.monotonic()-started)*1000,2);assert d.status_code==200,d.text
    results=d.json();hits=[v['id'] for v in results['products']]
    assert results['model']==model_name,results
    assert pid in hits, hits
@@ -60,7 +60,7 @@ def main():
   for h,raw in photos.items():
    q=visual.vector(raw,model);scores=vectors@q;order=np.argsort(-scores);rank=[]
    for ix in order:
-    if hashes[ix]==h:continue
+    if hashes[ix]==h or scores[ix]<.60:continue
     pid=pid_by_id[str(ids[ix])]
     if pid not in rank:rank.append(pid)
    hits=all_matches[h];holdout.append({'sha256':h,'source_products':sorted(hits),'top5':rank[:5],'top1_hit':bool(rank and rank[0] in hits),'top5_hit':bool(set(rank[:5])&hits),'shared_photo':len(hits)>1})

@@ -56,10 +56,10 @@ class CompressedVoiceTests(unittest.TestCase):
         if not shutil.which('ffmpeg'):self.skipTest('FFmpeg unavailable')
         def compressed(seconds):
             return subprocess.check_output(['ffmpeg','-hide_banner','-loglevel','error','-f','lavfi','-i','anullsrc=r=16000:cl=mono','-t',str(seconds),'-f','webm','-c:a','libopus','pipe:1'])
-        for seconds,expected in ((1,503),(31,422)):
+        for seconds,expected in ((1,429),(31,422)):
             r=voice.VoiceRequest(mime='audio/webm',audio_base64=base64.b64encode(compressed(seconds)).decode())
-            with patch.dict(os.environ,{'VOICE_TRANSCRIPTION_ENABLED':'false'}):
-                with self.assertRaises(HTTPException) as err:voice.transcribe(r)
+            with patch.dict(os.environ,{'VOICE_TRANSCRIPTION_ENABLED':'true','VOICE_TRANSCRIPTION_PROVIDER':'groq','GROQ_API_KEY':'fixture-only'}):
+                with self.assertRaises(HTTPException) as err:voice.transcribe(r,lambda:False)
                 self.assertEqual(err.exception.status_code,expected)
 
     def test_magic_only_compressed_payload_rejected(self):
@@ -84,3 +84,12 @@ class CompressedVoiceTests(unittest.TestCase):
                 with self.assertRaises(HTTPException) as err:voice.transcribe(req(wav(),lang),reserve)
                 self.assertEqual(err.exception.status_code,503)
             local.assert_not_called();cloud.assert_not_called();reserve.assert_not_called()
+
+
+    def test_disabled_provider_reports_unavailable_before_compressed_decode(self):
+        r=voice.VoiceRequest(mime='audio/webm',audio_base64=base64.b64encode(bytes.fromhex('1a45dfa3')+b'fixture').decode())
+        with patch.dict(os.environ,{'VOICE_TRANSCRIPTION_ENABLED':'false'}),patch('backend.voice.validated_pcm') as decoder:
+            with self.assertRaises(HTTPException) as err:voice.transcribe(r)
+            self.assertEqual(err.exception.status_code,503)
+            self.assertIn('Server transcription is unavailable',err.exception.detail)
+            decoder.assert_not_called()
