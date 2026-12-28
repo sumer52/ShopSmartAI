@@ -1,7 +1,7 @@
 {
   "date": "2026-12-28",
   "base_revision": "ac879256fa7ab7b302762b1dd1e1c8f954482d43",
-  "candidate_revision": "tracked by PR #3",
+  "candidate_revision": "25b526ea8084246389cce895a1f055cf36300b55 (tested application; evidence-only commit tracked by PR #3)",
   "environment": "local isolated recovered SQLite archive, no production; previous staging/CI separate",
   "features": {
     "applicable": 40,
@@ -99,9 +99,79 @@
   "go_no_go": "NO-GO",
   "blockers": [
     "source rights and original raw audit",
-    "genuine live voice/auth",
+    "live voice/auth",
     "coverage of review text/compatibility/photos/size charts",
-    "human relevance labels",
-    "new revision CI and full production/security gates"
-  ]
+    "independent human relevance labels",
+    "hosted staging catalog 1.6 migration and index build",
+    "production deployment smoke, full security and operational gates"
+  ],
+  "v33": {
+    "tested_application_revision": "25b526ea8084246389cce895a1f055cf36300b55",
+    "local_unit_api": {
+      "passed": 107,
+      "total": 107
+    },
+    "catalog": {
+      "records": 45650,
+      "recorded_brands": 1523,
+      "categories": 27,
+      "subcategories": 131,
+      "attributes": 53,
+      "attribute_values": 250391,
+      "changed_category_or_type": 2582,
+      "changed_category": 1676,
+      "colour_conflicts_suppressed": 536,
+      "classification_queue": 5713,
+      "foreign_key_errors": 0,
+      "raw_payload_sha256": "91ec3f836caa10d422d785230f54689e1e41e83bdf658bcab1c14308e395d03f",
+      "excluded_restricted_mirror_rows": 19920
+    },
+    "targeted": {
+      "passed": 12,
+      "total": 12,
+      "observed_title_contradictions": 0
+    },
+    "conversation": {
+      "total": 115,
+      "passed": 115,
+      "intent_correct": 115,
+      "budget_correct": 115,
+      "comparison_total": 30,
+      "comparison_passed": 30,
+      "product_occurrences_checked": 511,
+      "observed_title_contradictions_before": 20,
+      "observed_title_contradictions_after": 0,
+      "transcript_sha256": "2385340442965647da02b6ad3864ddff8c7e98bbbe98a07e92b98522e7a32b41"
+    },
+    "performance": {
+      "requests": 144,
+      "errors": 0,
+      "worst_search_p95_ms": 1317.23,
+      "worst_recommendation_p95_ms": 2205.69,
+      "environment": "isolated SQLite in-process HTTP; no external calls"
+    },
+    "human_relevance": {
+      "labeled_queries": 0,
+      "precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null
+    },
+    "ci": {
+      "run_id": 52299053701,
+      "regression": "success",
+      "postgres_integration": "success",
+      "screenshot_artifact": 18052425847
+    },
+    "staging": {
+      "epoch_migration": "success",
+      "catalog_taxonomy_migration": "pending",
+      "epoch_rows": 0,
+      "products": 45650,
+      "can_runtime_delete_epoch": false,
+      "can_runtime_modify_products": false
+    },
+    "main_revision": "d846ba514cbf86a63138c0535ab5a133f45777d8",
+    "production_changed": false,
+    "evidence": "docs/V33_VERIFICATION.md"
+  }
 }

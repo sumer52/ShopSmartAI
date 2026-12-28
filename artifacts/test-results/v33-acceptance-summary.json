@@ -1,0 +1,10 @@
+{
+  "catalog_count": 45650,
+  "chat_cases": 115,
+  "chat_passed": 115,
+  "intent_correct": 115,
+  "budget_correct": 115,
+  "comparison_cases": 30,
+  "comparison_passed": 30,
+  "failed_cases": []
+}

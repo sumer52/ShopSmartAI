@@ -1,0 +1,70 @@
+{
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_count": 9,
+    "catalog_records": 45650,
+    "database": "local SQLite",
+    "workload": "24 search + 24 recommendation requests per concurrency, 6 category/price pairs, cold cache at each level, repeated workload",
+    "provider_calls": 0
+  },
+  "runs": [
+    {
+      "concurrency": 1,
+      "requests": 48,
+      "errors": 0,
+      "elapsed_seconds": 11.136,
+      "throughput_rps": 4.31,
+      "cpu_seconds": 11.08,
+      "rss_kib": 156596,
+      "search": {
+        "p50_ms": 319.73,
+        "p95_ms": 511.23,
+        "p99_ms": 513.75
+      },
+      "recommendation": {
+        "p50_ms": 9.88,
+        "p95_ms": 598.63,
+        "p99_ms": 1128.4
+      }
+    },
+    {
+      "concurrency": 4,
+      "requests": 48,
+      "errors": 0,
+      "elapsed_seconds": 5.595,
+      "throughput_rps": 8.58,
+      "cpu_seconds": 16.67,
+      "rss_kib": 190892,
+      "search": {
+        "p50_ms": 580.11,
+        "p95_ms": 984.01,
+        "p99_ms": 1017.62
+      },
+      "recommendation": {
+        "p50_ms": 19.45,
+        "p95_ms": 1565.65,
+        "p99_ms": 1725.84
+      }
+    },
+    {
+      "concurrency": 8,
+      "requests": 48,
+      "errors": 0,
+      "elapsed_seconds": 4.241,
+      "throughput_rps": 11.32,
+      "cpu_seconds": 17.6,
+      "rss_kib": 217680,
+      "search": {
+        "p50_ms": 738.15,
+        "p95_ms": 1317.23,
+        "p99_ms": 1523.88
+      },
+      "recommendation": {
+        "p50_ms": 99.53,
+        "p95_ms": 2205.69,
+        "p99_ms": 2351.35
+      }
+    }
+  ]
+}

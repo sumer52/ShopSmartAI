@@ -1,0 +1,8 @@
+{
+  "cases": 115,
+  "cases_with_matches": 107,
+  "returned_product_occurrences": 511,
+  "known_title_contradictions": 0,
+  "findings": [],
+  "scope": "observed false-positive patterns only; not human judgments or exhaustive relevance"
+}
