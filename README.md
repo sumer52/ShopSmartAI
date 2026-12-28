@@ -74,3 +74,7 @@ The normalized catalogue schema version is now **1.6**. Back up the database, te
 
 ### V3.4 media checkpoint
 See [media verification](docs/V34_MEDIA_VERIFICATION.md) for the isolated actual-catalog evidence and optional CPU-only visual/speech model setup, exact source matching and known gaps. The optional neural visual model passed narrow, network-denied isolated source tests, but is not cleared for production deployment; reviews remain unavailable without proven content rights.
+
+### V3.5 premium frontend candidate
+
+See [design system](frontend/DESIGN.md) and [frontend verification / release gate](docs/V35_FRONTEND_VERIFICATION.md). The frontend uses a low-overhead CSS ambient system, native galleries, Motion mini, and a licensed catalog-photo section. Run `npm run check` and `npm run build`, then `python -m scripts.browser_smoke` to test the built frontend. Deploy frontend and V3 backend together only after the release gate passes.

@@ -1,0 +1,32 @@
+{
+  "verification_date": "2026-12-29",
+  "verified_read_only": true,
+  "vercel": {
+    "project": "shopsmartai-app",
+    "public_url": "https://shopsmartai-app.vercel.app/",
+    "http_status": 200,
+    "latest_deployment_id": "dpl_H8VbUKDLnWyEVcvqqJjvYXqiyGuz",
+    "state": "READY",
+    "frontend_bundle_contains_render_api": true
+  },
+  "render": {
+    "service": "shopsmartai-backend",
+    "repo_branch": "main",
+    "commit": "d846ba514cbf86a63138c0535ab5a133f45777d8",
+    "deploy_id": "dep-dcopk7gm7kps739pra2g",
+    "status": "live",
+    "health_initial": "timeout at 12s",
+    "health_retry_status": 200,
+    "health_retry_seconds": 2.8,
+    "database": "Neon PostgreSQL",
+    "catalog_count": 45650,
+    "categories": 24,
+    "cors_origin": "https://shopsmartai-app.vercel.app",
+    "iphone_13_search": {
+      "status": 200,
+      "total": 15
+    },
+    "v3_capabilities_status": 404
+  },
+  "release": "NO-GO; coordinate V3 backend and frontend before production, no mutation"
+}

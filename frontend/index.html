@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101214">
+<meta name="theme-color" content="#101816">
 <meta name="description" content="Find and compare products using your budget, requirements and documented catalog records.">
 <link rel="icon" type="image/svg+xml" href="./shopsmart.svg">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -12,6 +12,7 @@
 </head>
 <body>
 <a class="skip" href="#shopping">Skip to shopping assistant</a>
+<div class="ambient" aria-hidden="true"><div class="ambient-light"></div><div class="ambient-grain"></div></div>
 <div class="app">
 <aside id="rail" class="rail" aria-label="Shopping navigation">
  <div class="brand"><img class="mark" src="./shopsmart.svg" width="38" height="38" alt=""><span>ShopSmart<span class="brand-ai"> AI</span></span><button class="mobile icon-button" id="closeRail" aria-label="Close navigation" data-icon="x"></button></div>
@@ -24,18 +25,19 @@
   <button id="recent"><span data-icon="history"></span> Recently viewed</button>
   <button id="pref"><span data-icon="sliders"></span> My preferences</button>
   <button id="about"><span data-icon="info"></span> Catalog &amp; data sources</button>
+  <button id="motionToggle" aria-pressed="false"><span data-icon="sliders"></span><span id="motionLabel">Pause background motion</span></button>
   <button class="guest" id="account"><span class="avatar" data-icon="user"></span><span><strong id="accountName">Guest workspace</strong><small id="syncStatus">Sign in to save across devices</small></span></button>
  </div>
 </aside>
 <button class="scrim" id="scrim" aria-label="Close navigation or preferences" hidden></button>
 <main id="shopping">
- <header><button id="openRail" class="mobile icon-button" aria-label="Open navigation" aria-expanded="false" data-icon="menu"></button><span class="header-title"><span class="desktop-heading">Shopping assistant</span><span class="mobile-heading">ShopSmart<span class="brand-ai"> AI</span></span></span><span class="status tabular-nums" id="status" role="status">Connecting…</span><select id="lang" aria-label="Chat language"><option value="auto">Auto</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="hinglish">Hinglish</option></select><button id="contextToggle" class="icon-button" aria-label="Toggle shopping preferences" aria-expanded="true" data-icon="sliders"></button></header>
- <div class="mode-strip"><label for="shopMode">Shopping mode</label><select id="shopMode"><option value="auto">Auto · choose for me</option><option value="quick">Quick shopping</option><option value="guided">Guided shopping</option><option value="compare">Compare mode</option><option value="advisor">AI advisor</option></select><button id="gift" class="choice">Gift finder</button><button id="bundle" class="choice">Build a bundle</button></div>
+ <header><button id="toggleRailDesktop" class="desktop-only icon-button" aria-label="Collapse navigation" aria-controls="rail" aria-expanded="true" data-icon="menu"></button><button id="openRail" class="mobile icon-button" aria-label="Open navigation" aria-controls="rail" aria-expanded="false" data-icon="menu"></button><span class="header-title"><span class="desktop-heading">Shopping assistant</span><span class="mobile-heading">ShopSmart<span class="brand-ai"> AI</span></span></span><span class="status tabular-nums" id="status" role="status">Connecting…</span><select id="lang" aria-label="Chat language"><option value="auto">Auto</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="hinglish">Hinglish</option></select><button id="contextToggle" class="icon-button" aria-label="Toggle shopping preferences" aria-controls="context" aria-expanded="true" data-icon="sliders"></button></header>
+ <div class="mode-strip"><label for="shopMode">Shopping mode</label><select id="shopMode" aria-label="Shopping mode"><option value="auto">Auto · choose for me</option><option value="quick">Quick shopping</option><option value="guided">Guided shopping</option><option value="compare">Compare mode</option><option value="advisor">AI advisor</option></select><button id="gift" class="choice">Gift finder</button><button id="bundle" class="choice">Build a bundle</button></div>
  <section id="content" class="content" aria-label="Conversation">
   <div id="welcome" class="welcome">
-   <div class="welcome-art" aria-hidden="true"><img src="./shopsmart.svg" width="86" height="86" alt=""></div>
-   <h1>Find the right thing.<br>Not just the next thing.</h1>
-   <p>Tell me what you're looking for and what matters to you. I'll find relevant products, compare their recorded specs and help you decide.</p>
+   <div class="welcome-art" aria-hidden="true"><img src="./shopsmart.svg" width="48" height="48" alt=""></div>
+   <h1>Shop thoughtfully.<br><em>Choose confidently.</em></h1>
+   <p>Describe what you need. Compare actual products, work within your budget and decide with documented product information.</p>
    <div id="prompts" class="suggestions"><h2>Start with a shopping question</h2><div class="promptgrid">
     <button><span data-icon="laptop"></span><span>Find a laptop for coding under ₹60,000.</span></button>
     <button><span data-icon="phone"></span><span>Find a smartphone with a good camera.</span></button>
@@ -43,8 +45,9 @@
     <button><span data-icon="bag"></span><span>Find a dress under ₹2,000.</span></button>
    </div></div>
    <button id="browseWelcome" class="text-button"><span data-icon="search"></span> Browse the product catalog</button>
+   <section id="featured" class="featured" aria-labelledby="featuredTitle" hidden><div class="featured-heading"><h2 id="featuredTitle">From the catalog</h2><span class="subtle">Recorded prices</span></div><div id="featuredProducts" class="featured-grid"></div></section>
   </div>
-  <div id="messages" aria-live="polite"></div>
+  <div id="messages" aria-live="polite" aria-relevant="additions text"></div>
  </section>
  <div id="bottom" class="bottom"><form id="composer"><label class="sr-only" for="input">Shopping question</label><textarea id="input" name="message" rows="2" maxlength="2000" required autocomplete="off" placeholder="What are you shopping for?" aria-label="Shopping question"></textarea><div class="composebar"><div class="input-tools"><button id="imageSearch" type="button" class="icon-button" aria-label="Search using an image" data-icon="image"></button><button id="voice" type="button" class="icon-button" aria-label="Voice input" data-icon="mic"></button><span id="inputStatus" role="status" class="subtle">Type, speak or attach an image</span></div><button id="stop" type="button" hidden>Stop</button><button id="send" type="submit"><span>Send</span><span data-icon="arrow"></span></button></div></form><p class="notice" id="notice">Catalog prices are historical. Check the seller for current price and availability.</p></div>
 </main>
@@ -55,6 +58,7 @@
  <div class="rail-label">Catalog categories</div><div id="cats" class="chips"></div><small id="catalogInfo"></small>
 </aside>
 </div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="modal" aria-labelledby="modalHeading"><button id="closeModal" class="icon-button modal-close" aria-label="Close dialog" data-icon="x"></button><div id="modalContent"></div></dialog>
 <script type="module" src="./app.js"></script>
 </body></html>

@@ -7,22 +7,22 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   const box=el('div',small?'product-photo small-photo':'product-photo');
   const urls=[...new Set([p.image,...(p.images||[])].map(imageURL).filter(Boolean))];
   if(urls.length){
-   const rail=el('div','image-carousel');
+   const rail=el('div','image-carousel');rail.setAttribute('aria-label','Product photographs');
    const tiles=[];
    for(const url of (small?urls.slice(0,1):urls)){
-    const img=el('img');img.src=url;img.alt=p.name;img.loading='lazy';img.referrerPolicy='no-referrer';
+    const img=el('img');img.src=url;img.alt=p.name;img.width=320;img.height=220;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
     if(small){img.onerror=()=>img.replaceWith(el('span','subtle','Image unavailable'));rail.append(img);continue}
-    const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=p.name;full.referrerPolicy='no-referrer';full.onerror=()=>full.replaceWith(el('p','subtle','Image unavailable'));modal(p.name,[full])},'image-tile');
+    const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=p.name;full.referrerPolicy='no-referrer';full.onerror=()=>full.replaceWith(el('p','subtle','Image unavailable'));const viewport=el('div','zoom-viewport');viewport.append(full);const zoom=btn('Zoom in',()=>{const enabled=viewport.classList.toggle('zoomed');zoom.textContent=enabled?'Zoom out':'Zoom in';zoom.setAttribute('aria-pressed',String(enabled))},'choice');zoom.setAttribute('aria-pressed','false');modal(p.name,[viewport,zoom,btn('Back to details',()=>openDetails(p),'text-button')])},'image-tile');
     expand.setAttribute('aria-label','Expand product image '+(tiles.length+1));img.onerror=()=>{expand.disabled=true;img.replaceWith(el('span','subtle','Image unavailable'))};expand.append(img);rail.append(expand);tiles.push(expand)
    }
    box.append(rail);
    if(tiles.length>1){
     let index=0;const nav=el('div','carousel-navigation'),label=el('span','subtle');label.setAttribute('aria-live','polite');
-    const move=delta=>{index=Math.max(0,Math.min(tiles.length-1,index+delta));tiles[index].scrollIntoView({block:'nearest',inline:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});update()};
+    const move=delta=>{index=Math.max(0,Math.min(tiles.length-1,index+delta));rail.scrollTo({left:tiles[index].offsetLeft-tiles[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});update()};
     const prev=btn('Previous',()=>move(-1),'mini'),next=btn('Next',()=>move(1),'mini');
     const update=()=>{label.textContent=(index+1)+' / '+tiles.length;prev.disabled=index===0;next.disabled=index===tiles.length-1};
     nav.append(prev,label,next);box.append(nav);update();
-    rail.addEventListener('scroll',()=>{let nearest=0,dist=Infinity;tiles.forEach((tile,i)=>{const d=Math.abs(tile.getBoundingClientRect().left-rail.getBoundingClientRect().left);if(d<dist){dist=d;nearest=i}});index=nearest;update()},{passive:true});
+    let frame=0;rail.addEventListener('scroll',()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;const left=rail.getBoundingClientRect().left;let nearest=0,dist=Infinity;tiles.forEach((tile,i)=>{const d=Math.abs(tile.getBoundingClientRect().left-left);if(d<dist){dist=d;nearest=i}});index=nearest;update()})},{passive:true});
    }
   }
   else box.append(icon('bag'),el('span','','Image not recorded'));

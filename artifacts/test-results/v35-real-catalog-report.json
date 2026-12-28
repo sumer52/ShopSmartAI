@@ -1,0 +1,37 @@
+{
+  "catalog_count": 45650,
+  "database": "SQLite local",
+  "featured": [
+    {
+      "id": "06d65aa234fb791d05e6b6b5",
+      "title": "amazon basics Whiteboard Drywipe Magnetic With Pen Tray And Aluminium Trim,Includes 6 Magnets, 1 Eraser, And 2 Dry-Erase Markers, 1.96 Ft X 1.47 Ft (Wxh)",
+      "price": 999.0,
+      "currency": "INR",
+      "image_evidence_count": 9
+    },
+    {
+      "id": "2d84cfe81830935d6a3da3b5",
+      "title": "amazon basics Monitor Stand, Height Adjustable Arm Mount- Steel",
+      "price": 1499.0,
+      "currency": "INR",
+      "image_evidence_count": 5
+    },
+    {
+      "id": "4a511ac164f81d1352a09845",
+      "title": "AmazonBasics AA Performance Alkaline Non-rechargeable Batteries (20-Pack) - Packaging May Vary",
+      "price": 309.0,
+      "currency": "INR",
+      "image_evidence_count": 6
+    }
+  ],
+  "search_card_count": 17,
+  "page_errors": [],
+  "note": "Local genuine catalog copy; not production or review-rights verification.",
+  "lighthouse": {
+    "performance": 100,
+    "accessibility": 100,
+    "LCP_ms": 776.6859999999999,
+    "CLS": 0.00017607375505388552,
+    "TBT_ms": 61
+  }
+}

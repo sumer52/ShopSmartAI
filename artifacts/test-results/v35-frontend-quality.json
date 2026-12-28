@@ -1,0 +1,84 @@
+{
+  "environment": "Chromium, disposable local catalog, Vite production build; unthrottled lab data, not field INP or Lighthouse",
+  "accessibility": {
+    "desktop_home": {
+      "passes": 26,
+      "violations": []
+    },
+    "comparison": {
+      "passes": 29,
+      "violations": []
+    },
+    "image_upload": {
+      "passes": 16,
+      "violations": []
+    },
+    "product_details": {
+      "passes": 17,
+      "violations": []
+    },
+    "voice_dialog": {
+      "passes": 16,
+      "violations": []
+    },
+    "home_390": {
+      "passes": 25,
+      "violations": []
+    },
+    "home_360": {
+      "passes": 26,
+      "violations": []
+    },
+    "home_768": {
+      "passes": 26,
+      "violations": []
+    },
+    "home_1024": {
+      "passes": 27,
+      "violations": []
+    },
+    "home_1920": {
+      "passes": 26,
+      "violations": []
+    }
+  },
+  "performance": {
+    "1440x900_home": {
+      "lcp_ms": 364,
+      "cls": 0.0004537776491769547,
+      "event_duration_max_ms": 48
+    },
+    "390x844_home": {
+      "lcp_ms": 236,
+      "cls": 0,
+      "event_duration_max_ms": null
+    },
+    "360x800_home": {
+      "lcp_ms": 256,
+      "cls": 0,
+      "event_duration_max_ms": null
+    },
+    "768x1024_home": {
+      "lcp_ms": 224,
+      "cls": 0.0002769001293927431,
+      "event_duration_max_ms": null
+    },
+    "1024x768_home": {
+      "lcp_ms": 164,
+      "cls": 0.0023446642638494572,
+      "event_duration_max_ms": null
+    },
+    "1366x768_home": {
+      "lcp_ms": 256,
+      "cls": 0.0015396430837597457,
+      "event_duration_max_ms": null
+    },
+    "1920x1080_home": {
+      "lcp_ms": 220,
+      "cls": 0.00037552579243977865,
+      "event_duration_max_ms": null
+    }
+  },
+  "uncaught_page_errors": [],
+  "browser_console_errors": "Local run captured pageerror events; latest CI also captures console error events."
+}
