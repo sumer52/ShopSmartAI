@@ -195,8 +195,8 @@ function browseCatalog(initialCategory=''){
  const query=el('input');query.type='search';query.name='q';query.placeholder='Product name, e.g. iPhone 13';query.maxLength=150;query.autocomplete='off';
  const category=el('select');category.name='category';category.append(new Option('All categories',''),...categories.map(c=>new Option(c.name,c.name)));category.value=initialCategory;
  const budget=el('input');budget.type='number';budget.name='budget';budget.min=1;budget.max=9999999;budget.placeholder='No limit';
- for(const [name,field] of [['Product name',query],['Category',category],['Maximum price (₹)',budget]]){const label=el('label','',name);label.append(field);form.append(label)}
- const method=el('select');method.append(new Option('Exact product name','exact'),new Option('Meaning-based description','semantic'));
+ for(const [name,field] of [['Product name',query],['Category',category],['Maximum price (₹)',budget]]){const label=el('label','',name);field.setAttribute('aria-label',name);label.append(field);form.append(label)}
+ const method=el('select');method.setAttribute('aria-label','Search method');method.append(new Option('Exact product name','exact'),new Option('Meaning-based description','semantic'));
  if(semanticConfigured){const label=el('label','','Search method');label.append(method);form.prepend(label);method.onchange=()=>{const semantic=method.value==='semantic';category.required=semantic;query.required=semantic;query.placeholder=semantic?'e.g. lightweight laptop for travel':'Product name, e.g. iPhone 13';status.textContent=semantic?'Choose a category and describe the product without model numbers. Budget is enforced.':'Search actual catalog product names.'}}
  const submit=el('button','action','Search catalog');submit.type='submit';form.append(submit);
  let sequence=0;

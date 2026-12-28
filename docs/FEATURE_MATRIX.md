@@ -1,4 +1,4 @@
-# V3.1 evidence matrix (2026-12-28)
+# V3.2 evidence matrix (2026-12-28)
 Scope: 31 requested V3 features and nine release-critical areas (40 rows). Verified indicates the stated acceptance scope, not production readiness. Exact candidate revision is identified by PR #3 and its associated Actions run; the file cannot embed its own commit hash. Test logs are in artifacts/test-results. Local tests use actual data where specified; browser/unit fixtures are isolated.
 | ID | Feature | Status | Evidence / changed files / criteria / limitation |
 |---|---|---|---|
@@ -33,8 +33,8 @@ Scope: 31 requested V3 features and nine release-critical areas (40 rows). Verif
 | 29 | Shortlist | PARTIALLY VERIFIED | fixture UI/account isolation; live auth pending |
 | 30 | Recently viewed | PARTIALLY VERIFIED | old fixture UI, current CI pending |
 | 31 | Multi-product shopping | PARTIALLY VERIFIED | combined-budget genuine catalog test, compatibility and real buying absent |
-| 32 | Source media API, decoded bytes and exact-source search | VERIFIED | local real-media-tests.json 21/21 actual source assets and zero-budget rejection; exact limited corpus scope |
-| 33 | Official brand guide numerical lookup | VERIFIED | local real-media-tests.json 3/3 actual linked records, exact and adjacent published sizes |
+| 32 | Source media API, decoded bytes and exact-source search | VERIFIED | local v32-real-media-tests.json 21/21 actual source assets and zero-budget rejection; exact limited corpus scope |
+| 33 | Official brand guide numerical lookup | VERIFIED | local v32-real-media-tests.json 3/3 actual linked records, exact and adjacent published sizes |
 | 34 | Stored-ID comparison accuracy | VERIFIED | comparisons.json 30/30 actual source record ID/price/spec checks, scoped to tested comparisons |
 | 35 | Actual local catalog performance baseline | VERIFIED | performance.json 144/144 HTTP, search and recommendation p95 targets at concurrency 1/4/8 |
 | 36 | Dataset original provenance, URL validity and rights | PARTIALLY VERIFIED | catalog-audit.json, staging-manifest, six retained archives, source original CSV and URL validity incomplete |

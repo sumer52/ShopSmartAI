@@ -29,6 +29,27 @@
       "run_id": 52225356954,
       "evidence": "artifacts/test-results/v32-postgres-initial-failure.log",
       "reason": "existing empty-dict session evaluated false in smoke assertion; explicit existence check added"
+    },
+    "staging_read_only": {
+      "products": 45650,
+      "image_assets": 21,
+      "products_with_images": 7,
+      "size_charts": 3,
+      "individual_reviews": 0,
+      "review_bundles": 0,
+      "classification_queue": 5425
+    },
+    "actual_media_retest": {
+      "passed": 24,
+      "total": 24,
+      "evidence": "artifacts/test-results/v32-real-media-tests.json"
+    },
+    "second_ci": {
+      "run_id": 52234575124,
+      "postgres": "success",
+      "browser_regression": "failure",
+      "failure_reason": "new category accessible-name locator timeout; explicit accessible name added",
+      "evidence": "artifacts/test-results/v32-browser-initial-failure.log"
     }
   },
   "go_no_go": "NO-GO",
