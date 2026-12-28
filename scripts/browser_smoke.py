@@ -40,7 +40,7 @@ def main():
                 except OSError:time.sleep(.25)
             else:raise RuntimeError('Servers did not start')
             with sync_playwright() as playwright:
-                options={'headless':True}
+                options={'headless':True,'args':['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}
                 if os.getenv('SHOPSMART_CHROMIUM'):options['executable_path']=os.environ['SHOPSMART_CHROMIUM']
                 browser=playwright.chromium.launch(**options)
                 errors=[]
@@ -158,6 +158,18 @@ def main():
                     assert page.get_by_text('Review the recognized text, then press Send.').is_visible()
                 page.evaluate("() => {window.SpeechRecognition=class {start(){this.onerror({error:'not-allowed'});this.onend()}};}")
                 page.locator('#voice').click();page.get_by_text('Voice recognition failed or permission was denied.',exact=False).wait_for()
+                # Actual Chromium recording from its synthetic test microphone; no real speech or external provider.
+                page.locator('#voice').click();page.get_by_role('heading',name='Voice query').wait_for()
+                page.get_by_role('button',name='Record audio').click()
+                page.get_by_text('Recording… Stop when finished',exact=False).wait_for()
+                page.wait_for_timeout(700)  # Deliberately collect several real MediaRecorder data chunks.
+                page.get_by_role('button',name='Stop recording').click()
+                page.get_by_text('Recording ready.',exact=False).wait_for()
+                page.get_by_role('button',name='Transcribe audio').click()
+                page.get_by_text('Server transcription is unavailable.',exact=False).wait_for()
+                assert page.locator('#input').input_value()=='shoes under 2000'
+                page.locator('#closeModal').click()
+
                 # Exercise the new streamed chat controls against the real disposable backend.
                 page.locator('#lang').select_option('en');page.locator('#new').click()
                 page.locator('#input').fill('Find a dress under 2000');page.locator('#send').click()

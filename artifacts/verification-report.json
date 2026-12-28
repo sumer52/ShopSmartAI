@@ -16,15 +16,15 @@
     "screenshots_artifact": 18019478449
   },
   "v32": {
-    "unit_api_passed": 88,
-    "unit_api_total": 88,
+    "unit_api_passed": 93,
+    "unit_api_total": 93,
     "actual_semantic_cases": 30,
     "actual_results_checked": 144,
     "actual_constraint_violations": 0,
     "restricted_review_bundles_checked": 311,
     "ambiguous_ram_suppressed_local_copy": 3,
     "evidence": "docs/V32_VERIFICATION.md",
-    "new_candidate_ci": "pending",
+    "new_candidate_ci": "pending for voice update",
     "initial_postgres_ci_failure": {
       "run_id": 52225356954,
       "evidence": "artifacts/test-results/v32-postgres-initial-failure.log",
@@ -50,6 +50,32 @@
       "browser_regression": "failure",
       "failure_reason": "new category accessible-name locator timeout; explicit accessible name added",
       "evidence": "artifacts/test-results/v32-browser-initial-failure.log"
+    },
+    "accessibility_ci": {
+      "run_id": 52235084519,
+      "revision": "36e1346b58497c33f9191bb8fb818dc9300752ca",
+      "conclusion": "success",
+      "screenshot_artifact": 18026016950
+    },
+    "actual_conversations": {
+      "total": 115,
+      "passed": 115,
+      "expected_category": 115,
+      "expected_budget": 115,
+      "comparisons_passed": 30,
+      "comparisons_total": 30,
+      "catalog_count": 45650
+    },
+    "performance": {
+      "requests": 144,
+      "errors": 0,
+      "worst_search_p95_ms": 1582.23,
+      "worst_recommendation_p95_ms": 2441.35,
+      "environment": "local in-process HTTP; not prod"
+    },
+    "voice_tests": {
+      "passed": 5,
+      "scope": "input validation and mocked provider contract, no live recognition"
     }
   },
   "go_no_go": "NO-GO",

@@ -100,6 +100,4 @@ def image_search(req:ImageRequest):
 @router.post('/voice')
 def voice_input(req:voice.VoiceRequest,user=Depends(optional_user)):
  from backend.memory import quota
- import os
- if os.getenv('VOICE_TRANSCRIPTION_ENABLED','').lower()=='true' and os.getenv('GROQ_API_KEY') and not quota(user or '__guest_voice__',limit_override=20):raise HTTPException(429,'Speech quota reached')
- return voice.transcribe(req)
+ return voice.transcribe(req,reserve=lambda:quota(user or '__guest_voice__',limit_override=20))

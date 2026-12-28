@@ -1,0 +1,5 @@
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+{'concurrency': 1, 'requests': 48, 'errors': 0, 'elapsed_seconds': 9.137, 'throughput_rps': 5.25, 'cpu_seconds': 9.11, 'rss_kib': 156864, 'search': {'p50_ms': 293.19, 'p95_ms': 400.19, 'p99_ms': 430.0}, 'recommendation': {'p50_ms': 9.42, 'p95_ms': 541.63, 'p99_ms': 898.97}}
+{'concurrency': 4, 'requests': 48, 'errors': 0, 'elapsed_seconds': 4.492, 'throughput_rps': 10.69, 'cpu_seconds': 13.47, 'rss_kib': 172212, 'search': {'p50_ms': 503.06, 'p95_ms': 784.66, 'p99_ms': 786.1}, 'recommendation': {'p50_ms': 23.33, 'p95_ms': 1141.64, 'p99_ms': 1318.37}}
+{'concurrency': 8, 'requests': 48, 'errors': 0, 'elapsed_seconds': 4.95, 'throughput_rps': 9.7, 'cpu_seconds': 20.39, 'rss_kib': 204972, 'search': {'p50_ms': 798.4, 'p95_ms': 1582.23, 'p99_ms': 1636.55}, 'recommendation': {'p50_ms': 142.36, 'p95_ms': 2441.35, 'p99_ms': 3286.26}}

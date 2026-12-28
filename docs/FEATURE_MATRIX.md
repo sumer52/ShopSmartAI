@@ -2,8 +2,8 @@
 Scope: 31 requested V3 features and nine release-critical areas (40 rows). Verified indicates the stated acceptance scope, not production readiness. Exact candidate revision is identified by PR #3 and its associated Actions run; the file cannot embed its own commit hash. Test logs are in artifacts/test-results. Local tests use actual data where specified; browser/unit fixtures are isolated.
 | ID | Feature | Status | Evidence / changed files / criteria / limitation |
 |---|---|---|---|
-| 1 | Intent detection | PARTIALLY VERIFIED | acceptance-summary.json / backend/shopping.py; vocabulary and exact category tests; unrestricted model intent not verified |
-| 2 | Multi-turn memory | PARTIALLY VERIFIED | conversation-transcripts.json.gz; conversation cases; session persistence and follow-ups, not live account context |
+| 1 | Intent detection | PARTIALLY VERIFIED | v32-acceptance-summary.json / backend/shopping.py; vocabulary and exact category tests; unrestricted model intent not verified |
+| 2 | Multi-turn memory | PARTIALLY VERIFIED | v32-conversation-transcripts.json.gz.b64; conversation cases; session persistence and follow-ups, not live account context |
 | 3 | Multilingual | PARTIALLY VERIFIED | 5 language/input groups incl. Romanized Telugu; v3.py; not unrestricted translation |
 | 4 | Non-repeated questions | PARTIALLY VERIFIED | budget follow-ups/regression, no full arbitrary context evaluation |
 | 5 | Category switching | PARTIALLY VERIFIED | acceptance-initial-failure.json retained; final 115/115, corrected exact multiword categories; local only |
@@ -14,10 +14,10 @@ Scope: 31 requested V3 features and nine release-critical areas (40 rows). Verif
 | 10 | Size selector | PARTIALLY VERIFIED | fixture UI/API filtering, unknown sizes excluded |
 | 11 | Multi-brand selection/exclusion | PARTIALLY VERIFIED | actual catalog and fixture membership checks, brand ambiguity edge cases remain |
 | 12 | Dynamic attribute chips | PARTIALLY VERIFIED | facets and fixture UI; source schema missingness |
-| 13 | Image carousel | PARTIALLY VERIFIED | 21 genuine JPEGs read/decoded and attached to 7 product IDs, frontend controls; current browser verification and broader coverage pending |
+| 13 | Image carousel | PARTIALLY VERIFIED | 21 genuine JPEGs read/decoded and attached to 7 product IDs, frontend controls; hosted browser regression passed on 36e1346; broader coverage pending |
 | 14 | Sorting and filtering | PARTIALLY VERIFIED | test_v3.py / real strict filters; all frontend transitions not yet verified |
-| 15 | Visual search | PARTIALLY VERIFIED | real-media-tests.json 21 genuine image queries, exact-source product match and impossible-budget no matches; RGB/grid descriptors, not semantic index |
-| 16 | Voice | PARTIALLY VERIFIED | test_v31.py validated/disabled endpoint; optional actual provider not verified; browser mock only |
+| 15 | Visual search | PARTIALLY VERIFIED | v32-real-media-tests.json 21 genuine image queries, exact-source product match and impossible-budget no matches; RGB/grid descriptors, not semantic index |
+| 16 | Voice | PARTIALLY VERIFIED | test_voice_hardening.py 5 new validation/contract tests; MediaRecorder fallback; physical mic/provider unverified |
 | 17 | Complementary bundles | PARTIALLY VERIFIED | real combined-budget regression, compatibility not guaranteed |
 | 18 | Gift finder | PARTIALLY VERIFIED | real gift conversation, data limitations |
 | 19 | Similar finder | PARTIALLY VERIFIED | fixture and real related query; subjective relevance labels missing |
@@ -25,7 +25,7 @@ Scope: 31 requested V3 features and nine release-critical areas (40 rows). Verif
 | 21 | Personalization | PARTIALLY VERIFIED | explicit save consent, signed mock auth, no verified live auth |
 | 22 | Review summary | BLOCKED | deployment rights missing; recovered 311/311 real aggregate bundles checked locally under opt-in, zero isolated individual reviews; see v32-actual-audit.json |
 | 23 | Compatibility | BLOCKED | verified manufacturer data missing; conservative unknown or listing claim |
-| 24 | Size assistance | PARTIALLY VERIFIED | real-media-tests.json 3 official adult UK brand-guide links, exact and adjacent points; not SKU fit |
+| 24 | Size assistance | PARTIALLY VERIFIED | v32-real-media-tests.json 3 official adult UK brand-guide links, exact and adjacent points; not SKU fit |
 | 25 | Pros/cons | PARTIALLY VERIFIED | source fields/evidence; broad human judgment absent |
 | 26 | Match scoring | PARTIALLY VERIFIED | deterministic weights and breakdown, manually labeled relevance missing |
 | 27 | Budget optimization | PARTIALLY VERIFIED | constraint tests, human quality labels absent |
@@ -35,12 +35,12 @@ Scope: 31 requested V3 features and nine release-critical areas (40 rows). Verif
 | 31 | Multi-product shopping | PARTIALLY VERIFIED | combined-budget genuine catalog test, compatibility and real buying absent |
 | 32 | Source media API, decoded bytes and exact-source search | VERIFIED | local v32-real-media-tests.json 21/21 actual source assets and zero-budget rejection; exact limited corpus scope |
 | 33 | Official brand guide numerical lookup | VERIFIED | local v32-real-media-tests.json 3/3 actual linked records, exact and adjacent published sizes |
-| 34 | Stored-ID comparison accuracy | VERIFIED | comparisons.json 30/30 actual source record ID/price/spec checks, scoped to tested comparisons |
-| 35 | Actual local catalog performance baseline | VERIFIED | performance.json 144/144 HTTP, search and recommendation p95 targets at concurrency 1/4/8 |
+| 34 | Stored-ID comparison accuracy | VERIFIED | v32-comparisons.json 30/30 actual source record ID/price/spec checks, scoped to tested comparisons |
+| 35 | Actual local catalog performance baseline | VERIFIED | v32-performance.json 144/144 HTTP, search and recommendation p95 targets at concurrency 1/4/8 |
 | 36 | Dataset original provenance, URL validity and rights | PARTIALLY VERIFIED | catalog-audit.json, staging-manifest, six retained archives, source original CSV and URL validity incomplete |
 | 37 | Full semantic/vector search and arbitrary model intent | PARTIALLY VERIFIED | catalog-trained LSA index (45,650 IDs, 64 dimensions), 30 real queries, 144 strict-filter-valid results; lacks human relevance judgments, neural multilingual model and deployed index |
 | 38 | Release-grade security and auth | PARTIALLY VERIFIED | unit/API upload/ownership/rate/metrics, evidence rights gate, atomic session/quota operations, account-scoped erase; live auth, adversarial concurrent erasure and full security review pending |
-| 39 | Frontend chat streaming / history / edit / stop | PARTIALLY VERIFIED | app.js/main.py, unit stream/delete; NDJSON status/final only; prior CI run 52220180658 passed, new V3.2 candidate CI pending |
+| 39 | Frontend chat streaming / history / edit / stop | PARTIALLY VERIFIED | app.js/main.py, unit stream/delete; NDJSON status/final only; V3.2 CI run 52235084519 passed on 36e1346; later voice candidate CI pending |
 | 40 | Production deployment and monitoring | BLOCKED | no production deployment, process-only metrics, no production smoke; NO-GO |
 
 4/40 = 10% VERIFIED under these deliberately strict, scoped feature-level rows. This is not the unit/API test pass rate. Four chatbot modes have local real catalog or fixture tests (Quick, Guided, Compare, Advisor); all PARTIALLY VERIFIED pending full live/UI release gate. See DEFINITION_OF_DONE.md for criteria and KNOWN_LIMITATIONS.md for blockers.

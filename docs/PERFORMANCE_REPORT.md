@@ -8,3 +8,6 @@ Actual 45,650 product SQLite catalog. Python 3.12.16, Linux, 9 logical CPUs, in-
 | 8 | 1049.59 | 1228.43 | 0% |
 
 See artifacts/test-results/performance.json for p50/p95/p99, CPU/RSS/throughput. Local target passed in this workload, not first-feedback timing, independent DB latency, production DB/network/provider latency or SLO. Run SQLITE_FILE=/path/to/disposable.sqlite python -m scripts.performance_v31. Previous pre-cache numbers not retained, no unsupported before/after claim.
+
+## V3.2 repeat baseline
+Core-only disposable SQLite copy: 45,650 actual products. 144 HTTP requests, 0 HTTP failures. Search p95 (1, 4, 8 concurrent requests): 400.19, 784.66, 1582.23 ms. Recommendation p95: 541.63, 1141.64, 2441.35 ms. At concurrency 8, peak RSS 204972 KiB, throughput 9.70 requests/s. These local in-process measurements meet the specified 2s/5s targets in this workload; no public network, provider or production measurements. Full measured report: artifacts/test-results/v32-performance.json.

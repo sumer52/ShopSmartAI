@@ -3,3 +3,6 @@
 Release procedure: review source licenses, audit classification and raw datasets, finish mandatory acceptance/labeled relevance/security, run latest CI. Record previous production deploy IDs and backup. Owner-approved additive migration and least privilege; confirm runtime DELETE only for required session/history/bundle tables and evidence SELECT. TLS DB, signed auth/JWKS, env secrets, CORS restricted, opt-in voice. Verify production URLs, health, sign-in, real DB search, budgets, chat persistence, UI and signed isolation. Roll back to previous tested frontend/backend deployment; preserve additive tables; restore DB only with approval.
 
 - Reconciled current main branding (logo/favicons/primary teal, charcoal, amber price) in candidate only; fixed initial Playwright locator ambiguity without relaxing expected behavior. Prior CI run 52219315296 PostgreSQL passed, browser failed at unscoped Next selector.
+
+## V3.2 development status
+Hosted CI run 52235084519 passed both PostgreSQL integration and frontend regression/build/browser checks at revision 36e1346b58497c33f9191bb8fb818dc9300752ca. Five viewport screenshot artifact 18026016950. Later voice candidate needs independent CI; no main merge, no production deployment or production DB update. NO-GO remains.
