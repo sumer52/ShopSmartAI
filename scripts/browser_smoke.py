@@ -104,6 +104,8 @@ def main():
                 page.locator('#modal .image-carousel img').first.wait_for()
                 expect(page.locator('#modal .image-carousel img')).to_have_count(2)
                 page.locator('#modal .image-carousel img').first.evaluate('(img)=>img.decode()')
+                page.get_by_role('button',name='Next',exact=True).click();page.get_by_text('2 / 2',exact=True).wait_for()
+                page.get_by_role('button',name='Previous',exact=True).click()
                 page.get_by_role('button',name='Review summary').click()
                 page.get_by_text('1 imported reviews analyzed',exact=False).wait_for()
                 page.get_by_role('button',name='Size assistance').click()
@@ -140,7 +142,7 @@ def main():
                     assert page.get_by_text('Review the recognized text, then press Send.').is_visible()
                 page.evaluate("() => {window.SpeechRecognition=class {start(){this.onerror({error:'not-allowed'});this.onend()}};}")
                 page.locator('#voice').click();page.get_by_text('Voice recognition failed or permission was denied.',exact=False).wait_for()
-                for width,height in [(390,844),(360,740),(768,1024),(1024,768)]:
+                for width,height in [(390,844),(360,800),(768,1024),(1366,768),(1920,1080)]:
                     mobile=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<720,has_touch=width<720,reduced_motion='reduce')
                     mobile.on('pageerror',lambda e:errors.append(str(e)))
                     mobile.goto('http://127.0.0.1:5173/')
@@ -153,11 +155,11 @@ def main():
                         mobile.locator('#contextToggle').click();assert mobile.locator('#context').is_visible()
                         mobile.locator('#closeContext').click();assert not mobile.locator('#context').is_visible()
                         mobile.locator('#input').fill('Running shoes');mobile.locator('#send').click();mobile.locator('.budget-panel').wait_for();assert mobile.evaluate('document.documentElement.scrollWidth===document.documentElement.clientWidth')
-                    if width==390:mobile.screenshot(path=str(shots/'mobile-shopping.png'))
+                    mobile.screenshot(path=str(shots/f'viewport-{width}x{height}.png'))
                     mobile.close()
                 assert not errors,errors
                 browser.close()
-                print('PASS: catalog typo search, live budget count, slider apply, chat, save, automatic/manual compare, mobile drawers, mode and sorting, image failure, recent history, review limitation, colour, size, material filters, imported image/review/size evidence, quick reply, preferences, shortlist clear, mocked voice for three locales + denial, four responsive widths, no page errors')
+                print('PASS: catalog typo search, live budget count, slider apply, chat, save, automatic/manual compare, mobile drawers, mode and sorting, image failure, recent history, review limitation, colour, size, material filters, imported image/review/size evidence, quick reply, preferences, shortlist clear, mocked voice for three locales + denial, five responsive viewports, no page errors')
         finally:
             for process in (vite,api):
                 process.terminate()

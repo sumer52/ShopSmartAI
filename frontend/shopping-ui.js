@@ -6,9 +6,27 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
  function productImage(p,small=false){
   const box=el('div',small?'product-photo small-photo':'product-photo');
   const urls=[...new Set([p.image,...(p.images||[])].map(imageURL).filter(Boolean))];
-  if(urls.length){const rail=el('div','image-carousel');for(const url of (small?urls.slice(0,1):urls)){const img=el('img');img.src=url;img.alt=p.name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.replaceWith(el('span','subtle','Image unavailable'))};if(small)rail.append(img);else{const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=p.name;full.referrerPolicy='no-referrer';modal(p.name,[full])},'image-tile');expand.setAttribute('aria-label','Expand product image');expand.append(img);rail.append(expand)}}box.append(rail);if(urls.length>1&&!small)box.append(el('small','subtle','Swipe or scroll for '+urls.length+' recorded images'))}
+  if(urls.length){
+   const rail=el('div','image-carousel');
+   const tiles=[];
+   for(const url of (small?urls.slice(0,1):urls)){
+    const img=el('img');img.src=url;img.alt=p.name;img.loading='lazy';img.referrerPolicy='no-referrer';
+    if(small){img.onerror=()=>img.replaceWith(el('span','subtle','Image unavailable'));rail.append(img);continue}
+    const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=p.name;full.referrerPolicy='no-referrer';full.onerror=()=>full.replaceWith(el('p','subtle','Image unavailable'));modal(p.name,[full])},'image-tile');
+    expand.setAttribute('aria-label','Expand product image '+(tiles.length+1));img.onerror=()=>{expand.disabled=true;img.replaceWith(el('span','subtle','Image unavailable'))};expand.append(img);rail.append(expand);tiles.push(expand)
+   }
+   box.append(rail);
+   if(tiles.length>1){
+    let index=0;const nav=el('div','carousel-navigation'),label=el('span','subtle');label.setAttribute('aria-live','polite');
+    const move=delta=>{index=Math.max(0,Math.min(tiles.length-1,index+delta));tiles[index].scrollIntoView({block:'nearest',inline:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});update()};
+    const prev=btn('Previous',()=>move(-1),'mini'),next=btn('Next',()=>move(1),'mini');
+    const update=()=>{label.textContent=(index+1)+' / '+tiles.length;prev.disabled=index===0;next.disabled=index===tiles.length-1};
+    nav.append(prev,label,next);box.append(nav);update();
+    rail.addEventListener('scroll',()=>{let nearest=0,dist=Infinity;tiles.forEach((tile,i)=>{const d=Math.abs(tile.getBoundingClientRect().left-rail.getBoundingClientRect().left);if(d<dist){dist=d;nearest=i}});index=nearest;update()},{passive:true});
+   }
+  }
   else box.append(icon('bag'),el('span','','Image not recorded'));
-  if(!small&&p.image_evidence?.length){const sources=el('div','image-sources');for(const item of p.image_evidence){const url=safeURL(item.source_url);if(!url)continue;const a=el('a','source','Image source · '+item.license);a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}box.append(sources)}
+  if(!small&&p.image_evidence?.length){const sources=el('div','image-sources');for(const item of p.image_evidence){const url=safeURL(item.source_url);if(!url)continue;const a=el('a','source','Image source · '+item.author+' · '+item.license);a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}box.append(sources)}
   return box;
  }
  function budgetSlider(data,disabled=false){

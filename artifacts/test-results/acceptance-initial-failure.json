@@ -1,0 +1,15 @@
+{
+  "catalog_count": 45650,
+  "chat_cases": 115,
+  "chat_passed": 114,
+  "intent_correct": 114,
+  "budget_correct": 115,
+  "comparison_cases": 30,
+  "comparison_passed": 30,
+  "failed_cases": [
+    {
+      "id": "C114",
+      "error": "({'category': 'Fashion Accessories', 'currency': 'INR', 'attributes': {}, 'max_price': 2500.0}, 'Computer Accessories')"
+    }
+  ]
+}

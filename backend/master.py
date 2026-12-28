@@ -1,5 +1,5 @@
 """Normalized, incremental shopping catalog. All recommendations resolve to stored IDs."""
-import collections, hashlib, json, math, os, re, time, uuid, threading
+import copy, collections, hashlib, json, math, os, re, time, uuid, threading
 from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -176,6 +176,10 @@ def where(criteria,exclude_budget=False):
  f=criteria or {};cl=[];args=[]
  def add(s,*v):cl.append(s);args.extend(v)
  if f.get('category'):add('(c.id=? OR lower(c.name)=?)',ident(f['category']),norm(f['category']))
+ if f.get('category'):
+  cid=ident(f['category'])
+  for term in {'footwear':('paint brush','daily planner'),'clothing':('sketchbook','router holder','router shelf'),'smartphones':('cable protector','mesh stickers','phone case','screen protector')}.get(cid,()):
+   add('lower(p.name) NOT LIKE ?','%'+term+'%')
  if f.get('subcategory'):add('(sc.id=? OR lower(sc.name)=?)',str(f['subcategory']),norm(f['subcategory']))
  if f.get('product_type'):
   t=norm(f['product_type'])
@@ -188,7 +192,7 @@ def where(criteria,exclude_budget=False):
   if f.get(field):
    vals=[ident(norm(x)) for x in f[field]]
    clause='pc.brand_id '+op+' ('+','.join('?' for _ in vals)+')'
-   add('('+clause+' OR pc.brand_id IS NULL)' if field=='exclude_brands' else clause,*vals)
+   add(clause,*vals)
  if f.get('currency'):add('p.currency=?',str(f['currency']).upper())
  if not exclude_budget:
   if f.get('min_price') is not None:add('p.price>=?',f['min_price'])
@@ -210,6 +214,10 @@ def where(criteria,exclude_budget=False):
   else:
    vs=v if isinstance(v,list) else [v]
    if vs:add('EXISTS (SELECT 1 FROM product_attribute_values av WHERE av.product_id=p.id AND av.attribute_id=? AND av.value_key IN ('+','.join('?' for _ in vs)+'))',k,*(norm(x) for x in vs))
+ for k,vs in (f.get('exclude_attributes') or {}).items():
+  if vs:
+   add('EXISTS (SELECT 1 FROM product_attribute_values av WHERE av.product_id=p.id AND av.attribute_id=?)',k)
+   add('NOT EXISTS (SELECT 1 FROM product_attribute_values av WHERE av.product_id=p.id AND av.attribute_id=? AND av.value_key IN ('+','.join('?' for _ in vs)+'))',k,*(norm(x) for x in vs))
  return (' WHERE '+' AND '.join(cl) if cl else ''),args
 def record(row):
  p=json.loads(row[0]);attrs=json.loads(row[1]);meta=json.loads(row[2])
@@ -221,7 +229,7 @@ def record(row):
  p['product_url']=safeurl(p.get('product_url'))
  p['price_note']='Historical dataset price; current price and stock are not verified.'
  return p
-def all_matches(f,ids=None):
+def all_matches(f,ids=None,include_evidence=True):
  w,args=where(f)
  if ids is not None:
   if not ids:return []
@@ -245,10 +253,10 @@ def all_matches(f,ids=None):
       if match_score(ts,{'name':name,'brand':brand or ''}) is not None:matched.append(pid)
    # Fetch only matching rows, not the entire catalog payload, for spelling fallback.
    out=[]
-   for i in range(0,len(matched),500):out.extend(all_matches(relaxed,matched[i:i+500]))
+   for i in range(0,len(matched),500):out.extend(all_matches(relaxed,matched[i:i+500],include_evidence=False))
    out.sort(key=lambda p:(p['price'],p['id']))
  from backend.evidence import attach_images
- return attach_images(out)
+ return attach_images(out) if include_evidence else out
 def paginated(f,page=1,limit=24):
  if f.get('q') or f.get('sort','recommended')!='recommended':
   from backend.v3 import sort_products
@@ -277,8 +285,10 @@ def dedup(ps):
  for p in ps:
   if p['fingerprint'] not in seen:seen.add(p['fingerprint']);yield p
 _facet_cache={};_facet_lock=threading.Lock()
+_rank_cache={};_rank_lock=threading.Lock();_rank_stripes=[threading.Lock() for _ in range(16)]
 def clear_cache():
  with _facet_lock:_facet_cache.clear()
+ with _rank_lock:_rank_cache.clear()
 def _sql_facets(f):
  w,args=where(f)
  def group(sql,join='',tail=''):
@@ -394,8 +404,8 @@ def scoring(ps,f,priorities=()):
   p['labels']=[]
  ps.sort(key=lambda p:(-p['score'],p['price'],p['id']))
  return ps
-def recommend(f,priorities=(),exclude=(),limit=5):
- all_=all_matches(f)
+def _rank_uncached(f,priorities=(),exclude=(),limit=5):
+ all_=all_matches(f,include_evidence=False)
  if len({p['currency'] for p in all_})>1:raise ValueError('Choose one currency before ranking.')
  from backend.v3 import sort_products
  ranked=list(dedup(sort_products(scoring(all_,f,priorities),f.get('sort','recommended'))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
@@ -408,7 +418,20 @@ def recommend(f,priorities=(),exclude=(),limit=5):
   # Value is explicitly a proxy and label is conditional on actual rating evidence.
   if any(p['review_count'] is not None and p['review_count']>0 for p in rated):max(rated,key=lambda p:p['score_breakdown']['value'])['labels'].append('Best documented value proxy in this shortlist')
   if f.get('attributes') or f.get('brand'):top[0]['labels'].append('Matches required filters')
- return top,count
+ from backend.evidence import attach_images
+ return attach_images(top),count
+
+def recommend(f,priorities=(),exclude=(),limit=5):
+ key=hashlib.sha256(j([os.getenv('SQLITE_FILE',''),os.getenv('DATABASE_URL',''),f,list(priorities),list(exclude),limit]).encode()).hexdigest()
+ with _rank_stripes[int(key[:4],16)%len(_rank_stripes)]:
+  with _rank_lock:
+   old=_rank_cache.get(key)
+   if old and time.monotonic()-old[0]<25:return copy.deepcopy(old[1])
+  result=_rank_uncached(f,priorities,exclude,limit)
+  with _rank_lock:
+   if len(_rank_cache)>=96:_rank_cache.pop(next(iter(_rank_cache)))
+   _rank_cache[key]=(time.monotonic(),copy.deepcopy(result))
+  return result
 
 def comparison(ids):
  if len(set(ids))!=len(ids):raise ValueError('Choose distinct products')

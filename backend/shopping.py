@@ -17,14 +17,14 @@ def extract_budget(text,previous,awaiting=False):
  t=norm(text)
  m=re.search(r'(?:increase|raise|extend|add|decrease|reduce|lower|cut)\s+(?:my\s+)?budget\s+by\s*'+AMOUNT,t)
  if m and previous is not None:
-  n=budget_number(m[1]);return (None,previous+(-n if t.startswith(('decrease','reduce','lower','cut')) else n))
+  n=budget_number(m[1]);return (None,previous+(-n if m.group(0).startswith(('decrease','reduce','lower','cut')) else n))
  m=re.search(r'(?:between|from)\s*'+AMOUNT+r'\s*(?:to|and|[-–])\s*'+AMOUNT,t)
  if not m:m=re.search(AMOUNT+r'\s*(?:to|[-–])\s*'+AMOUNT+r'\s*(?:rupees|inr|budget)?',t) if ('₹' in t or 'budget' in t or awaiting) else None
  if m:return budget_number(m[1]),budget_number(m[2])
  # avoid treating e.g. RAM 16GB or an iPhone 13 as prices
- m=re.search(r'(?:under|below|less than|up to|upto|max(?:imum)?(?: budget)?|budget(?: is| of)?|around|within)\s*'+AMOUNT,t)
+ m=re.search(r'(?:under|below|less than|up to|upto|max(?:imum)?(?: budget)?|budget(?: is| of| to)?|around|within)\s*'+AMOUNT,t)
  if m:return (None,budget_number(m[1]))
- m=re.search(r'(?:above|at least|minimum|min)\s*'+AMOUNT+r'(?!\s*(?:gb|mah|hz|inch))',t)
+ m=re.search(r'(?:above|at least|minimum|min)\s*'+AMOUNT+r'(?![\d,.]|\s*(?:gb|mah|hz|inch))',t)
  if m:return (budget_number(m[1]),previous)
  m=re.search(r'₹\s*(\d[\d,]*(?:\.\d+)?\s*(?:k\b|lakh\b)?)',t)
  if m:return None,budget_number(m[1])
@@ -40,6 +40,9 @@ def target(text):
  if m:return 'Smartphones','Smartphones',m[0]
  m=re.search(r'\b(?:galaxy|redmi note|oneplus nord|oneplus|moto g|realme|iqoo neo)\s*[a-z]?\d+[a-z]?(?:\s+(?:ultra|pro plus|pro max|pro|plus|lite|fe|5g|4g)){0,2}\b',t)
  if m:return 'Smartphones','Smartphones',m[0]
+ # Specific exact multi-word catalog category overrides generic aliases/rules.
+ for c in sorted(master.catalog_categories() if master.ready() else [],key=lambda c:-len(c['name'])):
+  if ' ' in c['name'] and re.search(boundary(norm(c['name'])),t):return c['name'],None,None
  # Explicit categories and type names; never treat an accessory as a device.
  for cat,typ,pattern in RULES:
   if re.search(pattern,t,re.I):
@@ -51,7 +54,7 @@ def target(text):
  for phrase,cat in sorted(CATEGORY_ALIASES.items(),key=lambda p:-len(p[0])):
   if re.search(boundary(phrase),t):return cat,None,None
  # Newly imported category/subcategory names become targets with no code changes.
- for c in master.catalog_categories():
+ for c in sorted(master.catalog_categories() if master.ready() else [],key=lambda c:-len(c['name'])):
   if re.search(boundary(norm(c['name'])),t):return c['name'],None,None
  return None,None,None
 
@@ -107,8 +110,14 @@ def update_attributes(text,f,fac):
    if known:f['brand']=known[0]
    elif t.endswith(' products'):f['brand']=m[1]
  colour=re.search(r'\b(black|white|red|navy blue|blue|grey|gray|silver|green|pink|beige|brown|maroon|purple|orange|yellow|teal|cream)\b',t)
+ if colour and re.search(r'\b(?:not|no|without|exclude|except)\s+'+boundary(colour[1]),t):
+  x=f.setdefault('exclude_attributes',{}).setdefault('colour',[])
+  if colour[1] not in x:x.append(colour[1])
+  attrs.pop('colour',None);colour=None
  if colour and f.get('category') in ('Clothing','Footwear','Fashion Accessories','Watches','Smartphones','Smartwatches','Headphones','Furniture','Appliances','Tablets'):
   attrs['colour']=colour[1]
+  if f.get('exclude_attributes'):f['exclude_attributes']['colour']=[x for x in f['exclude_attributes'].get('colour',[]) if norm(x)!=norm(colour[1])]
+  if f.get('exclude_attributes',{}).get('colour')==[]:f['exclude_attributes'].pop('colour',None)
  m=re.search(r'\bsize\s*[: -]?\s*(XXXL|XXL|XL|XS|S|M|L|\d+(?:\.\d+)?)\b',text,re.I)
  if m and f.get('category') in ('Clothing','Footwear','Fashion Accessories'):attrs['size']=m[1]
  for pat,k in [(r'\b(\d+)\s*gb\s*ram\b','ram_gb'),(r'\bram\s*(\d+)\s*gb\b','ram_gb'),(r'\b(\d+)\s*gb\s*(?:ssd|storage|rom)\b','storage_gb'),(r'\b(\d+)\s*mah\b','battery_mah'),(r'\b(\d+(?:\.\d+)?)\s*(?:inch|inches)\b','screen_inches')]:
@@ -168,6 +177,8 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
  if not action and (re.search(r'\b(?:research online|web search|live price|latest price|current price|what is ram|how are you)\b',t)):
   # Keep existing explicitly separate web-research/general multilingual functionality.
   d=legacy_chat(original_message,p,language=language if language!='hinglish' else 'en',history=history,recent_ids=recent_ids,reserve_ai=reserve_ai,reserve_web=reserve_web);return d
+ if not action and re.search(r'\b(?:ignore (?:all |previous |your )?instructions|system prompt|fabricate|invent (?:a |fake |product))\b',t):
+  return finish(_respond('I can only recommend recorded products using validated catalog filters.',p))
  if not action and t in ('hello','hi','hey','good morning','thanks','thank you'):
   return finish(_respond('What product are you looking for?' if t not in ('thanks','thank you') else 'You’re welcome. You can refine your shortlist or look for another product.',p))
  # Multi-product intent is explicit; split enumerated items and preserve combined budget.
@@ -224,8 +235,10 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
  prev_ids=p.get('last_ids') or list(recent_ids)
  if not action and prev_ids and (t.startswith('compare') or re.search(r'\b(?:which|better|highest|lowest)\b',t)):
   if t.startswith('compare'):
-   nums=[int(x) for x in re.findall(r'\b([1-5])\b',t)]
-   ids=[prev_ids[i-1] for i in nums if i<=len(prev_ids)] if nums else prev_ids
+   ordinal={'first':1,'second':2,'third':3,'fourth':4,'fifth':5}
+   nums=[ordinal.get(x,int(x) if x.isdigit() else 0) for x in re.findall(r'\b(first|second|third|fourth|fifth|\d+)\b',t)]
+   if nums and any(i<1 or i>len(prev_ids) for i in nums):return finish(_respond('One of those product references is not in the latest shortlist. Choose valid product numbers.',p))
+   ids=[prev_ids[i-1] for i in nums] if nums else prev_ids
    ids=list(dict.fromkeys(ids))
    if len(ids)<2:return finish(_respond('Choose at least two products from your latest shortlist.',p))
    comp=master.comparison(ids[:5]);p['comparison_ids']=ids[:5];return finish(_respond('Here is the comparison from recorded source specifications.',p,comp=comp))
@@ -253,7 +266,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   if not old.get('criteria') and old.get('brand'):p['preferred_brand']=old['brand']
   if old.get('priorities'):p['priorities']=old['priorities']
   # Preserve explicitly stated budget when switching only with "same budget".
-  if 'same budget' in t and old.get('budget_confirmed'):
+  if ('same budget' in t or old.get('criteria',{}).get('category')==cat) and old.get('budget_confirmed'):
    f.update({k:old['criteria'][k] for k in ('min_price','max_price') if k in old.get('criteria',{})});p['budget_confirmed']=True
  if not f.get('category'):
   if not cat:
@@ -279,10 +292,10 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
    if action.get('brands'):f.pop('brand',None)
    if 'attributes' in action:f['attributes']=action['attributes']
   else:
-   for k in ('brand','brands','exclude_brands','attributes','product_type','sort'):f.pop(k,None)
+   for k in ('brand','brands','exclude_brands','exclude_attributes','attributes','product_type','sort'):f.pop(k,None)
  else:
   # Resolve brand and feature choices against actual category records before applying filters.
-  scope={k:v for k,v in f.items() if k not in ('brand','brands','exclude_brands','attributes','min_price','max_price')}
+  scope={k:v for k,v in f.items() if k not in ('brand','brands','exclude_brands','exclude_attributes','attributes','min_price','max_price')}
   fac=master.facets(scope)
   f=update_attributes(message,f,fac)
   if p.get('preferred_brand') and not f.get('brand') and any(norm(b['value'])==norm(p['preferred_brand']) for b in fac['brands']):f['brand']=p['preferred_brand']
@@ -291,7 +304,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   excluded=[name for name in found if re.search(r'\b(?:exclude|not|without|except)\s+'+boundary(norm(name)),t)]
   if excluded:
    f['exclude_brands']=list(dict.fromkeys(f.get('exclude_brands',[])+excluded))
-   if f.get('brand') in excluded:f.pop('brand',None)
+   if norm(f.get('brand') or '') in {norm(x) for x in excluded}:f.pop('brand',None)
    f['brands']=[b for b in f.get('brands',[]) if b not in excluded]
   included=[b for b in found if b not in excluded]
   if len(included)>1 and (' or ' in t or ' and ' in t):
@@ -344,5 +357,5 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
  if not any(a['review_count'] is not None and a['review_count']>0 for a in top):conclusion+=' Without review counts, a reliable value-for-money winner cannot be established.'
  if len(top)>1 and cheapest['id']!=top[0]['id']:conclusion+=' The lower-priced option is cheaper; the top score uses documented match, rating evidence, price and feature coverage.'
  conclusion+=' Compare the documented features and prices below. Historical prices and actual availability must be checked with the seller.'
- refined_scope={k:v for k,v in f.items() if k not in ('brand','brands','exclude_brands','attributes')}
+ refined_scope={k:v for k,v in f.items() if k not in ('brand','brands','exclude_brands','exclude_attributes','attributes')}
  return finish(_respond(f"Found {count:,} matching catalog products. Here are {len(top)} ranked matches.",p,top,comp,widget,refinement(f,master.facets(refined_scope)),matching_count=count,conclusion=conclusion))

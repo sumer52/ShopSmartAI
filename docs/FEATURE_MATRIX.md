@@ -1,0 +1,46 @@
+# V3.1 evidence matrix (2026-12-28)
+Scope: 31 requested V3 features and nine release-critical areas (40 rows). Verified indicates the stated acceptance scope, not production readiness. Exact candidate revision is identified by PR #3 and its associated Actions run; the file cannot embed its own commit hash. Test logs are in artifacts/test-results. Local tests use actual data where specified; browser/unit fixtures are isolated.
+| ID | Feature | Status | Evidence / changed files / criteria / limitation |
+|---|---|---|---|
+| 1 | Intent detection | PARTIALLY VERIFIED | acceptance-summary.json / backend/shopping.py; vocabulary and exact category tests; unrestricted model intent not verified |
+| 2 | Multi-turn memory | PARTIALLY VERIFIED | conversation-transcripts.json.gz; conversation cases; session persistence and follow-ups, not live account context |
+| 3 | Multilingual | PARTIALLY VERIFIED | 5 language/input groups incl. Romanized Telugu; v3.py; not unrestricted translation |
+| 4 | Non-repeated questions | PARTIALLY VERIFIED | budget follow-ups/regression, no full arbitrary context evaluation |
+| 5 | Category switching | PARTIALLY VERIFIED | acceptance-initial-failure.json retained; final 115/115, corrected exact multiword categories; local only |
+| 6 | Natural-language filtering | PARTIALLY VERIFIED | 107 catalog regression, negative filters/budget tests; no exhaustive utterance coverage |
+| 7 | Shopping for others | PARTIALLY VERIFIED | test_v3.py gift/recipient flow, real regression; not inferred demographic suitability |
+| 8 | Quick replies | PARTIALLY VERIFIED | old browser fixture CI and new script |
+| 9 | Colour picker | PARTIALLY VERIFIED | fixture UI/API filtering, current browser CI pending |
+| 10 | Size selector | PARTIALLY VERIFIED | fixture UI/API filtering, unknown sizes excluded |
+| 11 | Multi-brand selection/exclusion | PARTIALLY VERIFIED | actual catalog and fixture membership checks, brand ambiguity edge cases remain |
+| 12 | Dynamic attribute chips | PARTIALLY VERIFIED | facets and fixture UI; source schema missingness |
+| 13 | Image carousel | PARTIALLY VERIFIED | 21 genuine JPEGs read/decoded and attached to 7 product IDs, frontend controls; current browser verification and broader coverage pending |
+| 14 | Sorting and filtering | PARTIALLY VERIFIED | test_v3.py / real strict filters; all frontend transitions not yet verified |
+| 15 | Visual search | PARTIALLY VERIFIED | real-media-tests.json 21 genuine image queries, exact-source product match and impossible-budget no matches; RGB/grid descriptors, not semantic index |
+| 16 | Voice | PARTIALLY VERIFIED | test_v31.py validated/disabled endpoint; optional actual provider not verified; browser mock only |
+| 17 | Complementary bundles | PARTIALLY VERIFIED | real combined-budget regression, compatibility not guaranteed |
+| 18 | Gift finder | PARTIALLY VERIFIED | real gift conversation, data limitations |
+| 19 | Similar finder | PARTIALLY VERIFIED | fixture and real related query; subjective relevance labels missing |
+| 20 | Alternatives | PARTIALLY VERIFIED | <= budget and cheaper prices verified; relevance labels missing |
+| 21 | Personalization | PARTIALLY VERIFIED | explicit save consent, signed mock auth, no verified live auth |
+| 22 | Review summary | BLOCKED | deployment rights missing; previous staged real 311 aggregate bundles, 20 checks earlier, output lost on restart; isolated fixtures verified only |
+| 23 | Compatibility | BLOCKED | verified manufacturer data missing; conservative unknown or listing claim |
+| 24 | Size assistance | PARTIALLY VERIFIED | real-media-tests.json 3 official adult UK brand-guide links, exact and adjacent points; not SKU fit |
+| 25 | Pros/cons | PARTIALLY VERIFIED | source fields/evidence; broad human judgment absent |
+| 26 | Match scoring | PARTIALLY VERIFIED | deterministic weights and breakdown, manually labeled relevance missing |
+| 27 | Budget optimization | PARTIALLY VERIFIED | constraint tests, human quality labels absent |
+| 28 | Trade-offs | PARTIALLY VERIFIED | documented values, missing specs unknown |
+| 29 | Shortlist | PARTIALLY VERIFIED | fixture UI/account isolation; live auth pending |
+| 30 | Recently viewed | PARTIALLY VERIFIED | old fixture UI, current CI pending |
+| 31 | Multi-product shopping | PARTIALLY VERIFIED | combined-budget genuine catalog test, compatibility and real buying absent |
+| 32 | Source media API, decoded bytes and exact-source search | VERIFIED | local real-media-tests.json 21/21 actual source assets and zero-budget rejection; exact limited corpus scope |
+| 33 | Official brand guide numerical lookup | VERIFIED | local real-media-tests.json 3/3 actual linked records, exact and adjacent published sizes |
+| 34 | Stored-ID comparison accuracy | VERIFIED | comparisons.json 30/30 actual source record ID/price/spec checks, scoped to tested comparisons |
+| 35 | Actual local catalog performance baseline | VERIFIED | performance.json 144/144 HTTP, search and recommendation p95 targets at concurrency 1/4/8 |
+| 36 | Dataset original provenance, URL validity and rights | PARTIALLY VERIFIED | catalog-audit.json, staging-manifest, six retained archives, source original CSV and URL validity incomplete |
+| 37 | Full semantic/vector search and arbitrary model intent | NOT STARTED | low-level image descriptors and keyword/fuzzy/structured retrieval exist; no semantic text embeddings |
+| 38 | Release-grade security and auth | PARTIALLY VERIFIED | unit/API upload/ownership/rate/metrics, npm audit; live auth, full security review, full deletion pending |
+| 39 | Frontend chat streaming / history / edit / stop | PARTIALLY VERIFIED | app.js/main.py, unit stream/delete; NDJSON status/final only, real browser current CI pending |
+| 40 | Production deployment and monitoring | BLOCKED | no production deployment, process-only metrics, no production smoke; NO-GO |
+
+4/40 = 10% VERIFIED under these deliberately strict, scoped feature-level rows. This is not the unit/API test pass rate. Four chatbot modes have local real catalog or fixture tests (Quick, Guided, Compare, Advisor); all PARTIALLY VERIFIED pending full live/UI release gate. See DEFINITION_OF_DONE.md for criteria and KNOWN_LIMITATIONS.md for blockers.

@@ -1,12 +1,12 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
-import os,time,threading
+import os,time,threading,json
 from collections import defaultdict,deque
 from dotenv import load_dotenv
 from fastapi import FastAPI,HTTPException,Request,Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse,JSONResponse
+from fastapi.responses import FileResponse,JSONResponse,StreamingResponse
 from pydantic import BaseModel,Field
 from backend.catalog import ROOT,init,stats,find,load_file
 from backend.assistant import chat
@@ -14,6 +14,8 @@ from backend import master
 from backend.master_api import router as master_router, ShoppingAction, validated
 from backend.shopping import shopping_chat
 from backend import v3
+from backend.security import BodyLimit
+from backend import monitoring
 from backend.v3_api import router as v3_router
 from backend.product_search import search_catalog
 from backend.auth import optional_user,require_user
@@ -33,9 +35,10 @@ async def lifespan(app):
   master.migrate()
   v3.ensure_schema()
  yield
-app=FastAPI(title='ShopSmart AI',version='0.6.0',lifespan=lifespan)
+app=FastAPI(title='ShopSmart AI',version='0.6.1',lifespan=lifespan)
 origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
-app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','OPTIONS'],allow_headers=['Authorization','Content-Type'],allow_credentials=False)
+app.add_middleware(BodyLimit)
+app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','DELETE','OPTIONS'],allow_headers=['Authorization','Content-Type'],allow_credentials=False)
 class ChatRequest(BaseModel):
  message:str=Field(min_length=1,max_length=2000)
  preferences:dict=Field(default_factory=dict)
@@ -73,9 +76,15 @@ async def v3_request_guard(request,call_next):
  if request.url.path.startswith('/api/v3/') and request.method=='POST':
   try:guest_limit(request)
   except HTTPException as e:return JSONResponse(status_code=e.status_code,content={'detail':e.detail})
- return await call_next(request)
+ start=time.monotonic()
+ try:
+  response=await call_next(request);monitoring.observe(request.url.path,time.monotonic()-start,response.status_code);return response
+ except Exception:
+  monitoring.observe(request.url.path,time.monotonic()-start,503);return JSONResponse(status_code=503,content={'detail':'Shopping service temporarily unavailable'})
+@app.get('/api/metrics')
+def metrics(request:Request):return monitoring.report(request)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.6.0','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG'}
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.6.1','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG'}
 @app.get('/api/categories')
 def categories():return master.catalog_categories()
 @app.get('/api/config')
@@ -96,6 +105,27 @@ def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
   return shopping_chat(req.message,req.preferences,session_id=req.session_id,owner=user,language=req.language,shopping_mode=req.shopping_mode,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user),action=req.action.model_dump(exclude_unset=True,exclude_none=True) if req.action else None)
  except PermissionError:raise HTTPException(403,'Session not accessible')
  except (ValueError,TypeError,KeyError) as e:raise HTTPException(400,'Invalid shopping request: '+str(e)[:180])
+@app.post('/api/chat/stream')
+def chat_stream(req:ChatRequest,request:Request,user=Depends(optional_user)):
+ def events():
+  yield json.dumps({'type':'status','message':'Searching catalog…'})+'\n'
+  try:
+   result=converse(req,request,user)
+   yield json.dumps({'type':'final','data':result},ensure_ascii=False)+'\n'
+  except HTTPException as exc:
+   yield json.dumps({'type':'error','status':exc.status_code,'message':str(exc.detail)[:180]})+'\n'
+  except Exception:
+   yield json.dumps({'type':'error','status':503,'message':'Shopping service unavailable. Please retry.'})+'\n'
+ return StreamingResponse(events(),media_type='application/x-ndjson',headers={'Cache-Control':'no-store','X-Accel-Buffering':'no'})
+@app.delete('/api/chat/sessions/{sid}')
+def delete_session(sid:str,user=Depends(optional_user)):
+ try:
+  if master.session_get(sid,user) is None:raise HTTPException(404,'Session not found')
+  with master.transaction() as c:
+   for table in ('product_bundles','recommendation_history','comparison_history'):master.q(c,'DELETE FROM '+table+' WHERE session_id=?',(sid,))
+   master.q(c,'DELETE FROM chat_sessions WHERE id=?',(sid,))
+  return {'deleted':True}
+ except PermissionError:raise HTTPException(403,'Session not accessible')
 @app.get('/api/products')
 def products(category:str|None=None,budget:float|None=None,q:str|None=None,min_price:float|None=None,max_price:float|None=None,brand:str|None=None,page:int=1,limit:int=40):
  if budget is not None and (not 0 < budget < 10000000):raise HTTPException(422,"Invalid budget")

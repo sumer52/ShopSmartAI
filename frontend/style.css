@@ -197,3 +197,7 @@ dialog .action{margin-top:15px;width:fit-content;min-width:90px}.auth-form{displ
 .evidence-size-form label { display: grid; gap: .25rem; }
 .evidence-size-form input { min-width: 0; width: 100%; }
 .evidence-theme, .evidence-excerpt { border-bottom: 1px solid var(--line, #343a40); padding: .5rem 0; overflow-wrap: anywhere; }
+
+.carousel-navigation{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}.image-sources{overflow-wrap:anywhere}.carousel-navigation button:disabled{opacity:.5;cursor:default}
+
+.history-row{display:flex;align-items:center;gap:4px;min-width:0}.history-row .history-item{flex:1;min-width:0}.history-menu{background:transparent;border:0;color:inherit;padding:6px;cursor:pointer}.message-actions{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0}

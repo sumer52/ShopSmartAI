@@ -55,6 +55,7 @@ class SizeRow(BaseModel):
   if any(a>b for a,b in self.ranges.values()):raise ValueError('Reversed measurement range')
   return self
 class SizeSource(Source):
+ scope:Literal['product_specific','brand_guidance']='product_specific'
  size_system:Annotated[str,Field(min_length=1,max_length=40)]
  measurement_type:Literal['body','foot']
  unit:Literal['cm']
@@ -141,7 +142,7 @@ def import_manifest(manifest,root):
    a,b=sorted([x.product_id,x.accessory_id])
    master.q(c,'INSERT INTO evidence_compatibility VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(product_id,accessory_id) DO UPDATE SET status=excluded.status,source_url=excluded.source_url,license=excluded.license,author=excluded.author,evidence=excluded.evidence,imported_at=excluded.imported_at',(a,b,x.status,x.source_url,x.license,x.author,x.evidence,stamp))
   for x in manifest.size_charts:
-   chart=x.model_dump(include={'size_system','measurement_type','unit','rows'})
+   chart=x.model_dump(include={'size_system','measurement_type','unit','scope','rows'})
    master.q(c,'INSERT INTO evidence_size_charts VALUES (?,?,?,?,?,?) ON CONFLICT(product_id) DO UPDATE SET source_url=excluded.source_url,license=excluded.license,author=excluded.author,chart=excluded.chart,imported_at=excluded.imported_at',(x.product_id,x.source_url,x.license,x.author,master.j(chart),stamp))
   if master.q(c,'SELECT COUNT(*) FROM evidence_images').fetchone()[0]>MAX_IMAGES:raise ValueError('Visual index capacity exceeded; configure a larger index before importing')
  master.clear_cache()
@@ -264,8 +265,16 @@ def size_assistance(pid,measurements=None):
   with master.transaction() as c:row=master.q(c,'SELECT chart,source_url,author,license FROM evidence_size_charts WHERE product_id=?',(pid,)).fetchone()
  if not row:return {**base,'status':'unknown','message':'No verified product-specific size chart is available. No fit can be recommended.'}
  chart=json.loads(row[0]);keys=list(chart['rows'][0]['ranges'])
- base.update({'chart':chart,'source_url':row[1],'author':row[2],'license':row[3],'required_measurements':keys})
+ base.update({'scope':chart.get('scope','product_specific'),'chart':chart,'source_url':row[1],'author':row[2],'license':row[3],'required_measurements':keys})
  if measurements is None or not set(keys).issubset(measurements):return {**base,'status':'measurements_required','message':'Enter the required measurements in centimetres using the source chart instructions.'}
  sizes=[r['size'] for r in chart['rows'] if all(r['ranges'][k][0]<=measurements[k]<=r['ranges'][k][1] for k in keys)]
+ if chart.get('scope')=='brand_guidance':
+  hint='Official brand-level UK guide; not a product-specific fit or availability claim.'
+  if not sizes and keys==['foot_length']:
+   x=measurements['foot_length'];points=sorted((r['ranges']['foot_length'][0],r['size']) for r in chart['rows'])
+   below=[p for p in points if p[0]<x];above=[p for p in points if p[0]>x]
+   if below and above:
+    return {**base,'status':'between_sizes','matching_chart_sizes':[],'adjacent_chart_sizes':[below[-1][1],above[0][1]],'message':'Measurement falls between published reference sizes '+below[-1][1]+' and '+above[0][1]+'. '+hint}
+  return {**base,'status':'matched' if sizes else 'no_match','matching_chart_sizes':sizes,'message':('Published reference size: '+', '.join(sizes)+'. ' if sizes else 'No published reference point matches. ')+hint}
  # Chart match is not a claim of product availability or fit.
  return {**base,'status':'matched' if sizes else 'no_match','matching_chart_sizes':sizes,'message':('Chart-matching sizes: '+', '.join(sizes)+'. ' if sizes else 'No chart size matches all measurements. ')+'Availability and fit are not guaranteed; confirm the exact variant with the seller.'}

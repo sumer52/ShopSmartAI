@@ -62,3 +62,6 @@ Prices, ratings, brands and specifications are historical snapshots and may be i
 
 ### V3 evidence and external source staging
 See [V3 verification and source import report](docs/upgrade-v3-verification.md) for the owner-only evidence importer, real-source dataset audit, migration, limitations and test results.
+
+## V3.1 acceptance
+See docs/DEFINITION_OF_DONE.md, DATASET_AUDIT.md, FEATURE_MATRIX.md, API_DOCUMENTATION.md, SECURITY_AUDIT.md, PERFORMANCE_REPORT.md, DEPLOYMENT_VERIFICATION.md and KNOWN_LIMITATIONS.md. Reproduce real evidence using catalog/evidence/README.md. Production NO-GO until gates pass.

@@ -2,9 +2,25 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ShopSmart AI",
-    "version": "0.6.0"
+    "version": "0.6.1"
   },
   "paths": {
+    "/api/metrics": {
+      "get": {
+        "summary": "Metrics",
+        "operationId": "metrics_api_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -117,6 +133,79 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chat/stream": {
+      "post": {
+        "summary": "Chat Stream",
+        "operationId": "chat_stream_api_chat_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chat/sessions/{sid}": {
+      "delete": {
+        "summary": "Delete Session",
+        "operationId": "delete_session_api_chat_sessions__sid__delete",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -609,6 +698,23 @@
             }
           },
           {
+            "name": "exclude_attributes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Attributes"
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -841,6 +947,23 @@
             }
           },
           {
+            "name": "exclude_attributes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Attributes"
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -1070,6 +1193,23 @@
                 }
               ],
               "title": "Exclude Brands"
+            }
+          },
+          {
+            "name": "exclude_attributes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Attributes"
             }
           },
           {
@@ -1326,6 +1466,23 @@
                 }
               ],
               "title": "Exclude Brands"
+            }
+          },
+          {
+            "name": "exclude_attributes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Attributes"
             }
           },
           {
@@ -1891,6 +2048,42 @@
         }
       }
     },
+    "/api/v3/voice": {
+      "post": {
+        "summary": "Voice Input",
+        "operationId": "voice_input_api_v3_voice_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/": {
       "get": {
         "summary": "Home",
@@ -2203,6 +2396,17 @@
               }
             ],
             "title": "Min Rating"
+          },
+          "exclude_attributes": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "maxProperties": 20,
+            "title": "Exclude Attributes"
           },
           "attributes": {
             "additionalProperties": {
@@ -2567,6 +2771,17 @@
             ],
             "title": "Min Rating"
           },
+          "exclude_attributes": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "maxProperties": 20,
+            "title": "Exclude Attributes"
+          },
           "attributes": {
             "additionalProperties": {
               "anyOf": [
@@ -2858,6 +3073,42 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VoiceRequest": {
+        "properties": {
+          "mime": {
+            "type": "string",
+            "enum": [
+              "audio/wav",
+              "audio/mpeg",
+              "audio/webm",
+              "audio/mp4"
+            ],
+            "title": "Mime"
+          },
+          "audio_base64": {
+            "type": "string",
+            "maxLength": 2800000,
+            "minLength": 1,
+            "title": "Audio Base64"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "te"
+            ],
+            "title": "Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mime",
+          "audio_base64"
+        ],
+        "title": "VoiceRequest"
       },
       "WorkspaceRequest": {
         "properties": {

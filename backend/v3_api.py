@@ -2,7 +2,7 @@
 from typing import Literal,Annotated
 from fastapi import APIRouter,HTTPException,Depends,Response
 from pydantic import BaseModel,Field
-from backend import v3,master,evidence
+from backend import v3,master,evidence,voice
 from backend.master_api import Criteria
 from backend.auth import optional_user
 
@@ -35,7 +35,7 @@ def product(pid):
 @router.get('/capabilities')
 def capabilities():
  c=evidence.counts()
- return {'modes':v3.MODES[1:],'schema_ready':v3.schema_ready(),'evidence_schema_ready':evidence.ready(),'evidence_counts':c,'image_carousel':'available' if c['images'] or c['image_links'] else 'blocked: no source images','image_search':'available' if c['images'] else 'blocked: no indexed images','voice':'browser speech recognition, if supported','review_summary':'available for imported reviews' if c['reviews'] or c['review_bundles'] else 'blocked: no genuine review text','size_assistance':'available for imported product-specific charts' if c['size_charts'] else 'blocked: no verified size charts','compatibility':'source evidence or explicit catalog model claim; otherwise unknown','price_kind':'historical_dataset'}
+ return {'modes':v3.MODES[1:],'schema_ready':v3.schema_ready(),'evidence_schema_ready':evidence.ready(),'evidence_counts':c,'image_carousel':'available' if c['images'] or c['image_links'] else 'blocked: no source images','image_search':'available' if c['images'] else 'blocked: no indexed images','voice':'browser speech recognition if supported; opt-in server transcription','review_summary':'available for imported reviews' if c['reviews'] or c['review_bundles'] else 'blocked: no genuine review text','size_assistance':'available for imported product-specific or official brand charts' if c['size_charts'] else 'blocked: no verified size charts','compatibility':'source evidence or explicit catalog model claim; otherwise unknown','price_kind':'historical_dataset'}
 @router.get('/images/{image_id}')
 def image(image_id:str):
  if not __import__('re').fullmatch('[0-9a-f]{64}',image_id):raise HTTPException(404,'Image not found')
@@ -86,3 +86,10 @@ def bundles(req:BundleRequest,user=Depends(optional_user)):
 def image_search(req:ImageRequest):
  try:return v3.validate_image(req.image_base64,req.mime,req.criteria.model_dump(exclude_none=True))
  except ValueError as e:raise HTTPException(422,str(e))
+
+@router.post('/voice')
+def voice_input(req:voice.VoiceRequest,user=Depends(optional_user)):
+ from backend.memory import quota
+ import os
+ if os.getenv('VOICE_TRANSCRIPTION_ENABLED','').lower()=='true' and os.getenv('GROQ_API_KEY') and not quota(user or '__guest_voice__',limit_override=20):raise HTTPException(429,'Speech quota reached')
+ return voice.transcribe(req)

@@ -1,0 +1,594 @@
+{
+  "images": [
+    {
+      "file": "abo-assets/0282522bef5edb0ff945893664117d9e9bff1625940df820836bb1d65b4ae64c.jpg",
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/da/da8fb5d2.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/06350448af2ae19f63e73613fa2f7da43fccbc7ae5a8d8bc519512d354170276.jpg",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d6/d69d70ce.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/18f24b2107696936b5830ce183cf222276d049e9e708f66f116bbad10adad6b3.jpg",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/3b/3b2b946d.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/1b9b46dee54b02138f070174f05639e26ef9491ec57eadb238397f471196dcb8.jpg",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/67/67a64283.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/1c3a9e8b9f36054163a416528b9eeca0078e73fa459b14da49c9a2f79f637cfc.jpg",
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fa/fa852229.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/2696e6e7163af50c325252d318c55a75cbd2cae92f2decf09fe4521cbbf6076a.jpg",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/70/7090d9d5.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/3a1e1d55ec7ff83d03aaa996b16889820f40672fab8989d4da3d923a8e086452.jpg",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/21/217c5cb6.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/3afa9bd41d52810a4af81c7c64bad4eff111ff58e1329f3b1def4d036ea14ee2.jpg",
+      "product_id": "c60a4e353d75d6c94317ae74",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c8/c8bdeb6e.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/3c56c4f97bd41bd8f1dbb637fda295f2e1d9f6423722f0df2223c77a2d57cb43.jpg",
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fe/feefa51b.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market fresh.amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/6007d61a461936ef32eaabcad605223b0316d8d044790a5b351e1869ef20290b.jpg",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/98/98e5049e.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/6a58ad8767f8a2d64bcadf361915434140d6666da9dfbaafde56ab6462dc3944.jpg",
+      "product_id": "e9786b128cda7c71765b7590",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/7a/7ae24b5c.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.sg; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/7a5f6380247d603c16af29810e31e1b8592928409752ec9953c9b62f23b1deef.jpg",
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/ee/ee4475aa.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market fresh.amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/8853ba8e844f4ac277afbf16c3ffbe1bc979023bebdb05a59f2fec73d6b15252.jpg",
+      "product_id": "e9786b128cda7c71765b7590",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/3e/3e650ab8.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.sg; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/8b7f75741db4178f2a2001ae5dad0faac47557dd858381602dc7e1aa10164e08.jpg",
+      "product_id": "e9786b128cda7c71765b7590",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c2/c29a5530.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.sg; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/91a5114b251c16731ca17d4b8193aa3ed295ad88a7829a271a6011d47d0d101f.jpg",
+      "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/94/9416c316.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/99cfc2ef18a935d030f97ff0531b4ab0f379f02372c5629163d0122849789bf2.jpg",
+      "product_id": "2d84cfe81830935d6a3da3b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/1d/1d596f8b.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/b66cd37c8f3556e6dc6d7e29d1d57e5b68b082b5db65e7f54e21ccb7b11077e4.jpg",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/20/20633698.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/c3733e41f029d98dc997e3bf8703a5f846be395b67995c297d12173b923d4293.jpg",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/a1/a160a369.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/cac1f95f2db31f06406fb6570e0675f28fe1fd166b5f2a4352bb524af7902511.jpg",
+      "product_id": "08feced307880dccc9550b53",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c0/c09a69a1.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/e0a4ec4c6834e9fd2b9cb691ad6c57d296e2c445bc2c2939c7892826b34d6475.jpg",
+      "product_id": "61ead467f3fa4d53d02b9f9f",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f0/f0fb95df.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market fresh.amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    },
+    {
+      "file": "abo-assets/e946f182f09da34adb45f699d4148d110614b274493805f743aa8fc49629bad1.jpg",
+      "product_id": "06d65aa234fb791d05e6b6b5",
+      "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/cb/cbac36ec.jpg",
+      "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+      "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik"
+    }
+  ],
+  "size_charts": [
+    {
+      "product_id": "6d1ac71cb625e769e0c8916b",
+      "source_url": "https://support.dtb.adidas.com/static-content/size-charts/en_GB/footwear/size-shoes.html",
+      "author": "adidas official adult footwear sizing guide",
+      "license": "Published factual measurement references; no general content redistribution rights asserted",
+      "size_system": "UK",
+      "measurement_type": "foot",
+      "unit": "cm",
+      "scope": "brand_guidance",
+      "rows": [
+        {
+          "size": "5",
+          "ranges": {
+            "foot_length": [
+              23.3,
+              23.3
+            ]
+          }
+        },
+        {
+          "size": "5.5",
+          "ranges": {
+            "foot_length": [
+              23.8,
+              23.8
+            ]
+          }
+        },
+        {
+          "size": "6",
+          "ranges": {
+            "foot_length": [
+              24.2,
+              24.2
+            ]
+          }
+        },
+        {
+          "size": "6.5",
+          "ranges": {
+            "foot_length": [
+              24.6,
+              24.6
+            ]
+          }
+        },
+        {
+          "size": "7",
+          "ranges": {
+            "foot_length": [
+              25,
+              25
+            ]
+          }
+        },
+        {
+          "size": "7.5",
+          "ranges": {
+            "foot_length": [
+              25.5,
+              25.5
+            ]
+          }
+        },
+        {
+          "size": "8",
+          "ranges": {
+            "foot_length": [
+              25.9,
+              25.9
+            ]
+          }
+        },
+        {
+          "size": "8.5",
+          "ranges": {
+            "foot_length": [
+              26.3,
+              26.3
+            ]
+          }
+        },
+        {
+          "size": "9",
+          "ranges": {
+            "foot_length": [
+              26.7,
+              26.7
+            ]
+          }
+        },
+        {
+          "size": "9.5",
+          "ranges": {
+            "foot_length": [
+              27.1,
+              27.1
+            ]
+          }
+        },
+        {
+          "size": "10",
+          "ranges": {
+            "foot_length": [
+              27.6,
+              27.6
+            ]
+          }
+        },
+        {
+          "size": "10.5",
+          "ranges": {
+            "foot_length": [
+              28,
+              28
+            ]
+          }
+        },
+        {
+          "size": "11",
+          "ranges": {
+            "foot_length": [
+              28.4,
+              28.4
+            ]
+          }
+        },
+        {
+          "size": "11.5",
+          "ranges": {
+            "foot_length": [
+              28.8,
+              28.8
+            ]
+          }
+        },
+        {
+          "size": "12",
+          "ranges": {
+            "foot_length": [
+              29.3,
+              29.3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "7087640eed71d14dafacf29e",
+      "source_url": "https://support.dtb.adidas.com/static-content/size-charts/en_GB/footwear/size-shoes.html",
+      "author": "adidas official adult footwear sizing guide",
+      "license": "Published factual measurement references; no general content redistribution rights asserted",
+      "size_system": "UK",
+      "measurement_type": "foot",
+      "unit": "cm",
+      "scope": "brand_guidance",
+      "rows": [
+        {
+          "size": "5",
+          "ranges": {
+            "foot_length": [
+              23.3,
+              23.3
+            ]
+          }
+        },
+        {
+          "size": "5.5",
+          "ranges": {
+            "foot_length": [
+              23.8,
+              23.8
+            ]
+          }
+        },
+        {
+          "size": "6",
+          "ranges": {
+            "foot_length": [
+              24.2,
+              24.2
+            ]
+          }
+        },
+        {
+          "size": "6.5",
+          "ranges": {
+            "foot_length": [
+              24.6,
+              24.6
+            ]
+          }
+        },
+        {
+          "size": "7",
+          "ranges": {
+            "foot_length": [
+              25,
+              25
+            ]
+          }
+        },
+        {
+          "size": "7.5",
+          "ranges": {
+            "foot_length": [
+              25.5,
+              25.5
+            ]
+          }
+        },
+        {
+          "size": "8",
+          "ranges": {
+            "foot_length": [
+              25.9,
+              25.9
+            ]
+          }
+        },
+        {
+          "size": "8.5",
+          "ranges": {
+            "foot_length": [
+              26.3,
+              26.3
+            ]
+          }
+        },
+        {
+          "size": "9",
+          "ranges": {
+            "foot_length": [
+              26.7,
+              26.7
+            ]
+          }
+        },
+        {
+          "size": "9.5",
+          "ranges": {
+            "foot_length": [
+              27.1,
+              27.1
+            ]
+          }
+        },
+        {
+          "size": "10",
+          "ranges": {
+            "foot_length": [
+              27.6,
+              27.6
+            ]
+          }
+        },
+        {
+          "size": "10.5",
+          "ranges": {
+            "foot_length": [
+              28,
+              28
+            ]
+          }
+        },
+        {
+          "size": "11",
+          "ranges": {
+            "foot_length": [
+              28.4,
+              28.4
+            ]
+          }
+        },
+        {
+          "size": "11.5",
+          "ranges": {
+            "foot_length": [
+              28.8,
+              28.8
+            ]
+          }
+        },
+        {
+          "size": "12",
+          "ranges": {
+            "foot_length": [
+              29.3,
+              29.3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "product_id": "77acbb3dca828ee54ee91917",
+      "source_url": "https://support.dtb.adidas.com/static-content/size-charts/en_GB/footwear/size-shoes.html",
+      "author": "adidas official adult footwear sizing guide",
+      "license": "Published factual measurement references; no general content redistribution rights asserted",
+      "size_system": "UK",
+      "measurement_type": "foot",
+      "unit": "cm",
+      "scope": "brand_guidance",
+      "rows": [
+        {
+          "size": "5",
+          "ranges": {
+            "foot_length": [
+              23.3,
+              23.3
+            ]
+          }
+        },
+        {
+          "size": "5.5",
+          "ranges": {
+            "foot_length": [
+              23.8,
+              23.8
+            ]
+          }
+        },
+        {
+          "size": "6",
+          "ranges": {
+            "foot_length": [
+              24.2,
+              24.2
+            ]
+          }
+        },
+        {
+          "size": "6.5",
+          "ranges": {
+            "foot_length": [
+              24.6,
+              24.6
+            ]
+          }
+        },
+        {
+          "size": "7",
+          "ranges": {
+            "foot_length": [
+              25,
+              25
+            ]
+          }
+        },
+        {
+          "size": "7.5",
+          "ranges": {
+            "foot_length": [
+              25.5,
+              25.5
+            ]
+          }
+        },
+        {
+          "size": "8",
+          "ranges": {
+            "foot_length": [
+              25.9,
+              25.9
+            ]
+          }
+        },
+        {
+          "size": "8.5",
+          "ranges": {
+            "foot_length": [
+              26.3,
+              26.3
+            ]
+          }
+        },
+        {
+          "size": "9",
+          "ranges": {
+            "foot_length": [
+              26.7,
+              26.7
+            ]
+          }
+        },
+        {
+          "size": "9.5",
+          "ranges": {
+            "foot_length": [
+              27.1,
+              27.1
+            ]
+          }
+        },
+        {
+          "size": "10",
+          "ranges": {
+            "foot_length": [
+              27.6,
+              27.6
+            ]
+          }
+        },
+        {
+          "size": "10.5",
+          "ranges": {
+            "foot_length": [
+              28,
+              28
+            ]
+          }
+        },
+        {
+          "size": "11",
+          "ranges": {
+            "foot_length": [
+              28.4,
+              28.4
+            ]
+          }
+        },
+        {
+          "size": "11.5",
+          "ranges": {
+            "foot_length": [
+              28.8,
+              28.8
+            ]
+          }
+        },
+        {
+          "size": "12",
+          "ranges": {
+            "foot_length": [
+              29.3,
+              29.3
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

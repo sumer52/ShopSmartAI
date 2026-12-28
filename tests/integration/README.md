@@ -1,0 +1,1 @@
+Run python -m unittest discover -s tests -v, scripts.postgres_smoke (disposable database), scripts.verify_v31_media on local evidence-imported copy, scripts.evaluate_v3 and scripts.acceptance_v31 on disposable actual archive. Never run on production. See artifacts/test-results.

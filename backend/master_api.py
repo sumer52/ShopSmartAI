@@ -27,6 +27,7 @@ class Criteria(BaseModel):
  min_price:float|None=Field(default=None,ge=0,le=1e7,allow_inf_nan=False)
  max_price:float|None=Field(default=None,ge=0,le=1e7,allow_inf_nan=False)
  min_rating:float|None=Field(default=None,ge=0,le=5,allow_inf_nan=False)
+ exclude_attributes:dict[str,list[str]]=Field(default_factory=dict,max_length=20)
  attributes:dict[str,str|list[str]|NumericFilter]=Field(default_factory=dict,max_length=30)
  @model_validator(mode='after')
  def check(self):
@@ -35,6 +36,8 @@ class Criteria(BaseModel):
    if not k or len(k)>80:raise ValueError('Invalid attribute key')
    vs=v if isinstance(v,list) else [v]
    if len(vs)>50 or any(isinstance(x,str) and (not x.strip() or len(x)>500) for x in vs):raise ValueError('Invalid attribute value')
+  for k,vs in self.exclude_attributes.items():
+   if not k or len(k)>80 or not vs or len(vs)>50 or any(not x.strip() or len(x)>500 for x in vs):raise ValueError('Invalid excluded attribute')
   return self
 class RecommendRequest(Criteria):
  priorities:list[str]=Field(default_factory=list,max_length=10)
@@ -71,10 +74,10 @@ class ShoppingAction(BaseModel):
 def validated(f):
  try:return Criteria.model_validate(f).model_dump(exclude_none=True)
  except Exception:raise HTTPException(422,'Invalid catalog criteria')
-def query_filter(category:str|None=Query(None,max_length=100),subcategory:str|None=Query(None,max_length=160),product_type:str|None=Query(None,max_length=100),brand:str|None=Query(None,max_length=100),currency:str='INR',q:str|None=Query(None,max_length=150),min_price:float|None=None,max_price:float|None=None,min_rating:float|None=None,attributes:str|None=Query(None,max_length=8000),brands:str|None=Query(None,max_length=3000),exclude_brands:str|None=Query(None,max_length=3000),sort:str='recommended'):
- try:a=json.loads(attributes) if attributes else {}; b=json.loads(brands) if brands else []; ex=json.loads(exclude_brands) if exclude_brands else []
+def query_filter(category:str|None=Query(None,max_length=100),subcategory:str|None=Query(None,max_length=160),product_type:str|None=Query(None,max_length=100),brand:str|None=Query(None,max_length=100),currency:str='INR',q:str|None=Query(None,max_length=150),min_price:float|None=None,max_price:float|None=None,min_rating:float|None=None,attributes:str|None=Query(None,max_length=8000),brands:str|None=Query(None,max_length=3000),exclude_brands:str|None=Query(None,max_length=3000),exclude_attributes:str|None=Query(None,max_length=8000),sort:str='recommended'):
+ try:a=json.loads(attributes) if attributes else {}; b=json.loads(brands) if brands else []; ex=json.loads(exclude_brands) if exclude_brands else []; ea=json.loads(exclude_attributes) if exclude_attributes else {}
  except (ValueError,TypeError):raise HTTPException(422,'attributes must be JSON')
- return validated(dict(category=category,subcategory=subcategory,product_type=product_type,brand=brand,currency=currency,q=q,min_price=min_price,max_price=max_price,min_rating=min_rating,attributes=a,brands=b,exclude_brands=ex,sort=sort))
+ return validated(dict(category=category,subcategory=subcategory,product_type=product_type,brand=brand,currency=currency,q=q,min_price=min_price,max_price=max_price,min_rating=min_rating,attributes=a,brands=b,exclude_brands=ex,exclude_attributes=ea,sort=sort))
 
 @router.get('/categories/{id}/subcategories')
 def subcategories(id:str):
