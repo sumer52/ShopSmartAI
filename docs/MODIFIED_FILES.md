@@ -78,3 +78,11 @@
 - `tests/recommendation_cases.json`
 - `tests/test_v31.py`
 - `docs/MODIFIED_FILES.md`
+
+## Reconciled branding and browser follow-up
+- frontend/public/shopsmart.svg
+- frontend/public/apple-touch-icon.png
+- frontend/public/favicon-32x32.png
+- frontend/public/favicon.ico
+- .github/workflows/shopsmart-quality.yml
+- artifacts/test-results/browser-initial-failure.json

@@ -5,6 +5,11 @@ npm warn Unknown env config "http-proxy". This will stop working in the next maj
 
 vite v6.4.6 building for production...
 transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
 node_modules/zod/v4/core/regexes.js (74:0): A comment
 
 "/** Anchors a pattern source. The interpolation lives here rather than at the call site because
@@ -12,22 +17,17 @@ node_modules/zod/v4/core/regexes.js (74:0): A comment
  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
 
 in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
-node_modules/zod/v4/core/util.js (400:0): A comment
-
-"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
-
-in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
 ✓ 2741 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                                                    6.55 kB │ gzip:  2.35 kB
+dist/index.html                                                    6.55 kB │ gzip:  2.34 kB
 dist/assets/nunito-sans-vietnamese-wght-normal-CgnIjaRt.woff2      9.80 kB
 dist/assets/nunito-sans-extra-wght-normal-DqVlWZh5.woff2           9.91 kB
 dist/assets/nunito-sans-cyrillic-wght-normal-Ce4o7RGz.woff2       15.74 kB
 dist/assets/nunito-sans-cyrillic-ext-wght-normal-DuKkhAmV.woff2   20.85 kB
 dist/assets/nunito-sans-latin-ext-wght-normal-CSAaDM0j.woff2      26.23 kB
 dist/assets/nunito-sans-latin-wght-normal-Cm09KY_R.woff2          33.38 kB
-dist/assets/index-B69Nv_Oo.css                                    25.74 kB │ gzip:  6.78 kB
-dist/assets/index-cKI7vtlK.js                                     63.04 kB │ gzip: 21.66 kB
+dist/assets/index-BQxVkJI0.css                                    26.45 kB │ gzip:  6.87 kB
+dist/assets/index-BgvNu2Ou.js                                     63.11 kB │ gzip: 21.70 kB
 dist/assets/dist-lzYvhc0z.js                                     159.63 kB │ gzip: 47.67 kB
-✓ built in 3.34s
+✓ built in 3.85s
