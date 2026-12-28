@@ -1,0 +1,7 @@
+{
+  "mode": "dry_run",
+  "suppressed_or_candidate_count": 0,
+  "source_payload_changed": false,
+  "queue_retained": true,
+  "affected_id_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -65,3 +65,6 @@ See [V3 verification and source import report](docs/upgrade-v3-verification.md) 
 
 ## V3.1 acceptance
 See docs/DEFINITION_OF_DONE.md, DATASET_AUDIT.md, FEATURE_MATRIX.md, API_DOCUMENTATION.md, SECURITY_AUDIT.md, PERFORMANCE_REPORT.md, DEPLOYMENT_VERIFICATION.md and KNOWN_LIMITATIONS.md. Reproduce real evidence using catalog/evidence/README.md. Production NO-GO until gates pass.
+
+### V3.2 optional meaning-based catalog search
+Install `pip install -r requirements-semantic.txt`, set an explicit isolated `SQLITE_FILE` or an approved staging database, then run `python -m scripts.build_semantic_index --help` and build the local index. Set `SHOPSMART_SEMANTIC_INDEX` to its trusted operator-owned path. Search method appears in catalog browsing when the server reports the index configured. Mandatory structured criteria remain authoritative. Index includes only the six retained core sources, not the noncommercial mirror. The separate research flag defaults false and must not be enabled on public servers. See docs/V32_VERIFICATION.md for evidence and the current NO-GO gate.

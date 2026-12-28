@@ -10,7 +10,7 @@ const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=
 const btn=(txt,fn,cls)=>{const a=el('button',cls,txt);a.type='button';a.onclick=fn;return a};
 const API_BASE=(import.meta.env?.VITE_API_BASE||'').replace(/\/$/,'');
 let authClient=null,user=null,syncTimer=null,syncQueue=Promise.resolve(),syncGeneration=0;
-let accountNotice='',categories=[],activeRequest=null;
+let accountNotice='',categories=[],activeRequest=null,semanticConfigured=false;
 hydrateIcons();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)animate('.welcome-art img',{opacity:[0,1],transform:['translateY(9px) scale(.94)','translateY(0) scale(1)']},{duration:.55,ease:'easeOut'});
 const workspaceData=()=>({sessions:sessions.slice(0,30).map(s=>({...s,messages:s.messages.slice(-40)})),saved:saved.slice(0,100),recent:recentlyViewed.slice(0,100),profile});
@@ -26,7 +26,7 @@ const store=()=>{
 };
 async function api(path,body,method){
  const headers={};if(body!==undefined)headers['Content-Type']='application/json';
- if(user&&authClient&&(['/api/chat','/api/workspace','/api/compare'].includes(path)||path.startsWith('/api/v3/')||path.startsWith('/api/chat/'))){
+ if(user&&authClient&&(['/api/chat','/api/workspace','/api/workspace/erase','/api/compare'].includes(path)||path.startsWith('/api/v3/')||path.startsWith('/api/chat/'))){
   const {data,error}=await authClient.token();if(error||!data?.token)throw Error('Sign in again to refresh your session');headers.Authorization='Bearer '+data.token;
  }
  const r=await fetch(API_BASE+path,{method:method||(body===undefined?'GET':'POST'),headers,body:body===undefined?undefined:JSON.stringify(body)});
@@ -58,9 +58,21 @@ async function signOut(){
  await authClient.signOut();user=null;sessions=read('ssSessions',[]);saved=read('ssSaved',[]);profile=read('ssProfile',{});recentlyViewed=read('ssRecent',[]);active=null;selected=[];
  $('accountName').textContent='Guest workspace';$('syncStatus').textContent='Saved on this device';$('modal').close();newChat();
 }
+async function eraseShoppingData(){
+ if(busy||!user||!confirm('Permanently delete your cloud shopping conversations, saved products, recent history and preferences? Your sign-in account and abuse-prevention counters will remain.'))return;
+ const owner=user.id;busy=true;clearTimeout(syncTimer);syncGeneration++;render(false);
+ try{
+  await syncQueue.catch(()=>{});
+  const result=await api('/api/workspace/erase',{confirmation:'ERASE_SHOPPING_DATA'});
+  if(!result.deleted||user?.id!==owner)throw Error('Deletion not confirmed');
+  sessions=[];saved=[];profile={};recentlyViewed=[];selected=[];active=null;
+  $('modal').close();$('syncStatus').textContent='Cloud shopping data deleted';
+ }catch(e){$('syncStatus').textContent='Deletion not confirmed: '+e.message}
+ finally{busy=false;if(!active)newChat();else render(false)}
+}
 function account(mode='signin',email='',notice=''){
  if(busy)return;
- if(user){modal('Your account',[el('p','',user.email),el('p','subtle','Your conversations, preferences and saved products are stored in your private cloud workspace.'),btn('Save to cloud now',()=>store(),'action'),btn('Sign out',()=>signOut().catch(e=>account('signin','',e.message)),'action')]);return}
+ if(user){modal('Your account',[el('p','',user.email),el('p','subtle','Your conversations, preferences and saved products are stored in your private cloud workspace.'),btn('Save to cloud now',()=>store(),'action'),btn('Delete cloud shopping data',eraseShoppingData,'choice'),btn('Sign out',()=>signOut().catch(e=>account('signin','',e.message)),'action')]);return}
  if(!authClient){modal('Account unavailable',[el('p','subtle','The account service is still connecting. Guest catalog chat remains available.')]);return}
  const form=el('form','auth-form'),msg=el('p','subtle',notice);
  const field=(name,label,type,value='')=>{const l=el('label','',label),i=el('input');i.name=name;i.type=type;i.required=true;i.value=value;if(type==='password'){i.minLength=10;i.autocomplete=mode==='signin'?'current-password':'new-password'}if(name==='otp'){i.inputMode='numeric';i.autocomplete='one-time-code';i.maxLength=8}l.append(i);form.append(l);return i};
@@ -184,10 +196,12 @@ function browseCatalog(initialCategory=''){
  const category=el('select');category.name='category';category.append(new Option('All categories',''),...categories.map(c=>new Option(c.name,c.name)));category.value=initialCategory;
  const budget=el('input');budget.type='number';budget.name='budget';budget.min=1;budget.max=9999999;budget.placeholder='No limit';
  for(const [name,field] of [['Product name',query],['Category',category],['Maximum price (₹)',budget]]){const label=el('label','',name);label.append(field);form.append(label)}
+ const method=el('select');method.append(new Option('Exact product name','exact'),new Option('Meaning-based description','semantic'));
+ if(semanticConfigured){const label=el('label','','Search method');label.append(method);form.prepend(label);method.onchange=()=>{const semantic=method.value==='semantic';category.required=semantic;query.required=semantic;query.placeholder=semantic?'e.g. lightweight laptop for travel':'Product name, e.g. iPhone 13';status.textContent=semantic?'Choose a category and describe the product without model numbers. Budget is enforced.':'Search actual catalog product names.'}}
  const submit=el('button','action','Search catalog');submit.type='submit';form.append(submit);
  let sequence=0;
  async function search(){const id=++sequence;submit.disabled=true;status.textContent='Searching catalog…';grid.replaceChildren();const params=new URLSearchParams();for(const [k,v] of new FormData(form))if(v.trim())params.set(k,v.trim());
-  try{if(params.has('budget')){params.set('max_price',params.get('budget'));params.delete('budget')}const found=await api('/api/products/search?'+params);const rows=found.items;if(id!==sequence||modalMode!=='catalog')return;status.textContent=rows.length?found.total+' matching records • showing '+rows.length+' • historical prices':'No documented matches. Try another name, category or budget.';const results=el('div','results');rows.forEach(p=>results.append(card(p)));grid.replaceChildren(results)}
+  try{if(params.has('budget')){params.set('max_price',params.get('budget'));params.delete('budget')}const byMeaning=method.value==='semantic';const criteria={category:category.value,currency:'INR'};if(params.has('max_price'))criteria.max_price=Number(params.get('max_price'));const found=byMeaning?await api('/api/v3/semantic-search',{query:query.value.trim(),criteria,limit:20}):await api('/api/products/search?'+params);const rows=found.items;if(id!==sequence||modalMode!=='catalog')return;status.textContent=byMeaning?(found.message||'Meaning-based search')+' • '+rows.length+' results':rows.length?found.total+' matching records • showing '+rows.length+' • historical prices':'No documented matches. Try another name, category or budget.';const results=el('div','results');rows.forEach(p=>results.append(card(p)));grid.replaceChildren(results)}
   catch(e){if(id===sequence)status.textContent='Could not search the catalog. '+e.message}
   finally{if(id===sequence)submit.disabled=false}
  }
@@ -195,5 +209,5 @@ function browseCatalog(initialCategory=''){
 }
 $('catalog').onclick=()=>browseCatalog();$('browseWelcome').onclick=()=>browseCatalog();
 $('compare').onclick=async()=>{if(busy||selected.length<2)return;if(!active)newChat();busy=true;render();try{const d=await api('/api/compare',{ids:selected.map(p=>p.id),session_id:active.serverSession||undefined});active.messages.push({role:'assistant',text:'Here is the comparison using recorded catalog specifications.',comparison:d});addSession();}catch(e){active.messages.push({role:'assistant',text:'Comparison failed. '+e.message})}finally{busy=false;store();render();closeDrawers()}};
-newChat();updateDrawers();initAuth();Promise.all([api('/health'),api('/api/categories')]).then(([h,c])=>{$('status').textContent=h.groq_configured?'Catalog connected':'Catalog mode';$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database;c.sort((a,b)=>b.count-a.count);categories=c;$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')))}).catch(()=>{$('status').textContent='Backend unavailable'});
+newChat();updateDrawers();initAuth();Promise.all([api('/health'),api('/api/categories')]).then(([h,c])=>{semanticConfigured=h.semantic_index_configured===true;$('status').textContent=h.groq_configured?'Catalog connected':'Catalog mode';$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database;c.sort((a,b)=>b.count-a.count);categories=c;$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')))}).catch(()=>{$('status').textContent='Backend unavailable'});
 

@@ -23,7 +23,7 @@ Scope: 31 requested V3 features and nine release-critical areas (40 rows). Verif
 | 19 | Similar finder | PARTIALLY VERIFIED | fixture and real related query; subjective relevance labels missing |
 | 20 | Alternatives | PARTIALLY VERIFIED | <= budget and cheaper prices verified; relevance labels missing |
 | 21 | Personalization | PARTIALLY VERIFIED | explicit save consent, signed mock auth, no verified live auth |
-| 22 | Review summary | BLOCKED | deployment rights missing; previous staged real 311 aggregate bundles, 20 checks earlier, output lost on restart; isolated fixtures verified only |
+| 22 | Review summary | BLOCKED | deployment rights missing; recovered 311/311 real aggregate bundles checked locally under opt-in, zero isolated individual reviews; see v32-actual-audit.json |
 | 23 | Compatibility | BLOCKED | verified manufacturer data missing; conservative unknown or listing claim |
 | 24 | Size assistance | PARTIALLY VERIFIED | real-media-tests.json 3 official adult UK brand-guide links, exact and adjacent points; not SKU fit |
 | 25 | Pros/cons | PARTIALLY VERIFIED | source fields/evidence; broad human judgment absent |
@@ -38,9 +38,9 @@ Scope: 31 requested V3 features and nine release-critical areas (40 rows). Verif
 | 34 | Stored-ID comparison accuracy | VERIFIED | comparisons.json 30/30 actual source record ID/price/spec checks, scoped to tested comparisons |
 | 35 | Actual local catalog performance baseline | VERIFIED | performance.json 144/144 HTTP, search and recommendation p95 targets at concurrency 1/4/8 |
 | 36 | Dataset original provenance, URL validity and rights | PARTIALLY VERIFIED | catalog-audit.json, staging-manifest, six retained archives, source original CSV and URL validity incomplete |
-| 37 | Full semantic/vector search and arbitrary model intent | NOT STARTED | low-level image descriptors and keyword/fuzzy/structured retrieval exist; no semantic text embeddings |
-| 38 | Release-grade security and auth | PARTIALLY VERIFIED | unit/API upload/ownership/rate/metrics, npm audit; live auth, full security review, full deletion pending |
-| 39 | Frontend chat streaming / history / edit / stop | PARTIALLY VERIFIED | app.js/main.py, unit stream/delete; NDJSON status/final only, real browser current CI pending |
+| 37 | Full semantic/vector search and arbitrary model intent | PARTIALLY VERIFIED | catalog-trained LSA index (45,650 IDs, 64 dimensions), 30 real queries, 144 strict-filter-valid results; lacks human relevance judgments, neural multilingual model and deployed index |
+| 38 | Release-grade security and auth | PARTIALLY VERIFIED | unit/API upload/ownership/rate/metrics, evidence rights gate, atomic session/quota operations, account-scoped erase; live auth, adversarial concurrent erasure and full security review pending |
+| 39 | Frontend chat streaming / history / edit / stop | PARTIALLY VERIFIED | app.js/main.py, unit stream/delete; NDJSON status/final only; prior CI run 52220180658 passed, new V3.2 candidate CI pending |
 | 40 | Production deployment and monitoring | BLOCKED | no production deployment, process-only metrics, no production smoke; NO-GO |
 
 4/40 = 10% VERIFIED under these deliberately strict, scoped feature-level rows. This is not the unit/API test pass rate. Four chatbot modes have local real catalog or fixture tests (Quick, Guided, Compare, Advisor); all PARTIALLY VERIFIED pending full live/UI release gate. See DEFINITION_OF_DONE.md for criteria and KNOWN_LIMITATIONS.md for blockers.

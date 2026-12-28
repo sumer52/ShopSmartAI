@@ -4,7 +4,7 @@ CI creates an isolated service container. Never point this script at production.
 import argparse,os
 from urllib.parse import urlparse
 from backend.catalog import load_file,ingest,stats
-from backend.memory import init_memory
+from backend.memory import init_memory, erase_workspace, save_workspace, workspace, quota
 from backend import master,v3,evidence
 from backend.shopping import shopping_chat
 def main():
@@ -34,12 +34,24 @@ def main():
   from pathlib import Path
   from PIL import Image
   pid=adv['products'][0]['id']
-  source={'product_id':pid,'source_url':'https://example.test/postgres-fixture','author':'TEST','license':'TEST FIXTURE'}
+  source={'product_id':pid,'source_url':'https://example.test/postgres-fixture','author':'TEST','license':'CC0 (test fixture only)'}
   with tempfile.TemporaryDirectory() as t:
    Image.new('RGB',(12,12),'blue').save(Path(t)/'image.png')
    evidence.import_manifest(evidence.Manifest.model_validate({'images':[{**source,'file':'image.png'}],'reviews':[{**source,'review_text':'TEST fixture fit'}],'size_charts':[{**source,'measurement_type':'foot','unit':'cm','size_system':'UK','rows':[{'size':'8','ranges':{'foot_length':[25,26]}}]}]}),t)
    assert master.get_product(pid)['images'] and evidence.counts()['images']==1
    assert v3.reviews(pid)['imported_review_count']==1
    assert v3.size_assistance(pid,{'foot_length':25.5})['matching_chart_sizes']==['8']
+ a=master.session_save(None,'pg-alice',{},[result['products'][0]['id']])
+ b=master.session_save(None,'pg-bob',{})
+ save_workspace('pg-alice',{'sessions':[{'title':'owned'}]})
+ save_workspace('pg-bob',{'sessions':[{'title':'separate'}]})
+ try:master.session_delete(a,'pg-bob');raise AssertionError('cross-owner deletion succeeded')
+ except PermissionError:pass
+ assert erase_workspace('pg-alice')['sessions_deleted']==1
+ assert master.session_get(a,'pg-alice') is None and master.session_get(b,'pg-bob')
+ assert workspace('pg-bob')['data']['sessions'][0]['title']=='separate'
+ try:master.session_save(a,'pg-alice',{});raise AssertionError('deleted session recreated')
+ except PermissionError:pass
+ assert quota('pg-alice',1) and not quota('pg-alice',1)
  print(f'PASS: PostgreSQL schema, {count} records, structured/FTS search, budget and ranking, comparison, session memory')
 if __name__=='__main__':main()

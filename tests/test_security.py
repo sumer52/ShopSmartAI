@@ -11,7 +11,7 @@ class SecurityTests(unittest.TestCase):
   private=Ed25519PrivateKey.generate()
   origin='https://example.neonauth.test'
   claims={'sub':'alice','exp':int(time.time())+60,'iat':int(time.time()),'iss':origin,'aud':origin,'emailVerified':True}
-  with patch.dict(os.environ,{'NEON_AUTH_BASE_URL':origin+'/db/auth','NEON_AUTH_JWKS_URL':origin+'/db/auth/.well-known/jwks.json'}),patch('backend.auth._keys',{'test':private.public_key()}),patch('backend.auth._expiry',time.monotonic()+60):
+  with patch.dict(os.environ,{'NEON_AUTH_BASE_URL':origin+'/db/auth','NEON_AUTH_JWKS_URL':origin+'/db/auth/.well-known/jwks.json'}),patch('backend.auth._keys',{'test':private.public_key()}),patch('backend.auth._expiry',time.monotonic()+60),patch('backend.auth._scope',(origin,origin+'/db/auth/.well-known/jwks.json')):
    self.assertEqual(verify(jwt.encode(claims,private,algorithm='EdDSA',headers={'kid':'test'})),'alice')
    claims['emailVerified']=False
    with self.assertRaises(HTTPException) as ex:verify(jwt.encode(claims,private,algorithm='EdDSA',headers={'kid':'test'}))

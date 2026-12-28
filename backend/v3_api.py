@@ -2,12 +2,16 @@
 from typing import Literal,Annotated
 from fastapi import APIRouter,HTTPException,Depends,Response
 from pydantic import BaseModel,Field
-from backend import v3,master,evidence,voice
+from backend import v3,master,evidence,voice,semantic
 from backend.master_api import Criteria
 from backend.auth import optional_user
 
 router=APIRouter(prefix='/api/v3')
 ID=Annotated[str,Field(min_length=1,max_length=150)]
+class SemanticRequest(BaseModel):
+ query:str=Field(min_length=2,max_length=150)
+ criteria:Criteria=Field(default_factory=Criteria)
+ limit:int=Field(default=5,ge=1,le=20)
 class Related(BaseModel):
  product_id:ID
  criteria:Criteria=Field(default_factory=Criteria)
@@ -35,7 +39,7 @@ def product(pid):
 @router.get('/capabilities')
 def capabilities():
  c=evidence.counts()
- return {'modes':v3.MODES[1:],'schema_ready':v3.schema_ready(),'evidence_schema_ready':evidence.ready(),'evidence_counts':c,'image_carousel':'available' if c['images'] or c['image_links'] else 'blocked: no source images','image_search':'available' if c['images'] else 'blocked: no indexed images','voice':'browser speech recognition if supported; opt-in server transcription','review_summary':'available for imported reviews' if c['reviews'] or c['review_bundles'] else 'blocked: no genuine review text','size_assistance':'available for imported product-specific or official brand charts' if c['size_charts'] else 'blocked: no verified size charts','compatibility':'source evidence or explicit catalog model claim; otherwise unknown','price_kind':'historical_dataset'}
+ return {'modes':v3.MODES[1:],'schema_ready':v3.schema_ready(),'evidence_schema_ready':evidence.ready(),'evidence_counts':c,'semantic_search':'configured' if semantic.enabled() else 'blocked: optional index not configured','image_carousel':'available' if c['images'] or c['image_links'] else 'blocked: no source images','image_search':'available' if c['images'] else 'blocked: no indexed images','voice':'browser speech recognition if supported; opt-in server transcription','review_summary':'available for imported reviews' if c['reviews'] or c['review_bundles'] else 'blocked: no genuine review text','size_assistance':'available for imported product-specific or official brand charts' if c['size_charts'] else 'blocked: no verified size charts','compatibility':'source evidence or explicit catalog model claim; otherwise unknown','price_kind':'historical_dataset'}
 @router.get('/images/{image_id}')
 def image(image_id:str):
  if not __import__('re').fullmatch('[0-9a-f]{64}',image_id):raise HTTPException(404,'Image not found')
@@ -43,6 +47,12 @@ def image(image_id:str):
  if not result:raise HTTPException(404,'Image not found')
  mime,raw=result
  return Response(raw,media_type=mime,headers={'Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'})
+
+@router.post('/semantic-search')
+def semantic_search(req:SemanticRequest):
+ try:return semantic.search(req.query,req.criteria.model_dump(exclude_none=True),req.limit)
+ except ValueError as e:raise HTTPException(422,str(e))
+ except (ImportError,OSError):raise HTTPException(503,'Meaning-based index unavailable; try exact catalog search')
 
 @router.post('/related')
 def related(req:Related):

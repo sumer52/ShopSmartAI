@@ -8,6 +8,7 @@ from typing import Annotated,Literal
 from PIL import Image,ImageOps
 from pydantic import BaseModel,ConfigDict,Field,model_validator
 from backend import master
+from backend.evidence_policy import access
 
 MODEL='rgb-grid-hist-v1'
 MAX_IMAGES=10000
@@ -85,7 +86,7 @@ def ready():
 def counts():
  if not ready():return {'images':0,'image_links':0,'reviews':0,'review_bundles':0,'compatibility':0,'size_charts':0}
  with master.transaction() as c:
-  return {key:master.q(c,'SELECT COUNT(*) FROM '+table).fetchone()[0] for key,table in [('images','evidence_images'),('image_links','evidence_image_links'),('reviews','evidence_reviews'),('review_bundles','evidence_review_bundles'),('compatibility','evidence_compatibility'),('size_charts','evidence_size_charts')]}
+  return {key:sum(n for lic,n in master.q(c,'SELECT license,COUNT(*) FROM '+table+' GROUP BY license').fetchall() if access(lic,factual_chart=key=='size_charts')) for key,table in [('images','evidence_images'),('image_links','evidence_image_links'),('reviews','evidence_reviews'),('review_bundles','evidence_review_bundles'),('compatibility','evidence_compatibility'),('size_charts','evidence_size_charts')]}
 
 def image_data(raw,mime=None):
  if not raw or len(raw)>2_000_000:raise ValueError('Image must be at most 2 MB')
@@ -157,11 +158,13 @@ def attach_images(products):
   for i in range(0,len(ids),400):
    batch=ids[i:i+400]
    for pid,image_id,url,license_,author in master.q(c,'SELECT product_id,id,source_url,license,author FROM evidence_images WHERE product_id IN ('+','.join('?' for _ in batch)+') ORDER BY id',batch).fetchall():
+    if not access(license_):continue
     p=lookup[pid];path='/api/v3/images/'+image_id
     p.setdefault('image_evidence',[]).append({'image':path,'source_url':url,'license':license_,'author':author})
     if path not in p['images']:p['images'].append(path)
     p['image']=p['images'][0]
    for pid,path,url,license_,author in master.q(c,'SELECT product_id,image_url,source_url,license,author FROM evidence_image_links WHERE product_id IN ('+','.join('?' for _ in batch)+') ORDER BY image_url',batch).fetchall():
+    if not access(license_):continue
     p=lookup[pid]
     p.setdefault('image_evidence',[]).append({'image':path,'source_url':url,'license':license_,'author':author,'kind':'source_url_not_indexed'})
     if path not in p['images']:p['images'].append(path)
@@ -171,8 +174,8 @@ def attach_images(products):
 def get_image(image_id):
  if not ready():return None
  with master.transaction() as c:
-  row=master.q(c,'SELECT mime,image_base64 FROM evidence_images WHERE id=?',(image_id,)).fetchone()
- return (row[0],base64.b64decode(row[1])) if row else None
+  row=master.q(c,'SELECT mime,image_base64,license FROM evidence_images WHERE id=?',(image_id,)).fetchone()
+ return (row[0],base64.b64decode(row[1])) if row and access(row[2]) else None
 
 def search_image(encoded,mime,criteria=None):
  if len(encoded)>2_800_000:raise ValueError('Image must be at most 2 MB')
@@ -181,11 +184,13 @@ def search_image(encoded,mime,criteria=None):
  _,vec=image_data(raw,mime)
  if not ready():rows=[]
  else:
-  with master.transaction() as c:rows=master.q(c,'SELECT product_id,descriptor FROM evidence_images LIMIT ?',(MAX_IMAGES+1,)).fetchall()
- if not rows:return {'status':'blocked','products':[],'message':'Image validated, but no authentic catalog images are indexed. Describe the item to search by text.'}
+  with master.transaction() as c:rows=master.q(c,'SELECT product_id,descriptor,license FROM evidence_images LIMIT ?',(MAX_IMAGES+1,)).fetchall()
+ rows=[r for r in rows if access(r[2])]
+ if not rows:return {'status':'blocked','products':[],'message':'Image validated, but no permitted catalog images are indexed. Describe the item to search by text.'}
  if len(rows)>MAX_IMAGES:raise ValueError('Visual index exceeds supported capacity')
  best={}
- for pid,data in rows:
+ for pid,data,license_ in rows:
+  if not access(license_):continue
   emb=json.loads(data)
   if len(emb)!=len(vec):continue
   distance=.7*sum(abs(a-b) for a,b in zip(vec[:192],emb[:192]))/192+.3*sum(abs(a-b) for a,b in zip(vec[192:],emb[192:]))/6
@@ -211,9 +216,15 @@ def reviews(pid):
  rows=[];bundles=[]
  if ready():
   with master.transaction() as c:
-   n=master.q(c,'SELECT COUNT(*) FROM evidence_reviews WHERE product_id=?',(pid,)).fetchone()[0]
-   rows=master.q(c,'SELECT review_text,source_url FROM evidence_reviews WHERE product_id=? ORDER BY id LIMIT 500',(pid,)).fetchall()
-   bundles=master.q(c,'SELECT review_text,source_url,reported_ids FROM evidence_review_bundles WHERE product_id=? ORDER BY id LIMIT 50',(pid,)).fetchall()
+   allowed=[lic for lic, in master.q(c,'SELECT DISTINCT license FROM evidence_reviews WHERE product_id=?',(pid,)).fetchall() if access(lic)]
+   if allowed:
+    pred='product_id=? AND license IN ('+','.join('?' for _ in allowed)+')';params=[pid,*allowed]
+    n=master.q(c,'SELECT COUNT(*) FROM evidence_reviews WHERE '+pred,params).fetchone()[0]
+    rows=master.q(c,'SELECT review_text,source_url FROM evidence_reviews WHERE '+pred+' ORDER BY id LIMIT 500',params).fetchall()
+   else:n=0
+   allowed=[lic for lic, in master.q(c,'SELECT DISTINCT license FROM evidence_review_bundles WHERE product_id=?',(pid,)).fetchall() if access(lic)]
+   if allowed:
+    bundles=master.q(c,'SELECT review_text,source_url,reported_ids FROM evidence_review_bundles WHERE product_id=? AND license IN ('+','.join('?' for _ in allowed)+') ORDER BY id LIMIT 50',[pid,*allowed]).fetchall()
  else:n=0
  if not rows and not bundles:return {**base,'status':'blocked','summary':None,'message':'Genuine review text is not present for this product; no summary can be established.'}
  groups={'fit':r'\b(?:fit|size|sizing|tight|loose)\b','battery':r'\b(?:battery|charging|charge)\b','build quality':r'\b(?:build|durability|material|quality)\b','comfort':r'\b(?:comfort|comfortable|uncomfortable)\b','delivery':r'\b(?:delivery|packaging|shipping)\b','performance':r'\b(?:performance|speed|slow|fast|lag)\b','value':r'\b(?:price|value|expensive|cheap)\b','display':r'\b(?:display|screen|picture)\b','sound':r'\b(?:sound|audio|volume)\b'}
@@ -240,7 +251,7 @@ def compatibility(a,b):
  if ready():
   with master.transaction() as c:
    row=master.q(c,'SELECT status,evidence,source_url,author,license FROM evidence_compatibility WHERE product_id=? AND accessory_id=?',tuple(sorted([a,b]))).fetchone()
-  if row:return {'status':row[0],'message':row[1],'source_url':row[2],'author':row[3],'license':row[4],'note':'Source-reported compatibility; verify exact variant before purchase.'}
+  if row and access(row[4]):return {'status':row[0],'message':row[1],'source_url':row[2],'author':row[3],'license':row[4],'note':'Source-reported compatibility; verify exact variant before purchase.'}
  # Narrow source-title evidence: exact Apple iPhone model and explicit case-for claim.
  # This reports the original listing claim, never independently verified compatibility.
  ps=master.all_matches({},[a,b])
@@ -263,7 +274,7 @@ def size_assistance(pid,measurements=None):
  row=None
  if ready():
   with master.transaction() as c:row=master.q(c,'SELECT chart,source_url,author,license FROM evidence_size_charts WHERE product_id=?',(pid,)).fetchone()
- if not row:return {**base,'status':'unknown','message':'No verified product-specific size chart is available. No fit can be recommended.'}
+ if not row or not access(row[3],factual_chart=True):return {**base,'status':'unknown','message':'No verified product-specific size chart is available. No fit can be recommended.'}
  chart=json.loads(row[0]);keys=list(chart['rows'][0]['ranges'])
  base.update({'scope':chart.get('scope','product_specific'),'chart':chart,'source_url':row[1],'author':row[2],'license':row[3],'required_measurements':keys})
  if measurements is None or not set(keys).issubset(measurements):return {**base,'status':'measurements_required','message':'Enter the required measurements in centimetres using the source chart instructions.'}

@@ -18,7 +18,7 @@ def main():
         os.environ.update(env)
         ingest([fixture(1,'Apple iPhone 13','Smartphones',43900),fixture(2,'Apple iPhone 13 Pro','Smartphones',59900),fixture(3,'Linen summer dress','Fashion & Accessories',1500),fixture(4,'Blue summer dress','Fashion & Accessories',1600),fixture(5,'Phone case for iPhone 13','Smartphones',100),fixture(6,'Running shoes','Fashion & Accessories',1500),fixture(7,'Nike Black Running Shoes Size UK 9','Fashion & Accessories',1300,{'colour':'Black','size':'9','material':'Mesh'}),fixture(8,'Puma Blue Running Shoes Size UK 8','Fashion & Accessories',1100,{'colour':'Blue','size':'8','material':'Leather'})])
         master.migrate();v3.ensure_schema()
-        src={'product_id':f'{7:024x}','source_url':'https://example.test/browser-fixture','license':'TEST FIXTURE ONLY','author':'Test'}
+        src={'product_id':f'{7:024x}','source_url':'https://example.test/browser-fixture','license':'CC0 (test fixture only)','author':'Test'}
         Image.new('RGB',(24,24),'red').save(tmp+'/test.png');Image.new('RGB',(24,24),'orange').save(tmp+'/test2.png')
         evidence.import_manifest(evidence.Manifest.model_validate({'images':[{**src,'file':'test.png'},{**src,'file':'test2.png'}],'reviews':[{**src,'review_text':'Test fixture: comfortable fit.'}],'size_charts':[{**src,'unit':'cm','measurement_type':'foot','size_system':'UK','rows':[{'size':'9','ranges':{'foot_length':[26,27]}}]}]}),tmp)
         api=subprocess.Popen([sys.executable,'-m','uvicorn','backend.main:app','--host','127.0.0.1','--port','8000'],env=os.environ.copy())

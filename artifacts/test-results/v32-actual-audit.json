@@ -1,0 +1,1390 @@
+{
+  "environment": "recovered noncommercial local SQLite archive; only six retained core sources included in meaning index; no review text exported",
+  "source_counts": {
+    "PromptCloudHQ/flipkart-products": 19920,
+    "promptcloud/flipkart-products-dataset": 6697,
+    "prothomeshmistry/amazon-electronics-and-accessories-2025": 9153,
+    "sanskar21072005/amazon-best-sellers-2025": 99,
+    "shivamb/fashion-clothing-products-catalog": 11778,
+    "shrutiambekar/smartphone-specifications-and-prices-in-india": 1020,
+    "vibishjoe/2026-laptop-prices-and-specifications-in16k-items": 16903
+  },
+  "total_products": 65570,
+  "review_products": 311,
+  "local_review_products_verified": 311,
+  "restricted_links_product_count": 311,
+  "local_image_link_products": 311,
+  "default_eligible_evidence_counts": {
+    "images": 0,
+    "image_links": 0,
+    "reviews": 0,
+    "review_bundles": 0,
+    "compatibility": 0,
+    "size_charts": 0
+  },
+  "local_research_evidence_counts": {
+    "images": 0,
+    "image_links": 350,
+    "reviews": 0,
+    "review_bundles": 311,
+    "compatibility": 0,
+    "size_charts": 0
+  },
+  "classification_queue": {
+    "Title/source category not specific enough": 4304,
+    "Implausible source screen_size_inches (excluded from normalized features); Title RAM conflicts with source RAM": 1389,
+    "Implausible source screen_size_inches (excluded from normalized features)": 397,
+    "Implausible source refresh_rate_hz (excluded from normalized features)": 16,
+    "Title RAM conflicts with source RAM": 15
+  },
+  "potential_ram_conflicts_remaining_in_normalized_values": 3,
+  "invalid_screen_values": 0,
+  "invalid_refresh_values": 0,
+  "semantic_cases": 30,
+  "semantic_nonempty": 29,
+  "semantic_result_count": 144,
+  "semantic_p95_ms": 353.08,
+  "errors": [],
+  "semantic_queries": [
+    {
+      "query": "comfortable walking shoes",
+      "criteria": {
+        "category": "Footwear",
+        "currency": "INR",
+        "max_price": 2500,
+        "brand": "Puma"
+      },
+      "results": [
+        {
+          "id": "df9b99179ceddbbb06a8e826",
+          "name": "Puma Men Purple Pacer Wave Idp Running Shoes",
+          "brand": "Puma",
+          "price": 1999.0,
+          "score": 0.9086
+        },
+        {
+          "id": "dcfabe934d192447ffd802c7",
+          "name": "Puma Men Maroon Max IDP Running Shoes",
+          "brand": "Puma",
+          "price": 2274.0,
+          "score": 0.9061
+        },
+        {
+          "id": "9f46aeb948cd3dc19d544375",
+          "name": "Puma Men Maroon Concave Pro IDP Running Shoes",
+          "brand": "Puma",
+          "price": 2149.0,
+          "score": 0.906
+        },
+        {
+          "id": "721d23aab644f73843cabe9e",
+          "name": "Puma Women Black Rive Slipon Wn'S Mu Idp Running Shoes",
+          "brand": "Puma",
+          "price": 1999.0,
+          "score": 0.8972
+        },
+        {
+          "id": "944d3b5e8324c746e970c7a4",
+          "name": "Puma Men Grey Mesh Running Shoes",
+          "brand": "Puma",
+          "price": 2274.0,
+          "score": 0.8866
+        }
+      ],
+      "elapsed_ms": 791.08
+    },
+    {
+      "query": "running training shoes",
+      "criteria": {
+        "category": "Footwear",
+        "currency": "INR",
+        "max_price": 2000
+      },
+      "results": [
+        {
+          "id": "d734527e06495df8dca17c3f",
+          "name": "Campus Women Maroon Mesh Running Shoes",
+          "brand": "Campus",
+          "price": 589.0,
+          "score": 0.969
+        },
+        {
+          "id": "0c3890247ff89ae38165e269",
+          "name": "Campus Women Grey & Navy Mesh Running Shoes",
+          "brand": "Campus",
+          "price": 647.0,
+          "score": 0.9624
+        },
+        {
+          "id": "08efa7efaabbcfea90605753",
+          "name": "Campus Women Grey Mesh Running Shoes",
+          "brand": "Campus",
+          "price": 589.0,
+          "score": 0.9622
+        },
+        {
+          "id": "bf0db87c63b8095086fe3231",
+          "name": "Campus Men Navy Mesh Running Shoes",
+          "brand": "Campus",
+          "price": 647.0,
+          "score": 0.9535
+        },
+        {
+          "id": "39757acdfd63529e3657eb6e",
+          "name": "Campus Men Grey Mesh Running Shoes",
+          "brand": "Campus",
+          "price": 797.0,
+          "score": 0.9382
+        }
+      ],
+      "elapsed_ms": 256.58
+    },
+    {
+      "query": "formal office shoes",
+      "criteria": {
+        "category": "Footwear",
+        "currency": "INR",
+        "max_price": 2000
+      },
+      "results": [
+        {
+          "id": "39757acdfd63529e3657eb6e",
+          "name": "Campus Men Grey Mesh Running Shoes",
+          "brand": "Campus",
+          "price": 797.0,
+          "score": 0.8407
+        },
+        {
+          "id": "5442e1931b356d5e376603c6",
+          "name": "Force 10 Men Grey Woven Design Running Shoes",
+          "brand": "Force 10",
+          "price": 979.0,
+          "score": 0.8377
+        },
+        {
+          "id": "889079cd140c200ded1b2121",
+          "name": "Force 10 Men Grey Synthetic Running Shoes",
+          "brand": "Force 10",
+          "price": 639.0,
+          "score": 0.8304
+        },
+        {
+          "id": "1f5ee34f657ca3101e4bae5c",
+          "name": "Force 10 Men Red Mesh Running Shoes",
+          "brand": "Force 10",
+          "price": 779.0,
+          "score": 0.8296
+        },
+        {
+          "id": "4295b865c5e3acabc11d54f1",
+          "name": "Franco Leone Men Beige Driving Shoes",
+          "brand": "Franco Leone",
+          "price": 1224.0,
+          "score": 0.828
+        }
+      ],
+      "elapsed_ms": 309.49
+    },
+    {
+      "query": "cotton casual summer clothing",
+      "criteria": {
+        "category": "Clothing",
+        "currency": "INR",
+        "max_price": 1000
+      },
+      "results": [
+        {
+          "id": "321d42c7c8f0054914bcfeec",
+          "name": "ColorPlus Men Yellow Tailored Fit Checked Casual Shirt",
+          "brand": "ColorPlus",
+          "price": 959.0,
+          "score": 0.8254
+        },
+        {
+          "id": "af009605da6224c1b5c4f023",
+          "name": "HIGHLANDER Men Off-White & Yellow Slim Fit Checked Casual Shirt",
+          "brand": "HIGHLANDER",
+          "price": 699.0,
+          "score": 0.8212
+        },
+        {
+          "id": "3ea11d0dc8a0df71a1a9606d",
+          "name": "ColorPlus Men Beige Tailored Fit Checked Casual Shirt",
+          "brand": "ColorPlus",
+          "price": 874.0,
+          "score": 0.8209
+        },
+        {
+          "id": "4e7b0c3b6a71f7d1e3860abe",
+          "name": "ColorPlus Men Multicoloured Tailored Fit Checked Casual Shirt",
+          "brand": "ColorPlus",
+          "price": 804.0,
+          "score": 0.8189
+        },
+        {
+          "id": "33c5f009eba2bb6675b9a2c4",
+          "name": "CAVALLO by Linen Club Men Cotton Linen Maroon & White Regular Fit Checked Casual Shirt",
+          "brand": "CAVALLO by Linen Club",
+          "price": 854.0,
+          "score": 0.8175
+        }
+      ],
+      "elapsed_ms": 275.74
+    },
+    {
+      "query": "wedding dress embroidery",
+      "criteria": {
+        "category": "Clothing",
+        "currency": "INR",
+        "max_price": 2500
+      },
+      "results": [
+        {
+          "id": "ad15f35fdcf5cf18276fb7e0",
+          "name": "Tokyo Talkies Maroon Boho Print Viscose Maxi Strappy Dress",
+          "brand": "Tokyo Talkies",
+          "price": 1449.0,
+          "score": 0.9129
+        },
+        {
+          "id": "daa77d088ca230624a0beed9",
+          "name": "Tokyo Talkies Pink Floral Print Maxi Belted Dress",
+          "brand": "Tokyo Talkies",
+          "price": 559.0,
+          "score": 0.911
+        },
+        {
+          "id": "9770bd3808a660f28fb57df6",
+          "name": "Annabelle by Pantaloons Orange Sheath Dress",
+          "brand": "Annabelle by Pantaloons",
+          "price": 1499.0,
+          "score": 0.9067
+        },
+        {
+          "id": "2094ad23d538d88b8335443a",
+          "name": "Rajnandini Purple Silk Crepe Unstitched Dress Material",
+          "brand": "Rajnandini",
+          "price": 598.0,
+          "score": 0.9062
+        },
+        {
+          "id": "50077c32e7fa94cc2b5e5754",
+          "name": "Moda Rapido What A Re-LEAF Tassel Dress",
+          "brand": "Moda Rapido",
+          "price": 1999.0,
+          "score": 0.9031
+        }
+      ],
+      "elapsed_ms": 313.24
+    },
+    {
+      "query": "warm winter jacket",
+      "criteria": {
+        "category": "Clothing",
+        "currency": "INR",
+        "max_price": 3000
+      },
+      "results": [
+        {
+          "id": "7fd4edcb3e396513f24ddabd",
+          "name": "HERE&NOW Men Maroon Solid Hooded Sweatshirt",
+          "brand": "HERE&NOW",
+          "price": 989.0,
+          "score": 0.8819
+        },
+        {
+          "id": "9c6ac30f31ce9a24f2989da2",
+          "name": "HERE&NOW Men Golden Solid Windcheater Bomber Jacket",
+          "brand": "HERE&NOW",
+          "price": 1504.0,
+          "score": 0.8596
+        },
+        {
+          "id": "f150fa7421430c669b174396",
+          "name": "HERE&NOW Men Mustard Yellow & Black Colourblocked Puffer Jacket",
+          "brand": "HERE&NOW",
+          "price": 1767.0,
+          "score": 0.8559
+        },
+        {
+          "id": "5d5dc263c3ec1c0348a16e4e",
+          "name": "HERE&NOW Women Charcoal Solid Hooded Sweatshirt",
+          "brand": "HERE&NOW",
+          "price": 699.0,
+          "score": 0.8501
+        },
+        {
+          "id": "bd88af88b22178b3963fb84d",
+          "name": "HERE&NOW Women Mustard Solid Bomber Jacket",
+          "brand": "HERE&NOW",
+          "price": 999.0,
+          "score": 0.8318
+        }
+      ],
+      "elapsed_ms": 338.41
+    },
+    {
+      "query": "laptop programming memory",
+      "criteria": {
+        "category": "Laptops",
+        "currency": "INR",
+        "max_price": 60000
+      },
+      "results": [
+        {
+          "id": "5e44f0d5f4cdee14cdc849a7",
+          "name": "JioBook 11 with Lifetime Office/Android 4G Laptop Mediatek 8788 (JioOS) / Octa-core/ 4GB RAM / 64 eMMC Storage/Thin and Light Laptop (11.6 inch, 990 Grams)/ Dual Band WiFi + SIM/Blue",
+          "brand": null,
+          "price": 10990.0,
+          "score": 0.6925
+        },
+        {
+          "id": "8f6dc5b89432913ea55f0d31",
+          "name": "Walker Best Student &Office Work Laptop|Thin & Light|14.1\" 1920 * 1080 Resolution FHD IPS Display |4GB RAM,128GB SSD|Celeron Processor N4020 (Gemini Lake)| Windows 11 Home | Silver",
+          "brand": "Walker",
+          "price": 12190.0,
+          "score": 0.5673
+        },
+        {
+          "id": "140442bbb3ba5e550af2da20",
+          "name": "ULTIMUS APEX Laptop Intel Celeron Dual Core 8 GB LPDDR4 512 GB SSD Expandable~1TB 14.1 FHD IPS Laptop Anti-Glare Ultra Thin Bezel 180° Hinge 3.0x3 USB HDMI SD Card Slot Win 11 Home 1.25KG Silver",
+          "brand": "Ultimus",
+          "price": 16890.0,
+          "score": 0.5154
+        },
+        {
+          "id": "d3bbad5c31f27184450fd8b6",
+          "name": "Primebook 2 Neo 2025 (New Launch) | 6GB RAM, 128GB Storage (Upgradable Upto 512GB) | MediaTek Helio G99 | Android 15 (PrimeOS3.0) | in-Built AI | 11.6” Thin & Light Laptop | Type-C, USB, MicroSD Ports",
+          "brand": "Primebook",
+          "price": 14990.0,
+          "score": 0.4986
+        },
+        {
+          "id": "b81aaeceb67212e59dc4546a",
+          "name": "iBall CompBook Aer3 Laptop (PQC/ 4GB/ 64GB EMMC/ Win10 Pro)",
+          "brand": "iBall",
+          "price": 16990.0,
+          "score": 0.4795
+        }
+      ],
+      "elapsed_ms": 268.93
+    },
+    {
+      "query": "portable college laptop",
+      "criteria": {
+        "category": "Laptops",
+        "currency": "INR",
+        "max_price": 45000
+      },
+      "results": [
+        {
+          "id": "e70786f5e14b7b04891fd667",
+          "name": "TP-Link UE300C USB Type-C to RJ45 Gigabit Ethernet Network Adapter/RJ45 LAN Wired Adapter for Ultrabook, Chromebook, Laptop, Desktop, Plug & Play, USB 3.0, Foldable and Portable Design",
+          "brand": "TP-Link",
+          "price": 999.0,
+          "score": 0.7498
+        },
+        {
+          "id": "8199c9cc7f2a3f06a0b37e39",
+          "name": "TP-Link UE300 USB 3.0 to RJ45 Gigabit Ethernet Network Adapter | for Ultrabook, Chromebook, Laptop, Desktop | Plug & Play | Foldable and Portable Design | Up to 1000 Mbps High-Speed Data Transfer",
+          "brand": "TP-Link",
+          "price": 899.0,
+          "score": 0.7301
+        },
+        {
+          "id": "6158b25fd287b6bed99f4f8e",
+          "name": "Honeywell High-Speed USB 3.1 to RJ45 Gigabit Ethernet Adapter, 10/100/1000 MBPS Network LAN Speed, for Laptop, Desktop, Gaming Console, Ultrabook, Chromebook, Plug & Play, 3 Yrs Manufacturer Warranty",
+          "brand": null,
+          "price": 929.0,
+          "score": 0.7021
+        },
+        {
+          "id": "d49bea1e11bd229e35a3b89f",
+          "name": "Amkette Type C Hub, Type-A+C to 4 Port With 5 Gbps Superspeed Data Transmission,1*USB 3.0 Ports,3*USB 2.0 Port,Sleek Metal Design usb c hub For Laptop, Macbook, chromebook,Tablets & Smartphones (Grey)",
+          "brand": null,
+          "price": 259.0,
+          "score": 0.6897
+        },
+        {
+          "id": "11bfaa4b3bc18c332dce1214",
+          "name": "Logitech Signature M650 Wireless Mouse - for Small to Medium Sized Hands, 2-Year Battery, Silent Clicks, Customisable Side Buttons, Bluetooth, for PC/Mac/Multi-Device/Chromebook -Graphite",
+          "brand": "Logitech",
+          "price": 2395.0,
+          "score": 0.6587
+        }
+      ],
+      "elapsed_ms": 289.7
+    },
+    {
+      "query": "gaming graphics laptop",
+      "criteria": {
+        "category": "Laptops",
+        "currency": "INR",
+        "max_price": 90000
+      },
+      "results": [
+        {
+          "id": "385cf192816239158bf6ec9c",
+          "name": "Asus TUF Gaming F16 FX677VB-RL097WS Laptop (Intel Core 5 210H/ 32GB/ 1TB SSD/ Win11/ 4GB Graph)",
+          "brand": "Asus",
+          "price": 89900.0,
+          "score": 0.6949
+        },
+        {
+          "id": "000157f56af126184a98ce9c",
+          "name": "HP Victus 15-fa2556TX Gaming Laptop (Intel Core 5 210H/ 24GB/ 512GB SSD/ Win11/ 6GB RTX3050)",
+          "brand": "HP",
+          "price": 87990.0,
+          "score": 0.6853
+        },
+        {
+          "id": "d73664c20596fc65632ab407",
+          "name": "HP Victus 15-fa2303tx Gaming Laptop (14th Gen Core i5/ 24GB/ 512GB SSD/ Win11/ 6GB RTX3050)",
+          "brand": "HP",
+          "price": 84524.0,
+          "score": 0.6843
+        },
+        {
+          "id": "78f341e29c58469a41974af4",
+          "name": "HP Victus 15-fa2500TX Gaming Laptop (Intel Core 5 210H/ 24GB/ 512GB SSD/ Win11/ 4GB RTX3050A)",
+          "brand": "HP",
+          "price": 81990.0,
+          "score": 0.6749
+        },
+        {
+          "id": "80b5ebd71336e1b6a8e9c9a9",
+          "name": "MSI Thin 15 B13UDX-128IN Gaming Laptop (13th Gen Core i5/ 16GB/ 1TB SSD/ Win 11/ 6GB RTX 3050)",
+          "brand": "MSI",
+          "price": 79900.0,
+          "score": 0.6491
+        }
+      ],
+      "elapsed_ms": 248.78
+    },
+    {
+      "query": "phone camera photography",
+      "criteria": {
+        "category": "Smartphones",
+        "currency": "INR",
+        "max_price": 30000,
+        "brand": "Samsung"
+      },
+      "results": [
+        {
+          "id": "6735d9f9bd832f44d9759e5f",
+          "name": "SAMSUNG EVO Plus 256GB Micro w/SD Adaptor SDXC, Up-to 160MB/s, Expanded Storage for Gaming Devices, Android Tablets and Smart Phones, Memory Card",
+          "brand": "Samsung",
+          "price": 1989.0,
+          "score": 0.77
+        },
+        {
+          "id": "8396353cb745fd68efd6c2ae",
+          "name": "Samsung Guru GT-E1215",
+          "brand": "Samsung",
+          "price": 1850.0,
+          "score": 0.7594
+        },
+        {
+          "id": "a77e53a775198dd0c99c0399",
+          "name": "Samsung Guru E1200",
+          "brand": "Samsung",
+          "price": 1685.0,
+          "score": 0.7529
+        },
+        {
+          "id": "b51fa89c89f496638b0b12ee",
+          "name": "Samsung EVO Plus 128GB Micro SDXC w/SD Adaptor, Up-to 160MB/s, Expanded Storage for Gaming Devices, Android Tablets and Smart Phones, Memory Card, MB-MC128SA/IN",
+          "brand": "Samsung",
+          "price": 999.0,
+          "score": 0.751
+        },
+        {
+          "id": "de6d2972e3e8256424a8da28",
+          "name": "Samsung EVO Plus 64GB Micro SDXC w/SD Adaptor, Up-to 160MB/s, Expanded Storage for Gaming Devices, Android Tablets and Smart Phones, Memory Card, MB-MC64SA/IN",
+          "brand": "Samsung",
+          "price": 649.0,
+          "score": 0.7492
+        }
+      ],
+      "elapsed_ms": 413.48
+    },
+    {
+      "query": "smartphone battery charging",
+      "criteria": {
+        "category": "Smartphones",
+        "currency": "INR",
+        "max_price": 20000
+      },
+      "results": [
+        {
+          "id": "68f19188ede34407e5f241eb",
+          "name": "D-Link DPA-FC302 || 65W Fast Charging Type-A to Type-C Cable | 1.5m Nylon Braided | 3.0A Current | Metal Connector | Universal Compatibility for Smartphones, Tablets & Power Banks",
+          "brand": "D-Link",
+          "price": 189.0,
+          "score": 0.8432
+        },
+        {
+          "id": "32eb440835949977665df933",
+          "name": "Nokia 3210 4G | All-New Classic Keypad Phone with Dual SIM, YouTube, Scan & Pay UPI, Rear Camera, Wireless FM Radio, MP3 Player, Bluetooth & USB Type C | Y2K Gold",
+          "brand": "Nokia",
+          "price": 3999.0,
+          "score": 0.8389
+        },
+        {
+          "id": "507ec477e7e4b745b566de94",
+          "name": "HMD 110 4G Keypad Phone with YouTube, Built-in Scan & Pay UPI App, Rear Camera, Long-Lasting Battery, Type - C Charging, Wireless FM Radio | Titanium",
+          "brand": null,
+          "price": 2205.0,
+          "score": 0.8383
+        },
+        {
+          "id": "78a3fdcd3b7fc622c023f63a",
+          "name": "Nokia 3210 4G | All-New Classic Keypad Phone with Dual SIM, YouTube, Scan & Pay UPI, Rear Camera, Wireless FM Radio, MP3 Player, Bluetooth & USB Type C | Grunge Black",
+          "brand": "Nokia",
+          "price": 3999.0,
+          "score": 0.8236
+        },
+        {
+          "id": "26bed264ee77396a1b0716c5",
+          "name": "Nokia All-New 105 Single Sim Keypad Phone with Built-in UPI Payments, Long-Lasting Battery, Wireless FM Radio | Cyan",
+          "brand": "Nokia",
+          "price": 1199.0,
+          "score": 0.8218
+        }
+      ],
+      "elapsed_ms": 353.08
+    },
+    {
+      "query": "wireless earbuds music",
+      "criteria": {
+        "category": "Headphones",
+        "currency": "INR",
+        "max_price": 2500
+      },
+      "results": [
+        {
+          "id": "a50662c1def3f1dc73b8486e",
+          "name": "Mivi SuperPods Concerto [Flagship Launch] Dolby Audio in Ear Ear Buds Wireless with 35dB ANC, 3D Soundstage, Hi-Res Audio LDAC, Long Playtime, BT v5.4 Earbuds",
+          "brand": null,
+          "price": 2499.0,
+          "score": 0.9987
+        },
+        {
+          "id": "0da0616d7cb61603f825b73d",
+          "name": "GOBOULT X Mustang Torq Wireless in Ear Earbuds with 50H Playtime, App Support, Quad Mic ENC, 45ms Low Latency, Breathing LEDs, 13mm Driver, Touch Control, Made in India IPX5 ear buds TWS Bluetooth 5.4",
+          "brand": null,
+          "price": 1799.0,
+          "score": 0.9986
+        },
+        {
+          "id": "bc59c87aeb96d252a4f2c0b6",
+          "name": "POCO _Buds_X1_Titanium in Ear Wireless Headphones",
+          "brand": "POCO",
+          "price": 1500.0,
+          "score": 0.9981
+        },
+        {
+          "id": "df5b387ea0e5038fe703188d",
+          "name": "GOBOULT Mustang Torq Wireless in Ear Earbuds with 60H Playtime, App Support, Quad Mic ENC, 45ms Low Latency, 13mm Driver, Breathing LEDs,Touch Controls, Made in India, IPX5, Ear buds Wireless (Silver)",
+          "brand": null,
+          "price": 1599.0,
+          "score": 0.9977
+        },
+        {
+          "id": "d82eeb13c2ae72c60bcb79a5",
+          "name": "boAt Airdopes 300, Cinematic Spatial Audio, 50H Battery, 4Mic AI ENx, Fast Charge, App Support, Low Latency, IPX4, v5.3 Bluetooth Earbuds, TWS in Ear Earbuds Wireless Earphones with mic (Purple Haze)",
+          "brand": "boAt",
+          "price": 1099.0,
+          "score": 0.9974
+        }
+      ],
+      "elapsed_ms": 153.35
+    },
+    {
+      "query": "noise cancellation headphones",
+      "criteria": {
+        "category": "Headphones",
+        "currency": "INR",
+        "max_price": 5000
+      },
+      "results": [
+        {
+          "id": "98171b0f433eea1ad287add2",
+          "name": "boAt Nirvana Ion ANC, Active Noise Cancellation(~32dB), 120Hrs Battery, App Support, Crystal Bionic Sound, 4Mics ENx, v5.3 Bluetooth Earbuds, TWS Ear Buds Wireless Earphones with mic (Blazing Comet)",
+          "brand": "boAt",
+          "price": 1899.0,
+          "score": 0.9972
+        },
+        {
+          "id": "26add7d7bdc42386a6cd6dee",
+          "name": "boAt Nirvana Ion ANC, Active Noise Cancellation(~32dB), 120Hrs Battery, App Support, Crystal Bionic Sound, 4Mics ENx, v5.3 Bluetooth Earbuds, TWS Ear Buds Wireless Earphones with mic (Northern Lights)",
+          "brand": "boAt",
+          "price": 1799.0,
+          "score": 0.9971
+        },
+        {
+          "id": "fdc50b2c8b41bf7f857279eb",
+          "name": "Audio-Technica ATH-M20x Over-Ear Professional Studio Monitor Headphones",
+          "brand": null,
+          "price": 4199.0,
+          "score": 0.9943
+        },
+        {
+          "id": "afe022ccc096e03f5cc87897",
+          "name": "boAt (2025 Launch Airdopes Prime 412, 4Mics AI-ENx Tech, 50 Hrs Battery, Multipoint Connectivity,Fast Charge, App Support, Bluetooth Earbuds, TWS Ear Buds Wireless Earphones with mic (Sahara Chic)",
+          "brand": "boAt",
+          "price": 1199.0,
+          "score": 0.9941
+        },
+        {
+          "id": "174cc8da40a06157cfb2d73e",
+          "name": "boAt Airdopes 91 Prime, 45HRS Battery, 13mm Drivers, Metallic Finish, Low Latency,ENx Tech, Fast Charge, v5.3 Bluetooth Earbuds, TWS Ear Buds Wireless Earphones with mic (Sonic Silver)",
+          "brand": "boAt",
+          "price": 799.0,
+          "score": 0.9939
+        }
+      ],
+      "elapsed_ms": 157.78
+    },
+    {
+      "query": "television streaming display",
+      "criteria": {
+        "category": "Televisions",
+        "currency": "INR",
+        "max_price": 40000
+      },
+      "results": [
+        {
+          "id": "0fca56443692cd01d1066540",
+          "name": "Samsung 27\" M5 Smart Monitor with Smart TV Experience|FHD 1920 x 1080|Screen Mirroring|IPS Panel TV Plus|Speakers|Adaptive Sound|Wi-Fi|HDMI|Bluetooth|LS27FM500EWXXL|Black",
+          "brand": "Samsung",
+          "price": 14399.0,
+          "score": 0.7943
+        },
+        {
+          "id": "a92d60e640cb3c0e19fcb23a",
+          "name": "TCL 126 cm (50 inches) Metallic Bezel-Less, FHD Smart QLED Google TV 50S5K",
+          "brand": "TCL",
+          "price": 25990.0,
+          "score": 0.629
+        },
+        {
+          "id": "491c8e0a18e3f4a8fad7d265",
+          "name": "Xiaomi 108 cm (43 inches) A Pro 4K Dolby Vision Smart Google LED TV L43MA-AUIN (Black)",
+          "brand": "Xiaomi",
+          "price": 21499.0,
+          "score": 0.5939
+        },
+        {
+          "id": "09f78d71da0cee00821de928",
+          "name": "Samsung 108 cm (43 inches) FHD Smart LED TV UA43F5550FUXXL",
+          "brand": "Samsung",
+          "price": 21990.0,
+          "score": 0.5808
+        },
+        {
+          "id": "37e0666f6eae4dd4423bd23c",
+          "name": "Xiaomi 125 cm (50 inches) X Series 4K LED Smart Google TV L50MA-AUIN (Black)",
+          "brand": "Xiaomi",
+          "price": 24499.0,
+          "score": 0.5595
+        }
+      ],
+      "elapsed_ms": 215.1
+    },
+    {
+      "query": "washing machine laundry",
+      "criteria": {
+        "category": "Appliances",
+        "currency": "INR",
+        "max_price": 25000
+      },
+      "results": [],
+      "elapsed_ms": 147.09
+    },
+    {
+      "query": "refrigerator cooling kitchen",
+      "criteria": {
+        "category": "Appliances",
+        "currency": "INR",
+        "max_price": 30000
+      },
+      "results": [
+        {
+          "id": "62489384e30e78adc64fffeb",
+          "name": "Rainbow Dots Air Conditioner AC Remote Holder Stand Organiser Wall Mounted Pack of 1",
+          "brand": null,
+          "price": 179.0,
+          "score": 0.3409
+        },
+        {
+          "id": "628166712d075b4491527bfe",
+          "name": "Larah by Borosil Blue Eve Silk Series Opalware Dinner Set | 19 Pieces for Family of 6 | Microwave & Dishwasher Safe | Bone-Ash Free | Crockery Set for Dining & Gifting | Plates & Bowls | White",
+          "brand": null,
+          "price": 1049.0,
+          "score": 0.1904
+        },
+        {
+          "id": "d26a10ac932f59df04665813",
+          "name": "LG 242 L 3 Star Smart Inverter Frost-Free Double Door Refrigerator (GL-I292RPZX, Shiny Steel, Door Cooling+)",
+          "brand": "LG",
+          "price": 24990.0,
+          "score": 0.1814
+        },
+        {
+          "id": "9d8e67a06dd0ea9bc9894027",
+          "name": "LG 240 L 3 Star Frost-Free Smart Inverter Double Door Refrigerator (GL-S292RDSX, Dazzle Steel, Convertible & Multi Air Flow Cooling)",
+          "brand": "LG",
+          "price": 25990.0,
+          "score": 0.1627
+        }
+      ],
+      "elapsed_ms": 185.7
+    },
+    {
+      "query": "wooden desk office",
+      "criteria": {
+        "category": "Furniture",
+        "currency": "INR",
+        "max_price": 15000
+      },
+      "results": [
+        {
+          "id": "16bb0368c725e5d400e20b7b",
+          "name": "VISBY INDIA Height Adjustable Multipurpose Office Table for Home/Writing Desk for Office/Folding Table for School/Folding Study Table/Work from Home Table(60 X 60 X 40 Cm) (Wood Adjustable)",
+          "brand": null,
+          "price": 749.0,
+          "score": 0.8634
+        },
+        {
+          "id": "2254fa7f87f4fde1ccd48406",
+          "name": "Tarkan Stud Foldable Wooden Mini Lapdesk for Couch, Sofa Bed, Study Tray Table Stand for Writing (Walnut)",
+          "brand": null,
+          "price": 539.0,
+          "score": 0.8132
+        },
+        {
+          "id": "a4bcaf106746d387f9f59c90",
+          "name": "VISBY INDIA Height Adjustable Multipurpose Office Table for Home/Writing Desk for Office/Folding Table for School/Folding Study Table/Work from Home Table(60 X 60 X 40 Cm) (Black Adjustable)",
+          "brand": null,
+          "price": 749.0,
+          "score": 0.7603
+        },
+        {
+          "id": "48d2eae6d51fbf64a76b453a",
+          "name": "Salpido SL-22 Adjustable Mobile Stand for Desk, Folding Mobile Stands, Portable and Flexible Mobile Holder with Universal Compatibility, Stable & Solid Table Mobile Stand, Hands-Free Viewing",
+          "brand": null,
+          "price": 199.0,
+          "score": 0.7378
+        },
+        {
+          "id": "a5166b2a310acd7204bc7e9f",
+          "name": "SOLIAM Each Study Table/Bed Table/Foldable and Portable Wooden/Writing Desk for Office/Home/School (Black)",
+          "brand": null,
+          "price": 325.0,
+          "score": 0.7124
+        }
+      ],
+      "elapsed_ms": 164.86
+    },
+    {
+      "query": "sofa living room",
+      "criteria": {
+        "category": "Furniture",
+        "currency": "INR",
+        "max_price": 20000
+      },
+      "results": [
+        {
+          "id": "94f56970519f617009dfa6cd",
+          "name": "One94Store Mini Handheld Fan – Portable Folding Fan with Type-C Charging, 2000mAh Rechargeable Battery, 3-Speed Cooling USB Desk Fan for Home, Office, Travel, Kitchen, and Kids (Pink)",
+          "brand": null,
+          "price": 399.0,
+          "score": 0.3415
+        },
+        {
+          "id": "16bb0368c725e5d400e20b7b",
+          "name": "VISBY INDIA Height Adjustable Multipurpose Office Table for Home/Writing Desk for Office/Folding Table for School/Folding Study Table/Work from Home Table(60 X 60 X 40 Cm) (Wood Adjustable)",
+          "brand": null,
+          "price": 749.0,
+          "score": 0.3393
+        },
+        {
+          "id": "2254fa7f87f4fde1ccd48406",
+          "name": "Tarkan Stud Foldable Wooden Mini Lapdesk for Couch, Sofa Bed, Study Tray Table Stand for Writing (Walnut)",
+          "brand": null,
+          "price": 539.0,
+          "score": 0.3236
+        },
+        {
+          "id": "fa7212ced8b3b75f2e01d6cb",
+          "name": "Gaiatop Small Desk Fan, 4.5 Inch Portable 3 Speeds Wind Desktop Table Cooling Fan in Single Button, Adjustment Mini Personal Fan for Home Desktop Office Car Outdoor, Black (Not Battery)",
+          "brand": null,
+          "price": 526.0,
+          "score": 0.2558
+        },
+        {
+          "id": "a4bcaf106746d387f9f59c90",
+          "name": "VISBY INDIA Height Adjustable Multipurpose Office Table for Home/Writing Desk for Office/Folding Table for School/Folding Study Table/Work from Home Table(60 X 60 X 40 Cm) (Black Adjustable)",
+          "brand": null,
+          "price": 749.0,
+          "score": 0.2526
+        }
+      ],
+      "elapsed_ms": 149.66
+    },
+    {
+      "query": "hair shampoo",
+      "criteria": {
+        "category": "Beauty & Personal Care",
+        "currency": "INR",
+        "max_price": 1000
+      },
+      "results": [
+        {
+          "id": "60ee63cea822b0e9a0ec1626",
+          "name": "Head & Shoulders Anti- hair fall Shampoo 340 ml (340 ml)",
+          "brand": "Head & Shoulders",
+          "price": 275.0,
+          "score": 0.9516
+        },
+        {
+          "id": "63e691ccffc79e3eeb6d0409",
+          "name": "Head & Shoulders Silky Black Shampoo 340 ml (340 ml)",
+          "brand": "Head & Shoulders",
+          "price": 275.0,
+          "score": 0.947
+        },
+        {
+          "id": "ac9f138895a3310662d9591c",
+          "name": "TRESemme Hair Fall Defense Shampoo (340 ml)",
+          "brand": "TRESemme",
+          "price": 172.0,
+          "score": 0.9466
+        },
+        {
+          "id": "4850844a392c0f0a57f748a2",
+          "name": "Dove Hair Fall Rescue Shampoo (340 ml)",
+          "brand": "Dove",
+          "price": 172.0,
+          "score": 0.9456
+        },
+        {
+          "id": "a820da6edbf10c629a30c523",
+          "name": "Pantene Hair Fall Control Shampoo (340 ml)",
+          "brand": "Pantene",
+          "price": 171.0,
+          "score": 0.9449
+        }
+      ],
+      "elapsed_ms": 124.08
+    },
+    {
+      "query": "face skincare cream",
+      "criteria": {
+        "category": "Beauty & Personal Care",
+        "currency": "INR",
+        "max_price": 1000
+      },
+      "results": [
+        {
+          "id": "a2403b0e885d59199d17ca3d",
+          "name": "Lakme Perfect Radiance Skin Lightening Face Wash (50 g)",
+          "brand": "Lakme",
+          "price": 155.0,
+          "score": 0.9022
+        },
+        {
+          "id": "29a59c544bc4b8e996957c75",
+          "name": "Lotus Herbals Safe Sun Gel Face Wash (80 g)",
+          "brand": "Lotus Herbals",
+          "price": 164.0,
+          "score": 0.8989
+        },
+        {
+          "id": "372a736006b481b126f846f7",
+          "name": "Lotus Herbals Teatreewash Anti-Acne Oil Control Face Wash (80 g)",
+          "brand": "Lotus Herbals",
+          "price": 133.0,
+          "score": 0.8913
+        },
+        {
+          "id": "c70fa4261a9bb1f1ebd29122",
+          "name": "Palmolive Charcoal Powder Skin Therapy Facial Bar (4 x 75 g)",
+          "brand": "Palmolive",
+          "price": 217.0,
+          "score": 0.8894
+        },
+        {
+          "id": "ac467b18be36dcbc48d121af",
+          "name": "Himalaya Honey & Cream Soap (6 x 125 g)",
+          "brand": "Himalaya",
+          "price": 259.0,
+          "score": 0.8848
+        }
+      ],
+      "elapsed_ms": 122.75
+    },
+    {
+      "query": "coffee breakfast",
+      "criteria": {
+        "category": "Groceries",
+        "currency": "INR",
+        "max_price": 1000
+      },
+      "results": [
+        {
+          "id": "dfdba0f5f3c0bcede523f410",
+          "name": "Nestea Peach Iced Tea Pouch (400 g)",
+          "brand": "Nestea",
+          "price": 165.0,
+          "score": 0.9186
+        },
+        {
+          "id": "1b8b7447ed286ef0a083308a",
+          "name": "Horlicks Growth - Chocolate Flavour (400 g)",
+          "brand": "Horlicks",
+          "price": 488.0,
+          "score": 0.9148
+        },
+        {
+          "id": "93f7a429ae644be4f9d004d6",
+          "name": "Kellogg's Real Kesar Pista Badam Corn Flakes (280 g, Box)",
+          "brand": "Kellogg's",
+          "price": 150.0,
+          "score": 0.9143
+        },
+        {
+          "id": "3c39afebec6c7658c224cf71",
+          "name": "Kellogg's Real Thandai Badam Corn Flakes (280 g, Box)",
+          "brand": "Kellogg's",
+          "price": 150.0,
+          "score": 0.9136
+        },
+        {
+          "id": "6b085777f280afce31a9e59e",
+          "name": "Soulfull Millet Muesli Diet No Added Sugar (400 g, Box)",
+          "brand": "Soulfull",
+          "price": 196.0,
+          "score": 0.9114
+        }
+      ],
+      "elapsed_ms": 122.38
+    },
+    {
+      "query": "rice cooking",
+      "criteria": {
+        "category": "Groceries",
+        "currency": "INR",
+        "max_price": 1500
+      },
+      "results": [
+        {
+          "id": "847a510bbe66873eb799292c",
+          "name": "Daawat Devaaya Basmati Rice (Medium Grain) (5 kg)",
+          "brand": "Daawat",
+          "price": 469.0,
+          "score": 0.9945
+        },
+        {
+          "id": "d865a2b25cc39d621102e0e7",
+          "name": "Daawat Dubar Basmati Rice (Medium Grain) (5 kg)",
+          "brand": "Daawat",
+          "price": 519.0,
+          "score": 0.9945
+        },
+        {
+          "id": "268fed1c6a1f1a2ac0364c25",
+          "name": "Daawat Traditional Basmati Rice (Long Grain) (5 kg)",
+          "brand": "Daawat",
+          "price": 912.0,
+          "score": 0.9945
+        },
+        {
+          "id": "8ab1a79449b06a31b98497fe",
+          "name": "Daawat Biryani Basmati Rice (Long Grain) (5 kg)",
+          "brand": "Daawat",
+          "price": 914.0,
+          "score": 0.9945
+        },
+        {
+          "id": "4819f74dd1a8b51f396a7d81",
+          "name": "India Gate Dubar Basmati Rice (Medium Grain) (5 kg)",
+          "brand": "India Gate",
+          "price": 508.0,
+          "score": 0.9944
+        }
+      ],
+      "elapsed_ms": 141.67
+    },
+    {
+      "query": "fitness tracking smartwatch",
+      "criteria": {
+        "category": "Smartwatches",
+        "currency": "INR",
+        "max_price": 5000
+      },
+      "results": [
+        {
+          "id": "50ff5d66c655986e1c541654",
+          "name": "Fire-Boltt Phoenix Smart Watch 1.38” HD Display, Bluetooth Calling, AI Voice Assistant, 120 Sports Modes, IP67 Waterproof, SpO2 Monitor, Smart Watch for Man & Woman- Pink",
+          "brand": "Fire-Boltt",
+          "price": 1099.0,
+          "score": 0.9745
+        },
+        {
+          "id": "d0b89b773e5d014091489026",
+          "name": "Fire-Boltt Phoenix Pro Smart Watch 1.39 inch Bluetooth Calling, AI Voice Assistant, Metal Body with 120+ Sports Modes, SpO2, Heart Rate Monitoring (Burgandy)",
+          "brand": "Fire-Boltt",
+          "price": 1299.0,
+          "score": 0.974
+        },
+        {
+          "id": "ab72dd1f9e9347eefeacdc6f",
+          "name": "Fire-Boltt Phoenix Pro Smart Watch 1.39” HD Display, Bluetooth Calling, AI Voice Assistant, 120 Sports Modes, IP67 Waterproof, SpO2 Monitor, Smart Watch for Man & Woman- Pink",
+          "brand": "Fire-Boltt",
+          "price": 1099.0,
+          "score": 0.9731
+        },
+        {
+          "id": "45917da94cbc59904f16ca5b",
+          "name": "Fire-Boltt Ninja Call Pro Max Smart Watch 2.01” HD Display, Bluetooth Calling, AI Voice Assistant, 120 Sports Modes, IP67 Waterproof, SpO2 Monitor, Smart Watch for Man & Woman- Pink",
+          "brand": "Fire-Boltt",
+          "price": 1199.0,
+          "score": 0.9723
+        },
+        {
+          "id": "780b942451cd8236e711143f",
+          "name": "Fire-Boltt Brillia Smart Watch 2.02” AMOLED Display, Bluetooth Calling, SpO2, Heart Rate Monitor, 120+ Sports Modes, Fitness Tracker, Voice Assistant, Smart Watch for Man & Women– Champagne",
+          "brand": "Fire-Boltt",
+          "price": 1699.0,
+          "score": 0.9719
+        }
+      ],
+      "elapsed_ms": 173.25
+    },
+    {
+      "query": "analog wristwatch",
+      "criteria": {
+        "category": "Watches",
+        "currency": "INR",
+        "max_price": 3000
+      },
+      "results": [
+        {
+          "id": "7dd4c82826c2424815861e89",
+          "name": "Zoop Analog Girls White Analogue watch NL16005PP02",
+          "brand": "Zoop",
+          "price": 895.0,
+          "score": 0.7907
+        },
+        {
+          "id": "f3fa6720b4e6f7bd2898ba0d",
+          "name": "Acnos® Premium Luxury Analogue Girl's Stainless Steel Watch(Multicolour Dial 1-Multicolour Colored Strap)",
+          "brand": null,
+          "price": 370.0,
+          "score": 0.7887
+        },
+        {
+          "id": "79100f78eda35dec7533cfc2",
+          "name": "Sounce Adjustable Xiaomi Mi Band 3/ Mi Band 4 Watch Silicone Strap Band Bracelet",
+          "brand": null,
+          "price": 116.0,
+          "score": 0.7756
+        },
+        {
+          "id": "1daf557c41612dd915789d1d",
+          "name": "Titan Workwear Women White Analogue watch NL2596SL01",
+          "brand": "Titan",
+          "price": 2076.0,
+          "score": 0.7722
+        },
+        {
+          "id": "34f9b3c639a66cd33e531004",
+          "name": "Titan Workwear Women White Analogue watch NL2596SL02",
+          "brand": "Titan",
+          "price": 2076.0,
+          "score": 0.7722
+        }
+      ],
+      "elapsed_ms": 149.09
+    },
+    {
+      "query": "computer keyboard typing",
+      "criteria": {
+        "category": "Computer Accessories",
+        "currency": "INR",
+        "max_price": 2000
+      },
+      "results": [
+        {
+          "id": "b1d82b8e25ac68b14df8ac91",
+          "name": "Arctic Adjustable Heavy Duty Double Braced keyboard stand_Black",
+          "brand": null,
+          "price": 1099.0,
+          "score": 0.9813
+        },
+        {
+          "id": "bacff86ca99f00e2a7bac927",
+          "name": "Gizga Essentials Laptop Power Cable Cord- 3 Pin Adapter, 3 yrs Warranty (ISI Certified, 1 meter /3.3 Feet)",
+          "brand": null,
+          "price": 189.0,
+          "score": 0.9813
+        },
+        {
+          "id": "6801e93204977f1845a13b40",
+          "name": "TVS Kit USB Apache Motorcycle Bike Mobile Phone USB Charger Power Adapter 4v with Water Resistant",
+          "brand": null,
+          "price": 479.0,
+          "score": 0.9801
+        },
+        {
+          "id": "6ab7b74948c9187a328c0449",
+          "name": "ZEBRONICS Fame, 2.0 USB Computer Speakers, 5 Watts, USB Powered, AUX, Volume Control Pod for PC, Laptops, Desktop",
+          "brand": "Zebronics",
+          "price": 379.0,
+          "score": 0.9766
+        },
+        {
+          "id": "2423649fab0524563334f66a",
+          "name": "Lapster 1.5 mtr USB 2.0 Type A Male to USB A Male Cable for computer and laptop",
+          "brand": null,
+          "price": 132.0,
+          "score": 0.9765
+        }
+      ],
+      "elapsed_ms": 152.39
+    },
+    {
+      "query": "portable phone charger",
+      "criteria": {
+        "category": "Computer Accessories",
+        "currency": "INR",
+        "max_price": 2000
+      },
+      "results": [
+        {
+          "id": "e694ce27176085bd2ccdd863",
+          "name": "Zebronics 300HB 4 Port USB 3.0 Hub with Hi-Speed Data Transfer, LED Indication, 15cm Cable, Backward Compatible, Multi Device Connection, Plug Play Usage, Glossy Finish and Lightweight Design",
+          "brand": "Zebronics",
+          "price": 374.0,
+          "score": 0.9798
+        },
+        {
+          "id": "a8dfd8c8b6828308f1a1daf7",
+          "name": "FEDUS USB 3.0 Extension Cable 4.9 Feet, Aluminum Alloy USB Cable Extender SuperSpeed USB 3.0 Type A Male to USB A Female Extension Cord for Printer, TV, Playstation, Xbox, Hard Drive,Keyboard, USB hub",
+          "brand": null,
+          "price": 389.0,
+          "score": 0.9751
+        },
+        {
+          "id": "0c48fd9a559fc588d1cff59f",
+          "name": "Amazon Basics USB 2.0 Extension | Type A Male to Type A Female Extension Cable/Socket Adapter | Repeater Cable - 7.5 Feet | Enhanced Connectivity & High-Speed for LED/LCD TV Ports",
+          "brand": null,
+          "price": 199.0,
+          "score": 0.9746
+        },
+        {
+          "id": "831d69ebdfe8dc978f4a2bb1",
+          "name": "AGARO USB Extender, USB 3.0 Extension Cable Male to Female USB Cable High-Speed 5GBps Data Transfer Compatible with Webcam, Gamepad, Keyboard, Mouse, Hard Drive, Xbox, Laptop/PC/Mac/Printer, 2 Meter",
+          "brand": null,
+          "price": 388.0,
+          "score": 0.9739
+        },
+        {
+          "id": "61d44c2014fa37cce96a3bee",
+          "name": "Multifunctional Data Cable Set Conversion Head Portable Storage Box, Multi-Type Charging Line Convertor USB Type C Adapter Tool Contains Sim Card Slot Tray Eject Pin, Phone Holder (Multi-colour)",
+          "brand": null,
+          "price": 85.0,
+          "score": 0.9737
+        }
+      ],
+      "elapsed_ms": 150.03
+    },
+    {
+      "query": "kitchen cookware utensils",
+      "criteria": {
+        "category": "Home & Kitchen",
+        "currency": "INR",
+        "max_price": 2500
+      },
+      "results": [
+        {
+          "id": "4d18c26bdcc784575594e19f",
+          "name": "Good Knight Xpress System Mosquito Vaporiser (1 Unit 1 Refill)",
+          "brand": "Good Knight",
+          "price": 99.0,
+          "score": 0.9903
+        },
+        {
+          "id": "511849c029a660d010621cb9",
+          "name": "Odonil Rose Dreams Blocks",
+          "brand": "Odonil",
+          "price": 71.0,
+          "score": 0.989
+        },
+        {
+          "id": "3796c5dd4d96474524d7ec7f",
+          "name": "Odonil Lavender Meadows Blocks (75 g)",
+          "brand": "Odonil",
+          "price": 65.0,
+          "score": 0.9885
+        },
+        {
+          "id": "c72aa2c1cadb5ca1da5903f5",
+          "name": "Odonil Passion Fruit Blocks",
+          "brand": "Odonil",
+          "price": 71.0,
+          "score": 0.9884
+        },
+        {
+          "id": "15f6cfcccd7bf50fa3c91c6b",
+          "name": "Odonil Jasmine Mist Blocks (75 g)",
+          "brand": "Odonil",
+          "price": 65.0,
+          "score": 0.9883
+        }
+      ],
+      "elapsed_ms": 185.38
+    },
+    {
+      "query": "school notebook stationery",
+      "criteria": {
+        "category": "Books & Stationery",
+        "currency": "INR",
+        "max_price": 1000
+      },
+      "results": [
+        {
+          "id": "49238906d468b3b15ece9723",
+          "name": "Brustro Artists' Sketch Book Wiro Bound A5-160 GSM, 116 Pages (Acid Free)",
+          "brand": null,
+          "price": 272.0,
+          "score": 0.9563
+        },
+        {
+          "id": "8d792b9ecaf4552f2d41fa25",
+          "name": "Parker Frontier Stainless Steel GT Roller Ball Pen",
+          "brand": null,
+          "price": 542.0,
+          "score": 0.9522
+        },
+        {
+          "id": "f0119ca26a83bd19b461881c",
+          "name": "Camlin Brush Pens|24 Shades|Multicolor",
+          "brand": null,
+          "price": 357.0,
+          "score": 0.9509
+        },
+        {
+          "id": "5bb9b495c1f9124662a6da08",
+          "name": "Nataraj GCM Ball Pen Jar",
+          "brand": null,
+          "price": 381.0,
+          "score": 0.9507
+        },
+        {
+          "id": "cfa8c7153b1175ccd0836900",
+          "name": "Pilot V5 Liquid Ink Roller Ball Pen - 1Blue + 1Black + 1Red",
+          "brand": null,
+          "price": 193.0,
+          "score": 0.9503
+        }
+      ],
+      "elapsed_ms": 140.39
+    },
+    {
+      "query": "dog food nutrition",
+      "criteria": {
+        "category": "Pet Supplies",
+        "currency": "INR",
+        "max_price": 1500
+      },
+      "results": [
+        {
+          "id": "fc2a379cbb6f1569e4775303",
+          "name": "Pedigree Puppy Milk, Chicken 3 kg Dry Dog Food",
+          "brand": "Pedigree",
+          "price": 518.0,
+          "score": 0.7659
+        },
+        {
+          "id": "7136e1f3c6592ff637aac7f4",
+          "name": "Pedigree Puppy Milk, Vegetable 1.2 kg Dry Dog Food",
+          "brand": "Pedigree",
+          "price": 288.0,
+          "score": 0.7638
+        },
+        {
+          "id": "4dfe53b6c89d4056f98e13e3",
+          "name": "Pedigree Adult Chicken, Vegetable 1.2 kg Dry Dog Food",
+          "brand": "Pedigree",
+          "price": 212.0,
+          "score": 0.7474
+        },
+        {
+          "id": "4ab05acda95950581d0d30d5",
+          "name": "Whiskas Dry Meal Junior Ocean Fish 0.45 kg Dry Cat Food",
+          "brand": "Whiskas",
+          "price": 175.0,
+          "score": 0.7426
+        },
+        {
+          "id": "0fd8ede5e8cbe659919280a4",
+          "name": "Pedigree Gravy Chicken Chunks for Puppy Chicken 1.2 kg Wet Dog Food (Pack of 15)",
+          "brand": "Pedigree",
+          "price": 425.0,
+          "score": 0.7304
+        }
+      ],
+      "elapsed_ms": 132.88
+    },
+    {
+      "query": "football training",
+      "criteria": {
+        "category": "Sports & Fitness",
+        "currency": "INR",
+        "max_price": 2000
+      },
+      "results": [
+        {
+          "id": "f8f11e75fb18a39617f77b04",
+          "name": "Nivia Country Colour Football (Argentina)/Rubberized Moulded/Training Ball/Soccer Ball/Size - 3 (Multicolour)",
+          "brand": null,
+          "price": 259.0,
+          "score": 0.4644
+        },
+        {
+          "id": "054f10d9182fd5fc289887fc",
+          "name": "CHKOKKO Women's Polyester Dry Fit Solid Quick Dry Sports Half Sleeve Regular Fit Active Wear Gym Tshirt Round Crew Neck Breathable Side Mesh Panels for Running Workout and Fitness",
+          "brand": "Chkokko",
+          "price": 319.0,
+          "score": 0.4018
+        },
+        {
+          "id": "20991c84a07de6201d4e6244",
+          "name": "Ant Esports Carbonflow 120mm Case Fan - Black, High Static Pressure, PWM Control, 1300 RPM, 40.0 CFM Airflow",
+          "brand": null,
+          "price": 179.0,
+          "score": 0.3954
+        },
+        {
+          "id": "f51b73c641b14b8a983ec621",
+          "name": "Gabit Smart Ring Sizing Kit | Size First Before You Buy | Includes 8 Sample Ring Sizes for Men, Women | Track Sleep, Fitness, Nutrition, Stress | Auto Workout Detection, AI Health Coach, Weight Loss",
+          "brand": null,
+          "price": 450.0,
+          "score": 0.3485
+        },
+        {
+          "id": "f30329af87b12e42615a0db6",
+          "name": "Ant Esports ICE-C612 V2 ARGB CPU Cooler| Support Intel LGA1200, LGA115X, LGA20XX, LGA1366, LGA1700 and AMD FM1, FM2, FM2+, AM2, AM2+, AM3, AM3+, AM4, AM5",
+          "brand": null,
+          "price": 1259.0,
+          "score": 0.344
+        }
+      ],
+      "elapsed_ms": 135.25
+    }
+  ],
+  "limitations": "Constraint and identity evaluation, not human relevance judgments, not production performance. No external image URL fetch or live price checks."
+}

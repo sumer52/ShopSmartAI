@@ -87,7 +87,10 @@ def pros_cons(p):
 def related(pid,filters,kind='similar'):
  p=master.get_product(pid)
  if not p:raise KeyError(pid)
- f={'category':p['category'],'currency':p['currency'],**{k:v for k,v in filters.items() if k in ('min_price','max_price','brand','brands','exclude_brands','attributes') and v is not None}}
+ if filters.get('currency') and filters['currency']!=p['currency']:return []
+ if filters.get('category') and master.ident(filters['category'])!=master.ident(p['category']):return []
+ f={'category':p['category'],'currency':p['currency'],**{k:v for k,v in filters.items() if k in ('min_price','max_price','min_rating','brand','brands','exclude_brands','attributes','exclude_attributes','subcategory','q') and v is not None}}
+ if filters.get('product_type') and norm(filters['product_type'])!=norm(p['product_type']):return []
  if p['product_type']:f['product_type']=p['product_type']
  if 'max_price' not in f:f['max_price']=p['price']
  if kind=='cheaper':f['max_price']=min(f.get('max_price',1e7),p['price']-.01)

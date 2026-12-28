@@ -8,18 +8,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse,JSONResponse,StreamingResponse
 from pydantic import BaseModel,Field
+from typing import Literal
 from backend.catalog import ROOT,init,stats,find,load_file
 from backend.assistant import chat
 from backend import master
 from backend.master_api import router as master_router, ShoppingAction, validated
 from backend.shopping import shopping_chat
-from backend import v3
+from backend import v3,semantic
 from backend.security import BodyLimit
 from backend import monitoring
 from backend.v3_api import router as v3_router
 from backend.product_search import search_catalog
 from backend.auth import optional_user,require_user
-from backend.memory import init_memory,workspace,save_workspace,quota,web_quota
+from backend.memory import init_memory,workspace,save_workspace,quota,web_quota,erase_workspace
 load_dotenv(ROOT/'.env')
 @asynccontextmanager
 async def lifespan(app):
@@ -51,6 +52,8 @@ class ChatRequest(BaseModel):
 class CompareRequest(BaseModel):
  ids:list[str]=Field(min_length=2,max_length=5)
  session_id:str|None=Field(default=None,pattern=r'^[0-9a-fA-F-]{36}$')
+class EraseWorkspaceRequest(BaseModel):
+ confirmation:Literal['ERASE_SHOPPING_DATA']
 class WorkspaceRequest(BaseModel):
  sessions:list[dict]=Field(default_factory=list,max_length=30)
  saved:list[dict]=Field(default_factory=list,max_length=100)
@@ -84,7 +87,7 @@ async def v3_request_guard(request,call_next):
 @app.get('/api/metrics')
 def metrics(request:Request):return monitoring.report(request)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.6.1','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG'}
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.6.1','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG','semantic_index_configured':semantic.enabled()}
 @app.get('/api/categories')
 def categories():return master.catalog_categories()
 @app.get('/api/config')
@@ -93,6 +96,8 @@ def config():return {'auth_url':os.getenv('NEON_AUTH_BASE_URL',''),'guest_mode':
 def read_workspace(user=Depends(require_user)):return workspace(user)
 @app.put('/api/workspace')
 def write_workspace(req:WorkspaceRequest,user=Depends(require_user)):return save_workspace(user,req.model_dump())
+@app.post('/api/workspace/erase')
+def erase(req:EraseWorkspaceRequest,user=Depends(require_user)):return erase_workspace(user)
 @app.post('/api/chat')
 def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
  try:
@@ -101,7 +106,7 @@ def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
    if not os.getenv('GROQ_API_KEY'):return False
    if user:return quota(user)
    return quota('__guest_ai__',limit_override=max(1,min(int(os.getenv('GUEST_AI_DAILY_LIMIT','30')),40)))
-  if req.preferences.get('criteria') is not None:validated(req.preferences['criteria'])
+  if req.preferences.get('criteria') is not None:req.preferences['criteria']=validated(req.preferences['criteria'])
   return shopping_chat(req.message,req.preferences,session_id=req.session_id,owner=user,language=req.language,shopping_mode=req.shopping_mode,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user),action=req.action.model_dump(exclude_unset=True,exclude_none=True) if req.action else None)
  except PermissionError:raise HTTPException(403,'Session not accessible')
  except (ValueError,TypeError,KeyError) as e:raise HTTPException(400,'Invalid shopping request: '+str(e)[:180])
@@ -120,10 +125,7 @@ def chat_stream(req:ChatRequest,request:Request,user=Depends(optional_user)):
 @app.delete('/api/chat/sessions/{sid}')
 def delete_session(sid:str,user=Depends(optional_user)):
  try:
-  if master.session_get(sid,user) is None:raise HTTPException(404,'Session not found')
-  with master.transaction() as c:
-   for table in ('product_bundles','recommendation_history','comparison_history'):master.q(c,'DELETE FROM '+table+' WHERE session_id=?',(sid,))
-   master.q(c,'DELETE FROM chat_sessions WHERE id=?',(sid,))
+  if not master.session_delete(sid,user):raise HTTPException(404,'Session not found')
   return {'deleted':True}
  except PermissionError:raise HTTPException(403,'Session not accessible')
 @app.get('/api/products')

@@ -138,6 +138,7 @@ def extract(p,cat,typ):
     num=float(m[1])
    if not 0<num<1e7:return
    if k=='refresh_rate_hz' and num<20:return
+   if k=='screen_inches' and num<1:return
    v=str(int(num)) if num.is_integer() else str(num)
   value={'value':v,'number':num,'unit':u,'raw':str(raw if raw is not None else v),'evidence':source}
   if k not in out:out[k]=value
@@ -233,7 +234,9 @@ def extract(p,cat,typ):
   word('hair_type',r'dry hair|oily hair|curly hair|damaged hair')
  if cat=='Furniture':grab('dimensions',r'(\d+(?:\.\d+)?\s*[x×]\s*\d+(?:\.\d+)?(?:\s*[x×]\s*\d+(?:\.\d+)?)?\s*(?:cm|mm|inches))')
  if cat not in ('Groceries','Beauty & Personal Care','Pet Supplies'):grab('warranty',r'(\d+\s*(?:years?|months?)\s+(?:manufacturer.?s?\s+)?warranty)')
- # Data supplied in future imports is authoritative and can add unforeseen attributes.
+ # Conflicting evidence remains in source payload and human-review queue, not searchable facts.
+ if 'Title RAM conflicts with source RAM' in quality_flags(p):out.pop('ram_gb',None)
+ # Data supplied in future imports can add unforeseen attributes.
  return out
 
 def quality_flags(p):

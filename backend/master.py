@@ -209,8 +209,8 @@ def where(criteria,exclude_budget=False):
    for t in ts:add('lower(p.name) LIKE ?', '%'+t+'%')
  for k,v in (f.get('attributes') or {}).items():
   if isinstance(v,dict):
-   for op,col in [('min','>='),('max','<=')]:
-    if v.get(op) is not None:add('EXISTS (SELECT 1 FROM product_attribute_values av WHERE av.product_id=p.id AND av.attribute_id=? AND av.numeric_value '+col+'?)',k,float(v[op]))
+   bounds=[(col,float(v[op])) for op,col in [('min','>='),('max','<=')] if v.get(op) is not None]
+   if bounds:add('EXISTS (SELECT 1 FROM product_attribute_values av WHERE av.product_id=p.id AND av.attribute_id=?'+''.join(' AND av.numeric_value '+col+'?' for col,_ in bounds)+')',k,*(n for _,n in bounds))
   else:
    vs=v if isinstance(v,list) else [v]
    if vs:add('EXISTS (SELECT 1 FROM product_attribute_values av WHERE av.product_id=p.id AND av.attribute_id=? AND av.value_key IN ('+','.join('?' for _ in vs)+'))',k,*(norm(x) for x in vs))
@@ -225,7 +225,7 @@ def record(row):
  p.update(meta,department=row[3],source_category=p['category'],category=row[4],subcategory=row[5],product_type=row[6],brand=row[7],brand_evidence=row[8],attributes=attrs,fingerprint=row[9],dataset=source_id(p['source']),source_url=p['source'])
  # Always expose original records separately; normalized fields drive the UI/comparison.
  p['specs']={k:a['value']+((' '+a['unit']) if a['unit'] else '') for k,a in attrs.items()}
- p['selling_price']=p['price'];p['image']=meta['images'][0] if meta['images'] else None
+ p['selling_price']=p['price'];p['images']=[];p['image']=None
  p['product_url']=safeurl(p.get('product_url'))
  p['price_note']='Historical dataset price; current price and stock are not verified.'
  return p
@@ -310,7 +310,7 @@ def facets(f,ignore_budget=False):
  base=dict(f)
  if ignore_budget:
   base.pop('min_price',None);base.pop('max_price',None)
- cachekey=(os.getenv('SQLITE_FILE',''),bool(os.getenv('DATABASE_URL')),j(dict(sorted(base.items()))))
+ cachekey=(os.getenv('SQLITE_FILE',''),hashlib.sha256(os.getenv('DATABASE_URL','').encode()).hexdigest(),os.getenv('SHOPSMART_LOCAL_RESEARCH_EVIDENCE',''),j(dict(sorted(base.items()))))
  with _facet_lock:
   cached=_facet_cache.get(cachekey)
   if cached and time.monotonic()-cached[0]<45:return cached[1]
@@ -400,7 +400,7 @@ def scoring(ps,f,priorities=()):
   p['score_breakdown']={k:round(v*100,1) for k,v in parts.items()}
   p['scoring_weights']=weights;p['adjusted_rating']=round(adjusted,3) if adjusted is not None else None
   p['rating_confidence']='review-count based' if n is not None else 'review count unavailable'
-  p['reason']='Within the selected budget and matches the recorded filters. '+('Recorded rating '+str(rating)+'/5; '+('review count unavailable.' if n is None else str(n)+' reviews.') if rating is not None else 'Rating not available.')+(' '+str(len(features))+' documented attributes.' if features else '')
+  p['reason']=('Within the selected budget and matches the recorded filters. ' if f.get('min_price') is not None or f.get('max_price') is not None else 'Matches the recorded filters. ')+('Recorded rating '+str(rating)+'/5; '+('review count unavailable.' if n is None else str(n)+' reviews.') if rating is not None else 'Rating not available.')+(' '+str(len(features))+' documented attributes.' if features else '')
   p['labels']=[]
  ps.sort(key=lambda p:(-p['score'],p['price'],p['id']))
  return ps
@@ -422,7 +422,7 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
  return attach_images(top),count
 
 def recommend(f,priorities=(),exclude=(),limit=5):
- key=hashlib.sha256(j([os.getenv('SQLITE_FILE',''),os.getenv('DATABASE_URL',''),f,list(priorities),list(exclude),limit]).encode()).hexdigest()
+ key=hashlib.sha256(j([os.getenv('SQLITE_FILE',''),os.getenv('DATABASE_URL',''),os.getenv('SHOPSMART_LOCAL_RESEARCH_EVIDENCE',''),f,list(priorities),list(exclude),limit]).encode()).hexdigest()
  with _rank_stripes[int(key[:4],16)%len(_rank_stripes)]:
   with _rank_lock:
    old=_rank_cache.get(key)
@@ -455,15 +455,28 @@ def session_get(sid,owner):
  if r[0]!=owner:raise PermissionError('Session belongs to another account')
  return json.loads(r[1])
 def session_save(sid,owner,preferences,ids=(),comp=()):
- sid=sid or str(uuid.uuid4());stamp=now()
+ new=sid is None;sid=sid or str(uuid.uuid4());stamp=now()
  with transaction() as c:
-  old=q(c,'SELECT owner_id FROM chat_sessions WHERE id=?',(sid,)).fetchone()
-  if old and old[0]!=owner:raise PermissionError('Session belongs to another account')
-  q(c,'INSERT INTO chat_sessions VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET preferences=excluded.preferences,updated_at=excluded.updated_at',(sid,owner,j(preferences),stamp))
-  if owner:q(c,'INSERT INTO user_preferences VALUES (?,?,?) ON CONFLICT(owner_id) DO UPDATE SET preferences=excluded.preferences,updated_at=excluded.updated_at',(owner,j(preferences),stamp))
+  if new:q(c,'INSERT INTO chat_sessions VALUES (?,?,?,?)',(sid,owner,j(preferences),stamp))
+  else:
+   updated=q(c,'UPDATE chat_sessions SET preferences=?,updated_at=? WHERE id=? AND (owner_id=? OR (owner_id IS NULL AND CAST(? AS TEXT) IS NULL)) RETURNING id',(j(preferences),stamp,sid,owner,owner)).fetchone()
+   if updated is None:raise PermissionError('Session deleted or belongs to another account')
+  # Session preferences remain session-local; long-term preferences use explicit workspace consent.
   if ids:q(c,'INSERT INTO recommendation_history VALUES (?,?,?,?,?)',(str(uuid.uuid4()),sid,j(list(ids)),j(preferences.get('criteria',{})),stamp))
   if comp:q(c,'INSERT INTO comparison_history VALUES (?,?,?,?)',(str(uuid.uuid4()),sid,j(list(comp)),stamp))
  return sid
+
+def session_delete(sid,owner):
+ with transaction() as c:
+  # Parent lock prevents concurrent updates or history inserts racing the deletion.
+  lock=' FOR UPDATE' if os.getenv('DATABASE_URL') else ''
+  row=q(c,'SELECT owner_id FROM chat_sessions WHERE id=?'+lock,(sid,)).fetchone()
+  if row is None:return False
+  if row[0]!=owner:raise PermissionError('Session belongs to another account')
+  for table in ('product_bundles','recommendation_history','comparison_history'):
+   q(c,'DELETE FROM '+table+' WHERE session_id=?',(sid,))
+  q(c,'DELETE FROM chat_sessions WHERE id=?',(sid,))
+ return True
 
 if __name__=='__main__':
  import argparse

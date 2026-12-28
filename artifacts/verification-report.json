@@ -1,1 +1,37 @@
-{"date":"2026-12-28","base_revision":"b53c9f7f2d63330e899f510918dcb62605527783","candidate_revision":"candidate commit in pull request 3, exact head SHA recorded in GitHub","environment":"isolated local retained SQLite data and staging Neon; no production","features":{"applicable":40,"verified":4,"verified_completion_percent":10,"matrix":"docs/FEATURE_MATRIX.md"},"tests":{"unit_api":"artifacts/test-results/unittest.log","actual_catalog_regression":"artifacts/test-results/v3-regression.json","multiturn":"artifacts/test-results/acceptance-summary.json","comparison":"artifacts/test-results/comparisons.json","media":"artifacts/test-results/real-media-tests.json","performance":"artifacts/test-results/performance.json","browser":"GitHub Actions candidate run; not verified in this file"},"go_no_go":"NO-GO","blockers":["raw source audit and licenses","real voice and auth","coverage of reviews, compatibility, sizes and photos","manual relevance labels","complete security, browser and production gates"]}
+{
+  "date": "2026-12-28",
+  "base_revision": "ac879256fa7ab7b302762b1dd1e1c8f954482d43",
+  "candidate_revision": "tracked by PR #3",
+  "environment": "local isolated recovered SQLite archive, no production; previous staging/CI separate",
+  "features": {
+    "applicable": 40,
+    "verified": 4,
+    "verified_completion_percent": 10,
+    "matrix": "docs/FEATURE_MATRIX.md"
+  },
+  "prior_ci": {
+    "run_id": 52220180658,
+    "revision": "ac879256fa7ab7b302762b1dd1e1c8f954482d43",
+    "conclusion": "success",
+    "screenshots_artifact": 18019478449
+  },
+  "v32": {
+    "unit_api_passed": 88,
+    "unit_api_total": 88,
+    "actual_semantic_cases": 30,
+    "actual_results_checked": 144,
+    "actual_constraint_violations": 0,
+    "restricted_review_bundles_checked": 311,
+    "ambiguous_ram_suppressed_local_copy": 3,
+    "evidence": "docs/V32_VERIFICATION.md",
+    "new_candidate_ci": "pending"
+  },
+  "go_no_go": "NO-GO",
+  "blockers": [
+    "source rights and original raw audit",
+    "genuine live voice/auth",
+    "coverage of review text/compatibility/photos/size charts",
+    "human relevance labels",
+    "new revision CI and full production/security gates"
+  ]
+}

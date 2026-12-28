@@ -1,3 +1,4 @@
 -r requirements.txt
 pandas>=2.2,<4
 playwright>=1.49,<2
+-r requirements-semantic.txt

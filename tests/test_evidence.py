@@ -15,7 +15,7 @@ from test_v3 import row
 def pid(n):return f'{n:024x}'
 def png(color):
  b=io.BytesIO();Image.new('RGB',(12,12),color).save(b,format='PNG');return b.getvalue()
-def source(n):return {'product_id':pid(n),'source_url':'https://example.test/isolated-fixture','author':'TEST ONLY','license':'Test fixture, not catalog evidence'}
+def source(n):return {'product_id':pid(n),'source_url':'https://example.test/isolated-fixture','author':'TEST ONLY','license':'CC0 (test fixture only)'}
 class EvidenceTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
