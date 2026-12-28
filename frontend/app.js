@@ -5,6 +5,16 @@ import '@fontsource-variable/nunito-sans';
 const $=id=>document.getElementById(id);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let sessions=read('ssSessions',[]),saved=read('ssSaved',[]),profile=read('ssProfile',{}),recentlyViewed=read('ssRecent',[]),active=null,selected=[],busy=false;
+let guestCapability=read('ssGuestCapability',null);
+if(typeof guestCapability!=='string'||!/^[0-9a-f]{64}$/.test(guestCapability)){
+ guestCapability=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+ // Existing unbound guest server IDs cannot be safely claimed. Preserve local messages/preferences.
+ sessions=sessions.map(s=>({...s,serverSession:undefined}));
+ try{localStorage.setItem('ssGuestCapability',JSON.stringify(guestCapability));localStorage.setItem('ssSessions',JSON.stringify(sessions))}catch{}
+}
+let workspaceEpoch=null;
+const guestPath=path=>path==='/api/chat'||path==='/api/compare'||path==='/api/v3/bundles'||path.startsWith('/api/chat/');
+
 const money=(n,currency='INR')=>{try{return new Intl.NumberFormat('en-IN',{style:'currency',currency,maximumFractionDigits:2}).format(Number(n))}catch{return String(currency)+' '+Number(n).toLocaleString('en-IN')}};
 const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a};
 const btn=(txt,fn,cls)=>{const a=el('button',cls,txt);a.type='button';a.onclick=fn;return a};
@@ -22,20 +32,20 @@ const store=()=>{
    if(generation!==syncGeneration||!user)return;
    await api('/api/workspace',payload,'PUT');
    if(generation===syncGeneration)$('syncStatus').textContent='Cloud memory synced';
- }).catch(()=>{if(generation===syncGeneration)$('syncStatus').textContent='Cloud sync failed — try again'})},200)
+ }).catch(e=>{if(generation===syncGeneration)$('syncStatus').textContent=e.message||'Cloud sync failed — reload before retrying'})},200)
 };
 async function api(path,body,method){
  const headers={};if(body!==undefined)headers['Content-Type']='application/json';
  if(user&&authClient&&(['/api/chat','/api/workspace','/api/workspace/erase','/api/compare'].includes(path)||path.startsWith('/api/v3/')||path.startsWith('/api/chat/'))){
-  const {data,error}=await authClient.token();if(error||!data?.token)throw Error('Sign in again to refresh your session');headers.Authorization='Bearer '+data.token;
- }
+  const {data,error}=await authClient.token();if(error||!data?.token)throw Error('Sign in again to refresh your session');headers.Authorization='Bearer '+data.token;if(workspaceEpoch)headers['X-ShopSmart-Workspace-Epoch']=workspaceEpoch;
+ }else if(!user&&guestPath(path))headers['X-ShopSmart-Guest']=guestCapability;
  const r=await fetch(API_BASE+path,{method:method||(body===undefined?'GET':'POST'),headers,body:body===undefined?undefined:JSON.stringify(body)});
  const data=await r.json().catch(()=>({}));
  if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Request failed ('+r.status+')');return data;
 }
 async function streamChat(body,signal){
  const headers={'Content-Type':'application/json'};
- if(user&&authClient){const {data,error}=await authClient.token();if(error||!data?.token)throw Error('Sign in again to refresh your session');headers.Authorization='Bearer '+data.token}
+ if(user&&authClient){const {data,error}=await authClient.token();if(error||!data?.token)throw Error('Sign in again to refresh your session');headers.Authorization='Bearer '+data.token;if(workspaceEpoch)headers['X-ShopSmart-Workspace-Epoch']=workspaceEpoch}else headers['X-ShopSmart-Guest']=guestCapability;
  const r=await fetch(API_BASE+'/api/chat/stream',{method:'POST',headers,body:JSON.stringify(body),signal});
  if(!r.ok)throw Error('Chat request failed ('+r.status+')');
  const reader=r.body.getReader(),decoder=new TextDecoder();let buffer='',final;
@@ -46,16 +56,16 @@ async function loadAccount(){
  if(!authClient)return false;
  const {data}=await authClient.getSession();
  if(!data?.user?.emailVerified)return false;
- user=data.user;syncGeneration++;
+ user=data.user;workspaceEpoch=null;syncGeneration++;
  try{
-  const remote=await api('/api/workspace');const d=remote.data;
+  const remote=await api('/api/workspace');const d=remote.data;workspaceEpoch=remote.epoch;if(!/^[0-9a-f]{32}$/.test(workspaceEpoch||''))throw Error('Cloud workspace protocol unavailable.');
   sessions=Array.isArray(d.sessions)?d.sessions:[];saved=Array.isArray(d.saved)?d.saved:[];profile=d.profile||{};recentlyViewed=Array.isArray(d.recent)?d.recent:[];
   $('accountName').textContent=user.name||user.email;$('syncStatus').textContent='Cloud memory synced';active=null;selected=[];newChat();return true;
- }catch(e){user=null;syncGeneration++;throw e}
+ }catch(e){user=null;workspaceEpoch=null;syncGeneration++;throw e}
 }
 async function signOut(){
  clearTimeout(syncTimer);syncGeneration++;await syncQueue.catch(()=>{});
- await authClient.signOut();user=null;sessions=read('ssSessions',[]);saved=read('ssSaved',[]);profile=read('ssProfile',{});recentlyViewed=read('ssRecent',[]);active=null;selected=[];
+ await authClient.signOut();user=null;workspaceEpoch=null;sessions=read('ssSessions',[]);saved=read('ssSaved',[]);profile=read('ssProfile',{});recentlyViewed=read('ssRecent',[]);active=null;selected=[];
  $('accountName').textContent='Guest workspace';$('syncStatus').textContent='Saved on this device';$('modal').close();newChat();
 }
 async function eraseShoppingData(){
@@ -64,7 +74,8 @@ async function eraseShoppingData(){
  try{
   await syncQueue.catch(()=>{});
   const result=await api('/api/workspace/erase',{confirmation:'ERASE_SHOPPING_DATA'});
-  if(!result.deleted||user?.id!==owner)throw Error('Deletion not confirmed');
+  if(!result.deleted||user?.id!==owner||!/^[0-9a-f]{32}$/.test(result.epoch||''))throw Error('Deletion not confirmed');
+  workspaceEpoch=result.epoch;
   sessions=[];saved=[];profile={};recentlyViewed=[];selected=[];active=null;
   $('modal').close();$('syncStatus').textContent='Cloud shopping data deleted';
  }catch(e){$('syncStatus').textContent='Deletion not confirmed: '+e.message}

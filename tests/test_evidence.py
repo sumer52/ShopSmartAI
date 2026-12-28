@@ -21,7 +21,7 @@ class EvidenceTests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
   self.env=patch.dict(os.environ,{'DATABASE_URL':'','SQLITE_FILE':str(self.root/'db.sqlite'),'GROQ_API_KEY':'','TAVILY_API_KEY':'','NEON_AUTH_BASE_URL':''});self.env.start()
   ingest([row(1,'Nike Black Running Shoes Size UK 9','Fashion & Accessories','Nike',1200,{'colour':'Black','size':'9'},4.1),row(2,'Puma Blue Running Shoes Size UK 8','Fashion & Accessories','Puma',900,{'colour':'Blue','size':'8'}),row(3,'Apple iPhone 15','Smartphones','Apple',40000),row(4,'Example Case Cover for iPhone 15','Smartphones','Example',500),row(5,'Apple iPhone 15 Pro','Smartphones','Apple',55000),row(6,'Example Case Cover for iPhone 15 Pro','Smartphones','Example',700)])
-  self.client=TestClient(app);self.client.__enter__();self.rate=patch('backend.main.guest_limit');self.rate.start()
+  self.client=TestClient(app,headers={'X-ShopSmart-Guest':'a'*64});self.client.__enter__();self.rate=patch('backend.main.guest_limit');self.rate.start()
  def tearDown(self):
   self.rate.stop();self.client.__exit__(None,None,None);self.env.stop();self.tmp.cleanup()
  def imp(self,**kw):return evidence.import_manifest(evidence.Manifest.model_validate(kw),self.root)
@@ -142,6 +142,8 @@ class EvidenceTests(unittest.TestCase):
    self.assertEqual(self.client.get('/api/workspace').status_code,401)
    self.assertEqual(self.client.get('/api/workspace',headers={'Authorization':token('fixture-unverified',False)}).status_code,403)
    self.assertEqual(self.client.get('/api/workspace',headers={'Authorization':'Bearer broken'}).status_code,401)
+   a['X-ShopSmart-Workspace-Epoch']=self.client.get('/api/workspace',headers=a).json()['epoch']
+   b['X-ShopSmart-Workspace-Epoch']=self.client.get('/api/workspace',headers=b).json()['epoch']
    payload={'profile':{'budget':1500,'brand':'Nike'},'saved':[{'id':pid(1)}],'recent':[{'id':pid(2)}],'sessions':[]}
    self.assertEqual(self.client.put('/api/workspace',headers=a,json=payload).status_code,200)
    self.assertEqual(self.client.get('/api/workspace',headers=a).json()['data'],payload)
@@ -152,7 +154,20 @@ class EvidenceTests(unittest.TestCase):
    self.assertEqual(self.client.get('/api/workspace',headers=a).json()['data']['profile'],{})
    self.assertEqual(self.client.put('/api/workspace',headers=b,json=payload).status_code,200)
    self.assertEqual(self.client.post('/api/workspace/erase',headers=a,json={'confirmation':'wrong'}).status_code,422)
-   self.assertEqual(self.client.post('/api/workspace/erase',headers=a,json={'confirmation':'ERASE_SHOPPING_DATA'}).status_code,200)
+   self.assertEqual(self.client.post('/api/chat',headers={'Authorization':a['Authorization']},json={'message':'shoes under 2000'}).status_code,428)
+   erased=self.client.post('/api/workspace/erase',headers=a,json={'confirmation':'ERASE_SHOPPING_DATA'})
+   self.assertEqual(erased.status_code,200)
+   next_epoch=erased.json()['epoch'];self.assertNotEqual(next_epoch,a['X-ShopSmart-Workspace-Epoch'])
+   self.assertEqual(self.client.put('/api/workspace',headers=a,json=payload).status_code,409)
+   self.assertEqual(self.client.post('/api/chat',headers=a,json={'message':'shoes under 2000'}).status_code,409)
+   self.assertEqual(self.client.post('/api/workspace/erase',headers=a,json={'confirmation':'ERASE_SHOPPING_DATA'}).status_code,409)
+   # The stream has a status event followed by a structured stale-generation error.
+   events=self.client.post('/api/chat/stream',headers=a,json={'message':'shoes under 2000'}).text.splitlines()
+   self.assertEqual(__import__('json').loads(events[-1])['status'],409)
+   a['X-ShopSmart-Workspace-Epoch']=next_epoch
+   self.assertEqual(self.client.post('/api/chat',headers=a,json={'message':'show more','session_id':d['session_id']}).status_code,404)
+   self.assertEqual(self.client.post('/api/chat',headers=a,json={'message':'shoes under 2000'}).status_code,200)
+
    self.assertIsNone(master.session_get(d['session_id'],'fixture-a'))
    self.assertEqual(self.client.get('/api/workspace',headers=a).json()['data']['saved'],[])
    self.assertEqual(self.client.get('/api/workspace',headers=b).json()['data'],payload)

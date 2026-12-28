@@ -21,7 +21,7 @@ class V32Tests(unittest.TestCase):
   for p in rows:p['source']='https://www.kaggle.com/datasets/shivamb/fashion-clothing-products-catalog' if p['category']=='Fashion & Accessories' else 'https://www.kaggle.com/datasets/prothomeshmistry/amazon-electronics-and-accessories-2025'
   rows[0]['images']=['https://example.test/unverified-raw.jpg']
   ingest(rows)
-  self.client=TestClient(app);self.client.__enter__();self.limit=patch('backend.main.guest_limit');self.limit.start()
+  self.client=TestClient(app,headers={'X-ShopSmart-Guest':'a'*64});self.client.__enter__();self.limit=patch('backend.main.guest_limit');self.limit.start()
  def tearDown(self):
   self.limit.stop();self.client.__exit__(None,None,None);self.env.stop();self.tmp.cleanup();master.clear_cache()
  def pid(self,i):return f'{i:024x}'

@@ -3,6 +3,7 @@ from fastapi import HTTPException, Request
 from urllib.parse import urlparse
 import os,time,threading
 import jwt,httpx
+from backend.session_security import GUEST_PREFIX
 
 _lock=threading.Lock()
 _keys={}
@@ -51,7 +52,7 @@ def verify(token:str):
             key=_keys.get(kid)
         if not key:raise ValueError()
         claims=jwt.decode(token,key,algorithms=['EdDSA'],issuer=origin,audience=origin,options={'require':['sub','exp','iat','iss','aud']},leeway=10)
-        if not isinstance(claims.get('sub'),str) or not claims['sub'].strip() or len(claims['sub'])>160:raise ValueError()
+        if not isinstance(claims.get('sub'),str) or not claims['sub'].strip() or len(claims['sub'])>160 or claims['sub'].startswith(GUEST_PREFIX):raise ValueError()
         if claims.get('emailVerified') is not True:raise HTTPException(403,'Verify your email before using cloud features')
         return claims['sub']
     except HTTPException:raise

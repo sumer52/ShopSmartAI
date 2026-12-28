@@ -1,5 +1,6 @@
 """Session-based shopping conversation. Models cannot invent catalog facts."""
 import copy,re,uuid
+from backend.session_security import SessionMissing
 from backend import master,v3
 from backend.taxonomy import RULES,norm
 from backend.assistant import chat as legacy_chat
@@ -144,10 +145,11 @@ def update_attributes(text,f,fac):
  f['attributes']=attrs
  return f
 
-def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language='auto',shopping_mode='auto',history=(),recent_ids=(),reserve_ai=None,reserve_web=None,action=None):
- p=copy.deepcopy(master.session_get(session_id,owner) or preferences or {})
+def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language='auto',shopping_mode='auto',history=(),recent_ids=(),reserve_ai=None,reserve_web=None,action=None,epoch=None):
+ stored=master.session_get(session_id,owner)
+ if session_id and stored is None:raise SessionMissing('Shopping conversation no longer exists. Start a new chat.')
+ p=copy.deepcopy(stored if stored is not None else preferences or {})
  if not isinstance(p,dict):p={}
- if session_id and master.session_get(session_id,owner) is None:session_id=None
  original_message=message
  lang=v3.detect(message,language)
  if language=='auto' and lang=='en' and p.get('language') in ('hi','te','hinglish') and (action or re.fullmatch(r'[\d₹, .]+',message) or message in ('Show five more products','Show cheaper alternatives','Compare products 1 and 2')):lang=p['language']
@@ -162,7 +164,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   if result.get('products') and not result.get('choices'):
    result['choices']=(['Show five more products'] if result.get('matching_count',0)>len(result['products']) else [])+['Show cheaper alternatives']+(['Compare products 1 and 2'] if len(result['products'])>1 else [])
   result=v3.localize(result,lang)
-  result['session_id']=master.session_save(session_id,owner,result['preferences'],[x['id'] for x in result.get('products',[])], [x['id'] for x in result['comparison']['products']] if result.get('comparison') else [])
+  result['session_id']=master.session_save(session_id,owner,result['preferences'],[x['id'] for x in result.get('products',[])], [x['id'] for x in result['comparison']['products']] if result.get('comparison') else [],epoch=epoch)
   return result
  f=copy.deepcopy(_base(p))
  if not action:

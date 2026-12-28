@@ -14,7 +14,7 @@ class AdvancedTests(unittest.TestCase):
  def setUpClass(cls):
   cls.tmp=tempfile.TemporaryDirectory();cls.env=patch.dict(os.environ,{'DATABASE_URL':'','SQLITE_FILE':cls.tmp.name+'/db.sqlite','GROQ_API_KEY':'','TAVILY_API_KEY':'','NEON_AUTH_BASE_URL':''});cls.env.start()
   ingest([row(1,'Nike Black Running Shoes Size UK 9','Fashion & Accessories','Nike',1200,{'colour':'Black','size':'9'},4.1),row(2,'Puma Black Running Shoes Size UK 9','Fashion & Accessories','Puma',1500,{'colour':'Black','size':'9'},4.5),row(3,'Puma Blue Running Shoes Size UK 8','Fashion & Accessories','Puma',900,{'colour':'Blue','size':'8'}),row(4,'Samsung 43 inch 4K LED Smart TV','Televisions','Samsung',30000,{'resolution':'4K'},4.5),row(5,'Apple iPhone 13 Black','Smartphones','Apple',30000),row(6,'Noise Smartwatch','Smartwatches','Noise',2200),row(7,'Sony Wireless Earphones','Headphones','Sony',1500),row(8,'Cotton Kurti Size M','Fashion & Accessories','Example',600,{'material':'Cotton','size':'M'})])
-  cls.client=TestClient(app);cls.client.__enter__();cls.limit=patch('backend.main.guest_limit');cls.limit.start()
+  cls.client=TestClient(app,headers={'X-ShopSmart-Guest':'a'*64});cls.client.__enter__();cls.limit=patch('backend.main.guest_limit');cls.limit.start()
  @classmethod
  def tearDownClass(cls):cls.limit.stop();cls.client.__exit__(None,None,None);cls.env.stop();cls.tmp.cleanup()
  def post(self,path,body,status=200):

@@ -3,6 +3,7 @@ import copy, collections, hashlib, json, math, os, re, time, uuid, threading
 from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlparse
+from backend.session_security import guard_epoch,SessionMissing
 from backend.catalog import ROOT, adapt, transaction, init
 from backend.taxonomy import classify,extract,slug,norm,UNIT,unit_for,quality_flags
 from backend.product_search import words, tokens, match_score
@@ -454,9 +455,10 @@ def session_get(sid,owner):
  if r is None:return None
  if r[0]!=owner:raise PermissionError('Session belongs to another account')
  return json.loads(r[1])
-def session_save(sid,owner,preferences,ids=(),comp=()):
+def session_save(sid,owner,preferences,ids=(),comp=(),epoch=None):
  new=sid is None;sid=sid or str(uuid.uuid4());stamp=now()
  with transaction() as c:
+  guard_epoch(c,owner,epoch)
   if new:q(c,'INSERT INTO chat_sessions VALUES (?,?,?,?)',(sid,owner,j(preferences),stamp))
   else:
    updated=q(c,'UPDATE chat_sessions SET preferences=?,updated_at=? WHERE id=? AND (owner_id=? OR (owner_id IS NULL AND CAST(? AS TEXT) IS NULL)) RETURNING id',(j(preferences),stamp,sid,owner,owner)).fetchone()
@@ -466,8 +468,9 @@ def session_save(sid,owner,preferences,ids=(),comp=()):
   if comp:q(c,'INSERT INTO comparison_history VALUES (?,?,?,?)',(str(uuid.uuid4()),sid,j(list(comp)),stamp))
  return sid
 
-def session_delete(sid,owner):
+def session_delete(sid,owner,epoch=None):
  with transaction() as c:
+  guard_epoch(c,owner,epoch)
   # Parent lock prevents concurrent updates or history inserts racing the deletion.
   lock=' FOR UPDATE' if os.getenv('DATABASE_URL') else ''
   row=q(c,'SELECT owner_id FROM chat_sessions WHERE id=?'+lock,(sid,)).fetchone()
@@ -477,6 +480,17 @@ def session_delete(sid,owner):
    q(c,'DELETE FROM '+table+' WHERE session_id=?',(sid,))
   q(c,'DELETE FROM chat_sessions WHERE id=?',(sid,))
  return True
+
+def session_record_bundles(sid,owner,bundles,epoch=None):
+ with transaction() as c:
+  guard_epoch(c,owner,epoch)
+  lock=' FOR UPDATE' if os.getenv('DATABASE_URL') else ''
+  # A no-op update acquires the parent lock on SQLite and protects deletion races.
+  r=q(c,'UPDATE chat_sessions SET updated_at=updated_at WHERE id=? AND (owner_id=? OR (owner_id IS NULL AND CAST(? AS TEXT) IS NULL)) RETURNING id',(sid,owner,owner)).fetchone()
+  if r is None:
+   if q(c,'SELECT id FROM chat_sessions WHERE id=?'+lock,(sid,)).fetchone():raise PermissionError('Session belongs to another account')
+   raise SessionMissing('Session not found')
+  for b in bundles:q(c,'INSERT INTO product_bundles VALUES (?,?,?,?,?,?)',(str(uuid.uuid4()),sid,j([p['id'] for p in b['products']]),b['total'],b['currency'],now()))
 
 if __name__=='__main__':
  import argparse

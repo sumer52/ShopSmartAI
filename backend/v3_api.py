@@ -1,10 +1,11 @@
 """Validated evidence-only advanced shopping actions."""
 from typing import Literal,Annotated
-from fastapi import APIRouter,HTTPException,Depends,Response
+from fastapi import APIRouter,HTTPException,Depends,Response,Request
 from pydantic import BaseModel,Field
 from backend import v3,master,evidence,voice,semantic
 from backend.master_api import Criteria
 from backend.auth import optional_user
+from backend.session_security import owner_for,epoch_for,SessionMissing
 
 router=APIRouter(prefix='/api/v3')
 ID=Annotated[str,Field(min_length=1,max_length=150)]
@@ -77,18 +78,19 @@ def tradeoffs(req:CompareRequest):
  if len(set(req.ids))!=len(req.ids):raise HTTPException(422,'Choose distinct products')
  return {'tradeoffs':v3.tradeoffs([product(pid) for pid in req.ids])}
 @router.post('/bundles')
-def bundles(req:BundleRequest,user=Depends(optional_user)):
+def bundles(req:BundleRequest,request:Request,user=Depends(optional_user)):
  required={}
  if req.product_id:
   p=product(req.product_id)
   if p['category'] not in req.categories:raise HTTPException(422,'Include the selected product category')
   required[p['category']]=p
  try:
-  if req.session_id and master.session_get(req.session_id,user) is None:raise HTTPException(404,'Session not found')
+  if req.session_id:
+   owner=owner_for(request,user);epoch=epoch_for(request,user)
+   if master.session_get(req.session_id,owner) is None:raise SessionMissing('Session not found')
   results=v3.bundles(req.categories,req.budget,req.currency,required)
   if req.session_id and v3.schema_ready():
-   with master.transaction() as c:
-    for b in results:master.q(c,'INSERT INTO product_bundles VALUES (?,?,?,?,?,?)',(__import__('uuid').uuid4().hex,req.session_id,master.j([p['id'] for p in b['products']]),b['total'],b['currency'],master.now()))
+   master.session_record_bundles(req.session_id,owner,results,epoch)
   return {'bundles':results,'message':'Catalog combinations, not actual purchases. Technical compatibility is unverified.'}
  except PermissionError:raise HTTPException(403,'Session not accessible')
  except ValueError as e:raise HTTPException(422,str(e))

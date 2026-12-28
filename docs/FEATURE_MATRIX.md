@@ -44,3 +44,5 @@ Scope: 31 requested V3 features and nine release-critical areas (40 rows). Verif
 | 40 | Production deployment and monitoring | BLOCKED | no production deployment, process-only metrics, no production smoke; NO-GO |
 
 4/40 = 10% VERIFIED under these deliberately strict, scoped feature-level rows. This is not the unit/API test pass rate. Four chatbot modes have local real catalog or fixture tests (Quick, Guided, Compare, Advisor); all PARTIALLY VERIFIED pending full live/UI release gate. See DEFINITION_OF_DONE.md for criteria and KNOWN_LIMITATIONS.md for blockers.
+
+V3.3 security checkpoint: row 38 remains PARTIALLY VERIFIED (98/98 local unit/API, new guest isolation and stale-generation rejection); rows 2 and 39 remain PARTIALLY VERIFIED. Hosted PostgreSQL concurrency and live identity verification remain distinct release gates. See SECURITY_AUDIT.md and tests/test_session_security_v33.py. V3.2 recommendation counts are not proof of relevance: inspection of actual transcripts revealed accessory and office supplies incorrectly classified as primary devices, footwear and furniture. Do not treat prior filter-pass rates as category accuracy.

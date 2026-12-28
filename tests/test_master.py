@@ -47,7 +47,7 @@ class MasterTests(unittest.TestCase):
   b=fixture(12,'Samsung Galaxy S23 (8 GB RAM, 128 GB storage)','Smartphones',40000,'Samsung',{'ram_gb':'8','storage_gb':'128'})
   b.update(rating=4.6,review_count=2000)
   ingest(rows+[a,b]);master.migrate()
-  cls.client=TestClient(app);cls.client.__enter__()
+  cls.client=TestClient(app,headers={'X-ShopSmart-Guest':'a'*64});cls.client.__enter__()
   cls.limit=patch('backend.main.guest_limit');cls.limit.start()
  @classmethod
  def tearDownClass(cls):

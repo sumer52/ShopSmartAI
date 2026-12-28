@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse,JSONResponse,StreamingResponse
 from pydantic import BaseModel,Field
 from typing import Literal
-from backend.catalog import ROOT,init,stats,find,load_file
+from backend.catalog import ROOT,init,stats,find,load_file,transaction
 from backend.assistant import chat
 from backend import master
 from backend.master_api import router as master_router, ShoppingAction, validated
@@ -20,6 +20,7 @@ from backend import monitoring
 from backend.v3_api import router as v3_router
 from backend.product_search import search_catalog
 from backend.auth import optional_user,require_user
+from backend.session_security import owner_for,epoch_for,StaleWorkspace,SessionMissing,GUEST_HEADER,EPOCH_HEADER
 from backend.memory import init_memory,workspace,save_workspace,quota,web_quota,erase_workspace
 load_dotenv(ROOT/'.env')
 @asynccontextmanager
@@ -28,6 +29,7 @@ async def lifespan(app):
   # Production schema was migrated by the database owner. Runtime uses a scoped role.
   stats()
   if not master.ready():raise RuntimeError('Run the owner-approved master catalog migration before deploying 0.5')
+  with transaction() as c:c.execute('SELECT epoch FROM workspace_epochs LIMIT 0') # owner-only V3.3 migration required
  else:
   init();init_memory()
   if not stats():
@@ -39,7 +41,11 @@ async def lifespan(app):
 app=FastAPI(title='ShopSmart AI',version='0.6.1',lifespan=lifespan)
 origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
 app.add_middleware(BodyLimit)
-app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','DELETE','OPTIONS'],allow_headers=['Authorization','Content-Type'],allow_credentials=False)
+app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','DELETE','OPTIONS'],allow_headers=['Authorization','Content-Type',GUEST_HEADER,EPOCH_HEADER],allow_credentials=False)
+@app.exception_handler(StaleWorkspace)
+async def stale_workspace_handler(request,exc):return JSONResponse(status_code=409,content={'detail':str(exc)})
+@app.exception_handler(SessionMissing)
+async def missing_session_handler(request,exc):return JSONResponse(status_code=404,content={'detail':str(exc)})
 class ChatRequest(BaseModel):
  message:str=Field(min_length=1,max_length=2000)
  preferences:dict=Field(default_factory=dict)
@@ -95,20 +101,23 @@ def config():return {'auth_url':os.getenv('NEON_AUTH_BASE_URL',''),'guest_mode':
 @app.get('/api/workspace')
 def read_workspace(user=Depends(require_user)):return workspace(user)
 @app.put('/api/workspace')
-def write_workspace(req:WorkspaceRequest,user=Depends(require_user)):return save_workspace(user,req.model_dump())
+def write_workspace(req:WorkspaceRequest,request:Request,user=Depends(require_user)):return save_workspace(user,req.model_dump(),epoch_for(request,user))
 @app.post('/api/workspace/erase')
-def erase(req:EraseWorkspaceRequest,user=Depends(require_user)):return erase_workspace(user)
+def erase(req:EraseWorkspaceRequest,request:Request,user=Depends(require_user)):return erase_workspace(user,epoch_for(request,user))
 @app.post('/api/chat')
 def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
  try:
+  owner=owner_for(request,user);epoch=epoch_for(request,user)
   if not user:guest_limit(request)
   def reserve_ai():
    if not os.getenv('GROQ_API_KEY'):return False
    if user:return quota(user)
    return quota('__guest_ai__',limit_override=max(1,min(int(os.getenv('GUEST_AI_DAILY_LIMIT','30')),40)))
   if req.preferences.get('criteria') is not None:req.preferences['criteria']=validated(req.preferences['criteria'])
-  return shopping_chat(req.message,req.preferences,session_id=req.session_id,owner=user,language=req.language,shopping_mode=req.shopping_mode,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user),action=req.action.model_dump(exclude_unset=True,exclude_none=True) if req.action else None)
+  return shopping_chat(req.message,req.preferences,session_id=req.session_id,owner=owner,epoch=epoch,language=req.language,shopping_mode=req.shopping_mode,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user),action=req.action.model_dump(exclude_unset=True,exclude_none=True) if req.action else None)
  except PermissionError:raise HTTPException(403,'Session not accessible')
+ except StaleWorkspace as e:raise HTTPException(409,str(e))
+ except SessionMissing as e:raise HTTPException(404,str(e))
  except (ValueError,TypeError,KeyError) as e:raise HTTPException(400,'Invalid shopping request: '+str(e)[:180])
 @app.post('/api/chat/stream')
 def chat_stream(req:ChatRequest,request:Request,user=Depends(optional_user)):
@@ -123,9 +132,9 @@ def chat_stream(req:ChatRequest,request:Request,user=Depends(optional_user)):
    yield json.dumps({'type':'error','status':503,'message':'Shopping service unavailable. Please retry.'})+'\n'
  return StreamingResponse(events(),media_type='application/x-ndjson',headers={'Cache-Control':'no-store','X-Accel-Buffering':'no'})
 @app.delete('/api/chat/sessions/{sid}')
-def delete_session(sid:str,user=Depends(optional_user)):
+def delete_session(sid:str,request:Request,user=Depends(optional_user)):
  try:
-  if not master.session_delete(sid,user):raise HTTPException(404,'Session not found')
+  if not master.session_delete(sid,owner_for(request,user),epoch_for(request,user)):raise HTTPException(404,'Session not found')
   return {'deleted':True}
  except PermissionError:raise HTTPException(403,'Session not accessible')
 @app.get('/api/products')
@@ -137,13 +146,14 @@ def products(category:str|None=None,budget:float|None=None,q:str|None=None,min_p
  rows,total=master.paginated(f,page,limit)
  return rows
 @app.post('/api/compare')
-def compare(req:CompareRequest,user=Depends(optional_user)):
+def compare(req:CompareRequest,request:Request,user=Depends(optional_user)):
  try:
   result=master.comparison(req.ids)
   if req.session_id:
-   prefs=master.session_get(req.session_id,user)
-   if prefs is not None:
-    prefs['comparison_ids']=req.ids;master.session_save(req.session_id,user,prefs,comp=req.ids)
+   owner=owner_for(request,user);epoch=epoch_for(request,user)
+   prefs=master.session_get(req.session_id,owner)
+   if prefs is None:raise SessionMissing('Shopping conversation no longer exists. Start a new chat.')
+   prefs['comparison_ids']=req.ids;master.session_save(req.session_id,owner,prefs,comp=req.ids,epoch=epoch)
   return result
  except PermissionError:raise HTTPException(403,'Session not accessible')
  except ValueError as e:raise HTTPException(422,str(e))
