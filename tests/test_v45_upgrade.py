@@ -43,3 +43,17 @@ class V45Tests(unittest.TestCase):
     self.assertEqual(advisor.local_decision(term+' '+suffix,lang),('shopping_knowledge',advisor.LOCAL[lang][term]))
  def test_04_archive_status(self):
   self.assertEqual(self.client.get('/api/v3/archive-status').json()['total'],0)
+ def test_05_archive_literal_filters(self):
+  from pathlib import Path
+  sql=Path('backend/migrations/v45_historical_archive.sql').read_text()
+  with master.transaction() as c:
+   for statement in sql.split(';'):
+    if statement.strip():c.execute(statement)
+   master.q(c,'INSERT INTO retailer_archive_sources_v45 VALUES (?,?,?,?,?,?)',('fixture','https://www.kaggle.com/datasets/example/fixture','CC0','2024-01-01','hash','test fixture'))
+   for i,brand,price in [('a','Samsung',15000),('b','Samsung',25000),('c','Motorola',12000),('d','Samsung',None)]:
+    master.q(c,'INSERT INTO retailer_archive_variants_v45 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',('fixture',i,'Smartphones',None,brand+' Fixture',brand,'Fixture','Black','8 GB','128 GB',price,None,'INR','https://evil.example/test'))
+  r=self.client.get('/api/v3/archive-search',params={'category':'Smartphones','q':'Fixture','brand':'Samsung','max_price':20000})
+  self.assertEqual(r.status_code,200);d=r.json();self.assertEqual(d['total'],1);self.assertEqual(d['items'][0]['historical_price'],15000);self.assertIsNone(d['items'][0]['recorded_product_url']);self.assertIsNone(d['items'][0]['availability'])
+  self.assertEqual(self.client.get('/api/v3/archive-search',params={'category':'Smartphones','q':'%'}).json()['total'],0)
+  self.assertEqual(self.client.get('/api/v3/archive-search',params={'category':'Smartphones','limit':1,'offset':1}).json()['total'],4)
+  self.assertEqual(self.client.get('/api/v3/archive-search',params={'category':'TVs'}).status_code,422)

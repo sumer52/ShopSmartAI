@@ -1,6 +1,6 @@
 """Validated evidence-only advanced shopping actions."""
 from typing import Literal,Annotated
-from fastapi import APIRouter,HTTPException,Depends,Response,Request
+from fastapi import APIRouter,HTTPException,Depends,Response,Request,Query
 from pydantic import BaseModel,Field
 from backend import v3,master,evidence,voice,semantic,visual
 from backend.master_api import Criteria
@@ -53,6 +53,11 @@ def image(image_id:str):
 def archive_status():
  from backend.historical_archive import status
  return status()
+@router.get('/archive-search')
+def archive_search(category:Literal['Smartphones','Laptops'],q:str=Query('',max_length=150),brand:str|None=Query(None,min_length=1,max_length=100),max_price:float|None=Query(None,gt=0,le=1e7,allow_inf_nan=False),limit:int=Query(20,ge=1,le=50),offset:int=Query(0,ge=0,le=10000)):
+ from backend.historical_archive import search
+ return search(category,q,brand,max_price,limit,offset)
+
 @router.get('/review-credibility-status')
 def review_credibility_status():
  from backend.review_rank import status

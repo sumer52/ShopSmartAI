@@ -1,5 +1,5 @@
 """V4 responsive and purchase-flow browser gate on disposable fixtures."""
-import json,os,subprocess,sys,tempfile,time,urllib.request
+import json,os,re,subprocess,sys,tempfile,time,urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 from backend.catalog import ingest
@@ -13,6 +13,12 @@ def main():
         for i in range(1,6):
             rows.append(dict(id=f'{i:024x}',name=f'Samsung Galaxy A{10+i} 5G Smartphone',category='Smartphones',brand='Samsung',price=10000+i*1000,currency='INR',specs={'ram_gb':str(4+i),'network':'5G','battery_mah':str(4000+i*100)},source='https://www.kaggle.com/datasets/example/v4-browser-fixture',license='CC0',snapshot='2025',product_url=f'https://www.flipkart.com/test/p/itmabc{i}',rating=None))
         ingest(rows);master.migrate();v3.ensure_schema()
+        with master.transaction() as c:
+            for statement in Path('backend/migrations/v45_historical_archive.sql').read_text().split(';'):
+                if statement.strip():c.execute(statement)
+            master.q(c,'INSERT INTO retailer_archive_sources_v45 VALUES (?,?,?,?,?,?)',('fixture','https://www.kaggle.com/datasets/example/fixture','CC0','2024-01-01','hash','test fixture'))
+            master.q(c,'INSERT INTO retailer_archive_variants_v45 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',('fixture','one','Smartphones',None,'Samsung Archive Fixture','Samsung','Fixture','Black','8 GB','128 GB',15000,None,'INR',None))
+
         api=subprocess.Popen([sys.executable,'-m','uvicorn','backend.main:app','--host','127.0.0.1','--port','8011'],env=os.environ.copy(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         report=[]
         try:
@@ -28,6 +34,18 @@ def main():
                     page=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<768,has_touch=width<768,reduced_motion='reduce')
                     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
                     page.goto('http://127.0.0.1:8011/app');page.get_by_text('Catalog mode',exact=True).wait_for()
+                    if width in (390,1440):
+                        page.locator('#browseWelcome').click()
+                        page.get_by_label('Search method').select_option('archive')
+                        page.get_by_label('Category',exact=True).select_option('Smartphones')
+                        page.get_by_label('Product name',exact=True).fill('Archive Fixture')
+                        page.get_by_role('button',name='Search catalog').click()
+                        expect(page.get_by_role('heading',name='Samsung Archive Fixture')).to_be_visible()
+                        expect(page.get_by_text(re.compile(r'₹15,000(?:\.00)? • historical dataset price'))).to_be_visible()
+                        expect(page.get_by_role('button',name='Compare selected products')).to_be_hidden()
+                        assert page.locator('.catalog-results a').count()==1
+                        page.screenshot(path=str(output/f'archive-{width}.png'))
+                        page.locator('#closeModal').click()
                     page.locator('#input').fill('Samsung 5G phones under ₹25,000');page.locator('#send').click()
                     table=page.locator('.comparison table').last;table.wait_for(timeout=20000)
                     expected=2 if width<=768 else 4
