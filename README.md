@@ -1,5 +1,79 @@
 # ShopSmart AI
 
+## Latest development release — V4.8 (staging)
+
+ShopSmart AI is an independent, evidence-grounded conversational shopping advisor. It helps users understand products, filter by strict requirements, compare catalog records and make informed buying decisions. Historical dataset prices are **not live retailer prices**.
+
+| Environment | Status |
+| --- | --- |
+| [Vercel staging preview](https://shopsmartai-9bjr6qpen-sumer7.vercel.app/) | V4.8, READY; same-origin staging API proxy |
+| [Render staging health](https://shopsmartai-v4-staging.onrender.com/health) | Backend v0.7.6; verified database connection |
+| [Public application](https://shopsmartai-app.vercel.app/) | Existing public release; V4.8 has **not** been promoted |
+| [Development branch](https://github.com/sumer52/ShopSmartAI/tree/shopsmart-v4-advisor) | V4.8 implementation and verification evidence |
+
+### What V4.8 includes
+
+- Conversational intent routing, contextual preferences, product terminology, category discovery, strict budget/brand filtering, comparison, price freshness and purchase assistance using available catalog evidence. Simple conversational replies do not need product cards.
+- English, Hindi, Hinglish, Telugu and Romanized Telugu knowledge-question handling; staged Groq-backed reasoning with deterministic catalog constraints and safe fallback.
+- PostgreSQL catalog retrieval, structured filters, full-text and fuzzy search; configurable use-case-oriented ranking. Authorized retailer offer/review import interfaces and conservative review-confidence weighting exist, but production review evidence is not yet available.
+- Responsive shopping desk with conversation tools, quick prompts, compact mobile composer, side-by-side comparisons, accessible interactive controls and purchase-confirmation UI. External purchase links require validated offers; no orders are placed.
+- Original CSS design system, existing Motion mini transitions, Lucide icons, Tailwind and Fontsource typography. Automatic/Full/Balanced/Reduced motion settings respect device capability and reduced-motion preferences. No additional runtime dependency, continuous mobile animation or WebGL requirement.
+
+### Catalog and data integrity
+
+| Data | Verified count / status |
+| --- | ---: |
+| Existing historical Kaggle catalog records | 45,650 |
+| Smartphone records in the existing catalog | 1,408 |
+| Laptop records in the existing catalog | 17,031 |
+| Categories returned by the staged API | 27 |
+| Separately stored historical Flipkart variants | 3,417 (2,825 smartphones; 592 laptops) |
+| Licensed attributed image evidence records | 70 |
+| Factual size-chart references | 10 |
+| Authorized live retailer offers | 0 |
+| Authorized product-linked individual reviews | 0 |
+
+The historical Flipkart archive carries an uploader CC0 declaration; this does not establish current retailer authorization, live prices, merchant inventory or permission for unrelated content. Archived variants are separate from the active catalog. There is a 6,583-record gap against the 10,000 historical-variant target, and the authorized live feed target has not been met. No synthetic products, invented reviews or fabricated current offers are used. See [historical import audit](https://github.com/sumer52/ShopSmartAI/blob/shopsmart-v4-advisor/docs/V45_ARCHIVE_IMPORT.json), [source audit](https://github.com/sumer52/ShopSmartAI/blob/shopsmart-v4-advisor/docs/flipkart-source-audit.json) and [release gate](https://github.com/sumer52/ShopSmartAI/blob/shopsmart-v4-advisor/docs/V45_RELEASE_GATE.md).
+
+### Review intelligence and authorization
+
+The product-linked review summary/credibility pipeline uses conservative duplication and incentive cues, auditable evidence and a bounded ranking adjustment. Missing review coverage must be reported as insufficient evidence. An authorized source must explicitly permit storage and display, supply retailer product and review IDs, source URL, authorization reference and exact product/offer mapping. Research review corpora are not customer reviews for this catalog.
+
+Approved feeds can be validated in isolation with `scripts/import_authorized_offers.py` and `scripts/import_authorized_reviews.py`. For reviews, after authorization and matching offers are verified:
+
+```sh
+python -m scripts.import_authorized_reviews authorized_reviews.jsonl --confirm-review-authorization
+```
+
+Review research evaluation: a product/reviewer/exact-text-disjoint historical Amazon proxy-label benchmark (5,734 training, 2,665 calibration, 4,711 held-out) yielded ROC AUC 0.7626; at the calibration-selected 0.74 threshold, precision 93.45%, recall 18.57%, false-positive rate 3.90%. These are **offline proxy-label results**, not real Flipkart manipulation-detection accuracy. No fitted research classifier or raw research review text is shipped. See [held-out evaluation](https://github.com/sumer52/ShopSmartAI/blob/shopsmart-v4-advisor/docs/V48_REVIEW_HOLDOUT.json).
+
+### Verification evidence (30 December 2026 IST)
+
+| Check | Actual result |
+| --- | --- |
+| [V4.8 GitHub Actions run](https://github.com/sumer52/ShopSmartAI/actions/runs/52615791462) | Regression and PostgreSQL integration jobs passed; 142 unit tests; nine comparison viewports |
+| Render staging integration | 13/13 live assertions passed, including multilingual Groq behavior |
+| Vercel staging | Health and categories HTTP 200; anonymous workspace HTTP 401 as expected; authentication preflight HTTP 204 |
+| Signed-in OTP/browser session | Not freshly verified for V4.8; no new account creation authorized |
+| Accessibility | No axe violations on tested welcome screens; not a full WCAG certification |
+| Matched Chromium lab LCP, before → after | Desktop 148 → 204 ms; throttled mobile 900 → 936 ms; landscape 912 → 960 ms |
+| Matched Chromium lab CLS | Desktop 0.00261 → 0.00151; mobile and landscape 0 |
+| Long-task blocking proxy | 0 in matched lab runs |
+| Additional [Lighthouse audit](https://github.com/sumer52/ShopSmartAI/actions/runs/52618241599) | Cancelled; no final score, real-user INP, cross-browser or real-device certification claimed |
+
+LCP did not improve in the matched lab; the measurements used catalog fixtures and are not live network or field Core Web Vitals. The existing 142-test suite is not a claim that 150 representative live conversations were executed. More detail: [V4.8 frontend, motion and performance evidence](https://github.com/sumer52/ShopSmartAI/blob/shopsmart-v4-advisor/docs/V48_PREMIUM_FRONTEND.md); [hosted Groq history](https://github.com/sumer52/ShopSmartAI/blob/shopsmart-v4-advisor/docs/V47_GROQ_LIVE.md); [V4 release gate](https://github.com/sumer52/ShopSmartAI/blob/shopsmart-v4-advisor/docs/V4_RELEASE_GATE.md).
+
+### Deployment and safety
+
+- Neon catalog 1.6 and the additive production preparation migration were previously rehearsed on isolated backup branches. Historical catalog data was preserved; the public application is still on its existing release. See [migration verification](https://github.com/sumer52/ShopSmartAI/blob/shopsmart-v4-advisor/docs/V45_PRODUCTION_MIGRATION.json). No new production migration is part of this documentation update.
+- Keep `GROQ_API_KEY`, database credentials and authorization secrets server-side in environment settings. Never commit secrets. The staging Vercel frontend targets the isolated Render backend with same-origin API rewrites.
+- **Do not promote this preview to the public domain.** Promotion requires a separately configured production build, successful live authenticated end-to-end verification, reviewed rollback plan and explicit approval.
+- Remaining work: obtain explicit authorized retailer offer and individual review feeds; validate/import exact variants; improve domain-specific human-labeled credibility evaluation; then validate ranking with real matched review evidence; improve semantic and multilingual retrieval with measured tests; complete signed-in E2E, cross-browser, real-device and Lighthouse audits before promotion.
+
+---
+
+## Earlier release notes and development setup
+
 Preference-led product discovery and comparison. FastAPI, Neon PostgreSQL, Neon Auth, Groq, Vite. This is a catalog-based shopping assistant, not a live price aggregator.
 
 ## Features
