@@ -37,6 +37,12 @@ class V4Test(unittest.TestCase):
   d=self.chat('Samsung only',session_id=sid);self.assertTrue(d['products']);self.assertTrue(all(x['brand']=='Samsung' and x['price']<=20000 for x in d['products']))
   d=self.chat('Increase my budget by ₹5,000',session_id=sid);self.assertEqual(d['preferences']['budget'],25000)
   d=self.chat('Forget Samsung',session_id=sid);self.assertFalse(d['preferences']['criteria'].get('brand'));self.assertEqual(d['preferences']['budget'],25000);self.assertEqual(d['preferences']['use_case'],'gaming')
+ def test_compare_first_two_natural_reference(self):
+  d=self.chat('5G phones under ₹25,000');sid=d['session_id']
+  self.assertGreaterEqual(len(d['products']),2)
+  expected=[p['id'] for p in d['products'][:2]]
+  d=self.chat('Compare the first two',session_id=sid)
+  self.assertEqual([p['id'] for p in d['comparison']['products']],expected)
  def test_strict_network_budget(self):
   d=self.chat('Samsung 5G phone under ₹20,000');self.assertTrue(d['products']);self.assertEqual([x['id'] for x in d['products']],[f'{1:024x}'])
   self.assertEqual(d['preferences']['criteria']['attributes']['network'],'5G')

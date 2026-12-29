@@ -307,7 +307,9 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
  if not action and prev_ids and (t.startswith('compare') or re.search(r'\b(?:which|better|highest|lowest)\b',t)):
   if t.startswith('compare'):
    ordinal={'first':1,'second':2,'third':3,'fourth':4,'fifth':5}
-   nums=[ordinal.get(x,int(x) if x.isdigit() else 0) for x in re.findall(r'\b(first|second|third|fourth|fifth|\d+)\b',t)]
+   first_n=re.search(r'\bfirst (two|three|four|five|[2-5])\b',t)
+   n={'two':2,'three':3,'four':4,'five':5}
+   nums=list(range(1,n.get(first_n[1],int(first_n[1]) if first_n[1].isdigit() else 0)+1)) if first_n else [ordinal.get(x,int(x) if x.isdigit() else 0) for x in re.findall(r'\b(first|second|third|fourth|fifth|\d+)\b',t)]
    if nums and any(i<1 or i>len(prev_ids) for i in nums):return finish(_respond('One of those product references is not in the latest shortlist. Choose valid product numbers.',p))
    ids=[prev_ids[i-1] for i in nums] if nums else prev_ids
    ids=list(dict.fromkeys(ids))
