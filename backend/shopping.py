@@ -189,11 +189,11 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   return finish(_respond('I can only recommend recorded products using validated catalog filters.',p))
  # Pure social/knowledge turns never run a catalog search or alter filters.
  if not action:
-  d=advisor.general_decision(original_message,lang,reserve_ai,bool(f.get('category')))
+  d=advisor.general_decision(original_message,lang,reserve_ai,bool(f.get('category')),with_source=True)
   if d:
-   intent,answer=d
+   intent,answer,source=d
    r=finish(_respond(answer,p,intent=intent))
-   r.update(text=answer,mode='conversation',provider=None);return r
+   r.update(text=answer,mode='conversation',provider=source if source=='groq' else None);return r
  # Inventory questions are grounded in actual classification rows, not generic marketing names.
  if not action and re.search(r'\b(?:categories|types|brands|subcategories)\b',t) and re.search(r'\b(?:available|offer|have|in (?:the )?catalog|which|what|list)\b',t):
   cat,_,_=target(message)
@@ -400,9 +400,11 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   if recipient:p['recipient']=recipient[1]
   age=re.search(r'\b(\d{1,2})[ -]year[ -]old\b',t)
   if age:p['recipient_age']=int(age[1])
-  from backend.meaning import use_case
+  from backend.meaning import use_case,rejected_cases
+  rejected=rejected_cases(original_message)|rejected_cases(t)
   concept=use_case(original_message) or use_case(t)
-  if concept:p['use_case']=concept
+  if concept and concept not in rejected:p['use_case']=concept
+  elif p.get('use_case') in rejected:p.pop('use_case',None)
   elif re.search(boundary('running'),t):p['use_case']='running'
  if f.get('min_price') is not None and f.get('min_price')<0 or f.get('max_price') is not None and f['max_price']<0 or f.get('min_price') is not None and f.get('max_price') is not None and f['min_price']>f['max_price']:
   # keep last valid preferences on malformed budget.

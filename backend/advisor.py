@@ -51,6 +51,10 @@ LOCAL['hi'].update({'5g':'5G मोबाइल नेटवर्क की न
 LOCAL['hinglish'].update({'5g':'5G mobile network ki nayi generation hai. Speed aur coverage operator aur location par depend karte hain.','gpu':'GPU graphics aur parallel calculations ke liye hota hai. Gaming aur editing mein useful hai.','refresh rate':'Refresh rate batata hai screen ek second mein kitni baar update hoti hai. Higher Hz se scrolling smooth lag sakti hai.','storage':'Storage mein apps, photos aur files permanently rehti hain. Zyada capacity se zyada files rakh sakte hain.','ois':'OIS lens ya sensor ki movement compensate karta hai, jisse haath hilne par blur kam ho sakta hai.'})
 LOCAL['te'].update({'5g':'5G మొబైల్ నెట్‌వర్క్‌లో కొత్త తరం. వేగం, కవరేజ్ మీ ఆపరేటర్ మరియు ప్రాంతంపై ఆధారపడతాయి.','gpu':'GPU గ్రాఫిక్స్ మరియు సమాంతర గణనలను నిర్వహిస్తుంది. గేమింగ్, వీడియో ఎడిటింగ్‌కు ఉపయోగపడుతుంది.','refresh rate':'రిఫ్రెష్ రేట్ అంటే స్క్రీన్ సెకనుకు ఎన్నిసార్లు నవీకరించబడుతుందో సూచిస్తుంది. ఎక్కువ Hz స్క్రోలింగ్‌ను సున్నితంగా చేయవచ్చు.','storage':'స్టోరేజ్‌లో యాప్‌లు, ఫోటోలు, ఫైళ్లు శాశ్వతంగా నిల్వ ఉంటాయి. ఎక్కువ సామర్థ్యం ఉంటే మరిన్ని ఫైళ్లు ఉంచవచ్చు.','ois':'OIS లెన్స్ లేదా సెన్సర్ కదలికను సరిచేసి చేతి వణుకు వల్ల వచ్చే బ్లర్‌ను తగ్గిస్తుంది.'})
 
+from backend.knowledge_local import EXTRA
+for language, definitions in EXTRA.items():
+    LOCAL[language].update(definitions)
+
 GREETINGS={'en':'Hey! 👋','hi':'नमस्ते! 👋','hinglish':'Hey! 👋','te':'హలో! 👋'}
 HOW={'en':'Doing well! How can I help you?','hi':'मैं ठीक हूँ! आपकी क्या मदद करूँ?','hinglish':'Badhiya! Kaise help karun?','te':'బాగున్నాను! మీకు ఎలా సహాయం చేయాలి?'}
 THANKS={'en':'You’re welcome!','hi':'आपका स्वागत है!','hinglish':'Koi baat nahi!','te':'పర్వాలేదు!'}
@@ -61,25 +65,53 @@ def local_decision(text,lang):
     t=' '.join(clean(text).split())
     if t in {'hi','hey','hello','hey there','hello there','hi there','good morning','good evening','good afternoon','namaste','नमस्ते','हाय','हेलो','హలో','నమస్తే'}:
         return 'greeting',GREETINGS.get(lang,GREETINGS['en'])
-    if t in {'how are you','how are you doing','how is it going','how are things','kaise ho','kaise hain','कैसे हो','आप कैसे हैं','ఎలా ఉన్నావు','ఎలా ఉన్నారు'}:
+    if t in {'how are you','how are you doing','how is it going','how are things','kaise ho','kaise hain','कैसे हो','आप कैसे हैं','ఎలా ఉన్నావు','ఎలా ఉన్నారు','ela unnavu','ela unnaru','ela unnava'}:
         return 'casual',HOW.get(lang,HOW['en'])
     if t in {'thanks','thank you','thanks a lot','thank you so much','shukriya','धन्यवाद','ధన్యవాదాలు'}:
         return 'casual',THANKS.get(lang,THANKS['en'])
-    if re.search(r'\b(?:what (?:is|are|does)|meaning of|define|explain|tell me about|how does)\b|(?:क्या है|मतलब|కంటే|అంటే ఏమిటి|ఏమిటి|kya hai|matlab)',t):
-        # Only answer unambiguous isolated terms, never a question about a named SKU.
-        for term,answer in sorted(KNOWLEDGE.items(),key=lambda x:-len(x[0])):
-            x=re.escape(term)
-            if (re.fullmatch(r'(?:what (?:is|are|does) (?:an? |the )?|meaning of |define |explain |tell me about |how does )'+x+r'(?: (?:mean|work|display|technology|memory|in phones|in laptops|in a phone|in a laptop))?',t)
-                or re.fullmatch(x+r' (?:क्या है|का मतलब|kya hai|matlab|అంటే ఏమిటి|ఏమిటి)',t)):
-                return 'shopping_knowledge',LOCAL.get(lang,{}).get(term,answer)
+    # Only match a complete technical-definition question, never a SKU,
+    # recommendation, feature constraint or compound shopping request.
+    aliases = {
+        "ram memory":"ram","rom memory":"rom",
+        "solid state drive":"ssd","hard disk":"hdd","hard disk drive":"hdd",
+        "color accuracy":"colour accuracy","screen refresh rate":"refresh rate",
+        "refresh rates":"refresh rate","ip ratings":"ip rating",
+        "optical image stabilization":"ois","optical image stabilisation":"ois",
+        "electronic image stabilization":"eis","electronic image stabilisation":"eis",
+        "battery capacity":"mah","central processing unit":"cpu",
+        "graphics processing unit":"gpu","dedicated gpu":"dedicated graphics",
+        "integrated gpu":"integrated graphics","megapixels":"megapixel"
+    }
+    prefix=r'(?:what (?:is|are|does) (?:an? |the )?|meaning of |define |explain |tell me about |how does )'
+    suffix=r'(?: (?:mean|work|display|technology|memory|in phones|in laptops|in a phone|in a laptop))?'
+    local_suffix=r' (?:क्या है|क्या होता है|का मतलब|का मतलब क्या है|kya hai|kya hota hai|matlab|matlab kya hai|అంటే ఏమిటి|అంటే ఏంటి|ఏమిటి|ఏంటి|ante enti|ante emiti|ante yenti|enti|emiti)'
+    match=re.fullmatch(prefix+r'(.+?)'+suffix,t) or re.fullmatch(r'(.+?)'+local_suffix,t)
+    if match:
+        candidate=match.group(1)
+        term=aliases.get(candidate,candidate)
+        if term not in KNOWLEDGE:
+            # A unique near match on a known term of at least five letters.
+            # Restrict fuzzy matching to single-word definition candidates;
+            # never fuzzy-match numeric model identifiers or unknown acronyms.
+            from difflib import get_close_matches
+            if re.fullmatch(r'[a-z]{5,20}',candidate):
+                matches=get_close_matches(candidate,[k for k in KNOWLEDGE if re.fullmatch(r'[a-z]{5,20}',k)],n=2,cutoff=.83)
+                if len(matches)==1:term=matches[0]
+        if term in KNOWLEDGE:
+            return 'shopping_knowledge',LOCAL.get(lang,{}).get(term,KNOWLEDGE[term])
+        # The optional trailing word "display" can be part of a term or a
+        # generic qualifier; preserve exact multiword terms first.
+        for term in sorted(KNOWLEDGE,key=len,reverse=True):
+            if re.fullmatch(prefix+re.escape(term)+suffix,t):
+                return 'shopping_knowledge',LOCAL.get(lang,{}).get(term,KNOWLEDGE[term])
     if re.fullmatch(r'(?:what is the |explain the )?difference between (?:gaming and business|business and gaming) laptops',t):
         return 'shopping_knowledge','Gaming laptops prioritize sustained graphics performance and cooling. Business laptops typically prioritize portability, battery life, connectivity and productivity. Compare actual specifications rather than relying on the label alone.'
     return None
 
-def general_decision(text,lang,reserve_ai=None,has_catalog_context=False):
+def general_decision(text,lang,reserve_ai=None,has_catalog_context=False,*,with_source=False):
     """Optional LLM for general/ambiguous questions; no model-produced filter or ID is accepted."""
     d=local_decision(text,lang)
-    if d:return d
+    if d:return (*d,"local_knowledge") if with_source else d
     t=clean(text)
     # Do not use the language model on transactional requests, prices, model numbers,
     # commands or contextual product questions. These remain grounded by the catalog.
@@ -92,4 +124,4 @@ def general_decision(text,lang,reserve_ai=None,has_catalog_context=False):
     except ValidationError:return None
     if d.intent=='catalog' or not d.answer:return None
     if re.search(r'https?://|www\.|₹|\b(?:INR|USD|Rs\.?\s*\d|\d+\s*/\s*5)\b',d.answer,re.I):return None
-    return d.intent,d.answer
+    return (d.intent,d.answer,"groq") if with_source else (d.intent,d.answer)
