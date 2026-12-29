@@ -1,0 +1,170 @@
+{
+  "versions": {
+    "source": [
+      "1.5",
+      "1.6"
+    ],
+    "target": [
+      "1.5"
+    ]
+  },
+  "before": {
+    "categories": {
+      "n": "24",
+      "h": "d61741d68c047eef76e69ceedb083964"
+    },
+    "attribute_definitions": {
+      "n": "52",
+      "h": "272f6c458d3e95b738a199fca82febef"
+    },
+    "category_attributes": {
+      "n": "121",
+      "h": "838ab1869435dfb2b40ca5c784d9c5d2"
+    },
+    "subcategories": {
+      "n": "123",
+      "h": "cd107479dc69469c3baef3eeafa9c01a"
+    },
+    "datasets": {
+      "n": "6",
+      "h": "53ab6f106a33fc82c73a288bcba77dab"
+    },
+    "product_variants": {
+      "n": "0",
+      "h": "empty"
+    },
+    "product_images": {
+      "n": "0",
+      "h": "empty"
+    },
+    "departments": {
+      "n": "11",
+      "h": "eef4a6df1e3373d44ebd8c1b0abe00ce"
+    },
+    "brands": {
+      "n": "1472",
+      "h": "12afc1bc1b38bac2b6e25d942816ac96"
+    },
+    "classification_review_queue": {
+      "n": "5425",
+      "h": "41d5092127a514915a9a5409f943afa5"
+    },
+    "product_reviews": {
+      "n": "9218",
+      "h": "5ae98f3ca90b747ced50e639038f343a"
+    },
+    "product_offers": {
+      "n": "45650",
+      "h": "6851a5c7732e7f53353869da49dbdf23"
+    },
+    "product_sources": {
+      "n": "45650",
+      "h": "abd117167ca22625bbf60fb0ef3ad189"
+    },
+    "products": {
+      "n": "45650",
+      "h": "8e46f370db9a01deab6e2216b627e9b7"
+    },
+    "product_classifications": {
+      "n": "45650",
+      "h": "fa2207936a10d2a571746e53758781e7"
+    },
+    "product_attribute_values": {
+      "n": "250623",
+      "h": "34f985bb01e6cd825b1444e16dfcc71c"
+    }
+  },
+  "after": {
+    "attribute_definitions": {
+      "n": "53",
+      "h": "87f638509eee128bbd7b8458f26d94d1"
+    },
+    "category_attributes": {
+      "n": "129",
+      "h": "2cbb22635fa816c47165c3a28deea53c"
+    },
+    "subcategories": {
+      "n": "135",
+      "h": "7e97f2e0dd0bc0cab22eeef528238645"
+    },
+    "datasets": {
+      "n": "6",
+      "h": "53ab6f106a33fc82c73a288bcba77dab"
+    },
+    "product_variants": {
+      "n": "0",
+      "h": "empty"
+    },
+    "categories": {
+      "n": "27",
+      "h": "f8f465bd9989882a5121834f40d984d5"
+    },
+    "product_images": {
+      "n": "0",
+      "h": "empty"
+    },
+    "departments": {
+      "n": "13",
+      "h": "b51036667f1ef18cb34e07aaee655b5f"
+    },
+    "brands": {
+      "n": "1472",
+      "h": "12afc1bc1b38bac2b6e25d942816ac96"
+    },
+    "classification_review_queue": {
+      "n": "5713",
+      "h": "108d55af44eca1a798a277b797395831"
+    },
+    "product_reviews": {
+      "n": "9218",
+      "h": "5ae98f3ca90b747ced50e639038f343a"
+    },
+    "product_offers": {
+      "n": "45650",
+      "h": "6851a5c7732e7f53353869da49dbdf23"
+    },
+    "product_sources": {
+      "n": "45650",
+      "h": "abd117167ca22625bbf60fb0ef3ad189"
+    },
+    "products": {
+      "n": "45650",
+      "h": "8e46f370db9a01deab6e2216b627e9b7"
+    },
+    "product_classifications": {
+      "n": "45650",
+      "h": "78d6588e001ee327c64aeb0dbde144b4"
+    },
+    "product_attribute_values": {
+      "n": "250391",
+      "h": "875886cf0c49d78a8ffea6aa1e7447d9"
+    }
+  },
+  "changed_products": {
+    "product_classifications": 3136,
+    "product_attribute_values": 1385,
+    "classification_review_queue": 1121
+  },
+  "rows_in_delta": {
+    "departments": 2,
+    "categories": 3,
+    "subcategories": 12,
+    "brands": 0,
+    "attribute_definitions": 1,
+    "category_attributes": 8,
+    "product_classifications": 3136,
+    "product_attribute_values": 2303,
+    "classification_review_queue": 745
+  },
+  "migration_date": "2026-12-29",
+  "backup_branch": "br-plain-leaf-bfhbk8qb",
+  "rehearsal_branch": "br-blue-cake-bfyam5kr",
+  "production_branch": "br-cool-lake-bfaj817u",
+  "staging_source_branch": "br-crimson-haze-bfne9fkt",
+  "rehearsal": "verified 16 table checksums match V1.6 source",
+  "production": "verified 16 table checksums match V1.6 source",
+  "atomic_transaction_statements": 62,
+  "atomic_transaction_bytes": 3749613,
+  "legacy_payloads_changed": 0,
+  "production_application_promoted": false
+}

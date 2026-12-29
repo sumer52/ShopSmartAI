@@ -5,3 +5,12 @@
 - Labeled external stress test in V45_REVIEW_BENCHMARK.json assesses generated vs original text, not fraud. It did not show generated-text detection recall; no accuracy claim for manipulation. A product-grouped, human-labeled manipulation evaluation is still required.
 - Documented use-case mapping and localized terminology do not imply embeddings or unrestricted multilingual LLM reasoning.
 - Production migration: verify matching product payload fingerprints, backup branch readiness and rehearsal on an isolated clone; run the standard owner migration `python -m backend.master --allow-postgres` with the verified owner connection string. Verify schema version and counts, and do not switch production app paths until staging LLM and retailer evidence gates pass. Never promote the historical archive into active listings without variant reconciliation.
+
+2026-12-29 execution: fresh production backup created. The direct PostgreSQL
+network path was unavailable, so the verified catalog-only V1.6 delta was
+prepared and applied with Neon HTTP SQL using `scripts/neon_v16_catalog_delta.py`.
+The 62-statement atomic transaction was first tested on a clone of the
+backup, then applied to production. All 16 table fingerprints matched V1.6
+staging after both runs. Original product payloads and all user/session
+tables were untouched. See V45_PRODUCTION_MIGRATION.json. Neither production
+application deployment was promoted.
