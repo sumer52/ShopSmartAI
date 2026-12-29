@@ -93,7 +93,7 @@ async def v3_request_guard(request,call_next):
 @app.get('/api/metrics')
 def metrics(request:Request):return monitoring.report(request)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.7.4','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG','semantic_index_configured':semantic.enabled(),'semantic_concept_search_configured':True,'historical_archive_search_configured':True}
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.7.5','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG','semantic_index_configured':semantic.enabled(),'semantic_concept_search_configured':True,'historical_archive_search_configured':True}
 @app.get('/api/categories')
 def categories():return master.catalog_categories()
 @app.get('/api/config')
