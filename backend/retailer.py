@@ -61,8 +61,14 @@ def ingest(records,*,authorization_confirmed=False):
     with master.transaction() as c:
         for o in identities.values():
             if o is None:continue
-            if o.canonical_product_id and not master.q(c,'SELECT id FROM products WHERE id=?',(o.canonical_product_id,)).fetchone():
-                errors.append({'external_id':o.external_id,'reason':'canonical product not recorded'});continue
+            if o.canonical_product_id:
+                row=master.q(c, 'SELECT p.payload,cat.name,b.name FROM product_classifications pc JOIN products p ON p.id=pc.product_id JOIN categories cat ON cat.id=pc.category_id LEFT JOIN brands b ON b.id=pc.brand_id WHERE p.id=?',(o.canonical_product_id,)).fetchone()
+                if not row:
+                    errors.append({'external_id':o.external_id,'reason':'canonical product not recorded'});continue
+                p=json.loads(row[0]); existing=retailer_link(p.get('product_url'))
+                # No fuzzy matching guesses: exact retailer SKU URL (ignoring query tracking) plus category.
+                if row[1]!=o.category or (o.brand and row[2] and master.norm(o.brand)!=master.norm(row[2])) or not existing or existing[0]!=o.retailer or existing[1].split('?')[0].rstrip('/')!=o.product_url.split('?')[0].rstrip('/'):
+                    errors.append({'external_id':o.external_id,'reason':'canonical identity not verified by exact recorded product URL/category/brand'});continue
             observed=o.observed_at.astimezone(timezone.utc).isoformat()
             old=master.q(c,'SELECT observed_at FROM retailer_offers_v4 WHERE retailer=? AND external_id=?',(o.retailer,o.external_id)).fetchone()
             if old and old[0]>observed:stale+=1;continue

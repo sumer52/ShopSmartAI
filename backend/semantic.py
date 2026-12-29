@@ -45,7 +45,17 @@ def search(query,criteria,limit=5):
     if re.search(r'\d',query):raise ValueError('Use exact catalog search for model numbers; put budgets and numeric specifications in filters.')
     if not criteria.get('category'):raise ValueError('Choose a category for meaning-based search.')
     index=load_index()
-    if index is None:return {'status':'blocked','model':MODEL,'items':[],'total':0,'message':'Meaning-based index is not configured. Use exact catalog search.'}
+    if index is None:
+        # Low-resource fallback only for an explicit supported device-use concept.
+        # It is not an embedding score and never weakens mandatory filters.
+        from backend.meaning import use_case
+        case=use_case(query)
+        if case and criteria.get('category') in ('Smartphones','Laptops'):
+            products,count=master.recommend(criteria,[case],limit=max(limit,10))
+            keys=master.USE_CASE_FEATURES.get(case,{})
+            items=[p for p in products if any(p.get('attributes',{}).get(k,{}).get('number') is not None for k in keys)][:limit]
+            return {'status':'available','model':'documented-concept-v1','items':items,'total':len(items),'message':'Meaning-based use-case mapping and documented specification weighting; not an embedding similarity or performance benchmark. Historical prices.','use_case':case,'matching_catalog_count':count}
+        return {'status':'blocked','model':MODEL,'items':[],'total':0,'message':'Meaning-based index is not configured. Try a supported device use case or exact catalog search.'}
     import numpy as np
     words=TOKEN.findall(query.lower())
     terms=words+[' '.join(words[i:i+2]) for i in range(len(words)-1)]

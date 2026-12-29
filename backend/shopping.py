@@ -400,8 +400,10 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   if recipient:p['recipient']=recipient[1]
   age=re.search(r'\b(\d{1,2})[ -]year[ -]old\b',t)
   if age:p['recipient_age']=int(age[1])
-  for use in ('gaming','coding','college','office','photography','running','travel'):
-   if re.search(boundary(use),t):p['use_case']=use
+  from backend.meaning import use_case
+  concept=use_case(original_message) or use_case(t)
+  if concept:p['use_case']=concept
+  elif re.search(boundary('running'),t):p['use_case']='running'
  if f.get('min_price') is not None and f.get('min_price')<0 or f.get('max_price') is not None and f['max_price']<0 or f.get('min_price') is not None and f.get('max_price') is not None and f['min_price']>f['max_price']:
   # keep last valid preferences on malformed budget.
   raise ValueError('Minimum budget must not exceed maximum; prices must be non-negative.')

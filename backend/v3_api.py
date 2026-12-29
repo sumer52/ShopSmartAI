@@ -40,7 +40,7 @@ def product(pid):
 @router.get('/capabilities')
 def capabilities():
  c=evidence.counts()
- return {'modes':v3.MODES[1:],'schema_ready':v3.schema_ready(),'evidence_schema_ready':evidence.ready(),'evidence_counts':c,'semantic_search':'configured' if semantic.enabled() else 'blocked: optional index not configured','image_carousel':'available' if c['images'] or c['image_links'] else 'blocked: no source images','image_search':'available' if c['images'] else 'blocked: no indexed images','visual_model':'optional CLIP configured; legacy fallback' if visual.configured() else 'legacy local colour/layout matcher','voice':'browser speech recognition if supported; opt-in server transcription','review_summary':'available for imported reviews' if c['reviews'] or c['review_bundles'] else 'blocked: no genuine review text','size_assistance':'available for imported product-specific or official brand charts' if c['size_charts'] else 'blocked: no verified size charts','compatibility':'source evidence or explicit catalog model claim; otherwise unknown','price_kind':'historical_dataset'}
+ return {'modes':v3.MODES[1:],'schema_ready':v3.schema_ready(),'evidence_schema_ready':evidence.ready(),'evidence_counts':c,'semantic_search':'configured' if semantic.enabled() else 'documented device-use concept fallback; optional index not configured','image_carousel':'available' if c['images'] or c['image_links'] else 'blocked: no source images','image_search':'available' if c['images'] else 'blocked: no indexed images','visual_model':'optional CLIP configured; legacy fallback' if visual.configured() else 'legacy local colour/layout matcher','voice':'browser speech recognition if supported; opt-in server transcription','review_summary':'available for imported reviews' if c['reviews'] or c['review_bundles'] else 'blocked: no genuine review text','size_assistance':'available for imported product-specific or official brand charts' if c['size_charts'] else 'blocked: no verified size charts','compatibility':'source evidence or explicit catalog model claim; otherwise unknown','price_kind':'historical_dataset'}
 @router.get('/images/{image_id}')
 def image(image_id:str):
  if not __import__('re').fullmatch('[0-9a-f]{64}',image_id):raise HTTPException(404,'Image not found')
@@ -48,6 +48,15 @@ def image(image_id:str):
  if not result:raise HTTPException(404,'Image not found')
  mime,raw=result
  return Response(raw,media_type=mime,headers={'Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'})
+
+@router.get('/archive-status')
+def archive_status():
+ from backend.historical_archive import status
+ return status()
+@router.get('/review-credibility-status')
+def review_credibility_status():
+ from backend.review_rank import status
+ return status()
 
 @router.post('/semantic-search')
 def semantic_search(req:SemanticRequest):

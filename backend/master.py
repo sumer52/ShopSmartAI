@@ -377,6 +377,7 @@ USE_CASE_FEATURES={
  'college':{'battery_life_h':.35,'ram_gb':.30,'storage_gb':.20,'weight_kg':-.15},
  'office':{'battery_life_h':.30,'ram_gb':.30,'storage_gb':.20,'weight_kg':-.20},
  'travel':{'battery_life_h':.40,'battery_mah':.25,'weight_kg':-.35},
+ 'battery':{'battery_life_h':.50,'battery_mah':.50},
 }
 def feature_profile(ps,priorities):
  p=next((norm(x) for x in priorities if norm(x) in USE_CASE_FEATURES),None)
@@ -386,7 +387,7 @@ def feature_profile(ps,priorities):
   values=[v for product in ps if (v:=product.get('attributes',{}).get(k,{}).get('number')) is not None]
   if values:ranges[k]=(min(values),max(values))
  return p,{k:(w,*ranges[k]) for k,w in profile.items() if k in ranges}
-def scoring(ps,f,priorities=()):
+def scoring(ps,f,priorities=(),review_evidence=None):
  if not ps:return []
  # Rating confidence shrinks toward a neutral documented mean. Missing review counts
  # have minimal confidence, while missing ratings receive no positive evidence.
@@ -404,6 +405,11 @@ def scoring(ps,f,priorities=()):
   n=p['review_count'];rating=p['rating'];confidence=n/(n+50) if n is not None else .02
   adjusted=(confidence*rating+(1-confidence)*mean) if rating is not None else None
   rating_score=(adjusted/5)*(.5+.5*confidence) if adjusted is not None else 0
+  review=(review_evidence or {}).get(p['id'])
+  if review and rating is not None:
+   from backend.review_rank import rating_multiplier
+   multiplier=rating_multiplier(review);rating_score*=multiplier
+   p['review_credibility_evidence']={**review,'rating_weight_multiplier':round(multiplier,4),'note':'Potentially suspicious patterns reduce rating confidence, not proof of review fraud.'}
   affordability=1-(p['price']-lo)/(hi-lo) if hi>lo else 1
   features=p['attributes'];coverage=min(len(features)/8,1)
   # Explicit required attributes passed SQL mandatory filters; softer priority
@@ -429,6 +435,7 @@ def scoring(ps,f,priorities=()):
   p['scoring_weights']=weights;p['adjusted_rating']=round(adjusted,3) if adjusted is not None else None
   p['rating_confidence']='review-count based' if n is not None else 'review count unavailable'
   p['reason']=('Within the selected budget and matches the recorded filters. ' if f.get('min_price') is not None or f.get('max_price') is not None else 'Matches the recorded filters. ')+('Recorded rating '+str(rating)+'/5; '+('review count unavailable.' if n is None else str(n)+' reviews.') if rating is not None else 'Rating not available.')+(' '+str(len(features))+' documented attributes.' if features else '')
+  if p.get('review_credibility_evidence',{}).get('rating_weight_multiplier',1)<1:p['reason']+=' Review-pattern evidence reduced the weight of the recorded rating.'
   if profile:p['reason']+=' Use-case weighting uses documented specifications only, not verified performance benchmarks.'
   p['labels']=[]
  ps.sort(key=lambda p:(-p['score'],p['price'],p['id']))
@@ -437,7 +444,8 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
  all_=all_matches(f,include_evidence=False)
  if len({p['currency'] for p in all_})>1:raise ValueError('Choose one currency before ranking.')
  from backend.v3 import sort_products
- ranked=list(dedup(sort_products(scoring(all_,f,priorities),f.get('sort','recommended'))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
+ from backend.review_rank import ranking_evidence
+ ranked=list(dedup(sort_products(scoring(all_,f,priorities,ranking_evidence(f)),f.get('sort','recommended'))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
  top=remaining[:limit];count=len(ranked)
  if top:
   top[0]['labels'].append('Highest documented match' if not exclude and f.get('sort','recommended')=='recommended' else 'First in selected ordering')
