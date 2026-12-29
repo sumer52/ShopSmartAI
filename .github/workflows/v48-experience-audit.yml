@@ -1,0 +1,45 @@
+name: V4.8 experience audit
+on:
+  push:
+    branches: [shopsmart-v4-advisor]
+    paths:
+      - 'frontend/**'
+      - 'scripts/browser_v48_profiles.py'
+      - 'scripts/v48_lighthouse_fixture.py'
+      - '.github/workflows/v48-experience-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium firefox webkit
+      - run: python -m scripts.browser_v48_profiles --output artifacts/v48-audit/profiles.json
+      - name: Lighthouse lab (mobile and desktop)
+        run: |
+          mkdir -p artifacts/v48-audit
+          python -m scripts.v48_lighthouse_fixture --port 8184 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          export CHROME_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          for preset in mobile desktop; do
+            options=()
+            if [ "$preset" = desktop ]; then options+=(--preset=desktop); fi
+            npx --yes lighthouse@13.9.1 http://127.0.0.1:8184/ --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="artifacts/v48-audit/lighthouse-$preset.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" "${options[@]}"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v48-lighthouse-profiles
+          path: artifacts/v48-audit

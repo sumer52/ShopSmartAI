@@ -46,3 +46,31 @@ had recall 0.7048 and FPR 0.3217. No fitted classifier or raw review text is
 shipped. This is not retailer-authorized product review coverage or verified
 fraud accuracy; no new use of customer text in production. Review ingestion
 still requires an explicit authorized source, validated canonical IDs and offers.
+
+## Release verification and production preparation (30 Dec 2026 IST)
+CI 52615791462 on 0e10c2132786b832d4579c88f2f15fda354a323a passed regression
+(including 142 unit tests, matched Chromium lab, nine viewport comparison
+workflows, axe and browser smoke) and PostgreSQL integration. Matched lab
+medians before/after LCP: desktop 148/204 ms; throttled mobile 900/936 ms;
+landscape 912/960 ms. CLS desktop 0.00261/0.00151; other profiles zero; lab
+blocking proxy zero. No claim of improved LCP or field INP.
+
+Render staging dep-dcq26v88v5cc73fmgipg live: 13/13 live assertions. Vercel
+preview dpl_8pxQWUz5Q2ttzJ5yK75J4qN6Jzge uses same-origin staging API rewrites
+(no-store); health 200, categories 200, anonymous workspace 401.
+Stage-only trusted auth origin added; auth preflight 204. Live verified OTP
+account pending user authorization/verification.
+
+Production backup br-misty-water-bfpfzl7c ready, no compute. Applied 23-statement
+owner migration after isolated rehearsal br-blue-cake-bfyam5kr; 45,650 products
+preserved, V3 markers 1 and 2, epoch DELETE not granted. New file
+backend/migrations/v48_production_release.sql records the additive DDL/grants.
+Copied validated historical factual variants and previously reviewed CC BY 4.0
+image records and factual size chart references. Source/target row fingerprints
+match: archive 3,417 / 403cc98e334a55c99d34dab11e5b5248; 70 images /
+dd9ec54949adcd867c86aca350576761; 10 size charts /
+83f9474083d5653be1b8fdc8aea099dc. No live offers or product-matched reviews
+were imported. Existing public Render 0.5.0 still reports 45,650 products.
+Do not promote the staging preview to public traffic: it targets staging.
+An independently configured production deployment and successful live
+authenticated end-to-end verification are required.
