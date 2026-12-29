@@ -65,7 +65,7 @@ def summarize(c,pid):
     discount_eligible={'duplicate text','near-identical text','incentive disclosure'}
     suspicious=sum(bool(discount_eligible.intersection(a['reasons'])) for a in analysis['audit'])
     analysis['ranking_discount_eligible_reviews']=suspicious
-    analysis['ranking_discount_policy']='Only duplication or explicit incentive cues reduce rating confidence; promotional words alone do not.'
+    analysis['ranking_discount_policy']='Only sufficiently specific duplicated text or explicit incentive cues reduce rating confidence; generic short repeats and promotional words alone do not.'
     master.q(c,'INSERT INTO review_rank_summary_v45 VALUES (?,?,?,?,?,?) ON CONFLICT(product_id) DO UPDATE SET analyzed_count=excluded.analyzed_count,suspicious_count=excluded.suspicious_count,method=excluded.method,summary_json=excluded.summary_json,updated_at=excluded.updated_at',(pid,len(rows),suspicious,analysis['method'],master.j(analysis),master.now()))
     return analysis
 

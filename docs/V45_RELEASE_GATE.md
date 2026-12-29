@@ -14,3 +14,20 @@ backup, then applied to production. All 16 table fingerprints matched V1.6
 staging after both runs. Original product payloads and all user/session
 tables were untouched. See V45_PRODUCTION_MIGRATION.json. Neither production
 application deployment was promoted.
+
+Second-stage evaluation: the offline research corpus linked in
+V45_PAID_REVIEW_BENCHMARK_V3.json contains 381,734 historical Amazon
+reviews. A deterministic 400-product sample examined 40,228 reviews,
+with 2,542 rating-matched proxy-labeled reviews used for evaluation.
+The v2 cue had 6 true positives, 11 false positives, 1,745 false
+negatives and 780 true negatives. V3 excludes generic short duplicate
+texts and returned 5 true positives, 0 false positives, 1,746 false
+negatives and 791 true negatives. This is extremely low recall (0.286%):
+the cue must not be presented as a validated detector. The ranking cue
+is narrower still. Proxy labels are inferred, not confirmed fraud;
+nothing from the raw research corpus is imported into the catalog.
+Benchmark reproducibility: python -m scripts.evaluate_paid_review_proxy
+<downloaded research ZIP> --same-star-control (see --help for options).
+Historical search is a separate mode, paginated and strictly filtered,
+with no active comparison or purchase actions. Its archive count is
+3,417 and is not live retailer inventory. 

@@ -5,7 +5,7 @@ heuristic decisions reproducible; aggregate review bundles are not individuals.
 import re
 from collections import Counter,defaultdict
 from difflib import SequenceMatcher
-VERSION='review-cues-2'
+VERSION='review-cues-3'
 ASPECTS={'battery':r'\bbattery|charging|charge\b','performance':r'\bperformance|speed|lag|slow|fast\b','heating':r'\bheat(?:ing|ed)?|overheat\w*\b','camera':r'\bcamera|photos?|pictures?\b','display':r'\bdisplay|screen|brightness\b','build quality':r'\bbuild|durability|material\b','software':r'\bsoftware|updates?|bugs?\b','long-term use':r'\bmonths?|years?|long.term\b','delivery/seller':r'\bdelivery|packaging|shipping|seller|courier\b','sound':r'\bsound|audio|speaker\b'}
 POS=r'\b(?:good|great|excellent|smooth|fast|bright|durable|reliable|impressive|love|works well|comfortable|long lasting)\b'
 NEG=r'\b(?:bad|poor|slow|lag|lags|laggy|drains?|defective|broken|broke|overheats?|heating|disappointed|terrible|worst|does not work|not good|not great)\b'
@@ -37,7 +37,7 @@ def analyze(rows,metadata=None):
     aspects=defaultdict(Counter);sentiment=Counter();credibility=Counter();flags=Counter();audit=[]
     for i,(rid,text,url) in enumerate(rows):
         n=normalized_rows[i]; reasons=[];m=metadata.get(rid,{})
-        if n and counts[n]>1:reasons.append('duplicate text')
+        if len(n)>=24 and len(n.split())>=5 and counts[n]>1:reasons.append('duplicate text')
         elif i in near:reasons.append('near-identical text')
         if re.search(PROMO,text,re.I):reasons.append('promotional language')
         if re.search(INCENTIVE,text,re.I):reasons.append('incentive disclosure')

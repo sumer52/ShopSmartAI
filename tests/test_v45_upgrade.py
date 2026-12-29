@@ -57,3 +57,9 @@ class V45Tests(unittest.TestCase):
   self.assertEqual(self.client.get('/api/v3/archive-search',params={'category':'Smartphones','q':'%'}).json()['total'],0)
   self.assertEqual(self.client.get('/api/v3/archive-search',params={'category':'Smartphones','limit':1,'offset':1}).json()['total'],4)
   self.assertEqual(self.client.get('/api/v3/archive-search',params={'category':'TVs'}).status_code,422)
+
+ def test_06_generic_duplicates_are_not_suspicious(self):
+  from backend.review_intelligence import analyze
+  result=analyze([('a','Good product','fixture'),('b','Good product','fixture'),('c','Great','fixture')])
+  self.assertEqual(result['credibility_counts'].get('potentially suspicious',0),0)
+  self.assertNotIn('duplicate text',result['suspicious_patterns'])
