@@ -176,7 +176,7 @@ function showTable(data){
  let shown=data.products.map((_,i)=>i).slice(0,matchMedia('(max-width: 768px)').matches?2:4),highlight=true;
  const toggle=btn('Highlight differences',()=>{highlight=!highlight;toggle.setAttribute('aria-pressed',String(highlight));draw()},'choice');toggle.setAttribute('aria-pressed','true');
  const add=btn('Add product',()=>{const next=data.products.findIndex((_,i)=>!shown.includes(i));if(next>=0){shown.push(next);draw()}else{$('catalog').click()}},'choice');tools.append(toggle,add);section.append(tools,wrap,el('p','subtle',data.note));
- function draw(){const table=el('table'),thead=el('thead'),head=el('tr');head.append(el('th','','Specification'));head.firstChild.scope='col';
+ function draw(){const table=el('table');table.style.setProperty('--comparison-columns',shown.length);table.classList.toggle('extra-products',shown.length>2);const thead=el('thead'),head=el('tr');head.append(el('th','','Specification'));head.firstChild.scope='col';
  for(const i of shown){const p=data.products[i],th=el('th');th.scope='col';th.append(shoppingUI.productImage(p,true),el('span','comparison-name',p.name),el('strong','comparison-price',money(p.price,p.currency)));
  const remove=btn('Remove',()=>{if(shown.length>2){shown=shown.filter(x=>x!==i);draw()}},'choice');remove.disabled=shown.length<=2;remove.setAttribute('aria-label','Remove '+p.name+' from comparison');
  th.append(remove,btn('Select to buy',()=>send('Select '+p.name,{type:'purchase_select',product_id:p.id}),'choice'));head.append(th)}

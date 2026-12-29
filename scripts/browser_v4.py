@@ -35,6 +35,8 @@ def main():
                     assert page.evaluate('document.documentElement.scrollWidth<=document.documentElement.clientWidth+1'),width
                     assert page.evaluate("""() => ['#shopping','#content','#composer','header'].every(s=>{const e=document.querySelector(s);return e.scrollWidth<=e.clientWidth+2})"""),width
                     section=page.locator('.comparison-section').last;section.scroll_into_view_if_needed()
+                    if width<=768:
+                        assert table.evaluate('(t)=>t.scrollWidth<=t.parentElement.clientWidth+2'),(width,'two columns must fit without horizontal scrolling')
                     page.screenshot(path=str(output/f'comparison-{width}.png'))
                     section.get_by_role('button',name='Highlight differences').click();expect(section.get_by_role('button',name='Highlight differences')).to_have_attribute('aria-pressed','false')
                     section.get_by_role('button',name='Add product').click();assert table.locator('thead th').count()==expected+2

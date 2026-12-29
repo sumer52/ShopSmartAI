@@ -394,8 +394,12 @@ dialog::backdrop{background:#080d0bc7}
 .review-insights summary{cursor:pointer;font-weight:700}
 .purchase-panel .chips{margin-top:12px}
 @media(max-width:768px){
- .comparison th,.comparison td{min-width:108px;padding:8px;font-size:12px}
- .comparison th:first-child{min-width:80px;width:80px}
+ .comparison table{table-layout:fixed;min-width:0}
+ .comparison table.extra-products{min-width:calc(76px + var(--comparison-columns,3)*108px)}
+ .comparison table th,.comparison table td{min-width:0;padding:6px;font-size:12px}
+ .comparison table th:first-child{min-width:0;width:26%}
+ .comparison table.extra-products th:first-child{width:76px}
+ .comparison table th button{max-width:100%;overflow-wrap:anywhere}
  .comparison .small-photo{max-width:58px;height:50px}
  .comparison th button{font-size:11px;padding:5px 6px}
  .comparison{max-height:64vh}
