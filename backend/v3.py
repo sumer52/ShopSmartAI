@@ -19,8 +19,8 @@ def detect(text,language='auto'):
  if language!='auto':return language
  if re.search('[\u0900-\u097f]',text):return 'hi'
  if re.search('[\u0c00-\u0c7f]',text):return 'te'
- if re.search(r'\b(naku|naaku|kavali|kaavali|lopu|chupinchu|chupinchandi|nalupu|telupu|vaddu|matrame|maatrame|polchandi|polchu|penchu|ante enti|ante emiti|ante yenti|enti|emiti|ela unnavu|ela unnaru|ela unnava)\b',text,re.I):return 'te'
- if re.search(r'\b(chahiye|dikhao|joote|jute|sasta|ke andar|se kam|rupaye|tak|mujhe|hazaar|behen|bhai|sirf|pehle do|badhao|kya hai|kya hota hai|matlab|kaise ho)\b',text,re.I):return 'hinglish'
+ if re.search(r'\b(naku|naaku|kavali|kaavali|lopu|chupinchu|chupinchandi|nalupu|telupu|vaddu|matrame|maatrame|polchandi|polchu|penchu|ante enti|ante emiti|ante yenti|enti|emiti|ela unnavu|ela unnaru|ela unnava|ela|enduku)\b',text,re.I):return 'te'
+ if re.search(r'\b(chahiye|dikhao|joote|jute|sasta|ke andar|se kam|rupaye|tak|mujhe|hazaar|behen|bhai|sirf|pehle do|badhao|kya hai|kya hota hai|matlab|kaise ho|kaise|kyun|kyon)\b',text,re.I):return 'hinglish'
  return 'en'
 def normalize(text):
  import unicodedata

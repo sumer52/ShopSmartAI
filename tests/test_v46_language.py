@@ -52,6 +52,22 @@ class LocalLanguageTests(unittest.TestCase):
         for text in ("gaming vaddu","not gaming","गेमिंग नहीं चाहिए","గేమింగ్ వద్దు","gaming nahi chahiye","without gaming"):
             self.assertIsNone(use_case(text),text)
             self.assertIn("gaming",rejected_cases(text))
+    def test_romanized_knowledge_and_catalog_boundary(self):
+        with patch("backend.llm.AssistantModel.json",return_value={"intent":"general_knowledge","answer":"Clean the device with a soft cloth."}) as model:
+            for q,lang in [("Laptop ki care kaise karein?","hinglish"),
+                           ("Laptop ela clean cheyali?","te"),
+                           ("Why does ventilation matter?","en"),
+                           ("उपकरण की देखभाल कैसे करें?","hi"),
+                           ("ఎలక్ట్రానిక్ పరికరాలు వేడెక్కకుండా ఎలా చూసుకోవాలి?","te")]:
+                with self.subTest(q=q):
+                    self.assertEqual(v3.detect(q),lang)
+                    self.assertEqual(advisor.general_decision(q,lang,with_source=True)[2],"groq")
+            self.assertEqual(model.call_count,5)
+            for q in ["Kaunsa laptop achha hai?", "Laptop dikhao", "Phone chahiye", "Iska battery kaisa hai?",
+                      "Laptop kavali", "Laptop ela konali?", "Samsung phone 20000 tak", "कौन सा लैपटॉप अच्छा है?",
+                      "ఫోన్ కావాలి", "ఈ ఫోన్ ధర ఎంత?"]:
+                self.assertIsNone(advisor.general_decision(q,v3.detect(q),with_source=True),q)
+            self.assertEqual(model.call_count,5)
     def test_actual_source_signal(self):
         with patch("backend.llm.AssistantModel.json",return_value={"intent":"general_knowledge","answer":"Consider durability and suitability."}):
             self.assertEqual(advisor.general_decision("How does durability work","en",with_source=True),("general_knowledge","Consider durability and suitability.","groq"))
@@ -96,3 +112,9 @@ class LanguageHTTPTests(unittest.TestCase):
             self.assertEqual(r.status_code,200,r.text)
             self.assertEqual(r.json()["provider"],"groq")
             self.assertFalse(r.json()["products"])
+            for q,lang in [("Laptop ki care kaise karein?","hinglish"),("Laptop ela clean cheyali?","te")]:
+                r=self.client.post("/api/chat",json={"message":q})
+                self.assertEqual(r.status_code,200,r.text)
+                self.assertEqual(r.json()["provider"],"groq")
+                self.assertEqual(r.json()["language"],lang)
+                self.assertFalse(r.json()["products"])
