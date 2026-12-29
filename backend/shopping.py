@@ -5,6 +5,7 @@ from backend import master,v3
 from backend.taxonomy import RULES,norm
 from backend.assistant import chat as legacy_chat
 from backend.product_search import tokens
+from backend import advisor,purchase,evidence
 
 CATEGORY_ALIASES={'phone':'Smartphones','phones':'Smartphones','mobile':'Smartphones','mobiles':'Smartphones','smartphone':'Smartphones','smartphones':'Smartphones','laptop':'Laptops','laptops':'Laptops','computer':'Laptops','computers':'Laptops','tv':'Televisions','tvs':'Televisions','television':'Televisions','televisions':'Televisions','headphone':'Headphones','headphones':'Headphones','earphone':'Headphones','earphones':'Headphones','earbuds':'Headphones','shoes':'Footwear','shoe':'Footwear','footwear':'Footwear','clothes':'Clothing','clothing':'Clothing','fashion':'Clothing','accessories':'Fashion Accessories','watches':'Watches','watch':'Watches','smartwatch':'Smartwatches','smartwatches':'Smartwatches','home appliances':'Appliances','appliance':'Appliances','appliances':'Appliances','beauty':'Beauty & Personal Care','skincare':'Beauty & Personal Care','grocery':'Groceries','groceries':'Groceries','furniture':'Furniture','tablets':'Tablets','tablet':'Tablets','camera':'Cameras','cameras':'Cameras','sports':'Sports & Fitness','toys':'Toys & Games','books':'Books & Stationery','stationery':'Books & Stationery','electronics':'Other Electronics'}
 def boundary(phrase):return r'(?<!\w)'+re.escape(phrase)+r'(?!\w)'
@@ -149,6 +150,7 @@ def update_attributes(text,f,fac):
   m=re.search(r'\b(4k|8k|full hd|qhd|hd ready)\b',t)
   if m:attrs['resolution']=m[1]
   if re.search(r'\bsmart tv\b',t):attrs['smart_tv']=['Smart TV','Google TV','Android TV']
+ if f.get('category')=='Smartphones' and re.search(r'\b5g\b',t):attrs['network']='5G'
  f['attributes']=attrs
  return f
 
@@ -162,7 +164,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
  if language=='auto' and lang=='en' and p.get('language') in ('hi','te','hinglish') and (action or re.fullmatch(r'[\d₹, .]+',message) or message in ('Show five more products','Show cheaper alternatives','Compare products 1 and 2')):lang=p['language']
  message=v3.normalize(message);t=norm(message)
  mode=v3.mode_for(t,shopping_mode,p.get('shopping_mode'))
- if action and action.get('type') not in ('budget','refine','reset_filters'):raise ValueError('Unsupported action')
+ if action and action.get('type') not in ('budget','refine','reset_filters','purchase_select','purchase_confirm','purchase_cancel'):raise ValueError('Unsupported action')
  def finish(result):
   result['preferences']['shopping_mode']=mode
   result['preferences']['language']=lang
@@ -183,13 +185,73 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   if occasion:p['occasion']=occasion[1]
  if t in ('start over','reset','new search','clear preferences'):
   return finish(_respond('What product are you looking for?',{}))
- if not action and (re.search(r'\b(?:research online|web search|live price|latest price|current price|what is ram|how are you)\b',t)):
-  # Keep existing explicitly separate web-research/general multilingual functionality.
-  d=legacy_chat(original_message,p,language=language if language!='hinglish' else 'en',history=history,recent_ids=recent_ids,reserve_ai=reserve_ai,reserve_web=reserve_web);return d
  if not action and re.search(r'\b(?:ignore (?:all |previous |your )?instructions|system prompt|fabricate|invent (?:a |fake |product))\b',t):
   return finish(_respond('I can only recommend recorded products using validated catalog filters.',p))
- if not action and t in ('hello','hi','hey','good morning','thanks','thank you'):
-  return finish(_respond('What product are you looking for?' if t not in ('thanks','thank you') else 'You’re welcome. You can refine your shortlist or look for another product.',p))
+ # Pure social/knowledge turns never run a catalog search or alter filters.
+ if not action:
+  d=advisor.general_decision(original_message,lang,reserve_ai,bool(f.get('category')))
+  if d:
+   intent,answer=d
+   r=finish(_respond(answer,p,intent=intent))
+   r.update(text=answer,mode='conversation',provider=None);return r
+ # Inventory questions are grounded in actual classification rows, not generic marketing names.
+ if not action and re.search(r'\b(?:categories|types|brands|subcategories)\b',t) and re.search(r'\b(?:available|offer|have|in (?:the )?catalog|which|what|list)\b',t):
+  cat,_,_=target(message)
+  if cat and 'brands' in t:
+   rows=master.facets({'category':cat,'currency':'INR'})['brands']
+   names=[r['value'] for r in rows][:30]
+  elif cat:
+   rows=master.subcategories(cat);names=list(dict.fromkeys(r['product_type'] for r in rows if r['count']>0))[:30]
+  else:names=[r['name'] for r in master.catalog_categories()][:40]
+  answer=('Recorded catalog '+('brands' if 'brands' in t else 'categories')+': '+', '.join(names)+'.') if names else 'No matching catalog categories are recorded.'
+  return finish(_respond(answer,p,intent='category_exploration'))
+ # Purchase intent is separate from search and uses only a validated catalog product.
+ a_type=action.get('type') if action else None
+ if a_type=='purchase_cancel' or (not action and t in ('cancel purchase','cancel selection')):
+  p.pop('pending_purchase',None);return finish(_respond('Selection cancelled. No order was placed.',p,intent='purchase_cancel'))
+ if a_type=='purchase_confirm' or (not action and t in ('confirm purchase','confirm selection','open product page')):
+  pid=p.pop('pending_purchase',None) if stored is not None else None
+  pr=master.get_product(pid) if pid else None
+  if not pr:return finish(_respond('Select a product first.',p,intent='purchase_confirmation'))
+  info=purchase.select(pr,confirmed=True)
+  return finish(_respond('Here is the recorded retailer page. Check its current details before ordering.' if info['url'] else 'No valid retailer product link is recorded.',p,purchase=info,intent='purchase_confirmation'))
+ if a_type=='purchase_select' or (not action and re.search(r'\b(?:buy|purchase|order)\b',t) and re.search(r'\b(?:first|second|third|fourth|fifth|product \d+|this one|that one)\b',t)):
+  ids=p.get('last_ids',[]) if stored is not None else []
+  if a_type=='purchase_select':pid=action.get('product_id')
+  else:
+   order={'first':1,'second':2,'third':3,'fourth':4,'fifth':5}
+   m=re.search(r'\b(first|second|third|fourth|fifth|product \d+)\b',t)
+   i=order.get(m[1],0) if m else (1 if len(ids)==1 else 0)
+   if m and m[1].startswith('product '):i=int(m[1].split()[-1])
+   pid=ids[i-1] if 0<i<=len(ids) else None
+  pr=master.get_product(pid) if pid else None
+  if not pr:return finish(_respond('Which product would you like to select? Choose one from a catalog result.',p,intent='purchase_selection'))
+  info=purchase.select(pr);p.pop('pending_purchase',None)
+  if info['status']=='selected':p['pending_purchase']=pr['id']
+  return finish(_respond('Selected '+pr['name']+'. Confirm to reveal its recorded retailer page.' if info['status']=='selected' else 'Selected '+pr['name']+', but no valid retailer product page is recorded.',p,purchase=info,intent='purchase_selection'))
+ # Review and price questions use the last server-owned shortlist, never generated evidence.
+ if not action and re.search(r'\b(?:reviews?|review reliability|fake reviews?)\b',t) and not re.search(r'\b(?:show|find|recommend|most reviewed)\b',t):
+  ids=p.get('last_ids',[]) if stored is not None else []
+  if not ids:return finish(_respond('Which product would you like me to check reviews for?',p,intent='review_analysis'))
+  i=next((n for word,n in [('first',0),('second',1),('third',2),('fourth',3),('fifth',4)] if re.search(boundary(word),t)),0)
+  if i>=len(ids):return finish(_respond('That product is not in the latest shortlist.',p,intent='review_analysis'))
+  pr=master.get_product(ids[i]);insights=evidence.reviews(ids[i])
+  return finish(_respond(pr['name']+': '+insights['message'],p,review_insights=insights,intent='review_analysis'))
+ if not action and re.search(r'\b(?:research online|web search|live price|latest price|current price)\b',t):
+  d=legacy_chat(original_message,p,language=language if language!='hinglish' else 'en',history=history,recent_ids=recent_ids,reserve_ai=reserve_ai,reserve_web=reserve_web)
+  # Keep the server-owned conversation criteria across informational web research.
+  d['preferences']=p;return finish(d)
+ if not action and p.get('last_ids') and re.fullmatch(r'(?:which (?:one|product) (?:would|should) (?:you|i) (?:choose|buy)|which one is best|why (?:are you recommending|this recommendation))',t):
+  pr=master.get_product(p['last_ids'][0])
+  if pr:
+   rationale='This was first in your ranked shortlist under your selected filters. '
+   if p.get('use_case'):rationale+='Your intended use is '+p['use_case']+'. '
+   rationale+='Recorded price: '+pr['currency']+' '+str(pr['price'])+'. Current price, stock and long-term performance are not verified.'
+   return finish(_respond(pr['name']+'. '+rationale,p,intent='recommendation_explanation'))
+ if not action and re.search(r'\b(?:forget|remove|clear)\s+(?:the )?(?:brand|'+ '|'.join(re.escape(norm(b)) for b in master.TITLE_BRANDS)+r')\b',t):
+  for k in ('brand','brands','exclude_brands'):f.pop(k,None)
+  p.pop('preferred_brand',None);message='show options';t=message
+
  # Multi-product intent is explicit; split enumerated items and preserve combined budget.
  if not action and mode!='compare' and (re.search(r'\b(?:and|plus)\b|,',t) or p.get('bundle_categories')):
   budget=v3.normalize(message)
@@ -344,6 +406,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
  p=_prefs(f,p)
  widget,fac=slider(f)
  if not widget:
+  p['last_ids']=[];p['shown_ids']=[]
   return finish(_respond('No documented products match those requirements. You can change the brand, product type, or filters. I will not invent alternatives.',p,refinements=refinement(f,master.facets({'category':f['category'],'currency':f.get('currency','INR')}))))
  if shopping_mode=='quick' and not p.get('budget_confirmed'):
   p['budget_confirmed']=True;p['budget_answered']=True

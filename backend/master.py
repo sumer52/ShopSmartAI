@@ -369,6 +369,23 @@ def dataset_statistics():
  from backend.evidence import counts as evidence_counts
  return {'evidence_counts':evidence_counts(),'datasets':result,'total_products':counts[0],'unique_brands':counts[1],'unique_title_currency_identities':counts[2],'category_count':counts[3],'subcategory_count':counts[4],'product_type_count':counts[5],'classification_review_count':data,'attribute_distribution':[{'category':a,'attribute':b,'count':n} for a,b,n in av],'coverage':coverage,'categories':catalog_categories()}
 
+# Configurable, evidence-based feature preferences per use case; no benchmarks inferred.
+USE_CASE_FEATURES={
+ 'gaming':{'ram_gb':.35,'refresh_rate_hz':.30,'storage_gb':.15,'battery_mah':.20},
+ 'photography':{'storage_gb':.40,'battery_mah':.25,'rear_camera_mp':.20,'front_camera_mp':.15},
+ 'coding':{'ram_gb':.45,'storage_gb':.40,'screen_inches':.15},
+ 'college':{'battery_life_h':.35,'ram_gb':.30,'storage_gb':.20,'weight_kg':-.15},
+ 'office':{'battery_life_h':.30,'ram_gb':.30,'storage_gb':.20,'weight_kg':-.20},
+ 'travel':{'battery_life_h':.40,'battery_mah':.25,'weight_kg':-.35},
+}
+def feature_profile(ps,priorities):
+ p=next((norm(x) for x in priorities if norm(x) in USE_CASE_FEATURES),None)
+ if not p:return None,{}
+ profile=dict(USE_CASE_FEATURES[p]);ranges={}
+ for k in profile:
+  values=[v for product in ps if (v:=product.get('attributes',{}).get(k,{}).get('number')) is not None]
+  if values:ranges[k]=(min(values),max(values))
+ return p,{k:(w,*ranges[k]) for k,w in profile.items() if k in ranges}
 def scoring(ps,f,priorities=()):
  if not ps:return []
  # Rating confidence shrinks toward a neutral documented mean. Missing review counts
@@ -380,6 +397,8 @@ def scoring(ps,f,priorities=()):
  weights={'match':.35,'rating':.25,'value':.25,'features':.15}
  if any('cheap' in i or 'budget' in i or 'value' in i for i in priorities):weights={'match':.35,'rating':.15,'value':.40,'features':.10}
  if any('rating' in i for i in priorities):weights={'match':.35,'rating':.40,'value':.15,'features':.10}
+ profile,feature_ranges=feature_profile(ps,priorities)
+ if profile and feature_ranges:weights={'match':.35,'rating':.15,'value':.20,'features':.30}
  # Value proxy: cost within eligible pool; don't compare mixed currencies.
  for p in ps:
   n=p['review_count'];rating=p['rating'];confidence=n/(n+50) if n is not None else .02
@@ -394,6 +413,14 @@ def scoring(ps,f,priorities=()):
    pr=norm(pr)
    if pr and any(pr in norm(a['value']) for a in features.values()):hit.append(pr)
   feature_score=(.6*coverage+.4*len(hit)/len(priorities)) if priorities else coverage
+  if feature_ranges:
+   evidence_score=0
+   for key,(w,minimum,maximum) in feature_ranges.items():
+    value=features.get(key,{}).get('number')
+    if value is None:continue
+    relative=(value-minimum)/(maximum-minimum) if maximum>minimum else .5
+    evidence_score+=abs(w)*(relative if w>0 else 1-relative)
+   feature_score=.3*coverage+.7*evidence_score/sum(abs(x[0]) for x in feature_ranges.values())
   match=1 if pref or f.get('brand') or f.get('brands') or f.get('q') or f.get('product_type') else .9
   value=.65*affordability+.35*rating_score
   parts={'match':match,'rating':rating_score,'value':value,'features':feature_score}
@@ -402,6 +429,7 @@ def scoring(ps,f,priorities=()):
   p['scoring_weights']=weights;p['adjusted_rating']=round(adjusted,3) if adjusted is not None else None
   p['rating_confidence']='review-count based' if n is not None else 'review count unavailable'
   p['reason']=('Within the selected budget and matches the recorded filters. ' if f.get('min_price') is not None or f.get('max_price') is not None else 'Matches the recorded filters. ')+('Recorded rating '+str(rating)+'/5; '+('review count unavailable.' if n is None else str(n)+' reviews.') if rating is not None else 'Rating not available.')+(' '+str(len(features))+' documented attributes.' if features else '')
+  if profile:p['reason']+=' Use-case weighting uses documented specifications only, not verified performance benchmarks.'
   p['labels']=[]
  ps.sort(key=lambda p:(-p['score'],p['price'],p['id']))
  return ps
@@ -412,7 +440,7 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
  ranked=list(dedup(sort_products(scoring(all_,f,priorities),f.get('sort','recommended'))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
  top=remaining[:limit];count=len(ranked)
  if top:
-  top[0]['labels'].append('Best Overall' if not exclude and f.get('sort','recommended')=='recommended' else 'First in selected ordering')
+  top[0]['labels'].append('Highest documented match' if not exclude and f.get('sort','recommended')=='recommended' else 'First in selected ordering')
   min(top,key=lambda p:p['price'])['labels'].append('Lowest recorded price in this shortlist')
   rated=[p for p in top if p['rating'] is not None]
   if rated:max(rated,key=lambda p:(p['rating'],p['review_count'] or 0))['labels'].append('Highest recorded rating in this shortlist')
@@ -443,7 +471,12 @@ def comparison(ids):
  def present(v):return str(v) if v is not None and v!='' else 'Not recorded'
  rows=[row('Brand',lambda p:present(p['brand'])),row('Model',lambda p:present(p['model'])),row('Recorded price',lambda p:f"{p['currency']} {p['price']:,.2f}"),row('Customer rating',lambda p:present(p['rating'])),row('Review count',lambda p:present(p['review_count']))]
  # Only attributes from this comparison, not a universal list.
- for k in sorted(set().union(*(p['attributes'] for p in ps))):
+ essential={
+  'Smartphones':['processor','ram_gb','storage_gb','display_type','screen_inches','refresh_rate_hz','camera','battery_mah','charging_w','network','software_support'],
+  'Laptops':['processor','graphics_card','ram_gb','storage_gb','storage_type','display_type','screen_inches','resolution','battery_life_h','weight_kg','operating_system','upgradeability','ports']}
+ keys=list(dict.fromkeys(k for p in ps for k in essential.get(p['category'],[])))
+ keys+=sorted(set().union(*(p['attributes'] for p in ps))-set(keys))
+ for k in keys:
   rows.append(row(k.replace('_',' ').title(),lambda p,k=k:p['specs'].get(k,'Not recorded')))
  rows.extend([row('Documented strengths',lambda p: ', '.join(list(p['specs'].values())[:3]) or 'No additional features recorded'),row('Limitations',lambda p:'Review count not recorded' if p['review_count'] is None else 'Current availability unverified'),row('Value for money evidence',lambda p:'Price recorded; review count missing' if p['review_count'] is None else 'Price and review count recorded; see ranking score'),row('Recommended use (source)',lambda p: p['specs'].get('use_case','Not recorded')),row('Dataset source',lambda p:p['dataset'])])
  return {'products':ps,'rows':rows,'note':'Historical source records, not live offers. Missing information is not evidence of a worse product.'}

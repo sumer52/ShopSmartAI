@@ -2,7 +2,7 @@ name: ShopSmart quality checks
 on:
   pull_request:
   push:
-    branches: [main, shopsmart-v3-conversational]
+    branches: [main, shopsmart-v3-conversational, shopsmart-v4-advisor]
 permissions:
   contents: read
 jobs:
@@ -30,6 +30,7 @@ jobs:
       - run: npm run build
         working-directory: frontend
       - run: python -m playwright install --with-deps chromium
+      - run: python -m scripts.browser_v4
       - run: python -m scripts.browser_smoke
       - uses: actions/upload-artifact@v4
         if: always()
@@ -38,6 +39,8 @@ jobs:
           path: |
             browser-screenshots/*.png
             browser-screenshots/*.json
+            artifacts/v4/*.png
+            artifacts/v4/*.json
           if-no-files-found: warn
   postgres-integration:
     runs-on: ubuntu-latest

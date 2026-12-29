@@ -99,7 +99,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   if(p.data_quality_flags?.length)wrap.append(el('p','unknown',p.data_quality_flags.join('; ')));
   if(p.score!=null){append('Recommendation score',p.score+' / 100 (relative to this shortlist)');for(const [k,v] of Object.entries(p.score_breakdown||{}))append(k+' evidence score',v+' / 100');append('Ranking weights',Object.entries(p.scoring_weights||{}).map(([k,v])=>k+' '+Math.round(v*100)+'%').join(', '));}
   wrap.append(fields);if(advancedTools)wrap.append(advancedTools(p));
-  for(const [url,text] of [[p.source_url||p.source,'Open Kaggle dataset'],[p.product_url,'Open recorded product link']]){const href=safeURL(url);if(href){const a=el('a','source',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';wrap.append(a)}}
+  for(const [url,text] of [[p.source_url||p.source,'Open Kaggle dataset']]){const href=safeURL(url);if(href){const a=el('a','source',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';wrap.append(a)}}
   return wrap;
  }
  async function openDetails(p){onView?.(p);try{const full=await api('/api/products/'+encodeURIComponent(p.id));modal(full.name,[details({...full,score:p.score,score_breakdown:p.score_breakdown,scoring_weights:p.scoring_weights})])}catch(e){modal(p.name,[el('p','subtle','Could not load additional details. '+e.message),details(p)])}}

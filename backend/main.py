@@ -38,7 +38,7 @@ async def lifespan(app):
   master.migrate()
   v3.ensure_schema()
  yield
-app=FastAPI(title='ShopSmart AI',version='0.6.1',lifespan=lifespan)
+app=FastAPI(title='ShopSmart AI',version='0.7.0',lifespan=lifespan)
 origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
 app.add_middleware(BodyLimit)
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','DELETE','OPTIONS'],allow_headers=['Authorization','Content-Type',GUEST_HEADER,EPOCH_HEADER],allow_credentials=False)
@@ -93,7 +93,7 @@ async def v3_request_guard(request,call_next):
 @app.get('/api/metrics')
 def metrics(request:Request):return monitoring.report(request)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.6.1','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG','semantic_index_configured':semantic.enabled()}
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.7.0','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG','semantic_index_configured':semantic.enabled()}
 @app.get('/api/categories')
 def categories():return master.catalog_categories()
 @app.get('/api/config')
@@ -118,11 +118,11 @@ def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
  except PermissionError:raise HTTPException(403,'Session not accessible')
  except StaleWorkspace as e:raise HTTPException(409,str(e))
  except SessionMissing as e:raise HTTPException(404,str(e))
- except (ValueError,TypeError,KeyError) as e:raise HTTPException(400,'Invalid shopping request: '+str(e)[:180])
+ except (ValueError,TypeError,KeyError) as e:raise HTTPException(400,'Invalid shopping request. Check inputs and try again.')
 @app.post('/api/chat/stream')
 def chat_stream(req:ChatRequest,request:Request,user=Depends(optional_user)):
  def events():
-  yield json.dumps({'type':'status','message':'Searching catalog…'})+'\n'
+  yield json.dumps({'type':'status','message':'Understanding your request…'})+'\n'
   try:
    result=converse(req,request,user)
    yield json.dumps({'type':'final','data':result},ensure_ascii=False)+'\n'

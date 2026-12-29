@@ -376,3 +376,27 @@ dialog::backdrop{background:#080d0bc7}
  .detail-body p{margin:5px 0}
 }
 @media(max-width:360px){.header-title{display:block;font-size:11px;letter-spacing:-.04em;white-space:nowrap}.status{font-size:9px;max-width:58px}}
+
+/* V4: comparison scroll is contained; two columns remain side by side on narrow screens. */
+.comparison-section{max-width:100%;overflow:hidden}
+.comparison-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.comparison{max-width:100%;max-height:70vh;overflow:auto;scrollbar-width:thin}
+.comparison table{width:100%;min-width:0;border-collapse:separate;border-spacing:0;table-layout:auto}
+.comparison thead th{position:sticky;top:0;background:var(--surface);z-index:2}
+.comparison thead th:first-child{z-index:3}
+.comparison th,.comparison td{overflow-wrap:anywhere;min-width:124px}
+.comparison th:first-child{min-width:104px;width:104px}
+.comparison-name,.comparison-price{display:block;margin-bottom:5px}
+.comparison-name{font-weight:700;line-height:1.25}
+.comparison th button{display:block;margin:4px 0;white-space:normal}
+.comparison-price{color:var(--text)}
+.purchase-panel,.review-insights{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;background:var(--surface)}
+.review-insights summary{cursor:pointer;font-weight:700}
+.purchase-panel .chips{margin-top:12px}
+@media(max-width:768px){
+ .comparison th,.comparison td{min-width:108px;padding:8px;font-size:12px}
+ .comparison th:first-child{min-width:80px;width:80px}
+ .comparison .small-photo{max-width:58px;height:50px}
+ .comparison th button{font-size:11px;padding:5px 6px}
+ .comparison{max-height:64vh}
+}
