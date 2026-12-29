@@ -2,7 +2,7 @@
 Source publication date is not treated as a verified price-observation date.
 No ratings, review text, images, marketing descriptions, availability or affiliate links.
 """
-import argparse,csv,hashlib,io,json,math,re,zipfile
+import argparse,csv,hashlib,io,json,math,os,re,zipfile
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs,urlunsplit
 from backend.purchase import retailer_link
@@ -64,7 +64,9 @@ def read(kind,path):
  return source,list(variants.values()),{'source_rows':len(records),'unique_variants':len(variants),'invalid_rows':invalid,'duplicates':duplicates,'conflicting_fields_nulled':conflicts,'with_historical_price':sum(r['historical_price'] is not None for r in variants.values()),'with_source_product_url':sum(bool(r['product_url']) for r in variants.values())}
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--phones',required=True);p.add_argument('--laptops',required=True);p.add_argument('--output',required=True);p.add_argument('--apply',action='store_true');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--phones',required=True);p.add_argument('--laptops',required=True);p.add_argument('--output',required=True);p.add_argument('--apply',action='store_true');p.add_argument('--confirm-source-rights',action='store_true');p.add_argument('--allow-postgres',action='store_true');a=p.parse_args()
+ if a.apply and not a.confirm_source_rights:p.error('Explicit source rights confirmation is required to apply')
+ if a.apply and os.getenv('DATABASE_URL') and not a.allow_postgres:p.error('PostgreSQL writes require explicit --allow-postgres')
  result={'sources':[],'variants':[],'metrics':{}}
  for kind in SOURCES:
   source,rows,metrics=read(kind,getattr(a,kind));result['sources'].append(source);result['variants'].extend(rows);result['metrics'][kind]=metrics
