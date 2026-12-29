@@ -25,6 +25,7 @@
   <button id="recent"><span data-icon="history"></span> Recently viewed</button>
   <button id="pref"><span data-icon="sliders"></span> My preferences</button>
   <button id="about"><span data-icon="info"></span> Catalog &amp; data sources</button>
+  <label class="motion-settings" for="motionProfile"><span>Motion quality</span><select id="motionProfile"><option value="auto">Auto</option><option value="high">Full</option><option value="balanced">Balanced</option><option value="reduced">Reduced</option></select></label>
   <button id="motionToggle" aria-pressed="false"><span data-icon="sliders"></span><span id="motionLabel">Pause background motion</span></button>
   <button class="guest" id="account"><span class="avatar" data-icon="user"></span><span><strong id="accountName">Guest workspace</strong><small id="syncStatus">Sign in to save across devices</small></span></button>
  </div>
@@ -36,13 +37,13 @@
  <section id="content" class="content" aria-label="Conversation">
   <div id="welcome" class="welcome">
    <div class="welcome-art" aria-hidden="true"><img src="./shopsmart.svg" width="48" height="48" alt=""></div>
-   <h1>Shop thoughtfully.<br><em>Choose confidently.</em></h1>
-   <p>Describe what you need. Compare actual products, work within your budget and decide with documented product information.</p>
-   <div id="prompts" class="suggestions"><h2>Start with a shopping question</h2><div class="promptgrid">
-    <button><span data-icon="laptop"></span><span>Find a laptop for coding under ₹60,000.</span></button>
-    <button><span data-icon="phone"></span><span>Find a smartphone with a good camera.</span></button>
-    <button><span data-icon="headphones"></span><span>Recommend wireless headphones.</span></button>
-    <button><span data-icon="bag"></span><span>Find a dress under ₹2,000.</span></button>
+   <h1>Find what fits.<br>Buy with confidence.</h1>
+   <p>Tell me what you need, what you can spend, and what matters most. I’ll help you compare the options in the catalog.</p>
+   <div id="prompts" class="suggestions"><h2>What are you shopping for?</h2><div class="promptgrid">
+    <button data-prompt="Find a laptop for coding under ₹60,000."><span class="prompt-icon" data-icon="laptop"></span><span class="prompt-copy"><strong>Coding laptop</strong><small>Under ₹60,000</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
+    <button data-prompt="Find a smartphone with a good camera."><span class="prompt-icon" data-icon="phone"></span><span class="prompt-copy"><strong>Camera phone</strong><small>Prioritize photography</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
+    <button data-prompt="Recommend wireless headphones."><span class="prompt-icon" data-icon="headphones"></span><span class="prompt-copy"><strong>Wireless headphones</strong><small>Find suitable options</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
+    <button data-prompt="Find a dress under ₹2,000."><span class="prompt-icon" data-icon="bag"></span><span class="prompt-copy"><strong>A dress</strong><small>Under ₹2,000</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
    </div></div>
    <button id="browseWelcome" class="text-button"><span data-icon="search"></span> Browse the product catalog</button>
    <section id="featured" class="featured" aria-labelledby="featuredTitle" hidden><div class="featured-heading"><h2 id="featuredTitle">From the catalog</h2><span class="subtle">Recorded prices</span></div><div id="featuredProducts" class="featured-grid"></div></section>

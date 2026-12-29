@@ -30,6 +30,13 @@ jobs:
       - run: npm run build
         working-directory: frontend
       - run: python -m playwright install --with-deps chromium
+      - name: V4.8 matched before/after lab
+        run: |
+          git fetch --depth=1 origin a47fb847fa80ef71914a8c675cc1a717102aba04
+          git archive FETCH_HEAD frontend | tar -x -C "$RUNNER_TEMP"
+          (cd "$RUNNER_TEMP/frontend" && npm ci && npm run build)
+          python -m scripts.browser_v48_lab --label before --dist-dir "$RUNNER_TEMP/frontend/dist" --output artifacts/v48
+          python -m scripts.browser_v48_lab --label after --output artifacts/v48 --assert-profile
       - run: python -m scripts.browser_v4
       - run: python -m scripts.browser_smoke
       - uses: actions/upload-artifact@v4
@@ -41,6 +48,8 @@ jobs:
             browser-screenshots/*.json
             artifacts/v4/*.png
             artifacts/v4/*.json
+            artifacts/v48/*.png
+            artifacts/v48/*.json
           if-no-files-found: warn
   postgres-integration:
     runs-on: ubuntu-latest
