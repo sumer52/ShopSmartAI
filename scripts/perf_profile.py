@@ -5,7 +5,10 @@ footwear, iPhone accessories and filler to ~26k rows; live catalog is
 45,650 rows on Neon/Render, so live scans are proportionally larger)
 and times the paths that timed out on staging 2026-12-30:
 search q=laptop, strict Laptops browse, facets/count for q=laptop,
-HP-exclusion laptop chat, iPhone 15 case chat/search, and 5 concurrent
+HP-exclusion laptop chat, iPhone 15 case/screen-protector/lens-protector
+chat/search, distinct cold variants (different budget/brand exclusion
+after caches cleared, and sequentially after a first chat), first
+search/chat after startup prewarm (_warm_cache_now), and 5 concurrent
 q=laptop searches. Cold = caches cleared; warm = immediate repeat.
 
 Usage: python scripts/perf_profile.py [--keep-db PATH]
@@ -170,6 +173,61 @@ def main():
     timed('browse Footwear price_asc',
           lambda: master.paginated({'category': 'Footwear',
                                     'currency': 'INR', 'sort': 'price_asc'}, 1, 24))
+
+    # Distinct cold variants: a different budget/brand must not pay
+    # the full cold cost again once a base pool exists, and must be
+    # correct cold on its own.
+    timed('search q=laptop under 50000 distinct',
+          lambda: master.paginated({'q': 'laptop', 'currency': 'INR',
+                                    'max_price': 50000}, 1, 24))
+    timed('recommend Laptops excl Dell <=45000 distinct',
+          lambda: master.recommend({'category': 'Laptops',
+                                    'currency': 'INR',
+                                    'exclude_brands': ['Dell'],
+                                    'max_price': 45000}))
+    timed('chat Dell exclusion laptop under 45000 distinct',
+          lambda: shopping_chat('Dell nahi chahiye, laptop dikhao under 45000'))
+    timed('search q=iPhone 15 screen protector',
+          lambda: master.paginated({'q': 'iPhone 15 screen protector',
+                                    'currency': 'INR'}, 1, 24))
+    timed('search q=iPhone 15 lens protector',
+          lambda: master.paginated({'q': 'iPhone 15 lens protector',
+                                    'currency': 'INR'}, 1, 24))
+    timed('chat iPhone 15 screen protector',
+          lambda: shopping_chat('iPhone 15 screen protector'))
+    timed('chat iPhone 15 lens protector',
+          lambda: shopping_chat('iPhone 15 lens protector'))
+
+    # Sequential session: first chat cold, second distinct chat must
+    # reuse the base pool/facet derivations.
+    clear_all()
+    t = time.perf_counter()
+    shopping_chat('HP nahi chahiye, laptop dikhao under 60000')
+    print(f"{'seq chat HP cold':44s} {(time.perf_counter()-t)*1000:8.0f}ms")
+    t = time.perf_counter()
+    out = shopping_chat('Dell nahi chahiye, laptop dikhao under 45000')
+    print(f"{'seq chat Dell distinct after HP':44s} "
+          f"{(time.perf_counter()-t)*1000:8.0f}ms count={out.get('matching_count')}")
+
+    # Startup prewarm: background cost, then first search/chat.
+    clear_all()
+    t = time.perf_counter()
+    steps = master._warm_cache_now()
+    print(f"{'prewarm _warm_cache_now':44s} "
+          f"{(time.perf_counter()-t)*1000:8.0f}ms steps={steps} "
+          f"cache={master.cache_stats()}")
+    t = time.perf_counter()
+    out, total = master.paginated({'q': 'laptop', 'currency': 'INR'}, 1, 24)
+    print(f"{'first search q=laptop after prewarm':44s} "
+          f"{(time.perf_counter()-t)*1000:8.0f}ms total={total}")
+    t = time.perf_counter()
+    out = shopping_chat('HP nahi chahiye, laptop dikhao under 60000')
+    print(f"{'first chat HP after prewarm':44s} "
+          f"{(time.perf_counter()-t)*1000:8.0f}ms count={out.get('matching_count')}")
+    t = time.perf_counter()
+    out = shopping_chat('Dell nahi chahiye, laptop dikhao under 45000')
+    print(f"{'distinct chat Dell after prewarm+HP':44s} "
+          f"{(time.perf_counter()-t)*1000:8.0f}ms count={out.get('matching_count')}")
 
     for label, warm_first in (('5 concurrent q=laptop cold', False),
                               ('5 concurrent q=laptop warm', True)):

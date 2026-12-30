@@ -47,8 +47,8 @@ def _b(phrase):
 # smartwatches beat watches, shoe liners beat shoes, and so on. Natural
 # synonyms cover all 27 catalog categories (audit ordinary-phrase misses).
 _CATEGORY_RULES = [
- ('Computer Accessories', r'\b(?:iphone|phone|mobile|smartphone|tablet|ipad|laptop|macbook|watch|smart ?watch|headphones?|earbuds?|camera|tv)\s+(?:\d+\s*)?(?:case|cover|charger|charging cable|cable|strap|band strap|sleeve|screen protector|tempered glass|holder|stand|mount|backpack|bag|skin|mouse pad|cooling pad)\b'),
- ('Computer Accessories', r'\b(?:case|cover|charger|charging cable|cable|strap|band strap|sleeve|screen protector|tempered glass|holder|stand|mount)\s+(?:for|compatible with)\b'),
+ ('Computer Accessories', r'\b(?:iphone|phone|mobile|smartphone|tablet|ipad|laptop|macbook|watch|smart ?watch|headphones?|earbuds?|camera|tv)\s+(?:\d+\s*)?(?:case|cover|charger|charging cable|cable|strap|band strap|sleeve|screen protector|screen guard|lens protector|camera lens protector|tempered glass|holder|stand|mount|backpack|bag|skin|mouse pad|cooling pad)\b'),
+ ('Computer Accessories', r'\b(?:case|cover|charger|charging cable|cable|strap|band strap|sleeve|screen protector|screen guard|lens protector|camera lens protector|tempered glass|holder|stand|mount)\s+(?:for|compatible with)\b'),
  ('Computer Accessories', r'\b(?:phone charger|mobile charger|laptop charger|usb cable|charging cable|data cable|watch strap|watch band|band strap|monitor headphone out|headphone splitter|mouse pad|laptop backpack|laptop sleeve|laptop bag|power bank|usb hub|keyboard|computer mouse|wireless mouse|monitor|webcam|pendrive|flash drive|memory card|external hard drive|ssd|hard disk)\b'),
  ('Fashion Accessories', r'\b(?:shoe liners?|insole|handbags?|wallets?|sunglasses|spectacles|eyewear|belts?|backpacks?|jewellery|jewelry|earrings?|necklaces?|bracelets?|bangles?|scarves|dupattas?|caps?|hats?|socks?|luggage|trolley bag)\b'),
  ('Smartwatches', r'\b(?:smart ?watch(?:es)?|smartwatch(?:es)?|fitness bands?)\b|स्मार्ट\s*वॉच|స్మార్ట్\s*వాచ్'),

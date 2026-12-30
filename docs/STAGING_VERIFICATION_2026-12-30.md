@@ -1005,3 +1005,174 @@ same `index-DzjmZY03.css`):
    deploys are run from a parent folder; standardize the deploy root to
    `frontend/` to avoid lockfile/root mistakes like the 2026-12-29
    `missing_lock_file` failures.
+
+---
+
+## PR #9 live verification — case ranking + Lava dedupe (2026-12-30, ~19:09–19:17 IST)
+
+Verdict: **LIVE — both PR #9 fixes verify; no functional regression found
+in this pass. Still NOT fully promotion-ready** for the pre-existing
+reasons below (cold laptop-chat latency, frontend preview provenance,
+stored-catalog repair, retailer authorization). Deploy was triggered via
+Render deploy hook at ~19:09 IST (merge `1217f85`, per coordinator brief);
+the new build was confirmed live by 19:15:36 IST. Read-only probes only:
+86 GET attempts (74 returned a status; 12 health/search reads were
+truncated client-side by `urllib` — `IncompleteRead`/
+`RemoteDisconnected`, the known proxy/chunked-body issue the audit script
+already works around with `requests` — and were re-checked with
+`requests`), **4 guest chat POSTs, 3 CORS preflights (OPTIONS)**. No 429,
+no 502 status, no writes/deploys/pushes. Production untouched.
+
+### Deploy poll / warm-up (19:10:10–19:15:27 IST)
+
+`GET /health` polled every ~25 s for ~5 min: every status-bearing poll
+returned **200** (9 of 13; 4 client-truncated reads, no 502/503 status
+observed), `catalog_count 45650`, `assistant_version 0.7.6`, Neon
+PostgreSQL, groq/auth configured, web_search not configured,
+`v3_schema_ready`/`master_catalog_ready` true. The `cache` field showed
+startup warm-up already populated on the first poll
+(`browse_entries 3, facet_entries 3, pool_entries 0`) and later
+`pool_entries 1, pool_rows 50, browse_entries 4, sorted_entries 1` after
+the case-search probes. Because the early discriminator reads were
+client-truncated, the exact swap minute cannot be pinned from outside;
+the discriminators below passed on the first `requests`-based check at
+19:15:36 IST, so PR #9 was live by then (~6.5 min after the hook).
+
+Security headers on `/health` (and preflight/chat responses): CSP
+`default-src 'none'; frame-ancestors 'none'`,
+`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+`Referrer-Policy: no-referrer`, HSTS
+`max-age=31536000; includeSubDomains`,
+`Permissions-Policy: camera=(), microphone=(), geolocation()`.
+No `Cache-Control` on `/health`; chat and preflight responses carry
+`Cache-Control: no-store`.
+
+### Evidence (before = PR #8 live ~18:50 IST; after = PR #9 live)
+
+| Check | Before (PR #8) | After (PR #9) | Pass? |
+|---|---|---|---|
+| Chat "iPhone 15 case" (1.23 s) | 50 matching; #1 + Best Overall = Case-Mania tempered-glass screen protector ₹109; cases #2–#5 | **42 matching; top-5 all real cases** (ZedGear silicone ₹119, WOW IMAGINE back cover ₹129, Prolet ₹139, Fashionury ₹141, Solimo back cover ₹149); **Best Overall = ZedGear case ₹119, Best Value = WOW IMAGINE case ₹129**; no protector anywhere in top-5/picks | ✅ |
+| Search `q=iPhone 15 case&limit=10` (0.47 s) | Total 50 (incl. protectors in pool) | **Total 42 = exact cases only**; top-10 all back-cover cases (TheGiftKart/EGOTUDE/Spigen/Zapcase, ₹180–₹989), no protector, no phone | ✅ |
+| Protector query still works | — | Search `q=iPhone 15 screen protector` (0.69 s) total **20**, all protectors (tempered glass/screen/lens); chat same query (0.98 s) matching 20, top-5 all ₹109 protectors incl. Case-Mania at #4, Best Overall lens protector, Best Value screen protector. ⚠️ Lens protectors mix into a *screen*-protector query (#1 in both) — protectors return, sub-type split is coarse | ✅ (nuance noted) |
+| Browse Smartphones (0.42 s) | Total 1,282; Lava A2 Dark Blue/Blue duplicate pair at #2/#3, no variant metadata | **Total 1,281** (expected); **Lava A2 one slot at #2, ₹1,132, `variant_colours [Dark Blue, Blue]`, `variant_count 2`**; #1 Lava A3 ₹1,099, #3 Lava A3 Torch ₹1,209, #4 Nokia 105 Plus ₹1,299 | ✅ |
+| Search `q=laptop&limit=5` | 6.85 s cold / 0.15 s warm, total 14,804 | **7.84 s** (cold distinct), total **14,801**, same real-laptop top-5 (Yoga Slim 7 ₹109,990 … Vivobook 15 ₹33,990); audit's later laptop probe also 200/total 14,801 | ⚠️ correct, cold-slow |
+| Chat "HP nahi chahiye, laptop dikhao under 60000" | 11.38 s cold, correct | **13.70 s** cold distinct, correct: hinglish, `exclude_brands [HP]`, "Not HP" chip, 5 Asus/Acer ≤₹60,000, no HP, Best Overall ASUS Vivobook 15 i7 ₹59,990, Best Value Acer Aspire Lite ₹46,990 | ⚠️ correct, cold-slow |
+| Chat Samsung good camera ≤₹20k, not refurbished (1.99 s) | Same 5 phones, camera priority, Best Overall Galaxy F41 ₹19,999 | Unchanged: matching 82, `priorities [camera]`, "Camera priority" chip, 5 distinct Samsung ≤₹20,000 (F41 ₹19,999, M34 5G ₹16,999, M32 Prime ₹14,859, M32 ₹14,490, M33 5G ₹19,499), Best Overall F41, Best Value Galaxy M32 ₹14,490, condition honestly `unknown` | ✅ |
+| CORS | Preflight 200 + exact ACAO for prod + preview origins; evil 400 | Identical: preflight `OPTIONS /api/chat` 200 with exact `Access-Control-Allow-Origin` for `https://shopsmartai-app.vercel.app` and `https://shopsmartai-9bjr6qpen-sumer7.vercel.app` (allow-headers include `X-ShopSmart-Guest`); `https://evil.example.com` → 400 "Disallowed CORS origin", no ACAO; `/health` GET and all 4 chat POSTs with prod Origin returned exact ACAO | ✅ |
+
+### Full 27-category audit (`scripts/audit_27_categories.py`, 60/60 GETs, cap 60)
+
+66.4 s wall; 58×200 + 2×422 (invalid inputs), **no 502/timeout/429**;
+0 untested; all 27 price-filter checks passed. Verdicts **P1: 0, P2: 13,
+P3: 12, PASS(sample): 2 — identical counts to PR #7/#8**. Smartphones
+strict total 1,282 → **1,281** (Lava dedupe) but stays P2 on raw
+snake_case spec keys; other strict-total dedupe moves: Clothing 4,347,
+Fashion Accessories 2,190, Groceries 3,370, Other 886 (stored 1,128,
+`Gaming` still missing/`Other` extra). Global probes: `q=laptop` total
+14,801 real laptops; `q=iPhone 13` total 10, phones first;
+`Smartphones&max_price=10000` total 240 (was 241), deduped real phones.
+Remaining P2s are the same stored-data set (empty specs in
+Books/Cameras/Computer Accessories/Other/Other Electronics/Services/
+Sports/Toys, stub Automotive/Baby Care/Tools, Appliances ₹199-fan floor
+flag, Smartphones raw spec keys).
+
+### Remaining blockers
+
+1. **Cold distinct-query latency (unchanged)** — first `q=laptop`
+   7.84 s, cold HP-exclusion chat 13.70 s on Render (warm/accessory/
+   phone paths 0.42–1.99 s; no 502/429). Check Render logs/metrics
+   (incl. the original 18:18–18:20 IST window) and consider instance
+   size before promotion.
+2. **Frontend preview (Vercel)** — still not the current frontend and
+   not git-deployed (see previous section: latest preview 13:34 IST,
+   no git metadata, SEO/robots/sitemap undeployed, preview
+   `VITE_API_BASE` missing). Backend CORS now allows both known
+   origins; a fresh frontend deploy + browser E2E is still required.
+3. **Catalog repair/re-migration** — stored pollution unchanged
+   (`Other` 1,128, `Gaming` absent, empty-spec/stub categories,
+   obsolete-laptop browse headliners, raw spec keys); query-time
+   guards/dedupe are working but are not the durable cleanup
+   (manifest/checklist §3).
+4. **Retailer authorization** — unchanged (`retailer: null`,
+   `purchase_url: null`, price freshness unknown on live picks).
+5. Minor: lens protectors rank inside "screen protector" results
+   (protector sub-type granularity); checklist items still not run:
+   signed-in E2E, real-device, Lighthouse, promptfoo/live Groq eval.
+
+---
+
+## Frontend preview redeploy — current worktree (2026-12-30, ~19:20 IST)
+
+Verdict: **PREVIEW LIVE AND VERIFIED (HTTP level); production untouched.**
+A fresh Vercel **preview** deployment of the current local frontend
+worktree was created via the Vercel connector (`upload_file` ×17 +
+`create_deployment`, `target` omitted = preview) and verified through
+`web_fetch_vercel_url` (authorized; preview remains SSO-protected,
+`X-Robots-Tag: noindex` on every response). No production deploy, push,
+env/settings/protection change, or purchase.
+
+| Field | Value |
+|---|---|
+| Deployment | `dpl_52apyQ74MWnwcp2AHnwkfAFfFGBM`, READY in ~8 s |
+| Preview URL | `https://shopsmartai-4mc0qy5ev-sumer7.vercel.app` (SSO-protected) |
+| Target | `null` (preview); production still `dpl_H8VbUKDLnWyEVcvqqJjvYXqiyGuz` (2026-12-28), re-checked live: prod `/robots.txt` still 404, HTML unchanged |
+| Provenance | Local worktree `~/workspace/ShopSmartAI-v4-fix/frontend` at git HEAD `258fe84d89c869ca82f93e3fa1fd7895c8bd1360` (branch `fix/audit-gaps-v4`) **plus uncommitted frontend changes** — i.e. not a git deployment and not tied to a merged commit. `meta`/`gitMetadata` were sent with the create call but Vercel returned `meta: {}` again, so this table is the provenance record. Uploaded exactly 17 files with `frontend/` as root (no nested `src/src/`, no `.env*`, no `dist/`/`node_modules/`): `app.js icons.js index.html package.json package-lock.json shopping-ui.js style.css vite.config.js vercel.json scripts/brand.mjs public/{404.html,apple-touch-icon.png,favicon-32x32.png,favicon.ico,robots.txt,shopsmart.svg,sitemap.xml}` |
+
+### `frontend/vercel.json` API rewrite (env-safe design)
+
+Previously headers-only, so a repo deploy would have broken preview API
+calls (preview has no `VITE_API_BASE`; `frontend/app.js` uses
+`API_BASE = VITE_API_BASE || ''`, i.e. relative paths). Now committed in
+the worktree (unpushed):
+
+- Rewrites `/api/:path*` and `/health` →
+  `https://shopsmartai-v4-staging.onrender.com/...`, each guarded by
+  `missing: [{type: host, value: shopsmartai-app.vercel.app},
+  {type: host, value: shopsmartai-app-sumer7.vercel.app}]`.
+- Why production cannot break: (1) production builds embed the absolute
+  production `VITE_API_BASE` (production-only env var), so production
+  browsers never call relative `/api/...` at all; (2) even if that env
+  var were lost, the `missing` host guard disables the staging rewrite
+  on both production domains — production would fail loudly (404)
+  instead of silently talking to the staging backend. Preview/dev hosts
+  get the staging rewrite. If a custom production domain is added later,
+  add it to both `missing` lists (regression test
+  `preview API rewrite to staging, never on production hosts` in
+  `frontend/tests/frontend-guards.test.mjs` pins the current lists).
+- Because preview API calls are same-origin through the rewrite, the new
+  preview origin does **not** need adding to Render `FRONTEND_ORIGINS`
+  for catalog/chat (that remains needed only for direct cross-origin
+  calls).
+- Local: `npm run check` ✅, `npm test` **18/18** (was 17, +1 rewrite
+  guard test), `npm run build` ✅ (dist contains 404/robots/sitemap;
+  bundle contains no backend hostname — relative API as designed).
+
+### Preview verification (via `web_fetch_vercel_url`, ~19:20 IST)
+
+| Check | Result |
+|---|---|
+| `GET /` | 200, 9,533 bytes; title `ShopSmart AI — Shop with confidence`, meta description, **canonical, robots meta, OG (type/site_name/title/description/url/image), Twitter card, JSON-LD all present** (all absent in the 13:34 preview and in production) |
+| JS/CSS assets | `/assets/index-DCgsWy2b.js` 200 (90,845 B), `/assets/index-BXA8iejv.css` 200 (45,175 B), both `Cache-Control: public, max-age=31536000, immutable`; bundle contains no `onrender` hostname (relative API) |
+| `/robots.txt`, `/sitemap.xml` | 200 with expected content (were 404 on every prior deployment) |
+| Unknown path | **404 with custom `404.html`** ("Page not found — ShopSmart AI"), not Vercel plain `404 NOT_FOUND` |
+| Security headers on `/` | CSP `default-src 'self'; script-src 'self'; … frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), geolocation=(), payment=()`, HSTS (Vercel), `Cache-Control: public, max-age=0, must-revalidate` — previously unverifiable/absent |
+| `GET /health` via preview | 200 from staging backend through the new rewrite (Render/uvicorn origin headers): `status ok`, Neon PostgreSQL, `catalog_count 45650`, `assistant_version 0.7.6`, PR #8 `cache` field present |
+| `GET /api/categories` via preview | 200, 27 categories, counts sum 45,650 |
+
+### Remaining frontend blockers
+
+1. **Browser E2E still not run** — this pass is HTTP-level via the
+   connector fetch (GET only): guest/signed-in chat POST through the
+   rewrite, Lighthouse, and real-device checks need a logged-in browser
+   session on the preview URL above.
+2. **Provenance/git deploys** — still manual uploads with `meta: {}`;
+   the deployed frontend includes uncommitted worktree changes on top of
+   `258fe84`. Land the frontend work via PR (incl. `frontend/vercel.json`
+   + the new test) and connect the repo (root `frontend/`) or record
+   commit+dirty state per deploy as done here.
+3. **Promotion** — production still serves the 2026-12-28 build without
+   SEO/meta/robots/sitemap/404/security headers; promoting this preview
+   (or a production deploy of the same tree) is a separate, explicitly
+   approved step. Before promoting, confirm production `VITE_API_BASE`
+   still points at the production backend (the host guard is the
+   backstop, not the mechanism).

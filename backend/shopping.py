@@ -49,8 +49,8 @@ def extract_budget(text,previous,awaiting=False):
 # diapers, pencils, cookware, soundbar, warranty plan, football, glue,
 # jigsaw, smart watch, shoe liners, laptop backpack, monitor headphone out).
 TARGET_OVERRIDES=[
- (r'\b(?:iphone|phone|mobile|smartphone|tablet|ipad|laptop|macbook|watch|smart ?watch|headphones?|earbuds?|camera|tv)\s+(?:\d+\s*)?(?:case|cover|charger|charging cable|cable|strap|band strap|sleeve|screen protector|tempered glass|holder|stand|mount|backpack|bag|skin|mouse pad|cooling pad)\b','Computer Accessories','Device Accessories','match'),
- (r'\b(?:case|cover|charger|charging cable|cable|strap|band strap|sleeve|screen protector|tempered glass|holder|stand|mount)\s+(?:for|compatible with)\b','Computer Accessories','Device Accessories',None),
+ (r'\b(?:iphone|phone|mobile|smartphone|tablet|ipad|laptop|macbook|watch|smart ?watch|headphones?|earbuds?|camera|tv)\s+(?:\d+\s*)?(?:case|cover|charger|charging cable|cable|strap|band strap|sleeve|screen protector|screen guard|lens protector|camera lens protector|tempered glass|holder|stand|mount|backpack|bag|skin|mouse pad|cooling pad)\b','Computer Accessories','Device Accessories','match'),
+ (r'\b(?:case|cover|charger|charging cable|cable|strap|band strap|sleeve|screen protector|screen guard|lens protector|camera lens protector|tempered glass|holder|stand|mount)\s+(?:for|compatible with)\b','Computer Accessories','Device Accessories',None),
  (r'\b(?:phone charger|mobile charger|laptop charger|usb cable|charging cable|data cable|watch strap|watch band|band strap|monitor headphone out|headphone splitter|mouse pad|laptop backpack|laptop sleeve|laptop bag|power bank|usb hub|webcam|pendrive|flash drive|memory card)\b','Computer Accessories','Device Accessories','match'),
  (r'\bshoe liners?\b','Fashion Accessories',None,'shoe liners'),
  (r'\b(?:smart ?watch(?:es)?|smartwatch(?:es)?|fitness bands?)\b','Smartwatches','Smartwatches',None),
