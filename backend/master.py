@@ -181,6 +181,11 @@ def where(criteria,exclude_budget=False):
   cid=ident(f['category'])
   for term in {'footwear':('paint brush','daily planner'),'clothing':('sketchbook','router holder','router shelf'),'smartphones':('cable protector','mesh stickers','phone case','screen protector')}.get(cid,()):
    add('lower(p.name) NOT LIKE ?','%'+term+'%')
+  # Existing classifications may contain wearable accessories misidentified as phones.
+  # Exclude explicit watch-band strap listings from watch-source records until an
+  # owner-reviewed reclassification; do not delete or rewrite catalog records.
+  if cid=='smartphones':
+   add("NOT (lower(p.category) IN (?,?) AND lower(p.name) LIKE ?)",'smartwatches','watches','%watch%band%strap%')
  if f.get('subcategory'):add('(sc.id=? OR lower(sc.name)=?)',str(f['subcategory']),norm(f['subcategory']))
  if f.get('product_type'):
   t=norm(f['product_type'])
