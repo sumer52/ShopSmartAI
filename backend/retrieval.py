@@ -12,8 +12,8 @@ EXPAND={
 }
 
 ACCESSORY={
- 'Smartphones':r'\b(?:case|pouch|cover|screen protector|tempered glass|charger|charging cable|adapter|mount|holder|wallet|bumper|lens protector|back skin|strap|stand|dock|holster|sleeve|power\s?bank|arm bag|armband|monitor|splitter|charging pad|charging station|ring holder|selfie stick|tripod)\b|\bcompatible with\b|\bfor (?:apple |samsung |google )?(?:iphone|galaxy|pixel|oneplus|redmi)\b',
- 'Laptops':r'\b(?:laptop bag|laptop sleeve|laptop backpack|laptop stand|laptop charger|laptop adapter|laptop cover|laptop skin|laptop cooling pad|replacement battery|keyboard cover)\b|\bcompatible with\b',
+ 'Smartphones':r'\b(?:case|pouch|cover|screen protector|tempered glass|charger|charging cable|adapter|mount|holder|wallet|bumper|lens protector|back skin|strap|stand|dock|holster|sleeve|power\s?bank|arm ?bag|armband|monitor|splitter|charging pad|charging station|ring holder|selfie stick|tripod|charger case|charging case|stickers?|decals?|mouse ?pad)\b|\bcompatible with\b|\bfor (?:apple |samsung |google )?(?:iphone|galaxy|pixel|oneplus|redmi)\b',
+ 'Laptops':r'\b(?:laptop bag|laptop sleeve|laptop backpack|laptop stand|laptop charger|laptop adapter|laptop cover|laptop skin|laptop cooling pad|replacement battery|keyboard cover|mouse ?pads?|stickers?|decals?|cooling pads?)\b|\bcompatible (?:for|with)\b',
  'Headphones':r'\b(?:protective case|replacement ear pads|ear pads|ear cushions|earphone cover|headphone stand|headphone case|earbuds case|charging case|audio adapter|bluetooth adapter|replacement cable|headphone holder)\b|\bfor (?:headphones|earbuds|airpods)\b',
 }
 def is_catalog_item(row,query=''):
@@ -33,6 +33,11 @@ def is_catalog_item(row,query=''):
   if re.search(r'\b(?:power cord|power cable|mouse pad|mousepad|backpack|sleeve|cooling pad|laptop stand|laptop bag|keyboard cover|replacement adapter|replacement battery)\b',name[:100]):return False
  pattern=ACCESSORY.get(cat)
  if pattern and re.search(pattern,name):return False
+ # Identity guard for every device category, incl. ones without a pattern
+ # above (Tablets/TVs/watches/cameras): compatible-for phrasing and lead
+ # accessory phrases are never the device itself.
+ from backend.identity import accessory_evidence,DEVICE_CATEGORIES
+ if cat in DEVICE_CATEGORIES and accessory_evidence(row.get('name','')):return False
  if query:
   q=' '.join(query.lower().split())
   # Named models must appear as a contiguous model phrase, not scattered numbers

@@ -62,6 +62,27 @@ def match_score(terms, record):
     if ' '.join(terms) in ' '.join(title): score += 8
     return score
 
+QUERY_CATEGORY={'laptop':'Laptops','laptops':'Laptops','notebook':'Laptops','macbook':'Laptops','chromebook':'Laptops',
+ 'iphone':'Smartphones','phone':'Smartphones','phones':'Smartphones','smartphone':'Smartphones','smartphones':'Smartphones','mobile':'Smartphones',
+ 'tv':'Televisions','television':'Televisions','headphones':'Headphones','headphone':'Headphones','earbuds':'Headphones','earphones':'Headphones',
+ 'tablet':'Tablets','ipad':'Tablets','smartwatch':'Smartwatches','camera':'Cameras','shoes':'Footwear','shoe':'Footwear','sneakers':'Footwear'}
+def relevance_key(terms, record, query=''):
+    """Sort key: relevance/identity before price. A device query ranks real
+    devices first and accessories last even when the accessory title matches
+    every token and costs ₹78; an explicit accessory query is not demoted."""
+    from backend.identity import accessory_evidence, implausible_price
+    score = match_score(terms, record) or 0
+    implied = next((QUERY_CATEGORY[t] for t in terms if t in QUERY_CATEGORY), None)
+    category = record.get('category')
+    identity = 0
+    if implied and category == implied: identity += 40
+    elif implied and category in ('Computer Accessories','Fashion Accessories'): identity -= 40
+    query_is_accessory = bool(accessory_evidence(query)) if query else False
+    accessory = 0 if query_is_accessory else (1 if accessory_evidence(record.get('name',''), None, record.get('product_type')) else 0)
+    implausible = 1 if implausible_price(category, record.get('price'), record.get('currency','INR')) else 0
+    rating = record.get('rating') or 0
+    return (accessory, implausible, -(score + identity), -rating, record.get('price') or 0, record.get('id') or '')
+
 def search_catalog(query='', category=None, budget=None, limit=40, *, exact=False):
     """Return only stored records; all meaningful query tokens must match.
     A bounded scan only happens when the SQL lexical candidate pool is empty or
@@ -109,7 +130,7 @@ def search_catalog(query='', category=None, budget=None, limit=40, *, exact=Fals
             found = collect(scan(cap=50000))
     else:
         found = collect(scan(cap=5000))
-    found.sort(key=lambda pair:(-pair[0],pair[1]['price'],pair[1]['id']))
+    found.sort(key=lambda pair: relevance_key(terms, pair[1], query))
     seen, result = set(), []
     for _, record in found:
         key = (' '.join(words(record['name'])), record['currency'], record['price'])

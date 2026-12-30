@@ -1,0 +1,158 @@
+# ShopSmart AI V4 — Fix Report 2026-12-30
+
+Branch `fix/audit-gaps-v4` (from `origin/shopsmart-v4-advisor` @258fe84),
+worktree `~/workspace/ShopSmartAI-v4-fix`. **Not deployed, not pushed, no
+production/staging DB writes.** Public site remains old `main`; staging still
+runs the pre-fix build, so none of this is live-verified yet.
+
+Companion: `docs/AUDIT_27_CATEGORIES_2026-12-30.md` (per-category verdicts),
+`docs/PROMOTION_CHECKLIST.md`.
+
+## Baseline vs after (exact)
+
+| Check | Baseline | After |
+|---|---|---|
+| Backend `pytest tests -q` (venv, requirements.txt+pytest) | 145 passed, 1 failed, 352 subtests | **178 passed, 1 failed (same), 451 subtests** |
+| New `tests/test_audit_gaps_v4.py` | — | 33 passed, 99 subtests |
+| Frontend `npm run check` | pass | pass |
+| Frontend `npm test` | no test script existed | **5/5 pass** (new node:test harness) |
+| Frontend `npm run build` | pass 4.60s, main JS 78.92 kB (gzip 26.72) | pass 3.94s, main JS 81.34 kB (gzip 27.46), CSS 45.40 kB; `dist/` gains robots.txt, sitemap.xml, 404.html |
+| Audit script `--self-test` / `py_compile` | — | OK (0 API calls) |
+
+The 1 backend failure is pre-existing/environmental both before and after:
+`test_v32 semantic_index` needs optional `numpy`/`sklearn`
+(`requirements-semantic.txt`, not installed). Coordinator re-ran backend +
+frontend suites after integration: same 178/1/451 and 5/5.
+
+Probe reproduction (local, before → after):
+- `q=laptop`: mouse pad ₹78 / stickers ₹79 first → laptops first, accessories last.
+- `category=Smartphones&max_price=10000`: ₹99 phone first → real phones first,
+  ₹99 last + flagged, strap/cable/arm-bag excluded.
+- Coding recommendation: Walker Celeron 4GB #2 (57.4) → last (30.8, gate
+  `below`); HP/Lenovo 8–16GB top.
+- Gibberish: generic ask → `intent=clarify` with choices.
+- Guest bare POST: 401 kept (intended), contract clarified (below).
+- Security headers: none → full set.
+
+## 27-category audit summary
+
+27 live categories (45,650 records; taxonomy `Gaming` absent live, `Other`
+1,128 unclassified replaces it). Sampled cheapest-10 per category via
+`scripts/audit_27_categories.py` (GET-only, 0.4s rate limit, hard cap 60;
+60 calls used incl. a client-bug run). Verdicts: **P1 (2)** Smartphones,
+Appliances; **P2 (16)** Automotive, Beauty & Personal Care,
+Books & Stationery, Cameras, Computer Accessories, Fashion Accessories,
+Footwear, Groceries, Headphones, Home & Kitchen, Laptops, Other, Other
+Electronics, Services & Plans, Smartwatches, Sports & Fitness;
+**P3 (4)** Clothing, Tablets, Televisions, Watches + raw spec keys nearly
+everywhere; **PASS: 0**; untested 5 (2+16+4+5=27). Untested honestly: 5 small
+categories' searches (Baby Care, Furniture, Pet Supplies, Tools & Hardware,
+Toys & Games), per-category price boundaries except Automotive/Smartphones,
+facets endpoint, recommendations/chat POSTs in the audit itself. A fresh
+60-call script run covers all 27 + price filters for post-deploy verification.
+
+## Backend fixes
+
+- **Classification guard** (`backend/identity.py`, adapted from fix-kit):
+  lead-phrase accessory evidence; "compatible for/with X" always wins;
+  device-compound rule ("Laptop Mouse Pad", "iPhone 13 Case" = accessory)
+  vs bundle protection ("laptop … with sleeve" stays device). Wired into
+  `taxonomy.classify` final guard (dedicated laptop/smartphone datasets
+  exempt), electronics accessory rule (+mouse pad/stickers/skin/cooling
+  pad/arm bag/charger case), `retrieval.is_catalog_item` for all device
+  categories. 17 accessory traps × 7 device categories parametrized.
+- **Implausible price**: per-category INR floors (phone <₹1,000, laptop
+  <₹3,000, …) → `implausible_price` flag + data-quality flag + reason +
+  −25 score + browse demotion; budget-slider minimum no longer invented ₹99.
+  Flagged/demoted, never deleted or repriced.
+- **Search relevance before price**: `product_search.relevance_key` (match
+  score + implied-category identity; accessory/implausible last; explicit
+  accessory queries not demoted) in `search_catalog` and `master.paginated`
+  q-path (was price-ASC). Category browse demotes implausible/accessory rows
+  in SQL + budget-band ordering; explicit `price_asc` preserved. Strict
+  price filters already returned 422 — verified incl. boundaries
+  (₹5,000 in / ₹5,001 out / ₹4,999 empty, parametrized across 27 categories).
+- **Ranking**: budget-band value instead of cheapest-first (log-softened with
+  no budget; explicit "cheap" still cheapest-leaning); use-case gates with
+  tiers pass > unknown > below (coding ≥8GB RAM, ≥Core i3/Ryzen 3-class CPU,
+  SSD vs eMMC; photography requires camera evidence), evidence in
+  `use_case_gate` + reason; colour-variant dedupe in shortlists.
+- **Brand/INR**: `normalize_brand` at classification (Dell-Inspiron→Dell,
+  HP2000-→HP), junk facets hidden (Great/Best/…), Indian grouping
+  `format_inr` (₹24,990, no `.00`) with historical-price labelling.
+- **Guest chat 401**: intended design — guest mode is a per-browser device
+  credential (`X-ShopSmart-Guest`, frontend already sends it); sign-in only
+  for cloud memory. Auth not weakened. Clearer contract: detail text,
+  `X-ShopSmart-Auth` header, `/api/config` exposes `guest_header`,
+  `guest_credential`, `sign_in_required_for`.
+- **Headers/cache**: nosniff, frame DENY + CSP `default-src 'none'` on
+  `/api/*`+`/health`, Referrer/Permissions/HSTS; short public cache only for
+  categories/datasets/config, `no-store` for chat/workspace/compare. CORS
+  was already strict.
+
+## Chatbot upgrade (deterministic logic/prompt/eval — no model training)
+
+- Gibberish/vague → one localized clarification (en/hi/te/hinglish) with
+  example choices, no guessed search; contextual follow-ups untouched.
+- Hinglish aliases/detection extended (`ke liye/wala/batao/achha/kaunsa/
+  kuch bhi`; "60 hazaar ke andar" parses as budget).
+- Existing intent routing, preference memory, catalog-only grounding,
+  historical-price labelling, no fabricated specs/reviews, and
+  Groq-unavailable fallback verified by eval rather than rewritten.
+- Eval (deterministic, in new tests, all passing): normal coding, ambiguous,
+  gibberish, Hinglish, Hindi, Telugu, impossible budget (₹100 iPhone → 0
+  results, no invention), follow-up compare, preference change, new-chat
+  clean, accessory-trap chat, camera evidence, prompt injection,
+  Groq-unavailable fallback. Promptfoo config fixed (guest header,
+  `language: auto`, 4 new cases) but **not run** (needs local server +
+  promptfoo install). **Live Groq not run.**
+
+## Frontend fixes
+
+Already OK in V4 (verified, unchanged): Auto/English/हिन्दी/తెలుగు/Hinglish
+selector persisted + sent; prefs edit → brief panel; new chat resets
+messages/selection; clarification chips + budget slider; no client
+cheapest-first re-sort; no `innerHTML`.
+
+- 401 chat/compare no longer a dead end: status/detail surfaced, message +
+  shortlist kept, "Sign in to continue" + "Browse the catalog instead" CTAs.
+- Cold-start waking states (health >4s, chat >6s). INR `₹60,000.00`→`₹60,000`.
+  Brand display normalization. Compare verdict / clarification rendered if
+  backend sends them (never fabricated client-side). Price input validation
+  (₹1–₹99,99,999). Deep links `?q=` (prefill, no auto-send),
+  `?category=<valid>`. Backend-unavailable retry guidance.
+- SEO: canonical, robots meta, OG, Twitter card, JSON-LD; new
+  `public/robots.txt`, `sitemap.xml`, branded noindex `404.html`.
+- New `frontend/vercel.json`: CSP, nosniff, frame DENY, Referrer/Permissions
+  policies; `/assets/*` immutable 1y; `index.html` must-revalidate.
+  Assumes Vercel root = `frontend/`; CSP `connect-src https:` deliberately
+  permissive until API/Auth origins are pinned.
+- All 9/10/11px text raised to 12px floor (17 occurrences).
+
+## Files changed
+
+Modified: `backend/{auth,main,master,product_search,retrieval,
+session_security,shopping,taxonomy,v3}.py`, `frontend/{app.js,index.html,
+package.json,shopping-ui.js,style.css}`, `promptfooconfig.yaml`
+(15 files, +238/−58).
+New: `backend/identity.py`, `tests/test_audit_gaps_v4.py`,
+`scripts/audit_27_categories.py`, `docs/AUDIT_27_CATEGORIES_2026-12-30.md`,
+`docs/FIX_REPORT_2026-12-30.md`, `docs/PROMOTION_CHECKLIST.md`,
+`frontend/vercel.json`, `frontend/public/{404.html,robots.txt,sitemap.xml}`,
+`frontend/tests/frontend-guards.test.mjs`.
+
+## Remaining gaps / blockers
+
+- Taxonomy/brand normalization takes effect only on re-migrate/import
+  against the staging DB at promotion; query-time guards already work on
+  existing rows without DB writes.
+- Data quality itself (₹1/₹99 placeholder prices, rotated specs, stub
+  categories, `Other` 1,128, missing specs, raw spec keys) is flagged/
+  demoted, not cleaned — needs a catalog repair pass (`scripts/
+  repair_catalog_quality.py` exists; not run).
+- Retailer offers / permitted reviews still 0 (known limitation; rights
+  blocker). Semantic test needs optional deps for full green.
+- Not run: promptfoo, live Groq, Lighthouse, real-device, signed-in E2E,
+  live header/404 verification (needs staging deploy). Staging re-probe of
+  fixed search/chat pending deploy.
+- **Production is not fixed.** Nothing here is deployed or pushed.

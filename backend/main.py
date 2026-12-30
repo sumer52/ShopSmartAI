@@ -77,6 +77,25 @@ def guest_limit(request):
   if len(_guest)>10000:
    for k in [k for k,v in _guest.items() if not v or now-v[-1]>60]:_guest.pop(k,None)
 @app.middleware('http')
+async def security_and_cache_headers(request,call_next):
+ response=await call_next(request)
+ # Backend-owned headers (audit SS-05/SS-06). The API serves JSON only, so a
+ # deny-all CSP is safe here; /docs keeps working without it.
+ response.headers.setdefault('X-Content-Type-Options','nosniff')
+ response.headers.setdefault('X-Frame-Options','DENY')
+ response.headers.setdefault('Referrer-Policy','no-referrer')
+ response.headers.setdefault('Permissions-Policy','camera=(), microphone=(), geolocation=()')
+ response.headers.setdefault('Strict-Transport-Security','max-age=31536000; includeSubDomains')
+ if request.url.path.startswith('/api/') or request.url.path=='/health':
+  response.headers.setdefault('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'")
+ if request.method=='GET' and request.url.path in ('/api/categories','/api/datasets','/api/datasets/statistics','/api/config'):
+  # Slow-changing catalog metadata: brief shared caching softens cold starts
+  # without serving stale prices (search/chat are never cached).
+  response.headers.setdefault('Cache-Control','public, max-age=60, stale-while-revalidate=300')
+ elif request.url.path.startswith(('/api/chat','/api/workspace','/api/compare')):
+  response.headers.setdefault('Cache-Control','no-store')
+ return response
+@app.middleware('http')
 async def v3_request_guard(request,call_next):
  if request.url.path=='/api/v3/image-search':
   try:length=int(request.headers.get('content-length','0'))
@@ -97,7 +116,7 @@ def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DA
 @app.get('/api/categories')
 def categories():return master.catalog_categories()
 @app.get('/api/config')
-def config():return {'auth_url':os.getenv('NEON_AUTH_BASE_URL',''),'guest_mode':'limited AI, catalog and web research','web_search_configured':bool(os.getenv('TAVILY_API_KEY'))}
+def config():return {'auth_url':os.getenv('NEON_AUTH_BASE_URL',''),'guest_mode':'limited AI, catalog and web research; no account needed for chat','guest_header':GUEST_HEADER,'guest_credential':'Send a random 64-hex-character device credential in the guest header so guest sessions stay private to this browser; sign in only for cloud memory across devices','sign_in_required_for':['cloud workspace'],'web_search_configured':bool(os.getenv('TAVILY_API_KEY'))}
 @app.get('/api/workspace')
 def read_workspace(user=Depends(require_user)):return workspace(user)
 @app.put('/api/workspace')

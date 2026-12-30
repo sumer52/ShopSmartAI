@@ -13,7 +13,7 @@ FASHION=[
  ('Fashion Accessories','Bags',r'\b(?:bags?|backpacks?|handbags?|trolley|luggage|clutches?)\b'),('Fashion Accessories','Jewellery',r'\b(?:jewellery|jewelry|earrings?|necklaces?|bracelets?|bangles?|rings?)\b'),
  ('Fashion Accessories','Sunglasses',r'\b(?:sunglasses|spectacles|eyewear)\b'),('Fashion Accessories','Belts',r'\bbelts?\b'),('Fashion Accessories','Wallets',r'\bwallets?\b'),('Fashion Accessories','Scarves',r'\b(?:scarves|scarfs|stoles?|dupattas?)\b'),('Fashion Accessories','Caps',r'\b(?:caps?|hats?)\b'),('Fashion Accessories','Socks',r'\bsocks?\b')]
 ELECTRONICS=[
- ('Computer Accessories','Device Accessories',r'\b(?:case for|cover for|screen protector|tempered glass|replacement battery|laptop bag|laptop stand|laptop sleeve|keyboard cover|watch strap|watch band|tv remote|remote control for|compatible with|carrying case|laptop table|lap desk)\b'),
+ ('Computer Accessories','Device Accessories',r'\b(?:case for|cover for|screen protector|tempered glass|replacement battery|laptop bag|laptop stand|laptop sleeve|laptop skin|laptop table|lap desk|keyboard cover|watch strap|watch band|tv remote|remote control for|compatible (?:for|with)|carrying case|mouse ?pads?|stickers?|decals?|cooling pads?|charger cases?|charging cases?|arm ?bags?|armbands?|phone holders?)\b'),
  ('Televisions','Televisions',r'\b(?:televisions?|(?:smart|led|oled|qled|4k|android) tvs?|tvs?)\b'),
  ('Headphones','Earbuds',r'\b(?:ear ?buds?|tws|airpods)\b'),('Headphones','Earphones',r'\b(?:earphones?|neckbands?)\b'),('Headphones','Headphones',r'\b(?:headphones?|headsets?)\b'),
  ('Smartphones','Smartphones',r'\b(?:smartphones?|mobile phones?|iphone|android phone|phones?)\b'),('Laptops','Laptops',r'\b(?:laptops?|notebook computer|macbook|chromebook|thinkpad|ideapad|vivobook)\b'),
@@ -200,6 +200,13 @@ def classify(p):
    cat,typ='Other','Unclassified'
   elif cat=='Watches' and re.search(r'\b(?:smartwatch|smart watch|bluetooth calling|health tracking)\b',title,re.I):
    cat,typ='Smartwatches','Smartwatches'
+ # Final identity guard: an accessory never becomes a device, whatever the
+ # source branch above decided. Dedicated device datasets are exempt: their
+ # titles are device records even when a bundle accessory is mentioned.
+ if cat in ('Smartphones','Laptops','Tablets','Televisions','Smartwatches','Cameras','Headphones') and not any(x in source for x in ('laptop-prices','smartphone-specifications')):
+  from backend.identity import accessory_evidence
+  if accessory_evidence(title,None,typ):
+   cat,typ='Computer Accessories','Device Accessories'
  department=DEPARTMENTS.get(cat,'Other')
  # Keep type and subcategory distinct, and source's finer subdivisions when known.
  sub=typ if typ!=cat else {'Laptops':'Portable Computers','Smartphones':'Mobile Phones','Televisions':'TV & Display','Smartwatches':'Wearables','Watches':'Wristwatches','Headphones':'Personal Audio'}.get(cat,cat)
@@ -347,6 +354,9 @@ def extract(p,cat,typ):
 
 def quality_flags(p):
  flags=[];specs=p.get('specs',{})
+ from backend.identity import implausible_price
+ if implausible_price(p.get('category'),p.get('price'),p.get('currency','INR')):
+  flags.append('Implausible device price for category; flagged and demoted, not repriced')
  if colour_conflict(p):flags.append('Title colour conflicts with structured source colour; excluded from filters')
  if p.get('category')=='Laptops':
   for k,minimum in [('screen_size_inches',1),('refresh_rate_hz',20)]:

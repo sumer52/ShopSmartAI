@@ -78,6 +78,10 @@ def slider(f):
  fac=master.facets(scope);cur=f.get('currency','INR');rr=fac['price_ranges'].get(cur)
  if not rr:return None,fac
  low,high=rr['min'],rr['max']
+ # An implausible ₹99 "phone" must not become the slider's invented minimum.
+ from backend.identity import IMPLAUSIBLE_FLOOR_INR
+ floor=IMPLAUSIBLE_FLOOR_INR.get(f.get('category'))
+ if floor and cur=='INR' and high>=floor:low=max(low,floor)
  return {'min':low,'max':high,'selected_min':f.get('min_price',min(low,f.get('max_price',low))),'selected_max':f.get('max_price',max(high,f.get('min_price',high))),'currency':cur,'count':master.count_matches(f),'criteria':scope},fac
 
 def refinement(f,facet):
@@ -194,6 +198,16 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
    intent,answer,source=d
    r=finish(_respond(answer,p,intent=intent))
    r.update(text=answer,mode='conversation',provider=source if source=='groq' else None);return r
+ # Gibberish / vague turns get one honest clarification with examples,
+ # never a guessed catalog search. Contextual follow-ups (existing criteria)
+ # and explicit targets are untouched.
+ if not action and not f.get('category'):
+  vague=re.fullmatch(r'(?:best(?: one)?|anything|something(?: good)?|kuch bhi|acha wala|achha wala|ok|yes|no|help|product|products)',t)
+  words_only=re.findall(r'[a-z]+',t)
+  letters=''.join(words_only)
+  gibberish=bool(words_only) and len(words_only)<=4 and not target(message)[0] and len(letters)>=6 and (sum(c in 'aeiou' for c in letters)/len(letters)<0.22 or bool(re.search(r'(.)\1\1',letters)))
+  if vague or gibberish:
+   return finish(_respond('I could not tell what you are shopping for. Which product and budget should I use — for example, a laptop for coding under ₹60,000, or black shoes under ₹2,000?',p,intent='clarify',_v3_phrase='clarify',choices=['Laptop for coding under ₹60,000','Smartphone under ₹20,000','Black running shoes under ₹2,000']))
  # Inventory questions are grounded in actual classification rows, not generic marketing names.
  if not action and re.search(r'\b(?:categories|types|brands|subcategories)\b',t) and re.search(r'\b(?:available|offer|have|in (?:the )?catalog|which|what|list)\b',t):
   cat,_,_=target(message)
@@ -246,7 +260,8 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   if pr:
    rationale='This was first in your ranked shortlist under your selected filters. '
    if p.get('use_case'):rationale+='Your intended use is '+p['use_case']+'. '
-   rationale+='Recorded price: '+pr['currency']+' '+str(pr['price'])+'. Current price, stock and long-term performance are not verified.'
+   from backend.identity import format_inr as _inr
+   rationale+='Recorded price: '+_inr(pr['price'],pr['currency'])+' (historical dataset price). Current price, stock and long-term performance are not verified.'
    return finish(_respond(pr['name']+'. '+rationale,p,intent='recommendation_explanation'))
  if not action and re.search(r'\b(?:forget|remove|clear)\s+(?:the )?(?:brand|'+ '|'.join(re.escape(norm(b)) for b in master.TITLE_BRANDS)+r')\b',t):
   for k in ('brand','brands','exclude_brands'):f.pop(k,None)
@@ -427,7 +442,8 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
  if not top:return finish(_respond('No more documented matches.' if more else 'No products match this budget and these filters. Adjust the range or remove a filter.',p,slider=widget,refinements=refinement(f,fac)))
  comp=master.comparison(p['last_ids']) if len(top)>1 else None
  cheapest=min(top,key=lambda x:x['price']);rated=[x for x in top if x['rating'] is not None]
- conclusion=f"First in the selected ordering: {top[0]['name']}. Lowest recorded price: {cheapest['name']} ({cheapest['currency']} {cheapest['price']:,.2f})."
+ from backend.identity import format_inr as _inr2
+ conclusion=f"First in the selected ordering: {top[0]['name']}. Lowest recorded price: {cheapest['name']} ({_inr2(cheapest['price'],cheapest['currency'])}, historical dataset price)."
  if rated:
   best=max(rated,key=lambda x:x['rating']);conclusion+=f" Highest recorded rating: {best['name']} ({best['rating']}/5)."
   if best['review_count'] is None:conclusion+=' Review count is unavailable; rating reliability is limited.'
