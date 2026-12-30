@@ -409,3 +409,25 @@ Licenses as published by each project; re-verify before ever vendoring code.
 4. Browser visual QA (320–1920 px), axe, Lighthouse, Playwright, screenshots
    pending a browser/preview environment.
 5. This pass is local only: no push, preview, deploy, DB or production change.
+
+## Premium site audit pass (2026-12-31)
+
+Applied [premium-site-audit-skill](https://github.com/ashukumar-tech/premium-site-audit-skill)
+(MIT) across homepage/chat/cards/compare/sidebar/composer/dialogs/mobile.
+Full report: `docs/PREMIUM_SITE_AUDIT_2026-12-31.md`. Score **15/24 → 23/24**
+(remaining point: sliding tab marker — no tab component exists to attach it
+to). Fixes: undo toasts for clear shortlist/recent/preferences and
+remove-from-compare (server deletes still confirm), dialog outside-click
+close, settings-menu/dialog origin animation, catalog skeleton cards +
+`aria-busy` on send/compare/catalog/auth/bundle/home, guarded View
+Transitions for new-chat/history switching, list-enter for new shortlist
+rows, eased compare count + wider `tabular-nums`, empty states with a next
+action, one type scale, premium easing `cubic-bezier(.22,1,.36,1)` with
+120/200/280ms timing. Light ivory theme, borderless quiet layout and the
+logical `ui_plan` renderer are unchanged; historical prices are deliberately
+not count-animated. The skill's `audit.py` was inspected but not executed
+(cloned content failed this environment's execution-risk check); its nine
+regex hints were replicated with grep — 9/9 found before and after.
+Frontend tests **75/75** (63 + 12 new `tests/premium-audit.test.mjs`);
+`npm run check` and `npm run build` pass. Browser visual QA still pending.
+Local only: no backend/push/deploy/DB/production change.
