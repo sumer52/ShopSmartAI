@@ -27,11 +27,18 @@ def main():
                 except OSError:time.sleep(.25)
             else:raise RuntimeError('Local API not ready')
             with sync_playwright() as pw:
-                options={'args':['--no-sandbox'],'headless':True}
-                if os.getenv('SHOPSMART_CHROMIUM'):options['executable_path']=os.environ['SHOPSMART_CHROMIUM']
-                browser=pw.chromium.launch(**options)
-                for width,height in [(320,700),(360,800),(390,844),(430,932),(768,1024),(1024,768),(1280,800),(1440,900),(1920,1080)]:
-                    page=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<768,has_touch=width<768,reduced_motion='reduce')
+                engine=os.getenv('SHOPSMART_BROWSER','chromium')
+                if engine not in ('chromium','firefox','webkit'):raise ValueError('Unsupported browser')
+                options={'headless':True}
+                if engine=='chromium':
+                    options['args']=['--no-sandbox']
+                    if os.getenv('SHOPSMART_CHROMIUM'):options['executable_path']=os.environ['SHOPSMART_CHROMIUM']
+                browser=getattr(pw,engine).launch(**options)
+                viewports=[(320,700),(360,800),(390,844),(430,932),(768,1024),(1024,768),(1280,800),(1440,900),(1920,1080)] if engine=='chromium' else [(390,844),(1440,900)]
+                for width,height in viewports:
+                    context_options=dict(viewport={'width':width,'height':height},has_touch=width<768,reduced_motion='reduce')
+                    if engine!='firefox':context_options['is_mobile']=width<768
+                    page=browser.new_page(**context_options)
                     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
                     page.goto('http://127.0.0.1:8011/app');page.get_by_text('Catalog mode',exact=True).wait_for()
                     if width in (390,1440):
@@ -72,7 +79,7 @@ def main():
                         a=page.evaluate("""async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,impact:v.impact}))}""")
                         assert not any(v['impact'] in ('serious','critical') for v in a),a
                     assert not errors,errors
-                    report.append({'width':width,'height':height,'default_product_columns':expected,'no_page_overflow':True,'toggle_add_remove':True,'page_errors':errors})
+                    report.append({'browser':engine,'width':width,'height':height,'default_product_columns':expected,'no_page_overflow':True,'toggle_add_remove':True,'page_errors':errors})
                     page.close()
                 browser.close()
         finally:api.terminate();api.wait(timeout=10)
