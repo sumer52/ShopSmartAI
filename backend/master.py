@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from backend.session_security import guard_epoch,SessionMissing
-from backend.catalog import ROOT, adapt, transaction, init, connect, _release
+from backend.catalog import ROOT, adapt, transaction, init, connect, _release, register_cache_invalidator
 from backend.taxonomy import classify,extract,slug,norm,UNIT,unit_for,quality_flags
 from backend.product_search import words, tokens, match_score
 VERSION='1.6'
@@ -16,13 +16,49 @@ VERSION='1.6'
 # coalescing, so concurrent requests stampeded a 512MB instance into
 # 502s. The fixes: light-column candidate pools shared through a bounded
 # TTL cache, per-key request coalescing, a heavy-work concurrency gate,
-# longer cache TTLs (catalog changes only on import/migration, which
-# clear caches), and slow-operation timing logs (operation + row count
-# only, never query text or secrets).
+# long cache TTLs, and slow-operation timing logs (operation + row
+# count only, never query text or secrets).
+#
+# TTL rationale (2026-12-30 cold-chat pass, free single-worker Render):
+# the catalog is a static historical archive -- prices/stock are
+# labelled unverified and rows change only on import/migration/
+# evidence/review ingest, every one of which calls clear_cache()
+# (generation bump below). A 180s pool TTL meant the startup prewarm
+# expired ~3 minutes after deploy, so the first distinct chat paid
+# the full multi-pass scan again (live HP 8.88s, Dell 6.19s, while
+# prewarmed q=laptop was 0.29s). Defaults are therefore pool/browse/
+# facet/count 1800s and recommend/rank 900s (rank also reflects
+# review evidence, so it refreshes sooner, recomputing from the
+# still-cached pool). Stale risk: a catalog write that bypasses the
+# in-process hooks (direct SQL against Neon, another process) is
+# visible only after the TTL or a restart/clear_cache(); operators
+# doing that must restart the service or lower the TTL env knobs.
 _perf=logging.getLogger('shopsmart.perf')
 def _ttl(env,default):
  try:return max(5.0,float(os.getenv(env,default)))
  except (TypeError,ValueError):return float(default)
+def _ttl_chain(envs,default):
+ for env in envs:
+  if os.getenv(env):return _ttl(env,default)
+ return float(default)
+def _pool_ttl():return _ttl('SHOPSMART_POOL_TTL_S',1800)
+def _cache_ttl():return _ttl('SHOPSMART_CACHE_TTL_S',1800)
+def _rank_ttl():return _ttl('SHOPSMART_RANK_TTL_S',900)
+def _count_ttl():
+ return _ttl_chain(('SHOPSMART_COUNT_TTL_S','SHOPSMART_POOL_TTL_S'),1800)
+def _env_int(env,default,lo,hi):
+ try:return max(lo,min(hi,int(os.getenv(env,default))))
+ except (TypeError,ValueError):return default
+# Cache generation: bumped by clear_cache() and embedded in every
+# cache key, so a computation that started before an import/migration
+# invalidation cannot repopulate a cache with pre-import rows when it
+# finishes afterwards -- its entry lands under the old generation and
+# is never looked up again (bounded caches evict it).
+_cache_generation=[0]
+_generation_lock=threading.Lock()
+_ready_cache={}
+_categories_cache={};_categories_lock=threading.Lock()
+_subcategories_cache={};_subcategories_lock=threading.Lock()
 def _log_slow(op,start,rows=None):
  ms=(time.monotonic()-start)*1000
  if ms>=500:_perf.info('slow_op op=%s ms=%.0f rows=%s',op,ms,rows)
@@ -41,6 +77,7 @@ def _heavy_gate():
   try:yield
   finally:_heavy_local.depth=0
 def _stripes():return [threading.Lock() for _ in range(16)]
+_categories_stripes=_stripes();_subcategories_stripes=_stripes()
 def _cached(cache,lock,stripes,key,ttl,compute,max_entries,copy_fn=lambda v:v):
  # Per-key coalescing: concurrent identical requests wait for the one
  # computation instead of each scanning the catalog (stampede guard).
@@ -55,7 +92,7 @@ def _cached(cache,lock,stripes,key,ttl,compute,max_entries,copy_fn=lambda v:v):
    cache[key]=(time.monotonic(),result)
   return copy_fn(result)
 def _db_key():
- return (os.getenv('SQLITE_FILE',''),hashlib.sha256(os.getenv('DATABASE_URL','').encode()).hexdigest())
+ return (os.getenv('SQLITE_FILE',''),hashlib.sha256(os.getenv('DATABASE_URL','').encode()).hexdigest(),_cache_generation[0])
 def now():return datetime.now(timezone.utc).isoformat()
 def j(v):return json.dumps(v,ensure_ascii=False,separators=(',',':'),allow_nan=False)
 def q(c,sql,args=()):return c.execute(adapt(sql),args)
@@ -85,9 +122,17 @@ def create_schema(c):
   # FTS table is maintained transactionally for imports. Prefix model searches still use the precise matcher.
   c.execute("CREATE VIRTUAL TABLE IF NOT EXISTS master_fts USING fts5(product_id UNINDEXED, title, tokenize='unicode61')")
 def ready():
+ # Positive result cached per DB+generation: chat target resolution
+ # calls ready() several times per turn and each call was a DB
+ # round-trip. False is never cached, so a just-migrated catalog is
+ # picked up immediately; clear_cache() (import/migration) resets it.
+ key=_db_key()
+ if _ready_cache.get(key):return True
  try:
-  with transaction() as c:return bool(q(c,'SELECT version FROM master_schema_version WHERE version=?',(VERSION,)).fetchone())
+  with transaction() as c:ok=bool(q(c,'SELECT version FROM master_schema_version WHERE version=?',(VERSION,)).fetchone())
  except Exception:return False
+ if ok:_ready_cache[key]=True
+ return ok
 
 # Brand labels in this list are used only when explicitly present at the start of a title.
 # Source-supplied brand always wins. Brand evidence is visible.
@@ -363,6 +408,29 @@ _KIND_LIKE={'case':('case','cover','bumper','holster','pouch'),
  'cable':('cable','cord'),'strap':('strap','band'),
  'holder':('holder','stand','mount','bracket'),
  'sleeve':('sleeve','bag','backpack')}
+def _annotate_identity(rows):
+ # Precompute identity flags once per pool row (primary identity,
+ # stored-category quarantine, accessory evidence/kind, variant key);
+ # facet/count/recommend/refinement passes over the pool then reuse
+ # the immutable tuple instead of reclassifying per pass. Shallow row
+ # copies (derived pools, cache copy-out) share the tuple. Internal
+ # only: displayed rows are hydrated full records without this key.
+ from backend.identity import row_identity_flags,spec_signature
+ for r in rows:
+  if '_identity' not in r:
+   r['_identity']=row_identity_flags(r['name'],r['category'],r.get('product_type'))
+   # Variant-dedupe spec signature for this row shape, reused by
+   # every dedupe/count pass. Invariant under with-attrs -> light
+   # downgrade (the four signature keys are exactly the ones the
+   # downgrade preserves, with the same recorded values).
+   r['_spec_sig']=spec_signature(r)
+   # Facet aggregation items (key,value,number) for this row shape;
+   # _pool_facets (always with-attrs rows) iterates this tuple
+   # instead of re-walking the attributes dict on every facet pass.
+   r['_attr_items']=tuple((k,a['value'],a.get('number'))
+    for k,a in (r.get('attributes') or {}).items()
+    if isinstance(a,dict) and a.get('value') is not None)
+ return rows
 def _accessory_fallback_light(f,with_attrs=False):
  """Compatible accessories across stored categories, SQL-prefiltered.
 
@@ -370,7 +438,7 @@ def _accessory_fallback_light(f,with_attrs=False):
  chat repeated it ~5x per turn. The LIKE prefilter is a superset of
  accessory_match (device tokens + kind words must appear in the title);
  accessory_match still makes the exact decision per candidate."""
- from backend.identity import parse_accessory_query,accessory_match,accessory_subtype_rank
+ from backend.identity import parse_accessory_query,accessory_match,accessory_subtype_rank_for_row
  parsed=parse_accessory_query(f.get('q') or '')
  if not parsed:return []
  scope={k:v for k,v in f.items() if k not in ('category','subcategory','product_type','q','attributes','exclude_attributes','sort','priorities')}
@@ -383,8 +451,8 @@ def _accessory_fallback_light(f,with_attrs=False):
  if len(device_tokens)>1:
   for t in device_tokens:
    clauses.append('lower(p.name) LIKE ?');args.append('%'+t+'%')
- rows=_fetch_light(scope,with_attrs=with_attrs,
-  extra=' AND '.join(clauses) if clauses else None,extra_args=args)
+ rows=_annotate_identity(_fetch_light(scope,with_attrs=with_attrs,
+  extra=' AND '.join(clauses) if clauses else None,extra_args=args))
  matched=[]
  for row in rows:
   if not accessory_match(row['name'],parsed['kind'],parsed['device']):continue
@@ -392,7 +460,7 @@ def _accessory_fallback_light(f,with_attrs=False):
   # protectors), then stored accessory categories before polluted
   # device-category rows, then price.
   tier=0 if 'accessor' in (row['category'] or '').casefold() or 'accessor' in (row['product_type'] or '').casefold() else 1
-  matched.append((accessory_subtype_rank(row['name'],parsed['kind']),tier,row['price'],row['id'],row))
+  matched.append((accessory_subtype_rank_for_row(row,parsed['kind']),tier,row['price'],row['id'],row))
  matched.sort(key=lambda m:m[:4])
  return [m[4] for m in matched]
 def _accessory_fallback(f,include_evidence=True):
@@ -433,8 +501,8 @@ def _light_matches_uncached(f,with_attrs=False):
    # protector alongside real cases in search, chat, count or facets.
    # With no exact row the near accessories stay, honestly labelled
    # downstream, instead of an empty result.
-   rows=filter_exact_accessory(rows,parsed['kind'])
- return rows
+   rows=filter_exact_accessory(_annotate_identity(rows),parsed['kind'])
+ return _annotate_identity(rows)
 def _canonical_scope(f):
  # Cache-key canonicalization: semantically identical criteria must
  # share one pool/rank computation (cold distinct laptop chat was
@@ -470,18 +538,33 @@ _pool_cache={};_pool_lock=threading.Lock();_pool_stripes=_stripes()
 # cold chat ("exclude Dell under 45000" after "exclude HP under
 # 60000", or after startup prewarm of the base Laptops pool) then
 # reuses the base pool instead of re-scanning/re-parsing 17k rows.
-# Derived pools are NOT cached, so they cannot evict the base pool;
-# memory stays bounded by the base pool cache (<=3 pools/<=60k rows).
+# Derived scopes are themselves cached in a separate bounded LRU
+# (default <=6 entries / <=30k rows, env-tunable): one chat derives
+# the same brand/budget scope for slider facets, count, recommend
+# and refinement facets, and previously re-filtered+re-copied
+# thousands of rows on every one of those passes. The derived cache
+# is separate from the base pool cache, so derived scopes can never
+# evict the base pool; total pool memory stays bounded by
+# <=3 base pools/<=60k rows plus the derived LRU bound. A derived
+# entry expires no later than the base pool it was derived from, so
+# it never extends the stale window beyond the pool TTL.
 _SIMPLE_POOL_FILTERS=('brand','brands','exclude_brands','min_price','max_price','product_type')
+_derived_cache=collections.OrderedDict();_derived_lock=threading.Lock();_derived_stripes=_stripes()
+def _derived_limits():
+ return (_env_int('SHOPSMART_DERIVED_POOL_MAX_ENTRIES',6,0,32),
+  _env_int('SHOPSMART_DERIVED_POOL_MAX_ROWS',30000,0,120000))
 def _pool_key(scope,with_attrs):
  return (_db_key(),with_attrs,j(scope))
-def _cached_pool(scope,with_attrs):
+def _cached_pool_entry(scope,with_attrs):
  key=_pool_key(scope,with_attrs)
  with _pool_lock:
   hit=_pool_cache.get(key)
-  if hit and time.monotonic()-hit[0]<_ttl('SHOPSMART_POOL_TTL_S',180):
-   return hit[1]
+  if hit and time.monotonic()-hit[0]<_pool_ttl():
+   return hit
  return None
+def _cached_pool(scope,with_attrs):
+ hit=_cached_pool_entry(scope,with_attrs)
+ return hit[1] if hit else None
 def _product_type_filter(scope):
  # Replicates where(): broad type labels matching the category add
  # no SQL filter; a specific type is exact on product_type_key.
@@ -529,26 +612,60 @@ def _superset_pool(scope,with_attrs):
 
  Only for non-q scopes: a q pool already had exact-accessory
  filtering applied on the unfiltered set, so budget-filtering it
- afterwards could hide near accessories the SQL path would show."""
+ afterwards could hide near accessories the SQL path would show.
+ Derived results are LRU-cached (bounded entries/rows); callers
+ always receive row copies, so scoring/dedupe mutation of a
+ returned row cannot pollute the cached derived pool."""
  base={k:v for k,v in scope.items() if k not in _SIMPLE_POOL_FILTERS}
  if scope.get('q') and base!=scope:return None
  if base==scope and with_attrs:return None
- # Prefer the with_attrs pool (serves both shapes); fall back to a
- # same-shape base pool.
- for source_attrs in ((True,False) if with_attrs else (True,False)):
-  if with_attrs and not source_attrs:continue
-  rows=_cached_pool(base,source_attrs)
-  if rows is None:continue
-  derived=_filter_pool_rows(rows,scope) if base!=scope else [dict(r) for r in rows]
-  if source_attrs and not with_attrs:derived=_downgrade_pool_rows(derived)
-  return derived
- return None
+ key=_pool_key(scope,with_attrs)
+ max_entries,max_rows=_derived_limits()
+ def hit_rows():
+  if not max_entries or not max_rows:return None
+  with _derived_lock:
+   hit=_derived_cache.get(key)
+   if hit and time.monotonic()<hit[0]:
+    _derived_cache.move_to_end(key)
+    return [dict(r) for r in hit[1]]
+   if hit:_derived_cache.pop(key,None)
+  return None
+ cached=hit_rows()
+ if cached is not None:return cached
+ # Coalesce concurrent derivations of the same scope.
+ stripe=_derived_stripes[int(hashlib.sha256(repr(key).encode()).hexdigest()[:8],16)%len(_derived_stripes)]
+ with stripe:
+  cached=hit_rows()
+  if cached is not None:return cached
+  # Prefer the with_attrs pool (serves both shapes); fall back to a
+  # same-shape base pool.
+  for source_attrs in (True,False):
+   if with_attrs and not source_attrs:continue
+   entry=_cached_pool_entry(base,source_attrs)
+   if entry is None:continue
+   base_ts,rows=entry
+   derived=_filter_pool_rows(rows,scope) if base!=scope else [dict(r) for r in rows]
+   if source_attrs and not with_attrs:derived=_downgrade_pool_rows(derived)
+   # A derived scope as large as its base pool (exact-shape hit,
+   # with-attrs downgrade, product_type==category facet scope) is
+   # not cached: copying it would double that pool's memory for a
+   # scope whose facet/browse result is already cached per scope.
+   if max_entries and max_rows and len(derived)<=max_rows and len(derived)<len(rows):
+    expiry=min(time.monotonic()+_pool_ttl(),base_ts+_pool_ttl())
+    with _derived_lock:
+     total=sum(len(v[1]) for v in _derived_cache.values())
+     while _derived_cache and (len(_derived_cache)>=max_entries or total+len(derived)>max_rows):
+      _old,evicted=_derived_cache.popitem(last=False);total-=len(evicted[1])
+     _derived_cache[key]=(expiry,[dict(r) for r in derived])
+   return derived
+  return None
 def light_matches(f,with_attrs=False):
  """Shared light candidate pool for search/browse/count/facets/chat.
 
  One computation serves the concurrent search+filters+price-range
  calls a page makes; identical concurrent requests coalesce. Bounded
- (<=3 pools / <=60k rows) so it cannot OOM a small instance. Rows are
+ (<=3 base pools / <=60k rows, plus the bounded derived-pool
+ LRU) so it cannot OOM a small instance. Rows are
  copies; nested attributes are shared read-only."""
  start=time.monotonic()
  scope=_canonical_scope({k:v for k,v in f.items() if k not in ('priorities','sort')})
@@ -565,7 +682,7 @@ def light_matches(f,with_attrs=False):
   _log_slow('light_pool',start,len(rows))
   return rows
  return _cached(_pool_cache,_pool_lock,_pool_stripes,key,
-  _ttl('SHOPSMART_POOL_TTL_S',180),compute,4,
+  _pool_ttl(),compute,4,
   copy_fn=lambda rows:[dict(r) for r in rows])
 _SCORE_KEYS=('score','score_breakdown','scoring_weights','adjusted_rating','rating_confidence','reason','labels','implausible_price','accessory_in_device_category','use_case_gate','priority_evidence','review_credibility_evidence')
 def _hydrate(light_rows):
@@ -623,15 +740,15 @@ _browse_cache={};_browse_lock=threading.Lock();_browse_stripes=_stripes()
 def _strict_browse_rows(f,sort):
  # Coalesced TTL cache: identity scan of a 17k-row category is the
  # expensive part; catalog data changes only on import/migration
- # (which clear caches), so a long TTL is safe and avoids re-scanning
- # every 45s under audit/chat load. Shallow list copy: row dicts are
- # treated read-only by callers (page hydration copies fields out).
+ # (which clear caches), so the long TTL is safe. Shallow list copy:
+ # row dicts are treated read-only by callers (page hydration copies
+ # fields out).
  cachekey=(_db_key(),sort,j(_canonical_scope({k:v for k,v in f.items() if k not in ('priorities','sort')})))
  start=time.monotonic()
  def compute():
   rows=_strict_browse_rows_uncached(f,sort);_log_slow('strict_browse',start,len(rows));return rows
  return _cached(_browse_cache,_browse_lock,_browse_stripes,cachekey,
-  _ttl('SHOPSMART_CACHE_TTL_S',600),compute,24,copy_fn=list)
+  _cache_ttl(),compute,24,copy_fn=list)
 def _strict_browse_rows_uncached(f,sort):
  """Category-browse pool (light columns): stored-category pollution is
  quarantined query-time, colour variants collapse to one slot, and the
@@ -655,7 +772,8 @@ def _strict_browse_rows_uncached(f,sort):
  derived=_superset_pool(scope,False) if f.get('category') else None
  if derived is not None:
   rows=[(r['id'],r['name'],r['price'],r['currency'],r['category'],
-   r['product_type'],r['brand'],r['fingerprint']) for r in derived]
+   r['product_type'],r['brand'],r['fingerprint'],r.get('_identity'))
+   for r in derived]
  else:
   w,args=where(f)
   with transaction() as c:
@@ -663,20 +781,37 @@ def _strict_browse_rows_uncached(f,sort):
  return _strict_browse_tail(rows,f,sort)
 def _strict_browse_tail(rows,f,sort):
  # rows: (id,name,price,currency,category,product_type,brand,
- # fingerprint) in price/id order. Fingerprint dedup, identity
- # quarantine, variant dedupe, then sort (sort=None: count only).
+ # fingerprint[,identity flags]) in price/id order. Fingerprint
+ # dedup, identity quarantine, variant dedupe, then sort.
+ # sort=None returns the deduped count only (int), via the
+ # count-only dedupe that skips variant-option bookkeeping.
+ # Spec signature stays empty here exactly as before (attributes
+ # stripped), even when identity flags are carried through.
  from backend.identity import (browse_exclusion,dedupe_variants,
-  implausible_price,placeholder_price,cpu_tier)
+  dedupe_variant_count,implausible_price,placeholder_price,cpu_tier)
  requested=f.get('category')
  light=[];seen_fingerprint=set()
- for pid,name,price,currency,cat,typ,brand,fingerprint in rows:
+ for row in rows:
+  pid,name,price,currency,cat,typ,brand,fingerprint=row[:8]
+  flags=row[8] if len(row)>8 else None
   if fingerprint in seen_fingerprint:continue
   seen_fingerprint.add(fingerprint)
-  if requested and browse_exclusion(name,requested,typ):continue
-  light.append({'id':pid,'name':name,'price':price,'currency':currency,'category':cat,'product_type':typ,'brand':brand})
- light=dedupe_variants(light)
+  if requested:
+   excluded=flags[3] if flags and requested==cat else browse_exclusion(name,requested,typ)
+   if excluded:continue
+  if sort is None:
+   # Count-only: dedupe_variant_count needs category/brand/price,
+   # the flags (or name without them) and the empty spec signature.
+   entry={'category':cat,'brand':brand,'price':price,'_spec_sig':()}
+   if flags:entry['_identity']=flags
+   else:entry['name']=name
+  else:
+   entry={'id':pid,'name':name,'price':price,'currency':currency,'category':cat,'product_type':typ,'brand':brand,'_spec_sig':()}
+   if flags:entry['_identity']=flags
+  light.append(entry)
  if sort is None:
-  return light
+  return dedupe_variant_count(light)
+ light=dedupe_variants(light)
  if sort=='price_asc':
   light.sort(key=lambda p:(p['price'],p['id']))
  else:
@@ -699,7 +834,7 @@ def paginated(f,page=1,limit=24):
   _scope=_canonical_scope({k:v for k,v in f.items() if k!='priorities'});_scope.setdefault('sort','recommended')
   cachekey=(_db_key(),j(_scope))
   rows=_cached(_sorted_cache,_sorted_lock,_sorted_stripes,cachekey,
-   _ttl('SHOPSMART_POOL_TTL_S',180),
+   _pool_ttl(),
    lambda:_paginated_pool(f,sort),3,copy_fn=list)
   _log_slow('paginated',start,len(rows))
   return _hydrate([_explain_scored(r) for r in rows[(page-1)*limit:page*limit]]),len(rows)
@@ -709,7 +844,7 @@ def paginated(f,page=1,limit=24):
 def _paginated_pool(f,sort):
   from backend.v3 import sort_products
   from backend.product_search import relevance_key
-  from backend.identity import browse_exclusion,dedupe_variants
+  from backend.identity import browse_exclusion_for_row,dedupe_variants
   # Light pool shared with facets/count; full records only for the page.
   rows=light_matches(f,with_attrs=sort!='recommended')
   if f.get('q'):
@@ -724,19 +859,54 @@ def _paginated_pool(f,sort):
     rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f,explain=False),sort))))
   else:
    if f.get('category'):
-    rows=[p for p in rows if not browse_exclusion(p['name'],f['category'],p.get('product_type'))]
+    rows=[p for p in rows if not browse_exclusion_for_row(p,f['category'])]
    rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f,explain=False),sort))))
   return rows
 def get_product(pid):
  rows=all_matches({},[pid]);return rows[0] if rows else None
 def catalog_categories():
- with transaction() as c:
-  rows=q(c,'SELECT c.id,c.name,d.name,COUNT(pc.product_id) FROM categories c JOIN departments d ON d.id=c.department_id JOIN product_classifications pc ON pc.category_id=c.id GROUP BY c.id,c.name,d.name ORDER BY c.name').fetchall()
- return [{'id':r[0],'name':r[1],'department':r[2],'count':r[3]} for r in rows]
+ # TTL-cached: chat target resolution calls this several times per
+ # turn; uncached it was a full GROUP BY round-trip each time (a
+ # large share of the ~1.5s live warm-repeat chat). Catalog changes
+ # only on import/migration, which clear caches. Copies out.
+ def compute():
+  with transaction() as c:
+   rows=q(c,'SELECT c.id,c.name,d.name,COUNT(pc.product_id) FROM categories c JOIN departments d ON d.id=c.department_id JOIN product_classifications pc ON pc.category_id=c.id GROUP BY c.id,c.name,d.name ORDER BY c.name').fetchall()
+  return [{'id':r[0],'name':r[1],'department':r[2],'count':r[3]} for r in rows]
+ return _cached(_categories_cache,_categories_lock,_categories_stripes,
+  _db_key(),_cache_ttl(),compute,4,
+  copy_fn=lambda rows:[dict(r) for r in rows])
 def subcategories(category):
- with transaction() as c:
-  rows=q(c,'SELECT sc.id,sc.name,pc.product_type,COUNT(*) FROM subcategories sc JOIN categories c ON c.id=sc.category_id JOIN product_classifications pc ON pc.subcategory_id=sc.id WHERE c.id=? OR lower(c.name)=? GROUP BY sc.id,sc.name,pc.product_type ORDER BY sc.name',(ident(category),norm(category))).fetchall()
- return [{'id':r[0],'name':r[1],'product_type':r[2],'count':r[3]} for r in rows]
+ def compute():
+  with transaction() as c:
+   rows=q(c,'SELECT sc.id,sc.name,pc.product_type,COUNT(*) FROM subcategories sc JOIN categories c ON c.id=sc.category_id JOIN product_classifications pc ON pc.subcategory_id=sc.id WHERE c.id=? OR lower(c.name)=? GROUP BY sc.id,sc.name,pc.product_type ORDER BY sc.name',(ident(category),norm(category))).fetchall()
+  return [{'id':r[0],'name':r[1],'product_type':r[2],'count':r[3]} for r in rows]
+ return _cached(_subcategories_cache,_subcategories_lock,
+  _subcategories_stripes,(_db_key(),ident(category),norm(category)),
+  _cache_ttl(),compute,64,copy_fn=lambda rows:[dict(r) for r in rows])
+def has_product_type(category,product_type,currency='INR'):
+ """True when the category pool contains the product_type.
+
+ Chat product-type validation previously computed full category
+ facets (aggregation + strict-count tail over thousands of rows)
+ just to check type existence -- one of the ~4 uncached passes in a
+ cold chat. This scans the shared base pool (building it once, as
+ the facet call did, so later facet/recommend scopes still derive
+ from it) with early exit. Existence semantics match the facet
+ product_types list, without its top-200 truncation."""
+ if not category or not product_type:return False
+ target=norm(product_type);seen={}
+ scope=_canonical_scope({'category':category,'currency':currency})
+ entry=_cached_pool_entry(scope,True)
+ # Read-only scan of the canonical cached rows when present (no
+ # 17k-row copy-out per chat turn); build via light_matches otherwise.
+ rows=entry[1] if entry else light_matches(scope,with_attrs=True)
+ for r in rows:
+  typ=r.get('product_type') or ''
+  hit=seen.get(typ)
+  if hit is None:hit=seen[typ]=(norm(typ)==target)
+  if hit:return True
+ return False
 def dedup(ps):
  seen=set()
  for p in ps:
@@ -744,18 +914,35 @@ def dedup(ps):
 _facet_cache={};_facet_lock=threading.Lock()
 _rank_cache={};_rank_lock=threading.Lock();_rank_stripes=[threading.Lock() for _ in range(16)]
 def clear_cache():
+ """Invalidate every catalog cache and bump the cache generation.
+
+ Called by every in-process catalog write: migrate(),
+ import_records(), evidence import, review ingest/refresh, legacy
+ catalog ingest (via the catalog invalidator registry) and retailer
+ offer ingest. The generation bump also orphans any entry an
+ in-flight computation inserts after this clear, so pre-import rows
+ cannot be served after an import completes."""
+ with _generation_lock:_cache_generation[0]+=1
  with _facet_lock:_facet_cache.clear()
  with _rank_lock:_rank_cache.clear()
  with _browse_lock:_browse_cache.clear()
  with _pool_lock:_pool_cache.clear()
+ with _derived_lock:_derived_cache.clear()
  with _sorted_lock:_sorted_cache.clear()
  with _count_lock:_count_cache.clear()
+ with _categories_lock:_categories_cache.clear()
+ with _subcategories_lock:_subcategories_cache.clear()
+ _ready_cache.clear()
+register_cache_invalidator(clear_cache)
 def cache_stats():
  return {'pool_entries':len(_pool_cache),
   'pool_rows':sum(len(v[1]) for v in _pool_cache.values()),
+  'derived_pool_entries':len(_derived_cache),
+  'derived_pool_rows':sum(len(v[1]) for v in _derived_cache.values()),
   'browse_entries':len(_browse_cache),'facet_entries':len(_facet_cache),
   'sorted_entries':len(_sorted_cache),
-  'rank_entries':len(_rank_cache)}
+  'rank_entries':len(_rank_cache),
+  'cache_generation':_cache_generation[0]}
 _warm_started=[False]
 def _warm_cache_now(cats=None):
  """Sequential, time-budgeted startup prewarm (background thread).
@@ -777,7 +964,9 @@ def _warm_cache_now(cats=None):
  Each step is heavy-gated through the normal cache paths, failures
  are logged per step and never block serving, and steps stop when
  SHOPSMART_WARM_BUDGET_S (default 90s) is exhausted. Memory stays
- bounded by the existing caches (<=3 pools/<=60k light rows).
+ bounded by the existing caches (<=3 base pools/<=60k light
+ rows plus the derived-pool LRU). With the 1800s pool TTL the
+ prewarm now survives well past the first minutes after deploy.
  Returns the list of completed step labels."""
  try:budget=max(5.0,float(os.getenv('SHOPSMART_WARM_BUDGET_S','90')))
  except (TypeError,ValueError):budget=90.0
@@ -874,7 +1063,7 @@ def facets(f,ignore_budget=False):
  def compute():
   result=_facets_uncached(base);_log_slow('facets',start,result.get('count'));return result
  return _cached(_facet_cache,_facet_lock,_facet_stripes,cachekey,
-  _ttl('SHOPSMART_CACHE_TTL_S',600),compute,64)
+  _cache_ttl(),compute,64)
 def _pool_facets(base):
  """Category facets aggregated from the shared light pool.
 
@@ -889,20 +1078,45 @@ def _pool_facets(base):
  from backend.identity import normalize_brand as _nb
  stored=len({r['fingerprint'] for r in rows})
  brand_fps={};type_fps={};attr_fps={};attr_nums={}
- ratings=[];currencies={}
+ rating_min=rating_max=None;currencies={}
+ # Single aggregation pass over the (derived-cached) rows; locals and
+ # get-or-create instead of setdefault chains, rating range tracked
+ # in place instead of materializing every rating.
  for r in rows:
-  fp=r['fingerprint']
-  if r['brand']:brand_fps.setdefault(r['brand'],set()).add(fp)
-  type_fps.setdefault(r['product_type'],set()).add(fp)
-  for k,a in (r.get('attributes') or {}).items():
-   if not isinstance(a,dict) or a.get('value') is None:continue
-   attr_fps.setdefault(k,{}).setdefault(a['value'],set()).add(fp)
-   if a.get('number') is not None:
-    rng=attr_nums.setdefault(k,[a['number'],a['number']])
-    rng[0]=min(rng[0],a['number']);rng[1]=max(rng[1],a['number'])
-  if r['rating'] is not None:ratings.append(r['rating'])
-  rng=currencies.setdefault(r['currency'],[r['price'],r['price']])
-  rng[0]=min(rng[0],r['price']);rng[1]=max(rng[1],r['price'])
+  fp=r['fingerprint'];brand=r['brand']
+  if brand:
+   fps=brand_fps.get(brand)
+   if fps is None:brand_fps[brand]={fp}
+   else:fps.add(fp)
+  typ=r['product_type'];fps=type_fps.get(typ)
+  if fps is None:type_fps[typ]={fp}
+  else:fps.add(fp)
+  _items=r.get('_attr_items')
+  if _items is None:
+   _items=tuple((k,a['value'],a.get('number'))
+    for k,a in (r.get('attributes') or {}).items()
+    if isinstance(a,dict) and a.get('value') is not None)
+  for k,value,number in _items:
+   by_value=attr_fps.get(k)
+   if by_value is None:by_value=attr_fps[k]={}
+   fps=by_value.get(value)
+   if fps is None:by_value[value]={fp}
+   else:fps.add(fp)
+   if number is not None:
+    rng=attr_nums.get(k)
+    if rng is None:attr_nums[k]=[number,number]
+    else:
+     if number<rng[0]:rng[0]=number
+     if number>rng[1]:rng[1]=number
+  rating=r['rating']
+  if rating is not None:
+   if rating_min is None or rating<rating_min:rating_min=rating
+   if rating_max is None or rating>rating_max:rating_max=rating
+  currency=r['currency'];price=r['price'];rng=currencies.get(currency)
+  if rng is None:currencies[currency]=[price,price]
+  else:
+   if price<rng[0]:rng[0]=price
+   if price>rng[1]:rng[1]=price
  # SQL: ORDER BY count DESC,name LIMIT 201, then normalize-filter,
  # then [:200]. Replicate the order of operations.
  brands=[{'value':v,'count':len(fps)} for v,fps in
@@ -921,16 +1135,16 @@ def _pool_facets(base):
    'range':({'min':attr_nums[k][0],'max':attr_nums[k][1]}
     if k in attr_nums else None)})
  try:
-  count=len(_strict_browse_tail(
+  count=_strict_browse_tail(
    [(r['id'],r['name'],r['price'],r['currency'],r['category'],
-     r['product_type'],r['brand'],r['fingerprint']) for r in rows],
-   base,None))
+     r['product_type'],r['brand'],r['fingerprint'],r.get('_identity'))
+    for r in rows],base,None)
  except Exception:count=stored
  return {'count':count,'stored_count':stored,'brands':brands,
   'product_types':types,'attributes':fields,
   'price_ranges':{k:{'min':v[0],'max':v[1]} for k,v in currencies.items()},
-  'rating_range':({'min':min(ratings),'max':max(ratings)}
-   if ratings else None)}
+  'rating_range':({'min':rating_min,'max':rating_max}
+   if rating_min is not None else None)}
 def _facets_uncached(base):
  if base.get('category') and not base.get('q'):return _pool_facets(base)
  if not base.get('q'):return _sql_facets(base)
@@ -963,13 +1177,13 @@ def count_matches(f):
  # Coalesced TTL cache: price-range/slider calls repeat this per page.
  key=(_db_key(),j(_canonical_scope({k:v for k,v in f.items() if k not in ('priorities','sort')})))
  def compute():
-  from backend.identity import dedupe_variants
-  if f.get('q'):return len(dedupe_variants(list(dedup(light_matches(f)))))
+  from backend.identity import dedupe_variant_count
+  if f.get('q'):return dedupe_variant_count(list(dedup(light_matches(f))))
   if f.get('category'):return len(_strict_browse_rows(f,'recommended'))
   w,args=where(f)
   with transaction() as c:return q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,args).fetchone()[0]
  return _cached(_count_cache,_count_lock,_count_stripes,key,
-  _ttl('SHOPSMART_POOL_TTL_S',180),compute,64)
+  _count_ttl(),compute,64)
 
 def dataset_statistics():
  with transaction() as c:
@@ -1106,7 +1320,8 @@ def scoring(ps,f,priorities=(),review_evidence=None,explain=True):
    p['score']=round(p['score']+{'pass':6,'unknown':-4,'below':-18}[gate['status']],2)
   p['implausible_price']=implausible_price(p['category'],p['price'],p['currency'])
   if p['implausible_price']:p['score']=round(p['score']-25,2)
-  if p['category'] in DEVICE_CATEGORIES and accessory_evidence(p['name'],None,p.get('product_type')):
+  _flags=p.get('_identity')
+  if p['category'] in DEVICE_CATEGORIES and (_flags[5] if _flags else accessory_evidence(p['name'],None,p.get('product_type'))):
    p['accessory_in_device_category']=True;p['score']=round(p['score']-25,2)
   p['score_breakdown']={k:round(v*100,1) for k,v in parts.items()}
   p['scoring_weights']=weights;p['adjusted_rating']=round(adjusted,3) if adjusted is not None else None
@@ -1129,12 +1344,12 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
   # category browse: stored pollution never takes a shortlist slot.
   # Accessory-fallback rows whose identity is the requested accessory
   # category are kept (browse_exclusion checks requested, not stored).
-  from backend.identity import browse_exclusion
-  all_=[p for p in all_ if not browse_exclusion(p['name'],f['category'],p.get('product_type'))]
+  from backend.identity import browse_exclusion_for_row
+  all_=[p for p in all_ if not browse_exclusion_for_row(p,f['category'])]
  if len({p['currency'] for p in all_})>1:raise ValueError('Choose one currency before ranking.')
  from backend.v3 import sort_products
  from backend.review_rank import ranking_evidence
- from backend.identity import dedupe_variants,parse_accessory_query,accessory_subtype_rank,filter_exact_accessory,accessory_mismatch_label
+ from backend.identity import dedupe_variants,parse_accessory_query,accessory_subtype_rank_for_row,filter_exact_accessory,accessory_mismatch_label
  scored=scoring(all_,f,priorities,ranking_evidence(f),explain=False)
  parsed=parse_accessory_query(f.get('q') or '')
  if parsed:
@@ -1144,7 +1359,7 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
   # have thinned). Score order kept within the exact tier.
   scored=filter_exact_accessory(scored,parsed['kind'])
   if f.get('sort','recommended')=='recommended':
-   scored=sorted(scored,key=lambda p:accessory_subtype_rank(p['name'],parsed['kind']))
+   scored=sorted(scored,key=lambda p:accessory_subtype_rank_for_row(p,parsed['kind']))
  ranked=dedupe_variants(list(dedup(sort_products(scored,f.get('sort','recommended')))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
  top=_hydrate([_explain_scored(r) for r in remaining[:limit]]);count=len(ranked)
  if top:
@@ -1177,7 +1392,7 @@ def recommend(f,priorities=(),exclude=(),limit=5):
  def compute():
   result=_rank_uncached(f,prios,exclude,limit);_log_slow('recommend',start,result[1]);return result
  return _cached(_rank_cache,_rank_lock,_rank_stripes,key,
-  _ttl('SHOPSMART_RANK_TTL_S',300),compute,64,copy_fn=copy.deepcopy)
+  _rank_ttl(),compute,64,copy_fn=copy.deepcopy)
 
 def _format_inr(price,currency):
  from backend.identity import format_inr

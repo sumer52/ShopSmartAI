@@ -79,10 +79,10 @@ def relevance_key(terms, record, query=''):
     every token and costs ₹78; an explicit accessory query is not demoted."""
     from backend.identity import (accessory_evidence, implausible_price,
                                   _parse_accessory_query_cached,
-                                  accessory_subtype_rank)
+                                  accessory_subtype_rank_for_row)
     score = match_score(terms, record) or 0
     parsed = _parse_accessory_query_cached(query) if query else None
-    subtype = accessory_subtype_rank(record.get('name', ''), parsed[0]) \
+    subtype = accessory_subtype_rank_for_row(record, parsed[0]) \
         if parsed else 0
     implied = next((QUERY_CATEGORY[t] for t in terms if t in QUERY_CATEGORY), None)
     category = record.get('category')
@@ -90,7 +90,11 @@ def relevance_key(terms, record, query=''):
     if implied and category == implied: identity += 40
     elif implied and category in ('Computer Accessories','Fashion Accessories'): identity -= 40
     query_is_accessory = bool(accessory_evidence(query)) if query else False
-    accessory = 0 if query_is_accessory else (1 if accessory_evidence(record.get('name',''), None, record.get('product_type')) else 0)
+    _flags = record.get('_identity')
+    _is_accessory = _flags[5] if _flags else bool(
+        accessory_evidence(record.get('name', ''), None,
+                           record.get('product_type')))
+    accessory = 0 if query_is_accessory else (1 if _is_accessory else 0)
     implausible = 1 if implausible_price(category, record.get('price'), record.get('currency','INR')) else 0
     rating = record.get('rating') or 0
     return (subtype, accessory, implausible, -(score + identity), -rating, record.get('price') or 0, record.get('id') or '')

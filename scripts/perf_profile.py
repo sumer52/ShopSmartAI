@@ -14,7 +14,7 @@ q=laptop searches. Cold = caches cleared; warm = immediate repeat.
 Usage: python scripts/perf_profile.py [--keep-db PATH]
 No live DB, network or secrets are touched.
 """
-import argparse, os, statistics, sys, tempfile, threading, time
+import argparse, os, resource, statistics, sys, tempfile, threading, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -207,6 +207,11 @@ def main():
     t = time.perf_counter()
     out = shopping_chat('Dell nahi chahiye, laptop dikhao under 45000')
     print(f"{'seq chat Dell distinct after HP':44s} "
+          f"{(time.perf_counter()-t)*1000:8.0f}ms count={out.get('matching_count')} "
+          f"cache={master.cache_stats()}")
+    t = time.perf_counter()
+    out = shopping_chat('HP nahi chahiye, laptop dikhao under 60000')
+    print(f"{'seq chat HP warm repeat':44s} "
           f"{(time.perf_counter()-t)*1000:8.0f}ms count={out.get('matching_count')}")
 
     # Startup prewarm: background cost, then first search/chat.
@@ -252,6 +257,8 @@ def main():
             th.join()
         print(f'{label:44s} wall={(time.perf_counter()-t)*1000:8.0f}ms '
               f'max_req={max(times)*1000:.0f}ms errors={errors}')
+    print(f"cache={master.cache_stats()} "
+          f"rss_max_mb={resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:.0f}")
     if tmp:
         tmp.cleanup()
 

@@ -621,8 +621,9 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   # category (Running Shoes vs Shoes) must not zero out the search; the
   # category itself remains mandatory.
   if f.get('product_type'):
-   _types={norm(x['value']) for x in master.facets({'category':f['category'],'currency':f.get('currency','INR')})['product_types']}
-   if norm(f['product_type']) not in _types:f.pop('product_type',None)
+   # Existence check over the shared base pool, not a full facet
+   # aggregation+count pass (cold-chat latency).
+   if not master.has_product_type(f['category'],f['product_type'],f.get('currency','INR')):f.pop('product_type',None)
   # Inferred category + query with no recorded match there, but a single
   # recorded category for the query: use the catalog's own category.
   if f.get('q') and not master.count_matches({'category':f['category'],'q':f['q'],'currency':f.get('currency','INR')}):

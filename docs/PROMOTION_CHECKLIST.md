@@ -28,26 +28,39 @@ any of this until promoted. Evidence:
 - **Local-only, not yet in a PR** (this worktree): cold-latency pass
   (superset pool derivation, pool facets, broader startup prewarm),
   lens-vs-screen protector granularity, catalog migration dry-run
-  manifest/SQL. Needs its own PR + staging deploy + live re-verification
-  before it counts toward promotion.
-- **Tests (local)**: backend 292 passed + 1 known failure
+  manifest/SQL, and the cold-chat TTL + caching pass (1800s pool/
+  browse/facet/count TTLs, 900s rank, bounded derived-pool LRU,
+  identity flags precomputed on pool rows, generation-bump
+  invalidation; user chose free Render, no paid upgrade — see
+  STAGING_VERIFICATION "Cold-chat TTL + caching pass"). Needs its
+  own PR + staging deploy + live re-verification before it counts
+  toward promotion.
+- **Tests (local)**: backend 302 passed + 1 known failure
   (`test_v32` semantic index needs optional `requirements-semantic.txt`
   deps, e.g. numpy) + 1129 subtests; frontend `npm run check` ✅,
   `npm test` 18/18, `npm run build` ✅.
 
 ## 0. Preconditions / blockers (resolve or explicitly accept)
 
-- [ ] **Cold distinct-query latency on Render free instance** — PR #9 live:
-      cold `q=laptop` 7.84s, cold HP-exclusion chat 13.70s (warm/accessory/
-      phone paths 0.42–1.99s, no 502). Local synthetic (17k laptops,
-      `scripts/perf_profile.py`) after the local cold-latency pass: cold HP
-      chat 5.24s → 3.27s, sequential distinct Dell chat 2.17s → 1.07s,
-      first search after prewarm 3ms, first HP chat after prewarm 1.22s.
-      Still to verify live after deploying that pass; consider Render
-      instance size / keep-warm before promotion. Prewarm is sequential,
-      time-budgeted (`SHOPSMART_WARM_BUDGET_S`, default 90s), memory
-      bounded (≤3 pools/≤60k light rows); `SHOPSMART_WARM_CACHE=0`
-      disables it.
+- [ ] **Cold distinct-query latency on Render free instance** — PR #11
+      live: prewarmed `q=laptop` 0.29s, cold HP-exclusion chat 8.88s,
+      distinct Dell chat 6.19s, warm repeats 1.54/1.23s. User chose to
+      stay on free Render (no paid upgrade). Local cold-chat TTL +
+      caching pass (not deployed): pool TTL 180s → 1800s so prewarm
+      no longer expires ~3 min after deploy, derived-pool LRU,
+      identity flags precomputed once per pool row, fewer per-chat
+      passes. Local synthetic (17k laptops): cold HP chat ~3.3s,
+      Dell distinct after HP ~0.9s, warm repeat 248ms → ~90ms,
+      `q=laptop` after prewarm 3ms (cold `q=laptop` itself slower,
+      ~2.2s, flag precompute paid at pool build). Still to verify
+      live after deploying: `/health` cache warm at +10 min, HP/Dell
+      distinct + warm chats, Render memory (≤3 base pools/≤60k rows
+      + derived LRU ≤6 entries/≤30k row copies). Prewarm is
+      sequential, time-budgeted (`SHOPSMART_WARM_BUDGET_S`, default
+      90s); `SHOPSMART_WARM_CACHE=0` disables it. Stale risk: catalog
+      writes bypassing the app (direct SQL) need a restart or lower
+      TTLs — in-process import/migration clears caches with a
+      generation bump.
 - [ ] **Retailer offers / permitted reviews = 0** — content-rights blocker
       (`retailer: null`, `purchase_url: null`, price freshness unknown).
       Decide: promote without them (UI must stay honest — no fabricated
@@ -64,7 +77,7 @@ any of this until promoted. Evidence:
       demoted/quarantined by query-time code, not cleaned in DB. Migration
       prep exists (see §3); decide whether a repair pass gates promotion.
 - [ ] Semantic test (`test_v32`) needs optional deps in CI for a fully
-      green suite (292 passed / 1 failed locally, that test).
+      green suite (302 passed / 1 failed locally, that test).
 
 ## 1. Code readiness
 
@@ -92,8 +105,13 @@ Backend (Render): `GROQ_API_KEY`, `GROQ_MODEL`, `DATABASE_URL`,
 `VOICE_LOCAL_MODEL_PATH`, `VOICE_LOCAL_ALLOWED_LANGUAGES`, `METRICS_TOKEN`,
 `CATALOG_IMPORT_TOKEN`, `SHOPSMART_LOCAL_RESEARCH_EVIDENCE`,
 `SHOPSMART_SEMANTIC_INDEX`, `SHOPSMART_VISUAL_MODEL`, `SHOPSMART_VISUAL_INDEX`.
-Optional perf: `SHOPSMART_CACHE_TTL_S`, `SHOPSMART_POOL_TTL_S`,
-`SHOPSMART_RANK_TTL_S`, `SHOPSMART_HEAVY_CONCURRENCY`, `SHOPSMART_DB_POOL`,
+Optional perf (defaults in `.env.example`; leave unset on free
+Render unless tuning): `SHOPSMART_CACHE_TTL_S` (1800),
+`SHOPSMART_POOL_TTL_S` (1800), `SHOPSMART_RANK_TTL_S` (900),
+`SHOPSMART_COUNT_TTL_S` (pool TTL),
+`SHOPSMART_DERIVED_POOL_MAX_ENTRIES` (6),
+`SHOPSMART_DERIVED_POOL_MAX_ROWS` (30000),
+`SHOPSMART_HEAVY_CONCURRENCY`, `SHOPSMART_DB_POOL`,
 `SHOPSMART_WARM_CACHE`, `SHOPSMART_WARM_BUDGET_S`.
 
 - [ ] `FRONTEND_ORIGINS` includes exact staging + production frontend
@@ -139,7 +157,10 @@ requires `--i-have-owner-approval` and still never connects to a DB.
       distinct Dell/budget chat, `q=iPhone 15 case`,
       `q=iPhone 15 screen protector` (screen above lens, exact only),
       `q=iPhone 15 lens protector` (lens above screen, exact only).
-      Record timings; no 502/429.
+      Record timings; no 502/429. Repeat HP/Dell chats warm, and
+      re-check `/health` `cache` (incl. `derived_pool_*`,
+      `cache_generation`) at +10 min — pools must still be warm
+      (1800s TTL; prewarm previously expired at ~3 min).
 - [ ] Re-run `scripts/audit_27_categories.py` (≤60 GETs); probes show
       devices first for `q=laptop`, `q=iPhone 13`,
       `Smartphones&max_price=10000`; strict totals reconcile.

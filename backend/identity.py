@@ -49,6 +49,16 @@ def _lead(name):
     return re.split(r'[|;]', str(name or ''), maxsplit=1)[0][:160]
 
 
+@lru_cache(maxsize=65536)
+def _token_set(text):
+    """Word tokens plus naive singulars, for trigger-word fast paths.
+    primary_identity and accessory_evidence tokenize the same lead
+    title; sharing the cached set halves that work per pool row."""
+    tokens = set(re.findall(r'[a-z]+', text))
+    tokens |= {t[:-1] for t in tokens if t.endswith('s') and len(t) > 3}
+    return frozenset(tokens)
+
+
 _ACCESSORY_TRIGGER_WORDS = frozenset('''
     mouse pad sticker decal skin cooling charger charging case cover screen
     protector guard tempered glass back flip pouch holster arm bag armband
@@ -85,8 +95,7 @@ def _accessory_evidence_uncached(name, category=None, product_type=None):
         # Fast path: no accessory trigger word and no compatibility
         # phrasing means the big phrase regex cannot match.
         low = lead.casefold()
-        tokens = set(re.findall(r'[a-z]+', low))
-        tokens |= {t[:-1] for t in tokens if t.endswith('s') and len(t) > 3}
+        tokens = _token_set(low)
         if not tokens & _ACCESSORY_TRIGGER_WORDS and \
                 'compatible' not in low and ' for ' not in low:
             return reasons
@@ -430,6 +439,11 @@ def variant_signature(product):
             _spec_signature(product))
 
 
+# Public alias: master precomputes this once per pool row ('_spec_sig')
+# so dedupe passes do not recompute it per pass.
+spec_signature = _spec_signature
+
+
 def _near_price_match(a, b):
     try:
         a, b = float(a), float(b)
@@ -459,10 +473,18 @@ def dedupe_variants(products):
     seen, seen_near, out = {}, {}, []
     for p in products:
         category = p.get('category')
-        vkey = variant_key(p.get('name'))
-        signature = _spec_signature(p)
+        # Pool rows carry precomputed identity flags (row_identity_flags:
+        # index 6 variant key, 7 near key); other rows compute as before.
+        flags = p.get('_identity')
+        if flags:
+            vkey, near = flags[6], flags[7]
+        else:
+            vkey = variant_key(p.get('name'))
+            near = _near_key_from_variant(vkey)
+        signature = p.get('_spec_sig')
+        if signature is None:
+            signature = _spec_signature(p)
         key = (category, vkey)
-        near = _near_key_from_variant(vkey)
         near_key = (category, near) if near else None
         kept = None
         if vkey:
@@ -473,7 +495,8 @@ def dedupe_variants(products):
                     kept = candidate
                     # Remember merged specs so a later conflicting
                     # variant cannot merge through a spec-less row.
-                    entry[1] = {**candidate_sig, **dict(signature)}
+                    if signature:
+                        entry[1] = {**candidate_sig, **dict(signature)}
                     break
         if kept is None and near_key:
             for entry in seen_near.get(near_key, ()):
@@ -486,7 +509,8 @@ def dedupe_variants(products):
                 if all(candidate_sig.get(k, v) == v
                        for k, v in signature):
                     kept = candidate
-                    entry[1] = {**candidate_sig, **dict(signature)}
+                    if signature:
+                        entry[1] = {**candidate_sig, **dict(signature)}
                     break
         if kept is not None:
             option = {'id': p.get('id'), 'name': p.get('name'),
@@ -507,6 +531,68 @@ def dedupe_variants(products):
             seen_near.setdefault(near_key, []).append(entry)
         out.append(kept)
     return out
+
+
+def dedupe_variant_count(products):
+    """len(dedupe_variants(products)) without building variant options.
+
+    Count-only passes (facet strict count, slider count, q count) over
+    thousands of rows otherwise pay per-merge colour extraction and
+    kept-row copying for a number. Merge decisions -- exact key,
+    near key, spec-signature compatibility and its remembered merged
+    specs, brand compatibility, near price -- are identical to
+    dedupe_variants; only the bookkeeping output differs."""
+    seen, seen_near, count = {}, {}, 0
+    for p in products:
+        category = p.get('category')
+        flags = p.get('_identity')
+        if flags:
+            vkey, near = flags[6], flags[7]
+        else:
+            vkey = variant_key(p.get('name'))
+            near = _near_key_from_variant(vkey)
+        signature = p.get('_spec_sig')
+        if signature is None:
+            signature = _spec_signature(p)
+        key = (category, vkey)
+        near_key = (category, near) if near else None
+        # Fast path: first sighting of both keys cannot merge.
+        if key not in seen and (near_key is None
+                                or near_key not in seen_near):
+            entry = [p, dict(signature)]
+            seen[key] = [entry]
+            if near_key:
+                seen_near[near_key] = [entry]
+            count += 1
+            continue
+        kept = None
+        if vkey:
+            for entry in seen.get(key, ()):
+                if all(entry[1].get(k, v) == v for k, v in signature):
+                    kept = entry
+                    if signature:
+                        entry[1] = {**entry[1], **dict(signature)}
+                    break
+        if kept is None and near_key:
+            for entry in seen_near.get(near_key, ()):
+                if not _brand_compatible(entry[0], p):
+                    continue
+                if not _near_price_match(entry[0].get('price'),
+                                         p.get('price')):
+                    continue
+                if all(entry[1].get(k, v) == v for k, v in signature):
+                    kept = entry
+                    if signature:
+                        entry[1] = {**entry[1], **dict(signature)}
+                    break
+        if kept is not None:
+            continue
+        entry = [p, dict(signature)]
+        seen.setdefault(key, []).append(entry)
+        if near_key:
+            seen_near.setdefault(near_key, []).append(entry)
+        count += 1
+    return count
 
 
 _BRAND_ALIASES = {'hewlett-packard': 'HP', 'hewlett packard': 'HP',
@@ -687,8 +773,7 @@ def primary_identity(name, category=None, product_type=None):
     # regexes instead of ~50. Any trigger word falls through to the full
     # rule chain unchanged. This is what makes a cold 17k-row Laptops
     # identity scan affordable on a small instance.
-    tokens = set(re.findall(r'[a-z]+', slow))
-    tokens |= {t[:-1] for t in tokens if t.endswith('s') and len(t) > 3}
+    tokens = _token_set(slow)
     if not tokens & _IDENTITY_TRIGGER_WORDS:
         if has(r'\b(?:laptops?|netbooks?)\b'):
             return _ident('Laptops', 'Laptops',
@@ -1287,12 +1372,37 @@ def filter_exact_accessory(rows, kind):
         # Pure exact and screen+lens combos are exact; the opposite
         # pure protector is dropped while any exact row exists.
         exact = [r for r in rows
-                 if accessory_subtype_rank(str(r.get('name') or ''),
-                                           kind) <= 1]
+                 if accessory_subtype_rank_for_row(r, kind) <= 1]
     else:
         exact = [r for r in rows
-                 if accessory_subtype(str(r.get('name') or '')) == kind]
+                 if (r['_identity'][8]
+                     if r.get('_identity')
+                     and r['_identity'][8] is not _SUBTYPE_PENDING
+                     else accessory_subtype(str(r.get('name') or '')))
+                 == kind]
     return exact if exact else rows
+
+
+def accessory_subtype_rank_for_row(row, kind):
+    """accessory_subtype_rank using a pool row's precomputed flags
+    (index 8 accessory sub-type, 9 protector sub-kinds) when present.
+    A pending sub-type (no accessory evidence) resolves through the
+    lru-cached classifier, exactly as the unflagged path."""
+    flags = row.get('_identity')
+    if not flags or flags[8] is _SUBTYPE_PENDING:
+        return accessory_subtype_rank(str(row.get('name') or ''), kind)
+    if not kind:
+        return 0
+    if kind in _PROTECTOR_KINDS:
+        kinds = flags[9]
+        if kinds == {kind}:
+            return 0
+        if kind in kinds:
+            return 1
+        if kinds:
+            return 2
+        return 3
+    return 0 if flags[8] == kind else 1
 
 
 def accessory_mismatch_label(name, kind):
@@ -1348,6 +1458,39 @@ def accessory_match(name, kind, device):
     return False
 
 
+def _exclusion_from_ident(ident, requested_category, product_type,
+                          accessory_plain):
+    """browse_exclusion decision from an already-computed primary
+    identity (ident as cached_primary_identity returns, or None) and
+    plain accessory-evidence flag. Single source of the quarantine
+    rules so precomputed pool flags cannot drift from browse_exclusion."""
+    if not requested_category:
+        return None
+    mismatch = None
+    if ident and not ident['uncertain']:
+        if ident['candidate_category'] != requested_category and \
+           (requested_category, ident['candidate_category']) \
+                not in _COMPATIBLE_PAIRS:
+            mismatch = 'category'
+        elif product_type and ident['candidate_type'] != product_type \
+                and ident['candidate_category'] == requested_category \
+                and product_type not in (requested_category,
+                                         'Unclassified') \
+                and product_type in ('Sofas', 'Jeans', 'Shoes', 'Makeup',
+                                     'Stationery', 'Air Conditioners',
+                                     'Protection Plans', 'Other Fashion'):
+            mismatch = 'type'
+    if mismatch == 'category':
+        return (f"primary item is {ident['candidate_category']}/"
+                f"{ident['candidate_type']}, not {requested_category}")
+    if mismatch == 'type':
+        return (f"primary item type is {ident['candidate_type']}, "
+                f"not {product_type}")
+    if requested_category in DEVICE_CATEGORIES and accessory_plain:
+        return f'accessory title in device category {requested_category}'
+    return None
+
+
 @lru_cache(maxsize=65536)
 def browse_exclusion(name, requested_category, product_type=None):
     """Reason a record is quarantined from strict browse of
@@ -1358,16 +1501,77 @@ def browse_exclusion(name, requested_category, product_type=None):
     record stays findable by explicit search for what it actually is."""
     if not requested_category:
         return None
-    mismatch = identity_mismatch(name, requested_category, product_type)
-    if mismatch and mismatch['candidate_category'] != requested_category:
-        return (f"primary item is {mismatch['candidate_category']}/"
-                f"{mismatch['candidate_type']}, not {requested_category}")
-    if mismatch and mismatch.get('scope') == 'type':
-        return (f"primary item type is {mismatch['candidate_type']}, "
-                f"not {product_type}")
-    if requested_category in DEVICE_CATEGORIES and accessory_evidence(name):
-        return f'accessory title in device category {requested_category}'
-    return None
+    return _exclusion_from_ident(
+        cached_primary_identity(name, requested_category, product_type),
+        requested_category, product_type, bool(accessory_evidence(name)))
+
+
+# Sentinel for flags[8]: accessory sub-type not precomputed because
+# the row has no accessory evidence (the device rows that dominate
+# large pools). Sub-type consumers resolve it through the lru-cached
+# accessory_subtype()/protector_subtypes() on demand, so results are
+# identical to eager computation; accessory-evidence rows (the ones
+# accessory queries actually rank/filter) carry the exact kind.
+_SUBTYPE_PENDING = object()
+
+
+def row_identity_flags(name, category, product_type=None):
+    """Identity decisions for one catalog pool row, computed once when
+    the pool is built and reused by every facet/count/recommend/
+    refinement pass over that pool (previously each pass re-ran the
+    lru-cached classifiers plus their dict/list copies per row).
+
+    Tuple layout (indices used across master/identity):
+      0 primary-identity candidate category (or None)
+      1 primary-identity candidate type (or None)
+      2 primary identity uncertain (bool)
+      3 browse_exclusion reason for the row's *stored* category
+      4 accessory evidence, plain title check (bool)
+      5 accessory evidence incl. stored product_type (bool)
+      6 variant key
+      7 near-variant key (or None)
+      8 accessory sub-type kind (or None, or _SUBTYPE_PENDING when
+        the row has no accessory evidence -- resolved lazily, exact)
+      9 protector sub-kinds (frozenset; empty when pending)
+    Immutable and shared by shallow row copies; never serialized (pool
+    rows are internal, displayed rows are hydrated full records)."""
+    name = str(name or '')
+    ident = cached_primary_identity(name, category, product_type)
+    accessory_plain = bool(accessory_evidence(name))
+    # Typed evidence differs from plain only when the stored
+    # product_type itself says "accessories" (see
+    # _accessory_evidence_uncached); otherwise it is the same call.
+    if product_type and 'accessor' in str(product_type).casefold():
+        accessory_typed = bool(accessory_evidence(name, None,
+                                                  product_type))
+    else:
+        accessory_typed = accessory_plain
+    vkey = variant_key(name)
+    if accessory_plain or accessory_typed:
+        subtype = accessory_subtype(name)
+        protectors = protector_subtypes(name)
+    else:
+        subtype, protectors = _SUBTYPE_PENDING, frozenset()
+    return (ident['candidate_category'] if ident else None,
+            ident['candidate_type'] if ident else None,
+            bool(ident and ident['uncertain']),
+            _exclusion_from_ident(ident, category, product_type,
+                                  accessory_plain),
+            accessory_plain, accessory_typed, vkey,
+            _near_key_from_variant(vkey), subtype, protectors)
+
+
+def browse_exclusion_for_row(row, requested_category):
+    """browse_exclusion for a pool row, from precomputed flags when the
+    requested category is the row's stored category (the facet/count/
+    recommend case). Any other requested category falls back to the
+    exact classifier, because primary_identity itself is
+    category-aware and flags were computed for the stored category."""
+    flags = row.get('_identity')
+    if flags and requested_category == row.get('category'):
+        return flags[3]
+    return browse_exclusion(row.get('name'), requested_category,
+                            row.get('product_type'))
 
 
 # ---------------------------------------------------------------------------

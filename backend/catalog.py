@@ -3,6 +3,13 @@ import csv, hashlib, io, json, os, queue, re, sqlite3, threading, zipfile
 from pathlib import Path
 from contextlib import contextmanager
 ROOT=Path(__file__).resolve().parents[1]
+# Cache invalidators registered by higher layers (master.clear_cache).
+# Legacy ingest writes products directly; with long catalog cache TTLs
+# it must invalidate exactly like import/migration do. Registry avoids
+# a circular import (master imports this module).
+_cache_invalidators=[]
+def register_cache_invalidator(fn):
+ if fn not in _cache_invalidators:_cache_invalidators.append(fn)
 CATEGORY_RULES=[
  ('Laptops',r'\blaptops?\b|\bnotebook\b|macbook|thinkpad|ideapad|vivobook|chromebook'),
  ('Smartphones',r'\bsmartphones?\b|\bmobile phones?\b|\biphone\b|\b5g\b.*\bphone\b|\bphones?\b'),
@@ -120,6 +127,7 @@ def ingest(rows):
  q=adapt('INSERT INTO products (id,name,category,brand,price,currency,payload,search_text) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,category=excluded.category,brand=excluded.brand,price=excluded.price,currency=excluded.currency,payload=excluded.payload,search_text=excluded.search_text')
  with transaction() as con:
   cur=con.cursor();cur.executemany(q,values)
+ for fn in _cache_invalidators:fn()
  return len(values)
 def stats():
  with transaction() as con:
