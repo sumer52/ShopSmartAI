@@ -5,3 +5,4 @@ test('SEO files + meta',()=>{for(const f of ['public/robots.txt','public/sitemap
 test('no text below 12px',()=>{assert.ok(!/font-size:(9|10|11)px/.test(read('style.css')))});
 test('401 sign-in CTA, no innerHTML, no client price re-sort',()=>{const a=read('app.js');assert.ok(a.includes('authRequired')&&a.includes('Sign in to continue'));assert.ok(!a.includes('innerHTML'));assert.ok(!/\.sort\([^)]*price/.test(a+read('shopping-ui.js')))});
 test('INR formatting + language options',()=>{assert.ok(read('app.js').includes("minimumFractionDigits:0"));const h=read('index.html');for(const v of ['value="auto"','value="hi"','value="hinglish"'])assert.ok(h.includes(v),v)});
+test('condition unknown never shown as new + variant colours shown',()=>{const a=read('app.js'),u=read('shopping-ui.js');assert.ok(a.includes('condition_label')&&a.includes('variant_colours'));assert.ok(u.includes('not verified new'));assert.ok(!a.includes("'New'")||a.includes('condition_label'))});

@@ -239,7 +239,9 @@ class StructuredQueryTest(unittest.TestCase):
         self.assertEqual(constraints['budget_max'], 20000)
         self.assertTrue(constraints['budget_strict'])
         self.assertEqual(constraints['priorities'], ['camera', 'battery'])
-        self.assertEqual(constraints['condition'], 'new')
+        # Excluding refurbished does not verify 'new' (2026-12-30 staging gap).
+        self.assertIsNone(constraints['condition'])
+        self.assertIn('not verified new', constraints['condition_label'])
         self.assertEqual(constraints['excluded_conditions'], ['refurbished'])
 
 

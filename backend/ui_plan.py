@@ -100,6 +100,8 @@ def build_ui_plan(intent, state, products=None, comparison=None,
         chips.append(f"Under ₹{state['budget_max']:,.0f}")
     chips += [str(b) for b in state.get('preferred_brands') or []]
     chips += [f"Not {b}" for b in state.get('excluded_brands') or []]
+    chips += [f"{str(p).title()} priority"
+              for p in state.get('priorities') or []]
     if chips and intent in _CARD_INTENTS:
         chips = list(dict.fromkeys(chips))[:8]
         components.append({'type': 'filter_chips', 'chips': chips,

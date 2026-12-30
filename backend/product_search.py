@@ -131,10 +131,7 @@ def search_catalog(query='', category=None, budget=None, limit=40, *, exact=Fals
     else:
         found = collect(scan(cap=5000))
     found.sort(key=lambda pair: relevance_key(terms, pair[1], query))
-    seen, result = set(), []
-    for _, record in found:
-        key = (' '.join(words(record['name'])), record['currency'], record['price'])
-        if key in seen: continue
-        seen.add(key); result.append(record)
-        if len(result) >= limit: break
-    return result
+    # Colour/finish variants share one search slot (variant info kept).
+    from backend.identity import dedupe_variants
+    result = dedupe_variants([record for _, record in found])
+    return result[:limit]

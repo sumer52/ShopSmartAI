@@ -235,14 +235,73 @@ def record(row):
  p['selling_price']=p['price'];p['images']=[];p['image']=None
  p['product_url']=safeurl(p.get('product_url'))
  p['price_note']='Historical dataset price; current price and stock are not verified.'
- from backend.identity import implausible_price as _implausible
+ from backend.identity import (implausible_price as _implausible,
+  placeholder_price as _placeholder, identity_mismatch as _mismatch,
+  accessory_evidence as _accessory, cpu_tier as _cpu_tier)
  p['implausible_price']=_implausible(p['category'],p['price'],p['currency'])
- if p['implausible_price']:
-  flags=list(p.get('data_quality_flags') or [])
-  note='Implausible device price for category; flagged and demoted, not repriced'
+ p['placeholder_price']=_placeholder(p['price'],p['currency'])
+ flags=list(p.get('data_quality_flags') or [])
+ def _flag(note):
   if note not in flags:flags.append(note)
-  p['data_quality_flags']=flags
+ if p['placeholder_price']:
+  _flag('Placeholder-like recorded price (₹5 or less); flagged and demoted in default browse, not repriced')
+ elif p['implausible_price']:
+  _flag('Implausible device price for category; flagged and demoted, not repriced')
+ mismatch=_mismatch(p['name'],p['category'],p.get('product_type'))
+ if mismatch:
+  p['identity_candidate']={'category':mismatch['candidate_category'],'type':mismatch['candidate_type'],'reason':mismatch['reason']}
+  _flag(f"Stored category/type disagrees with primary item identity ({mismatch['candidate_category']}/{mismatch['candidate_type']}); quarantined from strict {p['category']} browse, not reclassified in the database")
+ if _accessory(p['name']) and p.get('model'):
+  # e.g. Ambrane power bank with model='iPhone 12': the model field names
+  # the compatible device, not this product. Flag it; do not present it
+  # as the product's own model.
+  _flag('Model field may name a compatible device, not this accessory; verify compatibility before purchase')
+  p['model_is_compatibility']=True
+ if p['category']=='Laptops' and _cpu_tier(p)==0:
+  p['obsolete_processor']=True
+  _flag('Recorded processor is below modern minimum (Celeron/Pentium/Atom class); demoted in default browse')
+ if flags:p['data_quality_flags']=flags
+ # Condition: unknown is not new. Only a recorded condition may claim
+ # 'new'; excluding refurbished listings never verifies condition.
+ from backend.offers import normalize_condition as _norm_cond
+ recorded_condition=_norm_cond(p.get('condition'))
+ if not recorded_condition and re.search(r'\b(?:refurbished|renewed|reconditioned)\b',p['name'],re.I):recorded_condition='refurbished'
+ elif not recorded_condition and re.search(r'\b(?:pre-?owned|second[ -]hand)\b',p['name'],re.I):recorded_condition='used'
+ elif not recorded_condition and re.search(r'\bopen[ -]box\b',p['name'],re.I):recorded_condition='open_box'
+ p['condition']=recorded_condition or 'unknown'
+ p['condition_label']=({'new':'New (recorded)','refurbished':'Refurbished (recorded)','used':'Used (recorded)','open_box':'Open box (recorded)'}[recorded_condition] if recorded_condition else 'Condition unknown — not verified new')
  return p
+def _accessory_fallback(f,include_evidence=True):
+ """Explicit accessory query with no strict match: search across stored
+ categories by accessory identity + device compatibility (cases stored
+ as Smartphones/Fashion Accessories/Other, cover/back-cover wording).
+ Budget/brand/condition filters still apply; the device itself and
+ charger cases never match a phone-case query. Returns [] honestly."""
+ from backend.identity import parse_accessory_query,accessory_match
+ parsed=parse_accessory_query(f.get('q') or '')
+ if not parsed:return []
+ # Light-column scan only; full records fetched for matches by id.
+ scope={k:v for k,v in f.items() if k not in ('category','subcategory','product_type','q','attributes','exclude_attributes','sort','priorities')}
+ w,args=where(scope)
+ with transaction() as c:
+  rows=q(c,'SELECT p.id,p.name,p.price,c.name,pc.product_type,b.name'+BASE+w+' ORDER BY p.price,p.id',args).fetchall()
+ matched=[]
+ for pid,name,price,cat,typ,brand in rows:
+  if not accessory_match(name,parsed['kind'],parsed['device']):continue
+  # Stored accessory categories rank before polluted device-category rows.
+  tier=0 if 'accessor' in (cat or '').casefold() or 'accessor' in (typ or '').casefold() else 1
+  matched.append((tier,price,pid))
+ matched.sort()
+ if not matched:return []
+ by_id={}
+ for i in range(0,len(matched),500):
+  for p in all_matches({},[m[2] for m in matched[i:i+500]],include_evidence=False):by_id[p['id']]=p
+ out=[by_id[m[2]] for m in matched if m[2] in by_id]
+ # Re-apply condition exclusion on full records (title-based).
+ if f.get('exclude_condition'):
+  out=[p for p in out if p.get('condition') not in ('refurbished','used','open_box')]
+ from backend.evidence import attach_images
+ return attach_images(out) if include_evidence else out
 def all_matches(f,ids=None,include_evidence=True):
  w,args=where(f)
  if ids is not None:
@@ -269,51 +328,100 @@ def all_matches(f,ids=None,include_evidence=True):
    out=[]
    for i in range(0,len(matched),500):out.extend(all_matches(relaxed,matched[i:i+500],include_evidence=False))
    out.sort(key=lambda p:(p['price'],p['id']))
+  if ids is None:
+   # Explicit accessory query: augment strict-category results with
+   # compatible accessories stored under other categories. Never
+   # substitutes the device itself (accessory_match enforces that).
+   from backend.identity import parse_accessory_query
+   if parse_accessory_query(f.get('q') or ''):
+    seen={p['id'] for p in out}
+    out=out+[p for p in _accessory_fallback(f,include_evidence=False) if p['id'] not in seen]
  from backend.evidence import attach_images
  return attach_images(out) if include_evidence else out
 _ACCESSORY_NAME_LIKE=('%mouse pad%','%mousepad%','%sticker%','%decal%','%charger case%','%charging case%','%case for%','%cover for%','%compatible for%','%compatible with%','%watch strap%','%arm bag%','%armband%','%screen protector%','%tempered glass%','%charging cable%','%laptop sleeve%','%laptop bag%','%cooling pad%')
+_browse_cache={};_browse_lock=threading.Lock()
+def _strict_browse_rows(f,sort):
+ # 45s cache like facets: identity scan of a 17k-row category is the
+ # expensive part; catalog data changes only on import/migration.
+ cachekey=(os.getenv('SQLITE_FILE',''),hashlib.sha256(os.getenv('DATABASE_URL','').encode()).hexdigest(),sort,j(dict(sorted((k,v) for k,v in f.items() if k!='priorities'))))
+ with _browse_lock:
+  cached=_browse_cache.get(cachekey)
+  if cached and time.monotonic()-cached[0]<45:return copy.deepcopy(cached[1])
+ result=_strict_browse_rows_uncached(f,sort)
+ with _browse_lock:
+  if len(_browse_cache)>=64:_browse_cache.pop(next(iter(_browse_cache)))
+  _browse_cache[cachekey]=(time.monotonic(),copy.deepcopy(result))
+ return result
+def _strict_browse_rows_uncached(f,sort):
+ """Category-browse pool (light columns): stored-category pollution is
+ quarantined query-time, colour variants collapse to one slot, and the
+ returned total is the strict deduped count actually browsable.
+ Default (recommended) sort demotes placeholder/implausible prices and
+ obsolete-processor laptops below plausible identity-true rows, then
+ budget-band fit / cheapest-first. Explicit price_asc keeps price order
+ after the same identity quarantine + dedupe. No DB write is made."""
+ from backend.identity import (browse_exclusion,dedupe_variants,
+  implausible_price,placeholder_price,cpu_tier)
+ w,args=where(f)
+ with transaction() as c:
+  rows=q(c,'SELECT p.id,p.name,p.price,p.currency,c.name,pc.product_type,b.name,pc.fingerprint'+BASE+w+' ORDER BY p.price,p.id',args).fetchall()
+ requested=f.get('category')
+ light=[];seen_fingerprint=set()
+ for pid,name,price,currency,cat,typ,brand,fingerprint in rows:
+  if fingerprint in seen_fingerprint:continue
+  seen_fingerprint.add(fingerprint)
+  if requested and browse_exclusion(name,requested,typ):continue
+  light.append({'id':pid,'name':name,'price':price,'currency':currency,'category':cat,'product_type':typ,'brand':brand})
+ light=dedupe_variants(light)
+ if sort=='price_asc':
+  light.sort(key=lambda p:(p['price'],p['id']))
+ else:
+  def key(p):
+   demoted=1 if (placeholder_price(p['price'],p['currency']) or implausible_price(p['category'],p['price'],p['currency'])) else 0
+   obsolete=1 if p['category']=='Laptops' and cpu_tier(p)==0 else 0
+   if f.get('max_price') is not None:
+    lo=f.get('min_price') or 0;target=lo+0.75*(float(f['max_price'])-lo)
+    band=abs(p['price']-target)
+   else:band=p['price']
+   return (demoted,obsolete,band,p['price'],p['id'])
+  light.sort(key=key)
+ return light
 def paginated(f,page=1,limit=24):
  sort=f.get('sort','recommended')
  if f.get('q'):
   from backend.v3 import sort_products
   from backend.product_search import relevance_key
+  from backend.identity import dedupe_variants
   rows=list(dedup(all_matches(f)))
   if sort=='recommended':
    # Relevance/identity before price: q=laptop must not lead with a ₹78
    # mouse pad and q=iPhone 13 must not lead with charger cases.
    rows.sort(key=lambda p:relevance_key(tokens(f['q']),p,f['q']))
+   rows=dedupe_variants(rows)
   else:
-   rows=list(dedup(sort_products(scoring(rows,f),sort)))
+   rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f),sort))))
   return rows[(page-1)*limit:page*limit],len(rows)
  if sort not in ('recommended','price_asc'):
   from backend.v3 import sort_products
-  rows=list(dedup(sort_products(scoring(all_matches(f),f),sort)))
+  from backend.identity import browse_exclusion,dedupe_variants
+  rows=all_matches(f)
+  if f.get('category'):
+   rows=[p for p in rows if not browse_exclusion(p['name'],f['category'],p.get('product_type'))]
+  rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f),sort))))
   return rows[(page-1)*limit:page*limit],len(rows)
- w,args=where(f)
- order='p.price,p.id'
- if sort=='recommended':
-  # Category browse is not cheapest-first: implausible device prices and
-  # accessory-looking titles are demoted, and a stated budget ranks by
-  # budget-band fit. Explicit price_asc (bundles' minima) is unchanged.
-  from backend.identity import IMPLAUSIBLE_FLOOR_INR,DEVICE_CATEGORIES
-  cat=next((c for c in DEVICE_CATEGORIES if ident(c)==ident(f.get('category') or '')),None)
-  demote=[]
-  if cat:demote.append(f"(CASE WHEN p.currency='INR' AND p.price<{IMPLAUSIBLE_FLOOR_INR[cat]} THEN 1 ELSE 0 END)")
-  if cat:
-   likes=' OR '.join('lower(p.name) LIKE ?' for _ in _ACCESSORY_NAME_LIKE)
-   demote.append(f'(CASE WHEN {likes} THEN 1 ELSE 0 END)');args=args+list(_ACCESSORY_NAME_LIKE)
-  if f.get('max_price') is not None:
-   lo=f.get('min_price') or 0;target=lo+0.75*(float(f['max_price'])-lo)
-   demote.append(f'ABS(p.price-{target:.2f})')
-  order=','.join(demote+['p.price','p.id']) if demote else order
- with transaction() as c:
-  cte='WITH eligible AS (SELECT p.id, ROW_NUMBER() OVER(PARTITION BY pc.fingerprint ORDER BY p.price,p.id) AS rn'+BASE+w+') '
-  sql=cte+SELECT+BASE+' JOIN eligible e ON e.id=p.id WHERE e.rn=1 ORDER BY '+order+' LIMIT ? OFFSET ?'
-  # Demotion LIKE parameters bind in ORDER BY, after the WHERE parameters.
-  rows=q(c,sql,args+[limit,(page-1)*limit]).fetchall()
-  count=q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,where(f)[1]).fetchone()[0]
- from backend.evidence import attach_images
- return attach_images([record(row) for row in rows]),count
+ light=_strict_browse_rows(f,sort)
+ total=len(light)
+ page_rows=light[(page-1)*limit:page*limit]
+ if not page_rows:return [],total
+ by_id={p['id']:p for p in all_matches({},[r['id'] for r in page_rows])}
+ out=[]
+ for r in page_rows:
+  full=by_id.get(r['id'])
+  if full is None:continue
+  for k in ('variant_options','variant_count','variant_colours'):
+   if r.get(k):full[k]=r[k]
+  out.append(full)
+ return out,total
 def get_product(pid):
  rows=all_matches({},[pid]);return rows[0] if rows else None
 def catalog_categories():
@@ -333,6 +441,7 @@ _rank_cache={};_rank_lock=threading.Lock();_rank_stripes=[threading.Lock() for _
 def clear_cache():
  with _facet_lock:_facet_cache.clear()
  with _rank_lock:_rank_cache.clear()
+ with _browse_lock:_browse_cache.clear()
 def _sql_facets(f):
  w,args=where(f)
  def group(sql,join='',tail=''):
@@ -350,7 +459,11 @@ def _sql_facets(f):
   fields.append({'id':k,'name':k.replace('_',' ').title(),'unit':unit_for(k),'values':[{'value':v,'count':n} for v,n,_,_ in rows[:200]],'distinct_values':len(rows),'coverage':sum(n for _,n,_,_ in rows),'range':{'min':min(mn for mn,_ in numerics),'max':max(mx for _,mx in numerics)} if numerics else None})
  ratings=group('SELECT MIN(r.rating),MAX(r.rating)',join=' LEFT JOIN product_reviews r ON r.product_id=p.id')[0]
  prices={cur:{'min':mn,'max':mx} for cur,mn,mx in group('SELECT p.currency,MIN(p.price),MAX(p.price)',tail=' GROUP BY p.currency')}
- return {'count':count,'brands':brands[:200],'product_types':types,'attributes':fields,'price_ranges':prices,'rating_range':{'min':ratings[0],'max':ratings[1]} if ratings[0] is not None else None}
+ stored_count=count
+ if f.get('category'):
+  try:count=len(_strict_browse_rows(f,'recommended'))
+  except Exception:pass
+ return {'count':count,'stored_count':stored_count,'brands':brands[:200],'product_types':types,'attributes':fields,'price_ranges':prices,'rating_range':{'min':ratings[0],'max':ratings[1]} if ratings[0] is not None else None}
 def facets(f,ignore_budget=False):
  base=dict(f)
  if ignore_budget:
@@ -366,7 +479,8 @@ def facets(f,ignore_budget=False):
    _facet_cache[cachekey]=(time.monotonic(),result)
   return result
  # SQL filters applied before aggregation. Exact model match uses the same matcher as recommendations.
- ps=list(dedup(all_matches(base))); brands=collections.Counter(); types=collections.Counter();attrs=collections.defaultdict(collections.Counter);ratings=[];nums=collections.defaultdict(list);currencies={}
+ from backend.identity import dedupe_variants as _dv
+ ps=_dv(list(dedup(all_matches(base)))); brands=collections.Counter(); types=collections.Counter();attrs=collections.defaultdict(collections.Counter);ratings=[];nums=collections.defaultdict(list);currencies={}
  for p in ps:
   if p['brand']:brands[p['brand']]+=1
   types[p['product_type']]+=1
@@ -389,7 +503,12 @@ def price_ranges(f):
  return {currency:{'min':mn,'max':mx} for currency,mn,mx in rows}
 def count_matches(f):
  # Count independent product identities, not alternative same-name offers.
- if f.get('q'):return len(list(dedup(all_matches(f))))
+ # Category counts are the strict browsable count (quarantined stored
+ # pollution and colour-variant duplicates excluded), matching
+ # paginated() totals; /api/categories remains the stored count.
+ from backend.identity import dedupe_variants
+ if f.get('q'):return len(dedupe_variants(list(dedup(all_matches(f)))))
+ if f.get('category'):return len(_strict_browse_rows(f,'recommended'))
  w,args=where(f)
  with transaction() as c:return q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,args).fetchone()[0]
 
@@ -423,6 +542,9 @@ USE_CASE_FEATURES={
  'office':{'battery_life_h':.30,'ram_gb':.30,'storage_gb':.20,'weight_kg':-.20},
  'travel':{'battery_life_h':.40,'battery_mah':.25,'weight_kg':-.35},
  'battery':{'battery_life_h':.50,'battery_mah':.50},
+ 'camera':{'rear_camera_mp':.55,'front_camera_mp':.20,'storage_gb':.25},
+ 'display':{'screen_inches':.35,'refresh_rate_hz':.40,'battery_mah':.25},
+ 'performance':{'ram_gb':.45,'storage_gb':.30,'refresh_rate_hz':.25},
 }
 def feature_profile(ps,priorities):
  p=next((norm(x) for x in priorities if norm(x) in USE_CASE_FEATURES),None)
@@ -504,6 +626,17 @@ def scoring(ps,f,priorities=(),review_evidence=None):
    p['reason']+=(' Meets the recorded '+g['use_case']+' minimum specifications.' if g['status']=='pass' else ' '+g['use_case'].title()+' minimum not established: '+'; '.join(g['missing'])+'.')
   if p.get('implausible_price'):p['reason']+=' Recorded price is implausible for this category and needs review; it is flagged, not repriced.'
   if p.get('accessory_in_device_category'):p['reason']+=' Title reads as an accessory, not the device itself.'
+  # Stated-priority evidence, recorded values only (camera/battery/
+  # display/performance captured from EN/Hinglish chat turns).
+  _priority_attr={'camera':('rear_camera_mp','rear camera','MP'),'photography':('rear_camera_mp','rear camera','MP'),'battery':('battery_mah','battery','mAh'),'display':('screen_inches','display','inch'),'performance':('ram_gb','RAM','GB'),'ram':('ram_gb','RAM','GB'),'storage':('storage_gb','storage','GB'),'charging':('charging_w','charging','W')}
+  evidence={}
+  for pr in priorities:
+   spec=_priority_attr.get(norm(pr))
+   if not spec or spec[0] in evidence:continue
+   value=features.get(spec[0],{}).get('number')
+   evidence[spec[0]]={'priority':norm(pr),'label':spec[1],'value':value,'unit':spec[2],'status':'recorded' if value is not None else 'unknown'}
+   p['reason']+=f" {spec[1].title()} priority: "+(f"recorded {value:g} {spec[2]}." if value is not None else 'specification unknown (not recorded).')
+  if evidence:p['priority_evidence']=evidence
   p['labels']=[]
  # A documented use-case pass outranks unknown evidence, which outranks a
  # recorded below-minimum record, regardless of rating/price score.
@@ -512,6 +645,13 @@ def scoring(ps,f,priorities=(),review_evidence=None):
  return ps
 def _rank_uncached(f,priorities=(),exclude=(),limit=5):
  all_=all_matches(f,include_evidence=False)
+ if f.get('category'):
+  # Chat/recommend shortlists use the same strict identity guard as
+  # category browse: stored pollution never takes a shortlist slot.
+  # Accessory-fallback rows whose identity is the requested accessory
+  # category are kept (browse_exclusion checks requested, not stored).
+  from backend.identity import browse_exclusion
+  all_=[p for p in all_ if not browse_exclusion(p['name'],f['category'],p.get('product_type'))]
  if len({p['currency'] for p in all_})>1:raise ValueError('Choose one currency before ranking.')
  from backend.v3 import sort_products
  from backend.review_rank import ranking_evidence

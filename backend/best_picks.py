@@ -82,13 +82,8 @@ def extract_constraints(message, state=None):
             and category in ('Cameras', 'Other Electronics', None):
         category = 'Laptops'
 
-    priorities = []
-    for name, pattern in sorted(
-            _PRIORITY_LEXICON,
-            key=lambda item: (re.search(item[1], lowered).start()
-                              if re.search(item[1], lowered) else 10 ** 9)):
-        if re.search(pattern, lowered) and name not in priorities:
-            priorities.append(name)
+    from backend.intent import extract_priorities
+    priorities = extract_priorities(text)
 
     excluded_conditions, condition, condition_strict = [], None, False
     for cond, words in (('refurbished', r'refurbished|renewed|reconditioned'),
@@ -98,8 +93,8 @@ def extract_constraints(message, state=None):
                      r"don't want|do not want)\s+(?:a\s+|an\s+)?(?:"
                      + words + r')\b', lowered):
             excluded_conditions.append(cond)
-    if excluded_conditions:
-        condition = 'new'
+    # Excluding refurbished/used does NOT verify 'new': condition stays
+    # None (unknown) unless the user explicitly requires new-only.
     if re.search(r'\b(?:brand new|new only|only new|sealed pack)\b', lowered):
         condition, condition_strict = 'new', True
         for cond in ('refurbished', 'used', 'open_box'):
@@ -130,7 +125,14 @@ def extract_constraints(message, state=None):
             'budget_strict': bool(budget.get('strict', True)),
             'priorities': priorities, 'condition': condition,
             'excluded_conditions': excluded_conditions,
-            'condition_strict': condition_strict, 'required': required,
+            'condition_strict': condition_strict,
+            'condition_label': ('New only (verified condition required)'
+                                if condition_strict else
+                                'Excluding ' + '/'.join(excluded_conditions)
+                                + '; condition otherwise unknown, not verified new'
+                                if excluded_conditions else
+                                'Condition unknown — not verified new'),
+            'required': required,
             'intents': result.get('intents'), 'primary': result.get('primary'),
             'language': result.get('language')}
 
@@ -479,6 +481,33 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
             representatives.append(rep)
             offers_by_candidate[id(candidates[rep])] = [candidates[i] for i in members]
         candidates = [candidates[i] for i in sorted(representatives)]
+        # Colour/finish variants are one pick slot (live A35 Navy/Iceblue
+        # duplicate). Collapsed rows stay visible as variant_options and
+        # their offers merge into the kept candidate.
+        from backend.identity import dedupe_variants
+        collapsed = dedupe_variants(candidates)
+        if len(collapsed) < len(candidates):
+            by_id = {id(c): c for c in candidates}
+            kept_ids = set()
+            for kept in collapsed:
+                # dedupe_variants returns shallow copies; match back by
+                # identity fields to merge the original offers.
+                match = next((c for c in candidates
+                              if c.get('id') == kept.get('id')
+                              and c.get('name') == kept.get('name')), kept)
+                kept_ids.add(id(match))
+                offers = list(offers_by_candidate.get(id(match), [match]))
+                for option in kept.get('variant_options') or []:
+                    for c in candidates:
+                        if c.get('id') == option.get('id') and \
+                                c.get('name') == option.get('name'):
+                            offers.extend(
+                                offers_by_candidate.get(id(c), [c]))
+                match['variant_options'] = kept.get('variant_options')
+                match['variant_colours'] = kept.get('variant_colours')
+                match['variant_count'] = kept.get('variant_count')
+                offers_by_candidate[id(match)] = offers
+            candidates = [c for c in candidates if id(c) in kept_ids]
 
     excluded_reasons = Counter()
     eligible = []
@@ -532,7 +561,13 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
                'preferred_brands': constraints.get('preferred_brands') or [],
                'excluded_brands': sorted(excluded_brands),
                'priorities': priorities, 'condition': condition,
-               'excluded_conditions': sorted(excluded_conditions)}
+               'excluded_conditions': sorted(excluded_conditions),
+               'condition_label': constraints.get('condition_label') or (
+                   'New only (verified condition required)' if condition_strict
+                   else 'Excluding ' + '/'.join(sorted(excluded_conditions))
+                   + '; condition otherwise unknown, not verified new'
+                   if excluded_conditions else
+                   'Condition unknown — not verified new')}
     if not eligible:
         binding = ', '.join(f'{r} ({c})' for r, c in
                             excluded_reasons.most_common()) or 'no products supplied'
@@ -640,7 +675,9 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
                                 'kept because only recorded values below '
                                 'the requirement are excluded.')
         if not identity.condition:
-            unknowns.append('Condition unknown (not recorded).')
+            unknowns.append('Condition unknown — not verified new '
+                            '(excluding refurbished listings does not '
+                            'verify a new condition).')
         freshness = entry['freshness']
         if freshness == 'historical':
             unknowns.append('Historical dataset price; current price, '
@@ -673,6 +710,16 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
                 'url_status': 'verified' if verified_url else
                 'no verified purchase link',
                 'condition': identity.condition or 'unknown',
+                'condition_label': (
+                    {'new': 'New (recorded)',
+                     'refurbished': 'Refurbished (recorded)',
+                     'used': 'Used (recorded)',
+                     'open_box': 'Open box (recorded)'}.get(
+                         identity.condition,
+                         'Condition unknown — not verified new')),
+                'variant_options': product.get('variant_options') or [],
+                'variant_colours': product.get('variant_colours') or [],
+                'variant_count': product.get('variant_count') or 1,
                 'verified_attributes': attrs,
                 'pros': pros, 'unknowns': unknowns,
                 'review_evidence': review_evidence,
