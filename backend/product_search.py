@@ -162,9 +162,17 @@ def search_catalog(query='', category=None, budget=None, limit=40, *, exact=Fals
     else:
         found = collect(scan(cap=5000))
     found.sort(key=lambda pair: relevance_key(terms, pair[1], query))
+    # Exact accessory sub-type only while exact rows exist (a case
+    # query must not surface a tempered-glass protector alongside
+    # real cases); near accessories stay only on an honest empty.
+    from backend.identity import dedupe_variants, filter_exact_accessory, \
+        parse_accessory_query
+    parsed = parse_accessory_query(query)
+    records = [record for _, record in found]
+    if parsed:
+        records = filter_exact_accessory(records, parsed['kind'])
     # Colour/finish variants share one search slot (variant info kept).
-    from backend.identity import dedupe_variants
-    result = dedupe_variants([record for _, record in found])[:limit]
+    result = dedupe_variants(records)[:limit]
     if not result:
         return result
     # Hydrate only the returned page with full stored records.

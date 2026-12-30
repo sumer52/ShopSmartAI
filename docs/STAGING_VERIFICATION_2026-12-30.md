@@ -655,3 +655,353 @@ Tests: backend 245 passed / 1 failed (pre-existing missing `numpy`) /
 - Local numbers are SQLite on a fast CPU; Neon network latency is
   mitigated by pooling/light rows but live timings must be confirmed
   in step 3 above.
+
+---
+
+## PR #8 live verification — perf + accessory ranking (2026-12-30, ~18:50–18:53 IST)
+
+Verdict: **PERF/STABILITY: PROMOTION-READY (qualified) — the 502/36–54 s
+P1 is resolved live; no 502/timeout/429 in this pass. NOT fully
+promotion-ready overall**: chat accessory ranking still leads with a
+screen protector, the Lava colour-duplicate pair remains, and a cold
+distinct laptop chat still takes ~11 s. User deployed Render latest
+commit `4243863` (PR #8). Read-only probes only: **74 GETs** (14 manual
++ 60/60 audit script), **5 guest chat POSTs, 2 CORS preflights
+(OPTIONS)**. No writes/deploys/pushes; production untouched; Vercel
+preview not browser-verified (protected, not bypassed).
+
+### Health (new build confirmed on first poll)
+
+`GET /health` → 200 in 1.00 s at ~18:50 IST, no polling needed:
+`status ok`, Neon PostgreSQL, `catalog_count 45650`,
+`assistant_version 0.7.6`, groq/auth configured, web_search not
+configured, `v3_schema_ready`/`master_catalog_ready` true, and the new
+**`cache` field present** (`pool_entries 0, pool_rows 0,
+browse_entries 3, facet_entries 3, sorted_entries 0, rank_entries 0` —
+startup warm-up had populated browse/facet caches). Full security
+header set present (CSP `default-src 'none'; frame-ancestors 'none'`,
+nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`,
+HSTS `max-age=31536000; includeSubDomains`, Permissions-Policy).
+
+### Timing before/after (before = PR #7 live ~18:18–18:27 IST; after = PR #8 live)
+
+| Path | Before (PR #7 live) | After (PR #8 live) | Local synthetic (for ref) |
+|---|---|---|---|
+| search `q=laptop&limit=5` #1 (cold-ish) | 54 s (first attempt timed out into 502 window) | **6.85 s**, total 14,804, same real-laptop top-5 | 1.5 s cold |
+| `q=laptop` #2 / #3 sequential (warm) | — | **0.15 s / 0.15 s** | 3 ms warm |
+| 5 concurrent `q=laptop` | (502 window under laptop-scale load) | **0.89 s wall**, all 200, 0.46–0.89 s each, total 14,804 | 1.3 s wall |
+| browse Laptops (strict, limit 10) | — | **2.01 s**, total 15,872/17,031 stored | — |
+| browse Smartphones | — | **0.59 s**, total 1,282/1,408 | — |
+| browse Footwear | — | **0.99 s**, total 752/1,151 (was 753 — lip-colour row gone) | — |
+| search `q=iPhone 15 case&limit=10` | 5.2 s, total 50 pure cases | **0.24 s**, total 50, all real back-cover cases ₹180–₹989 | — |
+| `category=Smartphones&max_price=10000` | total 241, no duplicates | **0.18 s**, total 241, same deduped top-5 (Galaxy M06 5G ₹7,499 w/ variant colours, Vivo Y25, JioPhone Next, Redmi A4 5G, Redmi 9 Activ) | — |
+| chat "iPhone 15 case" | 36 s, protectors #1–#3 | **1.21 s**, 50 matching (ranking gap below) | 705 ms cold / 51 ms warm |
+| chat "HP nahi chahiye, laptop dikhao under 60000" | 49 s | **11.38 s** (cold distinct recommend), correct result | 4.7 s cold / 246 ms warm |
+| chat Samsung good camera ≤₹20k | 5.9 s | **1.31 s**, same 5 phones, camera priority, best overall Galaxy F41 ₹19,999 | — |
+| chat Hinglish Samsung camera | 4.3 s | **0.80 s**, hinglish, same 5 phones + camera priority | — |
+| chat "Hello" | 0.5 s | **0.19 s**, greeting, 0 products | — |
+| Full audit (60 GETs, 0.2 s delay) | completed, P1:0 P2:13 P3:12 PASS:2 | **64.9 s wall** (~12 s of it script delay), same verdicts, no 502/timeout | — |
+
+Cold distinct heavy queries are still the weak spot on Render's
+instance (first `q=laptop` 6.85 s > 5 s local cold target; HP-exclusion
+chat 11.38 s), but warm/concurrent behaviour is transformed and
+nothing errored. Monitor `slow_op`/`slow_request` logs + memory;
+a larger Render instance remains the durable fix if cold-chat latency
+matters for promotion.
+
+### Functional checks
+
+- **Browse Smartphones**: power banks still gone, but the **Lava A2
+  duplicate pair remains at #2/#3** (both ₹1,132, identical truncated
+  titles, no `variant_colours`/`variant_count` on either row; strict
+  total unchanged at 1,282) — the missing-spec-compatible dedupe fix
+  does not appear effective for this pair live.
+- **Browse Footwear**: **Lakme lip colour gone** (total 753→752;
+  top-5 flip-flops/flats ₹363–₹499, no shoe liners, no makeup).
+- **Browse Laptops**: strict total 15,872; cheapest-first still
+  obsolete Chromebook/Atom-era machines ₹8,529–₹9,994 (data-level,
+  unchanged).
+- **Chat "iPhone 15 case"**: improved but **not fixed** — #1 and
+  `best_overall` is still a screen protector (Case-Mania tempered
+  glass ₹109); real cases now #2–#5 (ZedGear silicone ₹119 =
+  `best_value`, WOW IMAGINE back cover ₹129, Prolet ₹139, Fashionury
+  ₹141). Search API for the same query returns pure cases, so the
+  chat recommend/best-picks path still outranks one protector over
+  cases. Criteria correctly `Computer Accessories / Device
+  Accessories / q: iphone 15 case`.
+- **Chat HP exclusion**: hinglish, `exclude_brands: [HP]`,
+  `max_price 60000`, 5 Asus/Acer laptops ≤₹60,000, no HP, best
+  overall ASUS Vivobook 15 i7 ₹59,990, best value Acer Aspire Lite
+  ₹46,990. ✅
+- **Chat Samsung/Hinglish/Hello**: all as PR #7 (camera priority
+  captured, no colour duplicates, greeting plain). ✅
+- **CORS**: preflight `OPTIONS /api/chat` → **200 with exact ACAO**
+  for both `https://shopsmartai-app.vercel.app` and preview
+  `https://shopsmartai-9bjr6qpen-sumer7.vercel.app`
+  (allow-headers include `X-ShopSmart-Guest`); chat POSTs with
+  production Origin also returned exact ACAO. ✅
+
+### Full 27-category audit (`scripts/audit_27_categories.py`, 60/60 GETs, cap 60)
+
+Verdicts **P1: 0, P2: 13, P3: 12, PASS(sample): 2 — identical to
+PR #7**. 58×200 + 2×422 (invalid inputs), **no 502, no timeout, no
+429**; all 27 price-filter checks passed (0 over cap, monotonic);
+0 untested; `Gaming` still missing, `Other` 1,128 stored (888 strict,
+was 889) still extra. Small strict-total moves vs PR #7: Footwear
+753→752 (lip colour), Fashion Accessories 2,271→2,193, Laptops
+15,871→15,872, Other 889→888; Smartphones unchanged 1,282 (Lava pair
+still counted twice). Remaining P2s are the same data-quality set
+(empty specs in Books/Cameras/Computer Accessories/Other/Other
+Electronics/Services/Sports/Toys, stub Automotive/Baby Care/Tools,
+Appliances ₹199-fan floor flag, Smartphones raw spec keys).
+
+### Remaining blockers
+
+1. **Chat accessory sub-type ranking (PR #8 scope, still failing)** —
+   "iPhone 15 case" chat #1/best-overall is a tempered-glass screen
+   protector; cases must lead in chat recommend + best picks as they
+   already do in search.
+2. **Lava A2 colour-duplicate pair** still occupies Smartphones
+   browse #2/#3 with no variant metadata.
+3. **Cold distinct-query latency** — 6.85 s first `q=laptop`,
+   11.38 s cold HP-exclusion chat on Render (warm ≤0.15 s search,
+   ≤1.3 s phone chat). Acceptable vs the prior 36–54 s/502, but
+   check Render logs/metrics (incl. the original 18:18–18:20 IST
+   window: OOM vs restart) and consider instance size before
+   promotion.
+4. **Frontend preview (Vercel)** — still not browser-verified
+   (protected preview, no Vercel connection; not bypassed). CORS
+   allows both known origins.
+5. **Catalog repair/re-migration** — stored pollution unchanged
+   (`Other` 1,128, `Gaming` absent, empty-spec/stub categories,
+   obsolete-laptop browse headliners); manifest/checklist §3.
+6. **Retailer authorization** — unchanged (`retailer: null`,
+   `purchase_url: null`, price freshness unknown).
+7. Checklist items still not run: signed-in E2E, real-device,
+   Lighthouse, promptfoo/live Groq eval.
+
+---
+
+## PR #8 remaining-gaps fix pass (2026-12-30, local only — not deployed)
+
+Local worktree only; no push/deploy/DB write. Fixes the two functional
+gaps from the PR #8 live verification above, with exact live titles as
+fixtures (`tests/test_staging_gaps_pr8_2026_12_30.py`, 14 new tests).
+
+### 1. Chat "iPhone 15 case" led with a screen protector
+
+Root cause: `accessory_subtype` used first-accessory-noun, and the
+live #1 title — "Case-Mania® Military-Grade Gorilla Tempered Glass
+Screen Protector Compatible for iPhone 15 / iPhone 16 ..." (₹109,
+stored Computer Accessories/Device Accessories, brand null) — contains
+the word "Case" in the brand prefix, so the protector classified as a
+case and subtype ranking never demoted it. Chat value scoring then
+promoted the cheap protector to #1/Best Overall; search looked pure
+only because relevance scoring (contiguous model phrase) buried it
+below real cases. The accessory pool also admitted it for a case
+query because the title contains a case/cover word (the brand).
+
+Fixes (`backend/identity.py`, `backend/master.py`,
+`backend/best_picks.py`, `backend/product_search.py`):
+
+- Subtype classifier: accessory nouns inside a leading hyphenated
+  brand compound (Case-Mania, Cover-King) or a leading two-word brand
+  ("Case Mania Tempered Glass ...") are not the product noun;
+  "case-friendly" is protector marketing; a specific protector phrase
+  (tempered glass, screen/lens protector/guard, glass protector)
+  beats a generic case/cover mention unless the title is a case
+  bundle ("Case Cover with Tempered Glass", "Back Cover + Screen
+  Protector", combo). A charger case is a case, not a charger.
+- Exact sub-type filtering end-to-end: when exact rows exist in the
+  budget/brand-filtered pool, other sub-types are dropped from the
+  shared light pool (search, chat recommend, count, facets), the
+  legacy `search_catalog`, and best-pick eligibility — not merely
+  ranked lower. A protector surfaces for a case query only when no
+  exact case is recorded, and then the card label and best-pick
+  unknowns say so honestly ("Not a case/cover: this is a screen/lens
+  protector, shown because no exact case/cover match is recorded").
+  A protector query ("iPhone 15 screen protector", also lens
+  protector now parses) still returns protectors.
+- Live-like fixture (Case-Mania ₹109 + ZedGear ₹119/WOW ₹129/Prolet
+  ₹139/Fashionury ₹141 exact titles): chat products are the 4 real
+  cases only, `matching_count` 4, Best Overall/Value are cases;
+  search API total 4 (was 50 incl. protectors), no protector;
+  "iPhone 16 case" (only the Case-Mania protector recorded) shows it
+  with the honest mismatch label.
+
+### 2. Lava A2 duplicate pair in Smartphones browse
+
+Root cause: the exact live titles are identical except
+"... | 9 Regional Languages - Dark Blue" vs "... | and 9 Regional
+Languages - Blue" (both ₹1,132, brand Lava, product_type
+Smartphones). Colour stripping worked; the stray connector "and"
+split the variant key. Specs were not the cause in browse (strict
+browse dedupes light rows with no spec signature), but two adjacent
+splitters were fixed anyway: recorded spec formats "4" vs "4 GB" vs
+"4.0" no longer conflict, and generic-descriptor title differences
+("Lava A2 Smartphone Dark Blue" vs "Lava A2 Mobile Phone Blue") merge
+only with same category, a model token, compatible brand/specs and a
+near-identical price (different model/bundle price/brand/conflicting
+specs never merge). Colour vocabulary gained royal/electric/baby/
+powder/deep blue, compound darkblue/lightblue/navyblue/skyblue, and
+transparent/clear finishes. `variant_key` drops connector stopwords.
+
+Fixture: exact live pair collapses to one browse slot with
+`variant_colours [Dark Blue, Blue]`, `variant_count 2`, and the
+strict browse total decrements (fixture total 3 rows → 2 slots; live
+expectation 1,282 → 1,281, to confirm after deploy).
+
+### 3. Cold HP chat (11.38 s live) — cache-key canonicalization
+
+Safe, measured, no ranking change: pool/sorted/browse/facet/count/
+recommend cache keys now canonicalize semantically identical criteria
+(q casing/whitespace, currency case, integral float budgets,
+brand-list order/casing, nested dict order, empty filters, omitted
+vs explicit `sort=recommended`, duplicated priorities, exclude-set
+order; `f['priorities']` dropped from the recommend key as
+`_rank_uncached` never reads it). A repeat HP-exclusion recommend
+with 60000.0/`hp`/explicit sort is a cache hit (rank entries
+unchanged, identical results — asserted in tests). A genuinely cold
+distinct query still pays the scan; no warm-up or prefilter risk was
+taken. `scripts/perf_profile.py` (17k-laptop synthetic) shows no
+regression: q=laptop cold 1,640 ms/warm 3 ms, strict Laptops browse
+cold 1,278 ms, HP-exclusion chat cold 5,305 ms/warm 241 ms,
+iPhone-case chat cold 625 ms, 5 concurrent q=laptop 1,601 ms wall.
+
+Tests: backend 254 passed / 1 pre-existing `numpy` failure /
+1 skipped → **268 passed / same 1 failed** (14 new; e2e collection
+empty in this env). Frontend 17 passed (unchanged).
+
+Re-verify after next staging deploy: chat "iPhone 15 case" (cases
+only, Best Overall/Value cases, matching count = exact cases),
+search `q=iPhone 15 case` total, chat "iPhone 15 screen protector",
+browse Smartphones (Lava A2 one slot with variant colours, strict
+total 1,281), HP-exclusion chat cold + repeat timing, full audit.
+
+---
+
+## Frontend staging preview — Vercel verification (2026-12-30, ~18:57–19:00 IST)
+
+Verdict: **PREVIEW SERVES, BUT IS NOT THE PR #8 FRONTEND AND IS NOT
+GIT-DEPLOYED** — the protected preview loads and its relative API calls
+reach the current staging backend, but the newest preview deployment
+predates the PR #6/#7/#8 merges, no deployment carries git metadata, and
+the deployed HTML/assets lack the canonical/OG/robots/sitemap work that
+exists in the local worktree. Read-only Vercel connector inspection only
+(`list_teams`, `list_projects`, `get_project`, `list_deployments`,
+`get_deployment`, `list_deployment_events`, `list_deployment_files`,
+`list_project_domains`, `list_project_custom_environments`,
+`filter_project_envs` names-only, `web_fetch_vercel_url`); no deploy,
+settings, env, domain or protection changes; no share link created via
+`get_access_to_vercel_url`; protection not bypassed (unauthenticated
+preview request still 302s to Vercel SSO with `X-Robots-Tag: noindex`).
+
+### Project
+
+| Field | Value |
+|---|---|
+| Team | `Sumer` (`sumer7`, Hobby), the only team |
+| Project | `shopsmartai-app` (`prj_pR1Z03ze52aaLoDUR4Hf2OSlIHAC`), created 2026-12-26 |
+| Framework / Node | `vite` / `26.x` |
+| Domains | `shopsmartai-app.vercel.app` (verified, production), `shopsmartai-app-sumer7.vercel.app` |
+| Protection | SSO protection enabled, `all_except_custom_domains`; password protection off |
+| Root directory / git repo / production branch | **Not returned by `get_project`** (trimmed response: no rootDirectory, git link or production-branch fields). Deployment file lists show a CLI-style upload of the frontend folder only (production: `src/app.js`, `src/index.html`, …; latest preview: nested `src/src/…` incl. `src/src/vercel.json` and `src/src/.env.production`), build entrypoint `.`. **Every deployment's `meta` is `{}` — no commit SHA, branch or PR is recorded for any deployment**, so no deployment can be tied to `4243863` / PR #8 or to `shopsmart-v4-advisor`. |
+| Custom environments | None |
+
+### Deployments (12 total: 8 preview, 4 production)
+
+| Deployment | Target | State | Created (IST) | URL |
+|---|---|---|---|---|
+| `dpl_34nfqZbePZsoHsWXFFqeojnn6GyL` | preview (latest) | READY | 2026-12-30 13:34 | `shopsmartai-b7i4mc0t1-sumer7.vercel.app` |
+| `dpl_8pxQWUz5Q2ttzJ5yK75J4qN6Jzge` | preview (named in brief) | READY | 2026-12-30 02:51 | `shopsmartai-9bjr6qpen-sumer7.vercel.app` |
+| `dpl_4Ch3Lngvr51PPWqqEwEb7f89jER7` | preview | READY | 2026-12-30 02:49 | `shopsmartai-exfj0hf16-sumer7.vercel.app` |
+| `dpl_GD3FVPu8nVcYcP7VkpLAzehdhFFq` | preview | READY | 2026-12-29 21:22 | `shopsmartai-41hoggdqy-sumer7.vercel.app` |
+| `dpl_5c4JgKSmS7sQQLRYAi7hyfTUrJCF` | preview | READY | 2026-12-29 14:52 | `shopsmartai-7dnr0pvz1-sumer7.vercel.app` |
+| `dpl_C8M9eaPijGhMDaaRbhzjiDBUQnc4` | preview | **ERROR** `missing_lock_file` | 2026-12-29 14:51 | `shopsmartai-lqukptrbg-sumer7.vercel.app` |
+| `dpl_8fGFyNTkGTvkWbyNAtkEqoADpMss` | preview | **ERROR** `missing_lock_file` | 2026-12-29 14:48 | `shopsmartai-2hwlv81rl-sumer7.vercel.app` |
+| `dpl_GyKXQwSrvTgMpbiU3791kCLpGdF3` | preview | READY | 2026-12-29 14:04 | `shopsmartai-vum5xrp0x-sumer7.vercel.app` |
+| `dpl_H8VbUKDLnWyEVcvqqJjvYXqiyGuz` | **production (current)** | READY | 2026-12-28 04:40 | `shopsmartai-l2zjuo6oz-sumer7.vercel.app` → `shopsmartai-app.vercel.app` |
+| `dpl_9N9UTJhyhNJLSMw6LUPt1s4xQeP5` | production | READY | 2026-12-27 23:37 | `shopsmartai-62aicxleh-sumer7.vercel.app` |
+| `dpl_GuFaDRYpddkXy5bB4hY51dXoqf7e` | production | READY | 2026-12-26 17:15 | `shopsmartai-d2g84y4bt-sumer7.vercel.app` |
+| `dpl_AFDyD8RPn7Hc9UtNKTcJ7QV2jKyR` | production | READY | 2026-12-26 16:52 | `shopsmartai-na9ipc3od-sumer7.vercel.app` |
+
+Build errors: the two ERROR previews (2026-12-29) both failed at
+`npm ci` — `missing_lock_file` / "Error while parsing config file:
+package-lock.json" (Vercel CLI 69.8.0), superseded minutes later by a
+READY preview. Latest preview build (CLI 69.10.0) installed cleanly
+(75 packages, 0 vulnerabilities) and went READY in ~21 s. **No deployment
+exists after 2026-12-30 13:34 IST** — i.e. nothing was deployed for the
+~17:22 PR #6 merge or the PR #7/#8 merges; frontend deploys are manual
+CLI uploads, not branch-triggered.
+
+### Preview content verification (via `web_fetch_vercel_url`, authorized)
+
+Both the named preview (`9bjr6qpen`, 02:51) and latest preview
+(`b7i4mc0t1`, 13:34) return 200 with identical HTML (8,554 bytes; only
+the JS bundle hash differs: `index-Da7tMrzn.js` vs `index-BLS8GvuU.js`,
+same `index-DzjmZY03.css`):
+
+- Title ✅ `ShopSmart AI — Shop with confidence`; meta description,
+  viewport, theme-color `#101816`, favicon/apple-touch-icon present.
+- **Missing vs local `frontend/index.html`: canonical link, robots meta,
+  all Open Graph tags, all Twitter tags, JSON-LD** — none present in
+  either preview (or production). The SEO/meta work in the worktree has
+  never been deployed.
+- Assets ✅ JS (78.8 KB) and CSS (44.1 KB) and `/shopsmart.svg` all 200.
+- `/robots.txt` **404**, `/sitemap.xml` **404** on both previews and on
+  production (deployed `public/` contains only icons + svg; local
+  `robots.txt`/`sitemap.xml`/`404.html` are undeployed). Unknown path
+  returns Vercel's plain `404 NOT_FOUND`, not a custom 404 page.
+- API wiring ✅ (by behaviour): preview JS bundle contains **no backend
+  hostname** (relative `/api/…` calls), yet `GET /health` and
+  `GET /api/categories` on the preview origin return 200 JSON from the
+  staging backend — `/health` includes the PR #8 `cache` field and
+  catalog 45,650 — so the deployed `vercel.json` must rewrite
+  `/api/*` + `/health` to staging (file contents not read; that needs
+  separate approval). Production by contrast: JS bundle embeds the
+  production Render backend hostname, and `/health` on the production
+  origin 404s (no rewrite). Preview HTML is newer than production
+  (8,554 vs 5,614 bytes; motion/ambient markup, theme `#101816` vs
+  `#101214`) but still pre-dates today's merges.
+- Security headers: not visible through the connector fetch (no headers
+  returned). Production (public, checked directly) sends only HSTS from
+  Vercel — **no CSP, `X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy` or `Permissions-Policy`** — because the production
+  deployment's file list contains no `vercel.json`; the header config in
+  local `frontend/vercel.json` is undeployed to production (it is present
+  in the latest preview upload, so preview likely sends them, unverified
+  behind SSO).
+
+### Environment variables (names only, values not read/reported)
+
+| Name | Environment | Notes |
+|---|---|---|
+| `VITE_API_BASE` | **production only** | The sole env var on the project. **No preview/development value exists** — preview builds get no `VITE_API_BASE`, which is why the preview bundle uses relative API paths and depends entirely on the deployed `vercel.json` rewrite to reach staging. If that rewrite is lost in a future manual upload, preview chat/catalog will 404. |
+
+### Blockers for frontend E2E / promotion
+
+1. **No git-connected deploys**: merges to `shopsmart-v4-advisor`
+   (incl. PR #8 `4243863`) produce no Vercel deployment; latest preview
+   is 2026-12-30 13:34 IST, production is 2026-12-28. Connect the repo
+   (root directory `frontend`, production branch decided explicitly) or
+   keep manual CLI deploys but record the commit per deploy — currently
+   provenance is unknowable (`meta: {}` everywhere).
+2. **Undeployed frontend work**: canonical/OG/Twitter/JSON-LD/robots
+   meta, `robots.txt`, `sitemap.xml`, custom `404.html`, and (for
+   production) the `vercel.json` security headers exist locally but in
+   no deployment. A fresh deploy is required before SEO/header checks
+   can pass; verify headers on the preview after deploy (needs an
+   authenticated browser session — connector fetch returns no headers).
+3. **Preview API base is implicit**: add a preview-scoped
+   `VITE_API_BASE` pointing at staging (or commit the rewrite into the
+   repo's `frontend/vercel.json` — the local copy currently has headers
+   only, no rewrites, so a deploy from the repo as-is would break
+   preview API calls). Decide one mechanism and commit it.
+4. **E2E still not run**: this pass verified HTML/assets/API-rewrite
+   only. Signed-in/guest chat in a real browser against the preview,
+   Lighthouse, and real-device checks remain open (SSO protection means
+   E2E needs a logged-in Vercel session or a share link).
+5. Nested `src/src/` upload layout in the latest preview suggests
+   deploys are run from a parent folder; standardize the deploy root to
+   `frontend/` to avoid lockfile/root mistakes like the 2026-12-29
+   `missing_lock_file` failures.

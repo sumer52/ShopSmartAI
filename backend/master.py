@@ -422,11 +422,45 @@ def _light_matches_uncached(f,with_attrs=False):
     rows=[by_id[p['id']] for p in matched if p['id'] in by_id]
    else:rows=matched
    rows.sort(key=lambda p:(p['price'],p['id']))
-  from backend.identity import parse_accessory_query
-  if parse_accessory_query(f.get('q') or ''):
+  from backend.identity import parse_accessory_query,filter_exact_accessory
+  parsed=parse_accessory_query(f.get('q') or '')
+  if parsed:
    seen={p['id'] for p in rows}
    rows=rows+[p for p in _accessory_fallback_light(f,with_attrs=with_attrs) if p['id'] not in seen]
+   # Exact sub-type only while exact rows exist in the (budget/brand
+   # filtered) pool: a case query never surfaces a tempered-glass
+   # protector alongside real cases in search, chat, count or facets.
+   # With no exact row the near accessories stay, honestly labelled
+   # downstream, instead of an empty result.
+   rows=filter_exact_accessory(rows,parsed['kind'])
  return rows
+def _canonical_scope(f):
+ # Cache-key canonicalization: semantically identical criteria must
+ # share one pool/rank computation (cold distinct laptop chat was
+ # 11.38s live; a repeat with 60000.0 vs 60000, reordered
+ # exclude_brands or different q casing must not pay it again).
+ # Only proven-equivalent normalizations: q tokens/parse are
+ # case-insensitive, currency is upper-cased in SQL, brand lists are
+ # SQL IN sets matched by normalized id, integral floats equal ints,
+ # empty/None filters are no-ops in where(), nested dict order is
+ # irrelevant. Category/product_type casing is kept (identity guards
+ # compare it exactly).
+ out={}
+ for k,v in (f or {}).items():
+  if v in (None,'',[],{}):continue
+  if k=='q':v=' '.join(str(v).casefold().split())
+  elif k=='currency':v=str(v).upper()
+  elif k in ('brands','exclude_brands'):
+   v=sorted({str(x).strip().casefold() for x in v if str(x).strip()})
+   if not v:continue
+  elif isinstance(v,dict):
+   v={dk:(int(dv) if isinstance(dv,float) and dv.is_integer() else dv)
+      for dk,dv in sorted(v.items()) if dv not in (None,'',[],{})}
+   if not v:continue
+  elif isinstance(v,float) and v.is_integer():v=int(v)
+  elif isinstance(v,str):v=v.strip()
+  out[k]=v
+ return dict(sorted(out.items()))
 _pool_cache={};_pool_lock=threading.Lock();_pool_stripes=_stripes()
 def light_matches(f,with_attrs=False):
  """Shared light candidate pool for search/browse/count/facets/chat.
@@ -436,7 +470,7 @@ def light_matches(f,with_attrs=False):
  (<=3 pools / <=60k rows) so it cannot OOM a small instance. Rows are
  copies; nested attributes are shared read-only."""
  start=time.monotonic()
- scope={k:v for k,v in f.items() if k not in ('priorities','sort')}
+ scope=_canonical_scope({k:v for k,v in f.items() if k not in ('priorities','sort')})
  key=(_db_key(),with_attrs,j(dict(sorted(scope.items()))))
  def compute():
   rows=_light_matches_uncached(scope,with_attrs=with_attrs)
@@ -508,7 +542,7 @@ def _strict_browse_rows(f,sort):
  # (which clear caches), so a long TTL is safe and avoids re-scanning
  # every 45s under audit/chat load. Shallow list copy: row dicts are
  # treated read-only by callers (page hydration copies fields out).
- cachekey=(_db_key(),sort,j(dict(sorted((k,v) for k,v in f.items() if k!='priorities'))))
+ cachekey=(_db_key(),sort,j(_canonical_scope({k:v for k,v in f.items() if k not in ('priorities','sort')})))
  start=time.monotonic()
  def compute():
   rows=_strict_browse_rows_uncached(f,sort);_log_slow('strict_browse',start,len(rows));return rows
@@ -554,7 +588,8 @@ def paginated(f,page=1,limit=24):
  if f.get('q') or sort not in ('recommended','price_asc'):
   # Cache the sorted+deduped light pool: repeat/concurrent searches
   # then only hydrate their page instead of re-sorting 17k rows.
-  cachekey=(_db_key(),j(dict(sorted(f.items()))))
+  _scope=_canonical_scope({k:v for k,v in f.items() if k!='priorities'});_scope.setdefault('sort','recommended')
+  cachekey=(_db_key(),j(_scope))
   rows=_cached(_sorted_cache,_sorted_lock,_sorted_stripes,cachekey,
    _ttl('SHOPSMART_POOL_TTL_S',180),
    lambda:_paginated_pool(f,sort),3,copy_fn=list)
@@ -670,7 +705,7 @@ def facets(f,ignore_budget=False):
  base=dict(f)
  if ignore_budget:
   base.pop('min_price',None);base.pop('max_price',None)
- cachekey=(_db_key(),os.getenv('SHOPSMART_LOCAL_RESEARCH_EVIDENCE',''),j(dict(sorted(base.items()))))
+ cachekey=(_db_key(),os.getenv('SHOPSMART_LOCAL_RESEARCH_EVIDENCE',''),j(_canonical_scope({k:v for k,v in base.items() if k not in ('priorities','sort')})))
  start=time.monotonic()
  def compute():
   result=_facets_uncached(base);_log_slow('facets',start,result.get('count'));return result
@@ -705,7 +740,7 @@ def count_matches(f):
  # pollution and colour-variant duplicates excluded), matching
  # paginated() totals; /api/categories remains the stored count.
  # Coalesced TTL cache: price-range/slider calls repeat this per page.
- key=(_db_key(),j(dict(sorted((k,v) for k,v in f.items() if k not in ('priorities','sort')))))
+ key=(_db_key(),j(_canonical_scope({k:v for k,v in f.items() if k not in ('priorities','sort')})))
  def compute():
   from backend.identity import dedupe_variants
   if f.get('q'):return len(dedupe_variants(list(dedup(light_matches(f)))))
@@ -863,18 +898,27 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
  if len({p['currency'] for p in all_})>1:raise ValueError('Choose one currency before ranking.')
  from backend.v3 import sort_products
  from backend.review_rank import ranking_evidence
- from backend.identity import dedupe_variants,parse_accessory_query,accessory_subtype_rank
+ from backend.identity import dedupe_variants,parse_accessory_query,accessory_subtype_rank,filter_exact_accessory,accessory_mismatch_label
  scored=scoring(all_,f,priorities,ranking_evidence(f))
  parsed=parse_accessory_query(f.get('q') or '')
- if parsed and f.get('sort','recommended')=='recommended':
-  # Exact accessory sub-type above other sub-types, score order kept
-  # within each tier: "iPhone 15 case" leads with real cases, never
-  # lens/screen protectors that merely mention a case.
-  scored=sorted(scored,key=lambda p:accessory_subtype_rank(p['name'],parsed['kind']))
+ if parsed:
+  # Exact sub-type strictly above other sub-types, and other
+  # sub-types are dropped entirely while exact rows exist (the pool
+  # already filters; this also covers rows the category guard may
+  # have thinned). Score order kept within the exact tier.
+  scored=filter_exact_accessory(scored,parsed['kind'])
+  if f.get('sort','recommended')=='recommended':
+   scored=sorted(scored,key=lambda p:accessory_subtype_rank(p['name'],parsed['kind']))
  ranked=dedupe_variants(list(dedup(sort_products(scored,f.get('sort','recommended')))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
  top=_hydrate(remaining[:limit]);count=len(ranked)
  if top:
-  for p in top:p.setdefault('labels',[])
+  for p in top:
+   p.setdefault('labels',[])
+   if parsed:
+    # Reachable only when no exact sub-type is recorded: say so on
+    # the card instead of presenting a protector as a case.
+    label=accessory_mismatch_label(p['name'],parsed['kind'])
+    if label and label not in p['labels']:p['labels'].append(label)
   top[0]['labels'].append('Highest documented match' if not exclude and f.get('sort','recommended')=='recommended' else 'First in selected ordering')
   min(top,key=lambda p:p['price'])['labels'].append('Lowest recorded price in this shortlist')
   rated=[p for p in top if p['rating'] is not None]
@@ -885,10 +929,17 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
  return top,count
 
 def recommend(f,priorities=(),exclude=(),limit=5):
- key=hashlib.sha256(j([_db_key(),os.getenv('SHOPSMART_LOCAL_RESEARCH_EVIDENCE',''),f,list(priorities),list(exclude),limit]).encode()).hexdigest()
+ # Canonical key: f['priorities'] is not read by _rank_uncached (the
+ # priorities argument is), exclude order is a set, priority order is
+ # preserved (first use-case profile wins) but duplicates collapse,
+ # and an omitted sort equals 'recommended'.
+ scope=_canonical_scope({k:v for k,v in (f or {}).items() if k!='priorities'})
+ scope.setdefault('sort','recommended')
+ prios=list(dict.fromkeys(str(p) for p in (priorities or ()) if p))
+ key=hashlib.sha256(j([_db_key(),os.getenv('SHOPSMART_LOCAL_RESEARCH_EVIDENCE',''),scope,prios,sorted({str(x) for x in (exclude or ())}),limit]).encode()).hexdigest()
  start=time.monotonic()
  def compute():
-  result=_rank_uncached(f,priorities,exclude,limit);_log_slow('recommend',start,result[1]);return result
+  result=_rank_uncached(f,prios,exclude,limit);_log_slow('recommend',start,result[1]);return result
  return _cached(_rank_cache,_rank_lock,_rank_stripes,key,
   _ttl('SHOPSMART_RANK_TTL_S',300),compute,64,copy_fn=copy.deepcopy)
 

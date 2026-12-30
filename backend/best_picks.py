@@ -564,6 +564,14 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
         else:
             eligible.append(product)
 
+    if accessory_kind and eligible:
+        # Exact sub-type only while exact rows were supplied: a
+        # tempered-glass protector is never Best Overall/Value for a
+        # case query. With no exact row the near accessories remain
+        # eligible and pick() labels the mismatch honestly.
+        from backend.identity import filter_exact_accessory
+        eligible = filter_exact_accessory(eligible, accessory_kind)
+
     applied = {'category': category, 'budget_max': budget_max,
                'budget_strict': budget_strict,
                'preferred_brands': constraints.get('preferred_brands') or [],
@@ -683,6 +691,13 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
                 unknowns.append(f'Required {key} unknown (not recorded); '
                                 'kept because only recorded values below '
                                 'the requirement are excluded.')
+        if accessory_kind:
+            from backend.identity import accessory_mismatch_label
+            mismatch = accessory_mismatch_label(
+                product.get('name') or product.get('title'),
+                accessory_kind)
+            if mismatch:
+                unknowns.append(mismatch + '.')
         if not identity.condition:
             unknowns.append('Condition unknown — not verified new '
                             '(excluding refurbished listings does not '

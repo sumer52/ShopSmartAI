@@ -279,7 +279,8 @@ _COLOUR_PHRASES = (
     'slate gray', 'awesome navy', 'awesome iceblue', 'awesome lilac',
     'awesome peach', 'awesome lemon', 'awesome mint', 'blazing black',
     'mint green', 'glacier blue', 'sunrise copper', 'midnight blue',
-    'starlight silver', 'graphite grey', 'graphite gray')
+    'starlight silver', 'graphite grey', 'graphite gray', 'royal blue',
+    'electric blue', 'baby blue', 'powder blue', 'deep blue')
 _COLOURS = (r'black|white|blue|green|red|pink|purple|grey|gray|silver|gold|'
             r'yellow|orange|brown|beige|teal|violet|maroon|navy|cream|ivory|'
             r'midnight|starlight|graphite|lavender|mint|peach|rose|iceblue|'
@@ -289,7 +290,8 @@ _COLOURS = (r'black|white|blue|green|red|pink|purple|grey|gray|silver|gold|'
             r'onyx|jet|snow|cloud|sky|ocean|forest|emerald|ruby|sapphire|'
             r'amber|charcoal|slate|khaki|tan|lemon|lime|aqua|cyan|magenta|'
             r'indigo|turquoise|fuchsia|crimson|scarlet|azure|cobalt|'
-            r'blush|sunrise|sunset|aurora|nebula|matte|glossy|gradient')
+            r'blush|sunrise|sunset|aurora|nebula|matte|glossy|gradient|'
+            r'royal|darkblue|lightblue|navyblue|skyblue|transparent|clear')
 _COLOUR_RE = re.compile(r'\b(?:' + '|'.join(
     re.escape(p) for p in sorted(_COLOUR_PHRASES, key=len, reverse=True))
     + r'|' + _COLOURS + r')\b')
@@ -324,6 +326,14 @@ _COLOUR_WORD_RE = re.compile(r'\bcolou?r\b')
 _NONALNUM_RE = re.compile(r'[^a-z0-9]+')
 
 
+# Connectors carry no variant identity. Live Lava A2 pair (2026-12-30
+# PR #8): identical titles except "... | 9 Regional Languages - Dark
+# Blue" vs "... | and 9 Regional Languages - Blue" -- the stray "and"
+# split the variant key, so the colour pair took two browse slots.
+_VARIANT_STOPWORDS = frozenset(
+    'and with for the a an of in on by &'.split())
+
+
 @lru_cache(maxsize=65536)
 def variant_key(name):
     """Colour-variant identity: same product in another colour is one
@@ -341,7 +351,33 @@ def variant_key(name):
     if 'colo' in t:
         t = _COLOUR_WORD_RE.sub(' ', t)
     t = _NONALNUM_RE.sub(' ', t)
-    return ' '.join(t.split())
+    return ' '.join(w for w in t.split()
+                    if w not in _VARIANT_STOPWORDS)
+
+
+# Generic device/feature descriptor words that duplicate listings add or
+# drop freely ("Keypad Mobile Phone with Torch" vs "Feature Phone").
+# They are removed only for the near-duplicate key in dedupe_variants,
+# which additionally requires the same category, a model token (with a
+# digit), compatible brand/specs and a near-identical price -- so a
+# different model, capacity or bundle price never merges through it.
+# Discriminators (pro/plus/max/ultra/lite/mini, capacities, sizes,
+# gender, pack counts, single-vs-dual SIM wording) are NOT generic.
+_GENERIC_DESCRIPTOR_WORDS = frozenset('''
+    keypad feature mobile smartphone phone cellphone handset dual sim
+    new latest edition device wireless wired
+    '''.split())
+
+
+def _near_variant_key(name):
+    """variant_key minus generic descriptors, or None when the title
+    has no model-like token (containing a digit) to anchor identity."""
+    tokens = [w for w in variant_key(name).split()
+              if w not in _GENERIC_DESCRIPTOR_WORDS]
+    if not tokens or not any(any(ch.isdigit() for ch in w)
+                             for w in tokens):
+        return None
+    return ' '.join(tokens)
 
 
 def _spec_signature(product):
@@ -367,7 +403,15 @@ def _spec_signature(product):
             if isinstance(value, dict):
                 value = value.get('value', value.get('number'))
             if value not in (None, ''):
-                parts.append((key, str(value).strip().casefold()))
+                # '4', '4 GB' and '4.0' are the same recorded capacity;
+                # format differences must not split a variant slot
+                # (only a genuinely different number does).
+                text = str(value).strip().casefold()
+                number = re.search(r'\d+(?:\.\d+)?', text)
+                if number and key in ('ram_gb', 'storage_gb',
+                                      'capacity_l'):
+                    text = f"{float(number.group(0)):g}"
+                parts.append((key, text))
     return tuple(parts)
 
 
@@ -376,15 +420,38 @@ def variant_signature(product):
             _spec_signature(product))
 
 
+def _near_price_match(a, b):
+    try:
+        a, b = float(a), float(b)
+    except (TypeError, ValueError):
+        return False
+    return a > 0 and b > 0 and abs(a - b) <= max(1.0, 0.01 * max(a, b))
+
+
+def _brand_compatible(a, b):
+    brand_a = normalize_brand(a.get('brand'))
+    brand_b = normalize_brand(b.get('brand'))
+    return (not brand_a or not brand_b
+            or brand_a.casefold() == brand_b.casefold())
+
+
 def dedupe_variants(products):
     """One slot per model+specs; colour/finish-only duplicates collapse
     into the first (best-ranked) row, keeping their colour/price/id in
     ``variant_options`` so no recorded variant is hidden. Price is not
-    part of the key: live A35 colour rows differed by ₹78."""
-    seen, out = {}, []
+    part of the exact key: live A35 colour rows differed by ₹78.
+
+    Near-duplicates whose titles differ only by generic descriptors
+    ("Lava A2 Smartphone Dark Blue" vs "Lava A2 Mobile Phone Blue")
+    also share one slot, but only with the same category, a model
+    token, compatible brand/recorded specs and a near-identical price,
+    so a different model, capacity or bundle never merges."""
+    seen, seen_near, out = {}, {}, []
     for p in products:
         category, vkey, signature = variant_signature(p)
         key = (category, vkey)
+        near = _near_variant_key(p.get('name'))
+        near_key = (category, near) if near else None
         kept = None
         if vkey:
             for entry in seen.get(key, ()):
@@ -394,6 +461,19 @@ def dedupe_variants(products):
                     kept = candidate
                     # Remember merged specs so a later conflicting
                     # variant cannot merge through a spec-less row.
+                    entry[1] = {**candidate_sig, **dict(signature)}
+                    break
+        if kept is None and near_key:
+            for entry in seen_near.get(near_key, ()):
+                candidate, candidate_sig = entry
+                if not _brand_compatible(candidate, p):
+                    continue
+                if not _near_price_match(candidate.get('price'),
+                                         p.get('price')):
+                    continue
+                if all(candidate_sig.get(k, v) == v
+                       for k, v in signature):
+                    kept = candidate
                     entry[1] = {**candidate_sig, **dict(signature)}
                     break
         if kept is not None:
@@ -409,7 +489,10 @@ def dedupe_variants(products):
                 c for c in colours if c))
             continue
         kept = dict(p)
-        seen.setdefault(key, []).append([kept, dict(signature)])
+        entry = [kept, dict(signature)]
+        seen.setdefault(key, []).append(entry)
+        if near_key:
+            seen_near.setdefault(near_key, []).append(entry)
         out.append(kept)
     return out
 
@@ -947,7 +1030,7 @@ def identity_mismatch(name, category, product_type=None):
 # ---------------------------------------------------------------------------
 
 _ACCESSORY_KINDS = (
-    ('screen_protector', r'\b(?:screen (?:protectors?|guards?)|tempered glass)\b'),
+    ('screen_protector', r'\b(?:screen (?:protectors?|guards?)|tempered glass|(?:camera )?lens (?:protectors?|guards?)|camera (?:lens )?protectors?)\b'),
     ('case', r'\b(?:back (?:covers?|cases?)|flip covers?|cases?|covers?|bumpers?|holsters?|pouch(?:es)?)\b'),
     ('charger', r'\b(?:chargers?|charging adapters?|power ?banks?)\b'),
     ('cable', r'\b(?:charging cables?|data cables?|usb cables?|cables?)\b'),
@@ -957,7 +1040,7 @@ _ACCESSORY_KINDS = (
 )
 _KIND_TITLE = {
     'case': r'\b(?:back (?:covers?|cases?)|flip covers?|cases?|covers?|bumpers?|holsters?|pouch(?:es)?)\b',
-    'screen_protector': r'\b(?:screen (?:protectors?|guards?)|tempered glass)\b',
+    'screen_protector': r'\b(?:screen (?:protectors?|guards?)|tempered glass|(?:camera )?lens (?:protectors?|guards?)|camera (?:lens )?protectors?|glass protectors?)\b',
     'charger': r'\b(?:chargers?|charging adapters?|power ?banks?)\b',
     'cable': r'\b(?:charging cables?|data cables?|usb cables?|cables?)\b',
     'strap': r'\b(?:watch (?:straps?|bands?)|straps?|bands?)\b',
@@ -1019,19 +1102,33 @@ def _parse_accessory_query_uncached(query):
     return None
 
 
-# Accessory sub-types by first accessory noun in the title: a
+# Accessory sub-types by primary accessory noun in the title: a
 # "Camera Lens Protector Case Cover" is a protector that mentions a
 # case, while a "Back Cover Case with Tempered Glass" is a case bundle.
 # Case queries must rank real cases above protectors (2026-12-30 chat
 # ranked lens/screen protectors #1-3 for "iPhone 15 case").
+#
+# PR #8 live failure: "Case-Mania(R) Military-Grade Gorilla Tempered
+# Glass Screen Protector Compatible for iPhone 15 / iPhone 16 ..." was
+# classified as a *case* because the brand prefix contains the word
+# "Case" and first-noun-wins picked it over "Tempered Glass Screen
+# Protector". Search still looked pure because relevance scoring buried
+# it; chat scoring (value/rating) promoted the cheap protector to #1
+# and Best Overall. Fixes: accessory nouns inside a leading hyphenated
+# brand compound (Case-Mania, Cover-King) or a leading two-word brand
+# ("Case Mania ...") are not the product noun, "case-friendly" is
+# protector marketing, and a specific protector phrase beats a generic
+# case/cover mention unless the title is a case bundle ("Case Cover
+# with Tempered Glass", "Back Cover + Screen Protector", combo).
 _SUBTYPE_PATTERNS = (
     ('screen_protector',
-     re.compile(r'\b(?:screen (?:protectors?|guards?)|tempered glass|'
-                r'(?:camera )?lens (?:protectors?|guards?)|'
-                r'camera (?:lens )?protectors?)\b', re.I)),
+     re.compile(r'\b(?:screen (?:protectors?|guards?)|tempered(?: glass)?|'
+                r'(?:camera )?lens (?:protectors?|guards?|glass)|'
+                r'camera (?:lens )?protectors?|glass protectors?|'
+                r'screen glass)\b', re.I)),
     ('case', re.compile(
         r'\b(?:back (?:covers?|cases?)|flip covers?|cases?|covers?|'
-        r'bumpers?|holsters?|pouch(?:es)?)\b', re.I)),
+        r'bumpers?|holsters?|pouch(?:es)?|wallets?)\b', re.I)),
     ('charger', re.compile(
         r'\b(?:chargers?|charging adapters?|power ?banks?)\b', re.I)),
     ('cable', re.compile(
@@ -1044,18 +1141,75 @@ _SUBTYPE_PATTERNS = (
     ('sleeve', re.compile(r'\b(?:sleeves?|laptop bags?|backpacks?|bags?)\b',
                           re.I)),
 )
+_BRAND_COMPOUND_RE = re.compile(
+    r'^\s*[A-Za-z]+(?:-[A-Za-z]+)+[®™]?(?=[\s,:(]|$)')
+_BRAND_ACCESSORY_WORDS = frozenset(
+    'case cover strap holder sleeve pouch bumper wallet'.split())
+_BUNDLE_CONNECTOR_RE = re.compile(
+    r'\b(?:with|and|includes?|including|free|combo|bundle)\b|[+&]', re.I)
+
+
+def _subtype_matches(lead):
+    """All (start, end, kind) accessory-noun matches in the lead title,
+    minus brand-prefix and marketing mentions that are not the product."""
+    protector = _SUBTYPE_PATTERNS[0][1].search(lead)
+    brand_span = None
+    compound = _BRAND_COMPOUND_RE.match(lead)
+    if compound and _BRAND_ACCESSORY_WORDS & set(
+            re.findall(r'[a-z]+', compound.group(0).casefold())):
+        brand_span = compound.span()
+    matches = []
+    for kind, pattern in _SUBTYPE_PATTERNS:
+        for m in pattern.finditer(lead):
+            if brand_span and kind != 'screen_protector' and \
+                    brand_span[0] <= m.start() < brand_span[1]:
+                continue  # "Case" in Case-Mania is the brand, not a case
+            if kind == 'case':
+                tail = lead[m.end():m.end() + 12].casefold()
+                if tail.startswith(('-friendly', ' friendly')):
+                    continue  # case-friendly tempered glass
+                if m.start() == 0 and protector and \
+                        protector.start() > m.end():
+                    # Leading two-word brand: "Case Mania Tempered
+                    # Glass ..." -- a real case title continues with
+                    # cover/for/with/device wording, not a brand word.
+                    nxt = re.match(r'\s+([A-Za-z]+)', lead[m.end():])
+                    if nxt and nxt.group(1).casefold() not in (
+                            'cover', 'case', 'for', 'with', 'compatible',
+                            'iphone', 'samsung', 'apple', 'phone',
+                            'mobile', 'back', 'flip', 'silicone',
+                            'transparent', 'clear', 'hard', 'soft',
+                            'leather', 'designer', 'printed'):
+                        continue
+            if kind == 'charger' and re.match(
+                    r'\s+(?:cases?|covers?)\b', lead[m.end():], re.I):
+                continue  # a charger case is a case, not a charger
+            matches.append((m.start(), m.end(), kind))
+    return sorted(matches)
 
 
 @lru_cache(maxsize=65536)
 def accessory_subtype(name):
-    """Primary accessory sub-type by first accessory noun, or None."""
+    """Primary accessory sub-type of the title, or None.
+
+    A specific protector phrase (tempered glass / screen or lens
+    protector) is the primary item unless a case noun precedes it as a
+    bundle ("Case Cover with Tempered Glass"). Otherwise the first
+    accessory noun wins, ignoring brand-prefix mentions."""
     lead = _lead(name)
-    best = None
-    for kind, pattern in _SUBTYPE_PATTERNS:
-        m = pattern.search(lead)
-        if m and (best is None or m.start() < best[0]):
-            best = (m.start(), kind)
-    return best[1] if best else None
+    matches = _subtype_matches(lead)
+    if not matches:
+        return None
+    protector = next((m for m in matches if m[2] == 'screen_protector'),
+                     None)
+    case = next((m for m in matches if m[2] == 'case'), None)
+    if protector and case:
+        if case[0] < protector[0] and (
+                _BUNDLE_CONNECTOR_RE.search(lead[case[1]:protector[0]])
+                or re.search(r'\b(?:combo|bundle)\b', lead, re.I)):
+            return 'case'
+        return 'screen_protector'
+    return matches[0][2]
 
 
 def accessory_subtype_rank(name, kind):
@@ -1064,6 +1218,40 @@ def accessory_subtype_rank(name, kind):
     if not kind:
         return 0
     return 0 if accessory_subtype(str(name or '')) == kind else 1
+
+
+_ACCESSORY_KIND_LABELS = {
+    'case': 'case/cover', 'screen_protector': 'screen/lens protector',
+    'charger': 'charger', 'cable': 'cable', 'strap': 'strap/band',
+    'holder': 'holder/stand', 'sleeve': 'sleeve/bag'}
+
+
+def filter_exact_accessory(rows, kind):
+    """Exact sub-type rows only, when any exist in the pool.
+
+    A case query must not surface a tempered-glass protector at all
+    while real cases are recorded (not merely rank it lower, where a
+    cheap protector can still take a shortlist/Best Overall slot).
+    When no exact sub-type exists the pool is returned unchanged so
+    callers can show the near accessory with an honest label instead
+    of an empty result or a substituted device."""
+    if not kind or not rows:
+        return rows
+    exact = [r for r in rows
+             if accessory_subtype(str(r.get('name') or '')) == kind]
+    return exact if exact else rows
+
+
+def accessory_mismatch_label(name, kind):
+    """Honest label when a shown accessory is not the requested
+    sub-type (only reachable when no exact sub-type was recorded)."""
+    subtype = accessory_subtype(str(name or ''))
+    if not kind or subtype == kind:
+        return None
+    shown = _ACCESSORY_KIND_LABELS.get(subtype, 'different accessory')
+    wanted = _ACCESSORY_KIND_LABELS.get(kind, kind)
+    return (f'Not a {wanted}: this is a {shown}, shown because no '
+            f'exact {wanted} match is recorded')
 
 
 @lru_cache(maxsize=65536)
