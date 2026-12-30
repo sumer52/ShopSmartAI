@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,existsSync} from 'node:fs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+test('preview API rewrite to staging, never on production hosts',()=>{const v=JSON.parse(read('vercel.json'));const r=v.rewrites;assert.equal(r.length,2);assert.deepEqual(r.map(x=>x.source),['/api/:path*','/health']);for(const x of r){assert.ok(x.destination.startsWith('https://shopsmartai-v4-staging.onrender.com/'),x.destination);assert.deepEqual(x.missing.map(m=>m.value),['shopsmartai-app.vercel.app','shopsmartai-app-sumer7.vercel.app'])}const a=read('app.js');assert.ok(a.includes('VITE_API_BASE'))});
 test('security headers + immutable assets',()=>{const v=JSON.parse(read('vercel.json'));const all=JSON.stringify(v);for(const k of ['Content-Security-Policy','X-Content-Type-Options','Referrer-Policy','immutable'])assert.ok(all.includes(k),k)});
 test('SEO files + meta',()=>{for(const f of ['public/robots.txt','public/sitemap.xml','public/404.html'])assert.ok(existsSync(new URL('../'+f,import.meta.url)),f);const h=read('index.html');for(const k of ['rel="canonical"','og:title','twitter:card','application/ld+json'])assert.ok(h.includes(k),k)});
 test('no text below 12px',()=>{assert.ok(!/font-size:(9|10|11)px/.test(read('style.css')))});

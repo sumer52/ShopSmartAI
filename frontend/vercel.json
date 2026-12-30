@@ -1,4 +1,35 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "missing": [
+        {
+          "type": "host",
+          "value": "shopsmartai-app.vercel.app"
+        },
+        {
+          "type": "host",
+          "value": "shopsmartai-app-sumer7.vercel.app"
+        }
+      ],
+      "destination": "https://shopsmartai-v4-staging.onrender.com/api/:path*"
+    },
+    {
+      "source": "/health",
+      "missing": [
+        {
+          "type": "host",
+          "value": "shopsmartai-app.vercel.app"
+        },
+        {
+          "type": "host",
+          "value": "shopsmartai-app-sumer7.vercel.app"
+        }
+      ],
+      "destination": "https://shopsmartai-v4-staging.onrender.com/health"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
