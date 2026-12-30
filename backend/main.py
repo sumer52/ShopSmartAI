@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
-import os,time,threading,json
+import os,time,threading,json,logging,re
+from urllib.parse import urlparse
 from collections import defaultdict,deque
 from dotenv import load_dotenv
 from fastapi import FastAPI,HTTPException,Request,Depends
@@ -23,8 +24,37 @@ from backend.auth import optional_user,require_user
 from backend.session_security import owner_for,epoch_for,StaleWorkspace,SessionMissing,GUEST_HEADER,EPOCH_HEADER
 from backend.memory import init_memory,workspace,save_workspace,quota,web_quota,erase_workspace
 load_dotenv(ROOT/'.env')
+logger=logging.getLogger('shopsmart.cors')
+# Known first-party frontends (README): production Vercel app + current
+# staging preview + local dev. These are always allowed so a missing /
+# stale FRONTEND_ORIGINS on Render cannot break the real frontend
+# (2026-12-30 staging: preflight from shopsmartai-app.vercel.app -> 400).
+# FRONTEND_ORIGINS adds further origins (e.g. a rotated Vercel preview).
+# No wildcard is ever used; credentials stay disabled.
+KNOWN_FRONTEND_ORIGINS=['https://shopsmartai-app.vercel.app','https://shopsmartai-9bjr6qpen-sumer7.vercel.app','http://localhost:5173','http://127.0.0.1:5173']
+def parse_frontend_origins(raw):
+ """Parse FRONTEND_ORIGINS robustly: comma/semicolon/space separated,
+ optional quotes, trailing slash/path stripped, scheme+host lowercased,
+ duplicates removed. Wildcards and malformed entries are dropped with a
+ warning (never silently widened)."""
+ out=[]
+ for part in re.split(r'[,;\s]+',str(raw or '')):
+  value=part.strip().strip('\"').strip("'").rstrip('/')
+  if not value:continue
+  if value=='*' or '*' in value:
+   logger.warning('Ignoring wildcard FRONTEND_ORIGINS entry %r: wildcards are not allowed',value);continue
+  parsed=urlparse(value)
+  if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password:
+   logger.warning('Ignoring invalid FRONTEND_ORIGINS entry %r: expected http(s)://host[:port]',value);continue
+  origin=f'{parsed.scheme.lower()}://{parsed.hostname.lower()}'+(f':{parsed.port}' if parsed.port else '')
+  if origin not in out:out.append(origin)
+ return out
+def frontend_origins(raw=None):
+ configured=parse_frontend_origins(os.getenv('FRONTEND_ORIGINS','') if raw is None else raw)
+ return list(dict.fromkeys(configured+KNOWN_FRONTEND_ORIGINS))
 @asynccontextmanager
 async def lifespan(app):
+ logger.info('Startup CORS allowed origins: %s',', '.join(origins))
  if os.getenv('DATABASE_URL'):
   # Production schema was migrated by the database owner. Runtime uses a scoped role.
   stats()
@@ -39,7 +69,8 @@ async def lifespan(app):
   v3.ensure_schema()
  yield
 app=FastAPI(title='ShopSmart AI',version='0.7.0',lifespan=lifespan)
-origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
+origins=frontend_origins()
+logger.info('CORS allowed origins (allow_credentials=False): %s',', '.join(origins))
 app.add_middleware(BodyLimit)
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','DELETE','OPTIONS'],allow_headers=['Authorization','Content-Type',GUEST_HEADER,EPOCH_HEADER],allow_credentials=False)
 @app.exception_handler(StaleWorkspace)

@@ -7,6 +7,7 @@ spec, price or review: unknown evidence stays unknown and is labelled so.
 Adapted from the 2026-12-30 audit fix-kit where V4 had no equivalent.
 """
 import re
+from functools import lru_cache
 
 DEVICE_CATEGORIES = {'Smartphones', 'Laptops', 'Tablets', 'Televisions',
                      'Smartwatches', 'Cameras', 'Headphones'}
@@ -72,11 +73,25 @@ def accessory_evidence(name, category=None, product_type=None):
         # Short titles ending in the accessory noun are the accessory
         # ("iPhone 13 Case"); longer device titles bundling one are not.
         tail = lead[m.end():].strip(' -–—,()')
-        short_tail = len(lead.split()) <= 6 and not tail
+        # Trailing colour/finish words do not make it a device title
+        # ("iPhone 15 Back Cover Case Black").
+        tail_words = [w for w in re.findall(r'[a-z]+', tail.casefold())
+                      if not _COLOUR_RE.fullmatch(w)]
+        short_tail = len(lead.split()) <= 7 and not tail_words
         # "Laptop Mouse Pad" / "Phone Case": device word compounded directly
         # onto the accessory noun names the accessory, not the device.
         compound = device and not lead[device.end():m.start()].strip(' -')
-        if not device or compound or COMPATIBLE_FOR.search(lead) or short_tail:
+        # "<model> back cover / case" with no device spec evidence is the
+        # accessory for that model, not the device.
+        model_accessory = bool(re.search(
+            r'\b(?:iphone|galaxy|pixel|redmi|oneplus|ipad)\s*\d', before,
+            re.I)) and m.group(0).casefold() in (
+                'case', 'cases', 'cover', 'covers', 'back cover',
+                'back covers', 'flip cover', 'flip covers') and not re.search(
+                r'\b(?:\d+\s*gb\s*(?:ram|storage)|\d{4,5}\s*mah|smartphone|'
+                r'mobile phone)\b', lead, re.I)
+        if not device or compound or COMPATIBLE_FOR.search(lead) \
+                or short_tail or model_accessory:
             reasons.append('accessory phrase: ' + m.group(0).casefold())
     return reasons
 
@@ -85,7 +100,25 @@ def is_accessory(name, category=None, product_type=None):
     return bool(accessory_evidence(name, category, product_type))
 
 
+# A ₹1-₹5 recorded price headlines cheapest-first browse in Groceries /
+# Beauty / Home & Kitchen (2026-12-30 staging audit). It is a placeholder
+# until proven otherwise: demoted + flagged in default browse, never
+# deleted or repriced. Explicit price_asc sorting still shows it in order.
+PLACEHOLDER_PRICE_INR = 5
+
+
+def placeholder_price(price, currency='INR'):
+    if str(currency or 'INR').upper() != 'INR':
+        return False
+    try:
+        return 0 < float(price) <= PLACEHOLDER_PRICE_INR
+    except (TypeError, ValueError):
+        return False
+
+
 def implausible_price(category, price, currency='INR'):
+    if placeholder_price(price, currency):
+        return True
     floor = IMPLAUSIBLE_FLOOR_INR.get(category)
     if floor is None or str(currency or 'INR').upper() != 'INR':
         return False
@@ -193,29 +226,114 @@ def budget_band_score(price, max_price):
     return 0.1 + 0.35 * ratio / 0.3
 
 
+# Colour / finish vocabulary seen in live duplicate shortlist slots
+# (Galaxy A35 Awesome Navy vs Awesome Iceblue, Galaxy M06 colour pairs).
+# Finish prefixes (Awesome/Mint/Blazing/...) only count as colour words
+# here because variant_key is used solely to collapse shortlist slots;
+# model, size, gender, RAM and storage tokens are always kept.
+_COLOUR_PHRASES = (
+    'ice blue', 'navy blue', 'sky blue', 'mint green', 'forest green',
+    'rose gold', 'jet black', 'pearl white', 'snow white', 'cloud white',
+    'space grey', 'space gray', 'titanium grey', 'titanium gray',
+    'phantom black', 'mystic white', 'aura glow', 'cosmic black',
+    'stellar black', 'lunar silver', 'solar red', 'twilight purple',
+    'ocean blue', 'sea green', 'olive green', 'sage green', 'coral pink',
+    'blush pink', 'hot pink', 'dark blue', 'light blue', 'dark green',
+    'light green', 'charcoal grey', 'charcoal gray', 'slate grey',
+    'slate gray', 'awesome navy', 'awesome iceblue', 'awesome lilac',
+    'awesome peach', 'awesome lemon', 'awesome mint', 'blazing black',
+    'mint green', 'glacier blue', 'sunrise copper', 'midnight blue',
+    'starlight silver', 'graphite grey', 'graphite gray')
 _COLOURS = (r'black|white|blue|green|red|pink|purple|grey|gray|silver|gold|'
             r'yellow|orange|brown|beige|teal|violet|maroon|navy|cream|ivory|'
-            r'midnight|starlight|graphite|lavender|mint|peach|rose')
+            r'midnight|starlight|graphite|lavender|mint|peach|rose|iceblue|'
+            r'awesome|blazing|glacier|titanium|phantom|mystic|aura|cosmic|'
+            r'stellar|lunar|solar|twilight|dusk|dawn|coral|burgundy|olive|'
+            r'sage|lilac|mauve|champagne|bronze|copper|platinum|pearl|opal|'
+            r'onyx|jet|snow|cloud|sky|ocean|forest|emerald|ruby|sapphire|'
+            r'amber|charcoal|slate|khaki|tan|lemon|lime|aqua|cyan|magenta|'
+            r'indigo|turquoise|fuchsia|crimson|scarlet|azure|cobalt|'
+            r'blush|sunrise|sunset|aurora|nebula|matte|glossy|gradient')
+_COLOUR_RE = re.compile(r'\b(?:' + '|'.join(
+    re.escape(p) for p in sorted(_COLOUR_PHRASES, key=len, reverse=True))
+    + r'|' + _COLOURS + r')\b')
+
+
+def extract_colour(name, product=None):
+    """Recorded colour/finish label for variant display, or None."""
+    product = product or {}
+    for source in (product, product.get('specs') or {},
+                   product.get('attributes') or {}):
+        if not isinstance(source, dict):
+            continue
+        for key in ('colour', 'color'):
+            value = source.get(key)
+            if isinstance(value, dict):
+                value = value.get('value')
+            if value and str(value).strip().casefold() not in (
+                    'unknown', 'none', 'nan'):
+                return str(value).strip()
+    m = _COLOUR_RE.search(str(name or '').casefold())
+    return m.group(0).title() if m else None
 
 
 def variant_key(name):
     """Colour-variant identity: same product in another colour is one
     shortlist slot. Size, gender, storage and model tokens are kept."""
     t = str(name or '').casefold()
-    t = re.sub(r'\((?:[^)]*\b(?:' + _COLOURS + r')\b[^)]*)\)', ' ', t)
-    t = re.sub(r'\b(?:' + _COLOURS + r')(?:\s+colou?r)?\b', ' ', t)
+    # Parenthetical colour/spec bundles: drop the colour phrase but keep
+    # any RAM/storage tokens recorded inside the same parentheses.
+    def _paren(m):
+        inner = _COLOUR_RE.sub(' ', m.group(1))
+        keep = re.findall(r'\b\d+(?:\.\d+)?\s*(?:gb|tb)\b[^,)]*', inner)
+        return ' ' + ' '.join(keep) + ' '
+    t = re.sub(r'\(([^)]*)\)', _paren, t)
+    t = _COLOUR_RE.sub(' ', t)
+    t = re.sub(r'\bcolou?r\b', ' ', t)
     t = re.sub(r'[^a-z0-9]+', ' ', t)
     return ' '.join(t.split())
 
 
+def _spec_signature(product):
+    """RAM/storage/size discriminators from recorded specs, so two
+    variants whose titles omit them are never merged across capacities."""
+    parts = []
+    for key in ('ram_gb', 'storage_gb', 'size', 'capacity_l'):
+        value = _field(product, key)
+        if value not in (None, ''):
+            parts.append((key, str(value).strip().casefold()))
+    return tuple(parts)
+
+
+def variant_signature(product):
+    return (product.get('category'), variant_key(product.get('name')),
+            _spec_signature(product))
+
+
 def dedupe_variants(products):
-    seen, out = set(), []
+    """One slot per model+specs; colour/finish-only duplicates collapse
+    into the first (best-ranked) row, keeping their colour/price/id in
+    ``variant_options`` so no recorded variant is hidden. Price is not
+    part of the key: live A35 colour rows differed by ₹78."""
+    seen, out = {}, []
     for p in products:
-        key = (p.get('category'), variant_key(p.get('name')))
+        key = variant_signature(p)
         if key[1] and key in seen:
+            kept = seen[key]
+            option = {'id': p.get('id'), 'name': p.get('name'),
+                      'colour': extract_colour(p.get('name'), p),
+                      'price': p.get('price'),
+                      'currency': p.get('currency') or 'INR'}
+            kept.setdefault('variant_options', []).append(option)
+            kept['variant_count'] = len(kept['variant_options']) + 1
+            colours = [extract_colour(kept.get('name'), kept)] + [
+                o['colour'] for o in kept['variant_options']]
+            kept['variant_colours'] = list(dict.fromkeys(
+                c for c in colours if c))
             continue
-        seen.add(key)
-        out.append(p)
+        kept = dict(p)
+        seen[key] = kept
+        out.append(kept)
     return out
 
 
@@ -374,7 +492,9 @@ def primary_identity(name, category=None, product_type=None):
                       'remote holder/stand is an appliance accessory, not an air conditioner')
     if has(r'\bremote(?:\s+control)?\b.{0,40}\bcompatible\s+(?:for|with)\b') or \
        has(r'\b(?:replacement|spare|universal)\b.{0,60}\bremote(?:\s+control)?\b') or \
-       has(r'\bremote control for\b'):
+       has(r'\bremote control for\b') or \
+       has(r'\b(?:ac|air conditioner)\s+remote(?:\s+control)?\b') or \
+       has(r'\bremote(?:\s+control)?\s+for\s+(?:ac|air conditioner|tv|television)\b'):
         return _ident('Home & Kitchen', 'Appliance Accessories',
                       'replacement/compatible remote is an accessory, not the appliance')
     if has(r'\b(?:lcd writing (?:tablet|pad)|writing tablet|magic slate)\b'):
@@ -627,11 +747,25 @@ def primary_identity(name, category=None, product_type=None):
 _COMPATIBLE_PAIRS = set()
 
 
+@lru_cache(maxsize=100000)
+def _primary_identity_cached(name, category, product_type):
+    ident = primary_identity(name, category, product_type)
+    return tuple(sorted(ident.items())) if ident else None
+
+
+def cached_primary_identity(name, category=None, product_type=None):
+    """primary_identity with a bounded cache for category-browse scans
+    (17k-row Laptops browse must not re-run every regex per request)."""
+    cached = _primary_identity_cached(str(name or ''), category,
+                                      product_type)
+    return dict(cached) if cached else None
+
+
 def identity_mismatch(name, category, product_type=None):
     """Primary-identity candidate when it disagrees with the stored
     category (or, within a category, with a known-wrong product_type such
     as lapdesk-as-Sofas). None when identity agrees or is unknown."""
-    ident = primary_identity(name, category, product_type)
+    ident = cached_primary_identity(name, category, product_type)
     if not ident or ident['uncertain']:
         return None
     if ident['candidate_category'] != category and \
@@ -647,6 +781,138 @@ def identity_mismatch(name, category, product_type=None):
                        'Other Fashion'}
         if product_type in wrong_types:
             return dict(ident, scope='type')
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Accessory retrieval (2026-12-30 staging: chat "iPhone 15 case" routed to
+# Computer Accessories/Device Accessories but returned 0 products, while
+# cases are stored under Smartphones/Fashion Accessories/Other with
+# cover/back-cover wording). An explicit accessory query searches across
+# stored categories by primary-object identity + device compatibility;
+# it must return actual accessories or an honest empty, never the device.
+# ---------------------------------------------------------------------------
+
+_ACCESSORY_KINDS = (
+    ('screen_protector', r'\b(?:screen (?:protectors?|guards?)|tempered glass)\b'),
+    ('case', r'\b(?:back (?:covers?|cases?)|flip covers?|cases?|covers?|bumpers?|holsters?|pouch(?:es)?)\b'),
+    ('charger', r'\b(?:chargers?|charging adapters?|power ?banks?)\b'),
+    ('cable', r'\b(?:charging cables?|data cables?|usb cables?|cables?)\b'),
+    ('strap', r'\b(?:watch (?:straps?|bands?)|straps?|bands?)\b'),
+    ('holder', r'\b(?:holders?|stands?|mounts?|brackets?)\b'),
+    ('sleeve', r'\b(?:sleeves?|laptop bags?|backpacks?)\b'),
+)
+_KIND_TITLE = {
+    'case': r'\b(?:back (?:covers?|cases?)|flip covers?|cases?|covers?|bumpers?|holsters?|pouch(?:es)?)\b',
+    'screen_protector': r'\b(?:screen (?:protectors?|guards?)|tempered glass)\b',
+    'charger': r'\b(?:chargers?|charging adapters?|power ?banks?)\b',
+    'cable': r'\b(?:charging cables?|data cables?|usb cables?|cables?)\b',
+    'strap': r'\b(?:watch (?:straps?|bands?)|straps?|bands?)\b',
+    'holder': r'\b(?:holders?|stands?|mounts?|brackets?)\b',
+    'sleeve': r'\b(?:sleeves?|laptop bags?|backpacks?|bags?)\b',
+}
+_DEVICE_MODEL = re.compile(
+    r'\b(?:iphone\s*\d{1,2}(?:\s*(?:pro max|pro|plus|mini|e))?|'
+    r'galaxy\s+[amsfz]\d{1,3}(?:\s*(?:ultra|plus|fe))?|'
+    r'pixel\s*\d{1,2}(?:\s*(?:pro xl|pro|a))?|'
+    r'redmi\s+(?:note\s+)?\d{1,2}[a-z]?(?:\s*(?:pro|plus))?|'
+    r'(?:oneplus|realme|vivo|oppo|iqoo|poco|moto(?:rola)?|nothing)\s+'
+    r'(?:[a-z]+\s+)?[a-z]?\d+[a-z]?(?:\s*(?:pro|plus|ultra|lite|fe))?|'
+    r'ipad(?:\s+(?:pro|air|mini))?(?:\s*\d{1,2})?|macbook(?:\s+(?:air|pro))?)\b',
+    re.I)
+
+
+def _tokens(text):
+    text = re.sub(r'(?i)(iphone|pixel)(\d+)', r'\1 \2', str(text or ''))
+    return re.findall(r'[a-z0-9]+', text.casefold())
+
+
+def parse_accessory_query(query):
+    """{'kind', 'device'} for an explicit accessory query, else None.
+
+    'iPhone 15 case' -> case + 'iphone 15'. A bare device query
+    ('iPhone 13') and a device-with-accessory bundle query are not
+    accessory queries."""
+    q = ' '.join(_tokens(query))
+    if not q:
+        return None
+    kind = next((k for k, pat in _ACCESSORY_KINDS if re.search(pat, q)), None)
+    if not kind:
+        return None
+    device = _DEVICE_MODEL.search(q)
+    if device:
+        return {'kind': kind, 'device': ' '.join(device.group(0).split())}
+    # Generic accessory query ("phone case", "watch strap"): compatibility
+    # is the remaining device noun, matched loosely in titles.
+    rest = q
+    for _k, pat in _ACCESSORY_KINDS:
+        rest = re.sub(pat, ' ', rest)
+    rest = [t for t in rest.split() if t not in (
+        'for', 'compatible', 'with', 'the', 'a', 'an', 'best', 'good')]
+    if rest and rest[0] in ('phone', 'mobile', 'smartphone', 'watch',
+                            'smartwatch', 'laptop', 'tablet', 'ipad'):
+        return {'kind': kind, 'device': rest[0]}
+    return None
+
+
+def accessory_match(name, kind, device):
+    """True when the title is that accessory for that device.
+
+    Compatibility is the exact model phrase in the title: an iPhone 15
+    Pro case is not an iPhone 15 case (and vice versa), a charger case
+    is not a phone case, and the phone itself never matches."""
+    title = ' '.join(_tokens(name))
+    if not title or not re.search(_KIND_TITLE.get(kind, r'(?!)'), title):
+        return False
+    if kind == 'case' and re.search(
+            r'\b(?:charger|charging|earbuds?|airpods?|headphones?)\s+'
+            r'(?:cases?|covers?)\b', title) and not re.search(
+            r'\b(?:back cover|flip cover|phone case|mobile case)\b', title):
+        return False
+    if kind == 'case' and re.search(
+            r'\b(?:screen (?:protectors?|guards?)|tempered glass)\b', title) \
+            and not re.search(r'\b(?:cases?|covers?|bumpers?)\b', title):
+        return False
+    if not accessory_evidence(name):
+        return False
+    device_tokens = _tokens(device)
+    title_tokens = title.split()
+    if len(device_tokens) == 1:
+        return device_tokens[0] in title_tokens or (
+            device_tokens[0] in ('phone', 'mobile', 'smartphone')
+            and bool(re.search(r'\b(?:iphone|galaxy|pixel|redmi|phone|'
+                               r'mobile|smartphone)\b', title)))
+    for start in range(len(title_tokens) - len(device_tokens) + 1):
+        if title_tokens[start:start + len(device_tokens)] != device_tokens:
+            continue
+        after = title_tokens[start + len(device_tokens):]
+        # Base model is not Pro/Plus/Mini/Max/Ultra/FE/e unless the base
+        # model is also listed separately in the same title.
+        if device_tokens[-1].isdigit() and after and after[0] in (
+                'pro', 'plus', 'mini', 'max', 'ultra', 'fe', 'e'):
+            continue
+        return True
+    return False
+
+
+def browse_exclusion(name, requested_category, product_type=None):
+    """Reason a record is quarantined from strict browse of
+    ``requested_category``, or None. Stored-category pollution (power
+    bank as Smartphones, AC remote holder as Appliances, shoe liners as
+    Footwear, face masks as Fashion, organizer as Headphones, PC case
+    fan as Sports) is excluded query-time; no DB write is made and the
+    record stays findable by explicit search for what it actually is."""
+    if not requested_category:
+        return None
+    mismatch = identity_mismatch(name, requested_category, product_type)
+    if mismatch and mismatch['candidate_category'] != requested_category:
+        return (f"primary item is {mismatch['candidate_category']}/"
+                f"{mismatch['candidate_type']}, not {requested_category}")
+    if mismatch and mismatch.get('scope') == 'type':
+        return (f"primary item type is {mismatch['candidate_type']}, "
+                f"not {product_type}")
+    if requested_category in DEVICE_CATEGORIES and accessory_evidence(name):
+        return f'accessory title in device category {requested_category}'
     return None
 
 

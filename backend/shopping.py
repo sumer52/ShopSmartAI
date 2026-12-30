@@ -217,7 +217,8 @@ def _constraint_text(f):
  if f.get('brand'):parts.append(f"brand {f['brand']}")
  if f.get('brands'):parts.append('brands '+', '.join(map(str,f['brands'])))
  if f.get('exclude_brands'):parts.append('excluding '+', '.join(map(str,f['exclude_brands'])))
- if f.get('exclude_condition'):parts.append('not refurbished/used (new only)')
+ if f.get('exclude_condition'):parts.append('excluding refurbished/used listings (condition otherwise unknown, not verified new)')
+ if f.get('priorities'):parts.append('priority: '+', '.join(map(str,f['priorities'])))
  if f.get('min_price') is not None:parts.append(f"at least ₹{f['min_price']:,.0f}")
  if f.get('max_price') is not None:parts.append(f"under ₹{f['max_price']:,.0f}")
  for k,v in (f.get('attributes') or {}).items():
@@ -226,6 +227,13 @@ def _constraint_text(f):
 def _no_match(f,more=False):
  # Name the conflicting constraints; relaxation is offered, never applied.
  choices=[]
+ from backend.identity import parse_accessory_query
+ _acc=parse_accessory_query(f.get('q') or '')
+ if _acc:
+  # Honest empty: no compatible accessory recorded; offer broader
+  # accessory searches, never substitute the device itself.
+  choices.append(f"{_acc['device'].title()} accessories")
+  choices.append('Phone case' if _acc['kind']=='case' else 'Remove filters')
  if f.get('max_price') is not None or f.get('min_price') is not None:choices.append('No budget limit')
  if f.get('brand') or f.get('brands') or f.get('exclude_brands'):choices.append('Remove brand filter')
  if f.get('attributes') or f.get('q'):choices.append('Remove filters')
@@ -249,7 +257,13 @@ def _guardrail(result):
     removed+=1;continue
    if check_criteria:
     if criteria.get('category') and norm(record['category'])!=norm(criteria['category']):
-     removed+=1;continue
+     # Accessory fallback: cases stored under Smartphones/Fashion/Other
+     # are kept only when they truly are the requested accessory for the
+     # requested device. The device itself never passes this exception.
+     from backend.identity import parse_accessory_query,accessory_match
+     _acc=parse_accessory_query(criteria.get('q') or '')
+     if not (_acc and accessory_match(record['name'],_acc['kind'],_acc['device'])):
+      removed+=1;continue
     if criteria.get('max_price') is not None and record['price']>criteria['max_price']+0.005:
      removed+=1;continue
     if criteria.get('min_price') is not None and record['price']<criteria['min_price']-0.005:
@@ -295,6 +309,9 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
  if action and action.get('type') not in ('budget','refine','reset_filters','purchase_select','purchase_confirm','purchase_cancel'):raise ValueError('Unsupported action')
  def finish(result):
   result=_guardrail(result)
+  if result.get('products'):
+   from backend.identity import dedupe_variants
+   result['products']=dedupe_variants(result['products'])
   result['preferences']['shopping_mode']=mode
   result['preferences']['language']=lang
   result['shopping_mode']=mode
@@ -309,6 +326,14 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
     _cons=extract_constraints(original_message)
     _cons.update({k:v for k,v in {'category':_crit.get('category'),'budget_max':_crit.get('max_price'),'budget_min':_crit.get('min_price'),'excluded_brands':list(_crit.get('exclude_brands') or [])}.items() if v})
     if _crit.get('exclude_condition'):_cons['excluded_conditions']=['refurbished']
+    _prios=list(dict.fromkeys(list(_crit.get('priorities') or [])+list(result['preferences'].get('priorities') or [])+list(_cons.get('priorities') or [])))
+    if _prios:_cons['priorities']=_prios
+    from backend.identity import parse_accessory_query as _paq
+    if _paq(_crit.get('q') or ''):
+     # Compatible accessories may be stored under other categories;
+     # best-pick category matching must not discard them (guardrail
+     # already verified accessory identity + compatibility).
+     _cons['category']=None
     result['best_picks']=select_best(result['products'],_cons)
    except Exception:
     result['best_picks']=None
@@ -337,7 +362,8 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   plan_state={'category':criteria.get('category'),'budget_min':criteria.get('min_price'),
    'budget_max':criteria.get('max_price'),
    'preferred_brands':[criteria['brand']] if criteria.get('brand') else list(criteria.get('brands') or []),
-   'excluded_brands':list(criteria.get('exclude_brands') or [])}
+   'excluded_brands':list(criteria.get('exclude_brands') or []),
+   'priorities':list(criteria.get('priorities') or result['preferences'].get('priorities') or [])}
   plan=ui_plan.build_ui_plan(primary,plan_state,products=result.get('products') or [],
    comparison=result.get('comparison'),clarification=clarification,
    choices=result.get('choices'),budget_known=budget_known)
@@ -655,6 +681,18 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   if concept and concept not in rejected:p['use_case']=concept
   elif p.get('use_case') in rejected:p.pop('use_case',None)
   elif re.search(boundary('running'),t):p['use_case']='running'
+  # Priority attributes (camera/battery/display/performance, EN +
+  # Hinglish) are state, not SQL attribute filters: criteria.attributes
+  # stays a recorded-value filter dict, priorities rank + explain.
+  if f.get('category') in ('Smartphones','Laptops','Tablets','Headphones','Televisions','Cameras','Smartwatches'):
+   _found=intent_mod.extract_priorities(original_message) or intent_mod.extract_priorities(message)
+   _merged=list(dict.fromkeys(list(p.get('priorities') or [])+_found))[:10]
+   if _merged:
+    p['priorities']=_merged;f['priorities']=_merged
+    _concept_for={'camera':'photography','battery':'battery','display':'display','performance':'performance'}
+    if not p.get('use_case'):
+     for _pr in _found:
+      if _pr in _concept_for:p['use_case']=_concept_for[_pr];break
  if f.get('min_price') is not None and f.get('min_price')<0 or f.get('max_price') is not None and f['max_price']<0 or f.get('min_price') is not None and f.get('max_price') is not None and f['min_price']>f['max_price']:
   # keep last valid preferences on malformed budget.
   raise ValueError('Minimum budget must not exceed maximum; prices must be non-negative.')
@@ -666,11 +704,17 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   return finish(_respond(_text,p,choices=_choices,refinements=refinement(f,master.facets({'category':f['category'],'currency':f.get('currency','INR')}))))
  if shopping_mode=='quick' and not p.get('budget_confirmed'):
   p['budget_confirmed']=True;p['budget_answered']=True
+ from backend.identity import parse_accessory_query as _paq2
+ if _paq2(f.get('q') or '') and not p.get('budget_confirmed'):
+  # Explicit accessory search ("iPhone 15 case") shows recorded
+  # compatible accessories immediately; no budget was stated, so no
+  # budget filter is invented and no budget question blocks results.
+  p['budget_confirmed']=True;p['budget_answered']=True
  if not p.get('budget_confirmed'):
   return finish(_respond(f"What is your preferred budget for {f.get('product_type') or f['category']}? The slider uses the recorded catalog price range.",p,slider=widget))
  # Repeated query may modify filters; reset exclusions except "more".
  excludes=forced_excludes[0] if forced_excludes[0] is not None else p.get('shown_ids',[]) if more else []
- priorities=[x for x in [p.get('use_case'),*([x for x in p.get('priorities',[]) if isinstance(x,str)][:10] if isinstance(p.get('priorities'),list) else []), 'cheap' if 'cheaper' in t or 'cheapest' in t else None,'rating' if 'rating' in t else None] if x]
+ priorities=list(dict.fromkeys([x for x in [p.get('use_case'),*([x for x in p.get('priorities',[]) if isinstance(x,str)][:10] if isinstance(p.get('priorities'),list) else []),*([x for x in f.get('priorities',[]) if isinstance(x,str)][:10] if isinstance(f.get('priorities'),list) else []), 'cheap' if 'cheaper' in t or 'cheapest' in t else None,'rating' if 'rating' in t else None] if x]))
  top,count=master.recommend(f,priorities,excludes)
  p['shown_ids']=(list(dict.fromkeys(excludes+[x['id'] for x in top])))[-500:]
  p['last_ids']=[x['id'] for x in top]

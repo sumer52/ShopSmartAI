@@ -156,3 +156,77 @@ New: `backend/identity.py`, `tests/test_audit_gaps_v4.py`,
   live header/404 verification (needs staging deploy). Staging re-probe of
   fixed search/chat pending deploy.
 - **Production is not fixed.** Nothing here is deployed or pushed.
+
+---
+
+## Fix pass for final-verification gaps (2026-12-30, local only — not deployed)
+
+Code fixes for the six gaps above, in the local worktree only. No push,
+deploy, or DB write was made; stored catalog pollution is handled
+query-time. Re-verify live after the next staging deploy.
+
+1. **CORS** — `backend/main.py`: robust `FRONTEND_ORIGINS` parsing
+   (comma/semicolon/space, quotes, trailing slash/path stripped,
+   duplicates removed; wildcard/malformed entries dropped with a
+   warning, never widened; `allow_credentials=False` unchanged).
+   Known first-party origins (production
+   `https://shopsmartai-app.vercel.app`, staging preview
+   `https://shopsmartai-9bjr6qpen-sumer7.vercel.app`, localhost dev)
+   are always allowed so a stale Render env cannot lock out the real
+   frontend; allowed origins are logged at startup (no secrets).
+   **User dashboard step — set on Render exactly:**
+   `FRONTEND_ORIGINS=https://shopsmartai-app.vercel.app,https://shopsmartai-9bjr6qpen-sumer7.vercel.app,http://localhost:5173,http://127.0.0.1:5173`
+   (update the preview origin when Vercel rotates it; new preview
+   origins must be added there, they are not wildcard-matched).
+2. **Duplicate colour variants** — expanded colour/finish vocabulary
+   (Awesome Navy/Iceblue, Blazing Black, Mint Green, …), spec-aware
+   variant signature (RAM/storage/size kept separate), one slot in
+   search, category browse, chat shortlist and best picks, with
+   `variant_options`/`variant_colours`/`variant_count` kept and shown
+   on cards. Price differences between colour rows no longer split
+   the slot.
+3. **"iPhone 15 case"** — explicit accessory queries search across
+   stored categories by accessory identity + exact device
+   compatibility (case/cover/back-cover wording; iPhone 15 Pro and
+   charger cases excluded; the phone itself never returned), show
+   results without a budget question, and offer broader accessory
+   alternatives on an honest empty.
+4. **"good camera" priority** — camera/battery/display/performance
+   priorities captured (EN + Hinglish/Hindi) into conversation state
+   and `criteria.priorities` (not SQL attribute filters), shown as
+   filter chips, used in ranking feature profiles, and explained per
+   product (`priority_evidence` + reason text, recorded values only).
+5. **Category-browse pollution** — strict browse now applies the
+   identity guard query-time (power bank out of Smartphones, AC
+   remote holder/remote out of Appliances, shoe liners out of
+   Footwear, face masks out of Fashion Accessories, organizer out of
+   Headphones, PC case fan out of Sports & Fitness), dedupes colour
+   variants (Lava/smartwatch pairs), demotes ₹1–₹5 placeholder prices
+   in every category and obsolete Atom/Celeron/Pentium laptops in
+   default (recommended) browse, and reports the strict browsable
+   total (`/api/categories` remains the stored count; facets expose
+   both `count` and `stored_count`). Explicit `price_asc` keeps price
+   order after the same identity quarantine + dedupe. Quarantined
+   rows stay findable by explicit search for what they actually are,
+   with data-quality flags (including `model='iPhone 12'`-style
+   compatibility-model pollution). No DB write; catalog repair /
+   re-migration is still the durable cleanup.
+6. **Condition unknown vs new** — excluding refurbished no longer
+   claims verified new anywhere (constraints, best picks, product
+   records, cards/details): `condition: unknown` +
+   "Condition unknown — not verified new" unless a recorded condition
+   exists; only explicit "new only" requires verified new.
+
+Tests: backend baseline 223 passed / 1 failed (pre-existing missing
+`numpy` in the venv) / 1 skipped → after: 245 passed / same 1 failed /
+1 skipped (22 new regression tests in
+`tests/test_staging_gaps_2026_12_30.py`, live-like fixtures with
+simulated stored pollution). Frontend 16 → 17 tests passed,
+`npm run check` and `npm run build` pass.
+
+Remaining blockers: deploy + live re-verification (incl. full
+27-category audit), Render `FRONTEND_ORIGINS` value above, Vercel
+preview verification, catalog repair/re-migration for stored data,
+retailer authorization. First strict browse of a large category
+(e.g. Laptops, 17k rows) pays a one-off identity scan (~2 s
+synthetic); results are cached 45 s like facets.

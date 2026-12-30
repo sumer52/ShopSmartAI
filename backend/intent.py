@@ -101,6 +101,53 @@ def detect_category(text):
 _ROMAN_TE = r'\b(?:naaku|naku|kaavali|kavali|lopu|chupinchandi|chupinchu|vaddu|matrame|maatrame|polchandi|polchu|konali|enti|emiti|enduku|ela|nalupu|telupu|penchu|rendu|cheppandi|kaavaali)\b'
 _HINGLISH = r'\b(?:mujhe|chahiye|chahie|nahi|nahin|dikhao|dikhaiye|hazaar|hazar|ke andar|se kam|ke liye|kaunsa|kaunsi|konsa|batao|bataiye|sasta|mehenga|dono|karo|kar do|wala|wali|achha|acha|kuch bhi|kitab|joote|kapde|ghadi|kaise|kyun|matlab|kya hai|badhao|ghatao|rupaye|tak)\b'
 
+# Stated priority attributes (2026-12-30 staging: "good camera" /
+# "achha camera wala" was not captured, criteria attributes stayed {}).
+# Ordered by first mention in the message. English + Hinglish + Hindi.
+PRIORITY_LEXICON = (
+    ('camera', r'\b(?:good camera|camera quality|achha camera|acha camera|'
+               r'camera achha|camera acha|camera wala|camera wali|'
+               r'photography|photos?|selfie|camera)\b|अच्छा कैमरा|कैमरा अच्छा'),
+    ('battery', r'\b(?:good battery|battery backup|battery life|long lasting battery|'
+                r'achhi battery|acchi battery|battery achhi|battery acchi|'
+                r'battery wala|battery)\b|अच्छी बैटरी|बैटरी बैकअप'),
+    ('display', r'\b(?:good display|achha display|display achha|amoled|oled|'
+                r'brightness|display|screen)\b|अच्छा डिस्प्ले'),
+    ('performance', r'\b(?:performance|processor|fast phone|smooth|gaming|'
+                    r'games?|tez|speed)\b|तेज़|तेज'),
+    ('charging', r'\b(?:fast charging|charging speed|quick charge)\b'),
+    ('ram', r'\b(?:ram|multitasking)\b'),
+    ('storage', r'\b(?:storage|internal memory)\b'),
+    ('sound', r'\b(?:sound|audio|speakers?|bass)\b'),
+    ('lightweight', r'\b(?:lightweight|light weight|portable|slim|thin|halka)\b|हल्का'),
+    ('build', r'\b(?:build quality|durability|durable|sturdy)\b'),
+    ('value', r'\b(?:value for money|budget friendly|cheap|cheapest|affordable|sasta)\b|सस्ता'),
+    ('5g', r'\b5g\b'),
+)
+
+
+def extract_priorities(text):
+    """Priority attributes the user actually stated, in mention order.
+
+    A bare spec mention in an education question ('what is camera
+    megapixel?') is not a shopping priority; callers only apply this to
+    shopping turns. Negated priorities ('camera nahi chahiye') are
+    dropped."""
+    t = _norm(text)
+    found = []
+    for name, pattern in PRIORITY_LEXICON:
+        m = re.search(pattern, t)
+        if not m:
+            continue
+        after = t[m.end():m.end() + 24]
+        before = t[max(0, m.start() - 16):m.start()]
+        if re.match(r'\s*(?:nahi|nahin|not needed|not required|mat)\b', after) \
+                or re.search(r'\b(?:no|not|without)\s*$', before):
+            continue
+        found.append((m.start(), name))
+    return [name for _pos, name in sorted(found)]
+
+
 def detect_language(text):
     raw = str(text or '')
     t = _norm(raw)

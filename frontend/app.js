@@ -158,6 +158,8 @@ function card(p){
  const specs=Object.entries(p.specs||{}).filter(([,v])=>v).slice(0,5);
  if(specs.length)a.append(el('div','spec',specs.map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' • ')));
  if(p.reason)a.append(el('p','reason',p.reason));if(p.score!=null)a.append(el('span','subtle','Match score '+p.score+'/100'));
+ if(p.variant_colours?.length>1)a.append(el('div','subtle','Colour variants: '+p.variant_colours.join(', ')));
+ if(p.condition_label)a.append(el('div','subtle',p.condition_label));
  if(p.matched?.length)a.append(el('div','matched','Recorded match: '+p.matched.join(', ')));
  if(p.unknown?.length)a.append(el('div','unknown','Not established: '+p.unknown.join(', ')));
  function sourceLink(url,label,host){try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||host&&u.hostname!==host)return;const link=el('a','source',label);link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';a.append(link)}catch{}}
