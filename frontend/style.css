@@ -642,3 +642,41 @@ html[data-motion-profile="reduced"] .ambient-light,html[data-motion-profile="bal
  #composer,#heroForm{border:1px solid ButtonText;box-shadow:none}
  #composer button:focus-visible,#heroForm button:focus-visible{outline:2px solid Highlight;outline-offset:2px;box-shadow:none}
 }
+
+/* Quiet first load (2026-12-30, user: sidebars/settings auto-hidden, only
+   chat visible): desktop starts as a 68px icon rail (new chat, find,
+   conversations, settings) with the shopping brief hidden; both expand
+   only via their toggle (preference persisted in app.js). Saved/Recently/
+   Preferences no longer live in the rail — Saved is on the homepage,
+   Recently viewed is a homepage section + footer, preferences are on the
+   homepage and in the brief's Edit. Motion quality, pause and the guest
+   workspace sit inside the collapsed Settings menu. Mobile/tablet
+   drawers stay hidden until opened, and show full labels when open. */
+.app{transition:grid-template-columns var(--duration-panel) var(--ease)}
+.app.rail-collapsed{grid-template-columns:68px minmax(0,1fr) 285px}
+.app.rail-collapsed.context-hidden{grid-template-columns:68px minmax(0,1fr)}
+.app.context-hidden{grid-template-columns:246px minmax(0,1fr)}
+.rail-icon-only{display:none}
+.settings-menu{display:grid;gap:3px;padding-top:6px}
+.settings-menu[hidden]{display:none}
+@media(min-width:721px){
+ .app.rail-collapsed .rail{visibility:visible;overflow:hidden;padding:22px 10px;border-right:1px solid var(--line);align-items:stretch}
+ .app.rail-collapsed .brand{justify-content:center;margin-bottom:10px}
+ .app.rail-collapsed .brand-name,.app.rail-collapsed .nav-label,.app.rail-collapsed .rail-label,
+ .app.rail-collapsed .search-wrap,.app.rail-collapsed #history,.app.rail-collapsed .settings-menu{display:none}
+ .app.rail-collapsed .rail-icon-only{display:flex}
+ .app.rail-collapsed .new,.app.rail-collapsed .nav-item{justify-content:center;padding-inline:0;min-height:48px}
+ .app.rail-collapsed .foot{padding-top:10px}
+}
+@media(min-width:721px) and (max-width:1150px){
+ .app,.app.context-hidden{grid-template-columns:226px minmax(0,1fr)}
+ .app.rail-collapsed,.app.rail-collapsed.context-hidden{grid-template-columns:68px minmax(0,1fr)}
+}
+@media(max-width:720px){
+ /* Drawer is full-width labelled navigation, never the icon rail. */
+ .app,.app.context-hidden,.app.rail-collapsed,.app.rail-collapsed.context-hidden{display:block}
+ .rail-icon-only{display:none}
+ .app.rail-collapsed .rail{visibility:visible;padding:20px 16px;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){.app{transition:none}}
+html[data-motion-profile="reduced"] .app{transition:none}
