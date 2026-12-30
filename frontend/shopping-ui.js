@@ -232,3 +232,24 @@ export const toggleSaved=(list,p)=>list.some(x=>x.id===p.id)?list.filter(x=>x.id
 export const pushRecent=(list,p,cap=100)=>[p,...list.filter(x=>x.id!==p.id)].slice(0,cap);
 /* Auto-scroll only when the reader is already near the bottom. */
 export const isNearBottom=({scrollTop,scrollHeight,clientHeight},threshold=160)=>scrollHeight-scrollTop-clientHeight<=threshold;
+/* ---- Homepage / catalog helpers (pure; unit-tested) ---- */
+/** Popular starter queries derived only from categories the API reports,
+    largest first; categories with no records never produce a query. */
+export function popularQueries(categories,cap=6){
+ return (Array.isArray(categories)?categories:[])
+  .filter(c=>c&&typeof c.name==='string'&&c.name.trim()&&Number(c.count)>0)
+  .slice().sort((a,b)=>Number(b.count)-Number(a.count)).slice(0,cap)
+  .map(c=>({label:'Best '+c.name.toLowerCase()+' for my budget',value:'Help me choose from '+c.name+'. Ask me my budget and priorities.',category:c.name,count:Number(c.count)}));
+}
+/** Honest price provenance label: only an explicit live flag may say live. */
+export const priceKindLabel=p=>p&&(p.price_kind==='live'||p.live_price===true)?'Live price — confirm at checkout':'Recorded dataset price';
+/** Rows whose recorded values actually differ across the shown columns. */
+export function differingRows(rows,shown){
+ return (Array.isArray(rows)?rows:[]).map(row=>{
+  const values=(shown||[]).map(i=>row.values?.[i]).filter(v=>v!==undefined&&v!=='Not recorded');
+  return new Set(values).size>1;
+ });
+}
+/** Clamp a compare shortlist to the supported 2–4 product table. */
+export const MAX_COMPARE=4;
+export const canAddCompare=(selected,p)=>selected.some(x=>x.id===p.id)||selected.length<MAX_COMPARE;

@@ -48,20 +48,98 @@
  <div class="mode-strip"><label for="shopMode">Shopping mode</label><select id="shopMode" aria-label="Shopping mode"><option value="auto">Auto · choose for me</option><option value="quick">Quick shopping</option><option value="guided">Guided shopping</option><option value="compare">Compare mode</option><option value="advisor">AI advisor</option></select><button id="gift" class="choice">Gift finder</button><button id="bundle" class="choice">Build a bundle</button></div>
  <section id="content" class="content" aria-label="Conversation">
   <div id="welcome" class="welcome">
-   <div class="welcome-art" aria-hidden="true"><img src="./shopsmart.svg" width="48" height="48" alt=""></div>
-   <h1>Find what fits.<br>Buy with confidence.</h1>
-   <p>Tell me what you need, what you can spend, and what matters most. I’ll help you compare the options in the catalog.</p>
-   <div id="prompts" class="suggestions"><h2>What are you shopping for?</h2><div class="promptgrid">
-    <button data-prompt="Find a laptop for coding under ₹60,000."><span class="prompt-icon" data-icon="laptop"></span><span class="prompt-copy"><strong>Coding laptop</strong><small>Under ₹60,000</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
-    <button data-prompt="Find a smartphone with a good camera."><span class="prompt-icon" data-icon="phone"></span><span class="prompt-copy"><strong>Camera phone</strong><small>Prioritize photography</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
-    <button data-prompt="Recommend wireless headphones."><span class="prompt-icon" data-icon="headphones"></span><span class="prompt-copy"><strong>Wireless headphones</strong><small>Find suitable options</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
-    <button data-prompt="Find a dress under ₹2,000."><span class="prompt-icon" data-icon="bag"></span><span class="prompt-copy"><strong>A dress</strong><small>Under ₹2,000</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
-   </div></div>
-   <button id="browseWelcome" class="text-button"><span data-icon="search"></span> Browse the product catalog</button>
+   <section class="hero" aria-labelledby="heroHeading">
+    <div class="welcome-art" aria-hidden="true"><img src="./shopsmart.svg" width="48" height="48" alt=""></div>
+    <p class="eyebrow">Conversational shopping, grounded in a documented catalog</p>
+    <h1 id="heroHeading">Find what fits.<br>Buy with confidence.</h1>
+    <p class="hero-lede">Tell me what you need, what you can spend, and what matters most. I’ll ask only what’s missing, then compare real catalog records — never invented products or prices.</p>
+    <form id="heroForm" class="hero-form">
+     <label class="sr-only" for="heroInput">Describe what you want to buy</label>
+     <input id="heroInput" type="text" maxlength="2000" autocomplete="off" enterkeyhint="send" placeholder="e.g. Samsung phone with AMOLED under ₹25,000">
+     <button id="startShopping" class="action" type="submit">Start shopping</button>
+    </form>
+    <p class="hero-note" id="heroCatalogNote" role="status">Connecting to the catalog…</p>
+    <div id="prompts" class="suggestions"><h2>What are you shopping for?</h2><div class="promptgrid">
+     <button data-prompt="Find a laptop for coding under ₹60,000."><span class="prompt-icon" data-icon="laptop"></span><span class="prompt-copy"><strong>Coding laptop</strong><small>Under ₹60,000</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
+     <button data-prompt="Find a smartphone with a good camera."><span class="prompt-icon" data-icon="phone"></span><span class="prompt-copy"><strong>Camera phone</strong><small>Prioritize photography</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
+     <button data-prompt="Recommend wireless headphones."><span class="prompt-icon" data-icon="headphones"></span><span class="prompt-copy"><strong>Wireless headphones</strong><small>Find suitable options</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
+     <button data-prompt="Find a dress under ₹2,000."><span class="prompt-icon" data-icon="bag"></span><span class="prompt-copy"><strong>A dress</strong><small>Under ₹2,000</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
+    </div></div>
+    <div class="hero-actions">
+     <button id="browseWelcome" class="text-button"><span data-icon="search"></span> Browse the product catalog</button>
+     <button id="heroSignIn" class="text-button">Sign in to sync across devices</button>
+    </div>
+   </section>
+
+   <section class="home-section" aria-labelledby="homeCatsHeading">
+    <div class="home-section-head"><h2 id="homeCatsHeading">Shop by category</h2><p id="homeCatsNote" class="subtle">Loading live catalog counts…</p></div>
+    <div id="homeCats" class="category-grid" aria-live="polite"></div>
+   </section>
+
+   <section class="home-section" id="popularSection" aria-labelledby="popularHeading" hidden>
+    <div class="home-section-head"><h2 id="popularHeading">Start from a popular category</h2><p class="subtle">Built from the largest categories actually in the catalog right now.</p></div>
+    <div id="popularQueries" class="chips"></div>
+   </section>
+
+   <section class="home-section" aria-labelledby="howHeading">
+    <div class="home-section-head"><h2 id="howHeading">How it works</h2></div>
+    <ol class="steps">
+     <li><strong>Describe it in your words</strong><p>Budget, brand, use case, must-haves — in English, हिन्दी, తెలుగు or Hinglish. Speak it or search by photo if you prefer.</p></li>
+     <li><strong>Answer one question at a time</strong><p>If something important is missing, ShopSmart asks a single clarifying question with tappable options instead of guessing.</p></li>
+     <li><strong>Compare documented evidence</strong><p>Cards show recorded price, rating and specs with their source and snapshot date. Anything not recorded is labelled unknown — never filled in.</p></li>
+    </ol>
+   </section>
+
+   <section class="home-section" aria-labelledby="demoHeading">
+    <div class="home-section-head"><h2 id="demoHeading">Comparison, side by side</h2><p class="subtle">Example layout only — these are placeholders, not real products or prices. Pick 2–4 real products with “Compare” to see your own table.</p></div>
+    <div class="comparison demo-comparison" tabindex="0" aria-label="Example comparison layout">
+     <table><thead><tr><th scope="col">Specification</th><th scope="col">Product A</th><th scope="col">Product B</th></tr></thead>
+     <tbody>
+      <tr><th scope="row">Recorded price</th><td class="different">Shown with snapshot date</td><td>Shown with snapshot date</td></tr>
+      <tr><th scope="row">Rating</th><td>Only if recorded</td><td class="different">Only if recorded</td></tr>
+      <tr><th scope="row">Key specs</th><td>Category-specific fields</td><td>“Not recorded” when absent</td></tr>
+     </tbody></table>
+    </div>
+    <p class="subtle">Differing values are highlighted, the specification column stays pinned while you scroll, and the verdict explains the trade-off in plain language.</p>
+   </section>
+
+   <section class="home-section home-split" aria-labelledby="personalHeading">
+    <div>
+     <h2 id="personalHeading">Personal, only with your permission</h2>
+     <p class="subtle">Your budget, brands and priorities shape recommendations inside a conversation. They are remembered in new chats only if you tick “Remember these preferences”. Guest chats stay on this device; signing in syncs your workspace privately across devices, and you can delete cloud shopping data at any time.</p>
+     <button id="homePreferences" class="choice">Review my preferences</button>
+    </div>
+    <div>
+     <h2>Your language</h2>
+     <p class="subtle">Chat in the language you think in. Switch any time — the conversation keeps its context.</p>
+     <div class="chips" role="group" aria-label="Choose chat language">
+      <button class="choice lang-chip" data-lang="en" aria-pressed="false">English</button>
+      <button class="choice lang-chip" data-lang="hi" aria-pressed="false">हिन्दी</button>
+      <button class="choice lang-chip" data-lang="te" aria-pressed="false">తెలుగు</button>
+      <button class="choice lang-chip" data-lang="hinglish" aria-pressed="false">Hinglish</button>
+      <button class="choice lang-chip" data-lang="auto" aria-pressed="false">Auto-detect</button>
+     </div>
+    </div>
+   </section>
+
+   <section class="home-section" id="homeRecentSection" aria-labelledby="homeRecentHeading" hidden>
+    <div class="home-section-head"><h2 id="homeRecentHeading">Recently viewed</h2><button id="homeRecentClear" class="text-button">Clear</button></div>
+    <div id="homeRecent" class="results home-results"></div>
+   </section>
+
+   <footer class="home-footer">
+    <div class="footer-brand"><img src="./shopsmart.svg" width="28" height="28" alt=""><strong>ShopSmart AI</strong><span class="subtle">Catalog prices are historical dataset records, not live store offers. Always confirm price and availability with the seller.</span></div>
+    <nav aria-label="Footer">
+     <button id="footerSources" class="text-button">Catalog &amp; data sources</button>
+     <button id="footerPrivacy" class="text-button">Privacy</button>
+     <button id="footerSupport" class="text-button">Support</button>
+     <button id="footerSignIn" class="text-button">Sign in</button>
+    </nav>
+   </footer>
   </div>
   <div id="messages" role="log" aria-label="Chat messages"></div><div id="announcer" class="sr-only" aria-live="polite"></div><button id="jumpLatest" class="jump-latest" type="button" hidden>Jump to latest</button>
  </section>
- <div id="bottom" class="bottom"><form id="composer"><label class="sr-only" for="input">Shopping question</label><textarea id="input" name="message" rows="2" maxlength="2000" required autocomplete="off" placeholder="What are you shopping for?" aria-label="Shopping question" aria-describedby="inputStatus" enterkeyhint="send"></textarea><div class="composebar"><div class="input-tools"><button id="imageSearch" type="button" class="icon-button" aria-label="Search using an image" data-icon="image"></button><button id="voice" type="button" class="icon-button" aria-label="Voice input" data-icon="mic"></button><span id="inputStatus" role="status" class="subtle">Type, speak, or search by image</span></div><button id="stop" type="button" hidden>Stop</button><button id="send" type="submit"><span>Send</span><span data-icon="arrow"></span></button></div></form><p class="notice" id="notice">Catalog prices are historical. Check the seller for current price and availability.</p></div>
+ <div id="bottom" class="bottom"><form id="composer"><label class="sr-only" for="input">Shopping question</label><textarea id="input" name="message" rows="2" maxlength="2000" required autocomplete="off" placeholder="What are you shopping for?" aria-label="Shopping question" aria-describedby="inputStatus" enterkeyhint="send"></textarea><div class="composebar"><div class="input-tools"><button id="imageSearch" type="button" class="icon-button" aria-label="Search using an image" data-icon="image"></button><button id="voice" type="button" class="icon-button" aria-label="Voice input" data-icon="mic"></button><span id="inputStatus" role="status" class="subtle">Type, speak, or search by image</span><span id="charCount" class="char-count" aria-hidden="true"></span></div><button id="stop" type="button" hidden>Stop</button><button id="send" type="submit"><span>Send</span><span data-icon="arrow"></span></button></div></form><p class="notice" id="notice">Catalog prices are historical. Check the seller for current price and availability.</p></div>
 </main>
 <aside id="context" class="context" aria-label="Shopping brief">
  <div class="context-title"><strong>Your shopping brief</strong><button id="closeContext" class="icon-button" aria-label="Close preferences" data-icon="x"></button></div>
