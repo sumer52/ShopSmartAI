@@ -5,6 +5,8 @@ on:
     paths:
       - 'frontend/**'
       - 'scripts/browser_v48_profiles.py'
+      - 'scripts/browser_v49_auth.py'
+      - 'scripts/browser_v4.py'
       - 'scripts/v48_lighthouse_fixture.py'
       - '.github/workflows/v48-experience-audit.yml'
 permissions:
@@ -12,7 +14,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,9 +25,16 @@ jobs:
           node-version: '22'
       - run: npm ci && npm run build
         working-directory: frontend
-      - run: pip install playwright
+      - run: pip install -r requirements.txt playwright
       - run: python -m playwright install --with-deps chromium firefox webkit
       - run: python -m scripts.browser_v48_profiles --output artifacts/v48-audit/profiles.json
+      - name: Simulated authentication and signed sessions
+        run: python -m scripts.browser_v49_auth --output artifacts/v48-audit/auth.json
+      - name: Firefox and WebKit shopping workflows
+        run: |
+          for engine in firefox webkit; do
+            SHOPSMART_BROWSER="$engine" SHOPSMART_SCREENSHOTS="artifacts/v48-audit/shopping-$engine" python -m scripts.browser_v4
+          done
       - name: Lighthouse lab (mobile and desktop)
         run: |
           mkdir -p artifacts/v48-audit
