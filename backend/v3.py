@@ -13,6 +13,7 @@ ALIASES={
  'స్మార్ట్‌ఫోన్':'smartphone','స్మార్ట్ ఫోన్':'smartphone','మొబైల్':'phone','ఫోన్':'phone','ల్యాప్‌టాప్':'laptop','ల్యాప్ టాప్':'laptop','ల్యాప్‌టాప్స్':'laptops','టీవీ':'tv','షూస్':'shoes','బూట్లు':'shoes','కుర్తీ':'kurti','చీర':'saree','బట్టలు':'clothing','వాచ్':'watch','హెడ్‌ఫోన్స్':'headphones','ఇయర్‌ఫోన్స్':'earphones','నలుపు':'black','తెలుపు':'white','నీలం':'blue','ఎరుపు':'red','శామ్‌సంగ్':'Samsung','నైక్':'Nike','సోనీ':'Sony','పత్తి':'cotton','సైజు':'size','పరిమాణం':'size','బడ్జెట్':'budget','లోపు':'under','కంటే తక్కువ':'under','రూపాయలు':'','చూపించు':'show','కావాలి':'need','పోల్చు':'compare','చౌక':'cheaper','బహుమతి':'gift','పుట్టినరోజు':'birthday','అమ్మ':'mother','నాన్న':'father',
  'रनिंग':'running','स्पोर्ट्स':'sports','शूज़':'shoes','शूज':'shoes','कुर्तीस':'kurtis','स्मार्ट वॉच':'smartwatch','रनिंग शूज':'running shoes','और':'and','మరియు':'and','క్రీడా':'sports','రన్నింగ్':'running','స్మార్ట్‌వాచ్':'smartwatch','jute':'shoes','joote':'shoes','kapde':'clothing','kaala':'black','kala':'black','safed':'white','neela':'blue','laal':'red','chahiye':'need','chahie':'need','dikhao':'show','dikhana':'show','ke andar':'under','se kam':'under','tak':'under','rupaye':'','sasta':'cheaper','tohfa':'gift','maa':'mother','papa':'father','janamdin':'birthday'}
 ALIASES.update({'जूता':'shoes','चप्पल':'slippers','सैंडल':'sandals','महिला':'women','पुरुष':'men','मेरे लिए':'for me','मेरी माँ':'mother','पिताजी':'father','बहन':'sister','भाई':'brother','दोस्त':'friend','बच्चे':'child','साल':'years','शादी':'wedding','हजार':'k','हज़ार':'k','किलो':'kg','दाम':'price','बिना':'without','ग्रे':'grey','गुलाबी':'pink','చెప్పులు':'slippers','సాండల్స్':'sandals','మహిళలు':'women','పురుషులు':'men','అక్క':'sister','చెల్లి':'sister','అన్న':'brother','తమ్ముడు':'brother','స్నేహితుడు':'friend','పిల్లలు':'child','పెళ్లి':'wedding','సంవత్సరాలు':'years','వేలు':'k','గులాబీ':'pink','ధర':'price','वाली':'','वाला':'','बढ़ाओ':'increase','कम करो':'decrease','के लिए':'for','పెంచు':'increase','తగ్గించు':'decrease','కోసం':'for','mujhe':'need','mere liye':'for me','dost':'friend','behen':'sister','bhai':'brother','shaadi':'wedding','hazaar':'k','hazaaron':'k','sandal':'sandals','mehenga':'expensive'})
+ALIASES.update({'ke liye':'for','wala':'','wali':'','batao':'show','achha':'good','acha':'good','kuch':'something','bhi':'','kaunsa':'which','kaunsi':'which','konsa':'which'})
 ALIASES.update({'naku':'need','naaku':'need','kavali':'need','kaavali':'need','lopu':'under','chupinchu':'show','chupinchandi':'show','nalupu':'black','telupu':'white','vaddu':'not','nahi chahiye':'not','nahi':'not'})
 ALIASES.update({'बैटरी बैकअप':'battery backup','गेमिंग':'gaming','प्रोग्रामिंग':'programming','कोडिंग':'coding','सिर्फ':'only','केवल':'only','नहीं चाहिए':'not','हटा दो':'forget','तुलना करो':'compare','पहले दो':'first two','బ్యాటరీ బ్యాకప్':'battery backup','గేమింగ్':'gaming','కోడింగ్':'coding','ప్రోగ్రామింగ్':'programming','మాత్రమే':'only','వద్దు':'not','మొదటి రెండు':'first two','polchandi':'compare','polchu':'compare','sirf':'only','matrame':'only','maatrame':'only','pehle do':'first two','budget badhao':'increase budget','budget penchu':'increase budget'})
 def detect(text,language='auto'):
@@ -20,7 +21,7 @@ def detect(text,language='auto'):
  if re.search('[\u0900-\u097f]',text):return 'hi'
  if re.search('[\u0c00-\u0c7f]',text):return 'te'
  if re.search(r'\b(naku|naaku|kavali|kaavali|lopu|chupinchu|chupinchandi|nalupu|telupu|vaddu|matrame|maatrame|polchandi|polchu|penchu|ante enti|ante emiti|ante yenti|enti|emiti|ela unnavu|ela unnaru|ela unnava|ela|enduku)\b',text,re.I):return 'te'
- if re.search(r'\b(chahiye|dikhao|joote|jute|sasta|ke andar|se kam|rupaye|tak|mujhe|hazaar|behen|bhai|sirf|pehle do|badhao|kya hai|kya hota hai|matlab|kaise ho|kaise|kyun|kyon)\b',text,re.I):return 'hinglish'
+ if re.search(r'\b(chahiye|dikhao|joote|jute|sasta|ke andar|se kam|rupaye|tak|mujhe|hazaar|behen|bhai|sirf|pehle do|badhao|kya hai|kya hota hai|matlab|kaise ho|kaise|kyun|kyon|ke liye|wala|wali|batao|achha|kaunsa|kaunsi)\b',text,re.I):return 'hinglish'
  return 'en'
 def normalize(text):
  import unicodedata
@@ -34,9 +35,9 @@ def normalize(text):
  return re.sub(r'\s+',' ',s).strip()
 
 LOCAL={
- 'hi':{'ask':'आप किस उत्पाद की तलाश कर रहे हैं?','budget':'आपका बजट कितना है? ऐतिहासिक डेटासेट कीमतों के आधार पर सीमा चुनें।','found':'मिलान वाले उत्पाद नीचे हैं। कीमतें ऐतिहासिक हैं।','empty':'इन शर्तों के अनुसार कोई दर्ज उत्पाद नहीं मिला। बजट या फ़िल्टर बदलें।','compare':'दर्ज जानकारी के आधार पर तुलना नीचे है।','gift':'उपहार किसके लिए और किस अवसर पर है? उनकी रुचि और बजट बताएं।','bundle':'दर्ज कीमतों के अनुसार संयुक्त बजट में विकल्प नीचे हैं।'},
- 'te':{'ask':'మీరు ఏ ఉత్పత్తి కోసం చూస్తున్నారు?','budget':'మీ బడ్జెట్ ఎంత? చారిత్రక డేటాసెట్ ధరల పరిధిని ఎంచుకోండి.','found':'సరిపోలిన ఉత్పత్తులు కింద ఉన్నాయి. ధరలు చారిత్రకమైనవి.','empty':'ఈ ఫిల్టర్లకు ఉత్పత్తులు లేవు. బడ్జెట్ లేదా ఫిల్టర్లను మార్చండి.','compare':'నమోదైన వివరాల ఆధారంగా పోలిక కింద ఉంది.','gift':'ఎవరికి, ఏ సందర్భానికి బహుమతి కావాలి? వారి ఆసక్తి మరియు బడ్జెట్ చెప్పండి.','bundle':'నమోదైన ధరల ప్రకారం కలిపిన బడ్జెట్ ఎంపికలు కింద ఉన్నాయి.'},
- 'hinglish':{'ask':'Aap kaunsa product dhoondh rahe hain?','budget':'Aapka budget kitna hai? Dataset ki recorded price range select karein.','found':'Matching products neeche hain. Prices historical hain.','empty':'In filters mein koi recorded product nahi mila. Budget ya filters badlein.','compare':'Recorded specifications ke basis par comparison neeche hai.','gift':'Gift kiske liye aur kis occasion par hai? Interests aur budget batayein.','bundle':'Recorded prices ke basis par combined budget options neeche hain.'}}
+ 'hi':{'clarify':'समझ नहीं आया। आप कौन-सा उत्पाद खोज रहे हैं और बजट कितना है? उदाहरण: कोडिंग के लिए लैपटॉप 60000 के अंदर।','ask':'आप किस उत्पाद की तलाश कर रहे हैं?','budget':'आपका बजट कितना है? ऐतिहासिक डेटासेट कीमतों के आधार पर सीमा चुनें।','found':'मिलान वाले उत्पाद नीचे हैं। कीमतें ऐतिहासिक हैं।','empty':'इन शर्तों के अनुसार कोई दर्ज उत्पाद नहीं मिला। बजट या फ़िल्टर बदलें।','compare':'दर्ज जानकारी के आधार पर तुलना नीचे है।','gift':'उपहार किसके लिए और किस अवसर पर है? उनकी रुचि और बजट बताएं।','bundle':'दर्ज कीमतों के अनुसार संयुक्त बजट में विकल्प नीचे हैं।'},
+ 'te':{'clarify':'అర్థం కాలేదు. మీరు ఏ ఉత్పత్తి కోసం చూస్తున్నారు, బడ్జెట్ ఎంత? ఉదాహరణ: కోడింగ్ కోసం ల్యాప్‌టాప్ 60000 లోపు.','ask':'మీరు ఏ ఉత్పత్తి కోసం చూస్తున్నారు?','budget':'మీ బడ్జెట్ ఎంత? చారిత్రక డేటాసెట్ ధరల పరిధిని ఎంచుకోండి.','found':'సరిపోలిన ఉత్పత్తులు కింద ఉన్నాయి. ధరలు చారిత్రకమైనవి.','empty':'ఈ ఫిల్టర్లకు ఉత్పత్తులు లేవు. బడ్జెట్ లేదా ఫిల్టర్లను మార్చండి.','compare':'నమోదైన వివరాల ఆధారంగా పోలిక కింద ఉంది.','gift':'ఎవరికి, ఏ సందర్భానికి బహుమతి కావాలి? వారి ఆసక్తి మరియు బడ్జెట్ చెప్పండి.','bundle':'నమోదైన ధరల ప్రకారం కలిపిన బడ్జెట్ ఎంపికలు కింద ఉన్నాయి.'},
+ 'hinglish':{'clarify':'Samajh nahi aaya. Aap kaunsa product dhoondh rahe hain aur budget kitna hai? Example: laptop coding ke liye 60000 ke andar.','ask':'Aap kaunsa product dhoondh rahe hain?','budget':'Aapka budget kitna hai? Dataset ki recorded price range select karein.','found':'Matching products neeche hain. Prices historical hain.','empty':'In filters mein koi recorded product nahi mila. Budget ya filters badlein.','compare':'Recorded specifications ke basis par comparison neeche hai.','gift':'Gift kiske liye aur kis occasion par hai? Interests aur budget batayein.','bundle':'Recorded prices ke basis par combined budget options neeche hain.'}}
 def localize(result,lang):
  if lang=='en':result.pop('_v3_phrase',None);return result
  text=result['text']; key=result.pop('_v3_phrase',None)
@@ -130,7 +131,7 @@ def bundles(categories,budget,currency='INR',required=None):
    if item['currency']!=currency:return []
    minima[cat]=item['price']
   else:
-   rows,_=master.paginated({'category':cat,'currency':currency,'max_price':budget},1,1)
+   rows,_=master.paginated({'category':cat,'currency':currency,'max_price':budget,'sort':'price_asc'},1,1)
    if not rows:return []
    minima[cat]=rows[0]['price']
  slack=budget-sum(minima.values())
@@ -140,7 +141,7 @@ def bundles(categories,budget,currency='INR',required=None):
   f={'category':c,'currency':currency,'max_price':min(budget,minima[c]+slack)}
   if required and c in required:candidates=[required[c]]
   else:
-   cheap,_=master.paginated(f,1,16);sample=list(cheap)
+   cheap,_=master.paginated({**f,'sort':'price_asc'},1,16);sample=list(cheap)
    for fraction in (.25,.5,.75):
     low=minima[c]+slack*fraction/len(categories)
     rows,_=master.paginated({**f,'min_price':low},1,8);sample.extend(rows)

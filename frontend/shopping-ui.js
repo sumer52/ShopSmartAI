@@ -1,6 +1,7 @@
 /** Data-bound shopping controls. No sample product or price is synthesized. */
 export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advancedTools,apiBase}) {
  const query=(f)=>{const qs=new URLSearchParams();Object.entries(f||{}).forEach(([k,v])=>{if(v!==null&&v!==undefined&&v!=='')qs.set(k,typeof v==='object'?JSON.stringify(v):String(v))});return qs};
+ const displayBrand=v=>{if(!v)return v;const t=String(v).trim().replace(/[-_]+$/,'').replace(/\s+/g,' ');return /^(hp|lg|mi|tv)$/i.test(t)?t.toUpperCase():t};
  const safeURL=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
  const imageURL=value=>typeof value==='string'&&/^\/api\/v3\/images\/[a-f0-9]{64}$/.test(value)?apiBase+value:safeURL(value);
  function productImage(p,small=false){
@@ -76,7 +77,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
    select.value=Array.from(select.options).find(o=>o.value.toLowerCase()===String(current||'').toLowerCase())?.value||'';
    select.onchange=()=>change(select.value);field.append(select);form.append(field);
   };
-  function multi(label,values,current,set){if(!values?.length)return;const field=el('label','',label),select=el('select','multi-select');select.setAttribute('aria-label',label);select.multiple=true;select.size=Math.min(5,values.length);select.disabled=disabled;for(const item of values.slice(0,100)){const op=new Option(item.value+' ('+item.count+')',item.value);op.selected=current.includes(item.value);select.append(op)}select.onchange=()=>set(Array.from(select.selectedOptions,o=>o.value));field.append(select);form.append(field)}
+  function multi(label,values,current,set){if(!values?.length)return;const field=el('label','',label),select=el('select','multi-select');select.setAttribute('aria-label',label);select.multiple=true;select.size=Math.min(5,values.length);select.disabled=disabled;for(const item of values.slice(0,100)){const op=new Option(displayBrand(item.value)+' ('+item.count+')',item.value);op.selected=current.includes(item.value);select.append(op)}select.onchange=()=>set(Array.from(select.selectedOptions,o=>o.value));field.append(select);form.append(field)}
   multi('Include brands (select multiple)',data.brands,brands,v=>brands=v);multi('Exclude brands',data.brands,excluded,v=>excluded=v);
   selectField('Sort',[['recommended','Recommended'],['price_asc','Price: low to high'],['price_desc','Price: high to low'],['rating','Rating evidence'],['reviews','Most reviewed'],['value','Value proxy'],['feature_match','Feature match'],['discount','Recorded discount']].map(([value,label])=>({value,label})),sort,v=>sort=v||'recommended');
   const sortSelect=form.lastElementChild?.querySelector('select');if(sortSelect)Array.from(sortSelect.options).forEach(o=>{const label={recommended:'Recommended',price_asc:'Price: low to high',price_desc:'Price: high to low',rating:'Rating evidence',reviews:'Most reviewed',value:'Value proxy',feature_match:'Feature match',discount:'Recorded discount'}[o.value];if(label)o.textContent=label});
@@ -94,7 +95,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   const wrap=el('div','detail-body');wrap.append(productImage(p),el('p','price',money(p.price,p.currency)),el('p','subtle',p.price_note||'Historical product record'));
   const fields=el('dl','detail-fields');
   const append=(key,value)=>{fields.append(el('dt','',key),el('dd','',value===null||value===undefined||value===''?'Not recorded':String(value)))};
-  for(const [k,v] of [['Brand',p.brand],['Brand evidence',p.brand_evidence],['Manufacturer',p.manufacturer],['Model',p.model],['Department',p.department],['Category',p.category],['Subcategory',p.subcategory],['Product type',p.product_type],['Rating',p.rating],['Review count',p.review_count],['Original price',p.original_price],['Discount',p.discount===null||p.discount===undefined?null:p.discount+'%'],['Seller',p.seller],['Availability (historical)',p.availability],['Warranty',p.warranty],['Snapshot',p.snapshot],['Last updated',p.last_updated],['Dataset',p.dataset],['Description',p.description]])append(k,v);
+  for(const [k,v] of [['Brand',displayBrand(p.brand)],['Brand evidence',p.brand_evidence],['Manufacturer',p.manufacturer],['Model',p.model],['Department',p.department],['Category',p.category],['Subcategory',p.subcategory],['Product type',p.product_type],['Rating',p.rating],['Review count',p.review_count],['Original price',p.original_price],['Discount',p.discount===null||p.discount===undefined?null:p.discount+'%'],['Seller',p.seller],['Availability (historical)',p.availability],['Warranty',p.warranty],['Snapshot',p.snapshot],['Last updated',p.last_updated],['Dataset',p.dataset],['Description',p.description]])append(k,v);
   for(const [k,a] of Object.entries(p.attributes||{}))append(k.replaceAll('_',' '),a.value+(a.unit?' '+a.unit:'')+' — '+a.evidence+(a.raw!==a.value?' (source: '+a.raw+')':''));
   if(p.data_quality_flags?.length)wrap.append(el('p','unknown',p.data_quality_flags.join('; ')));
   if(p.score!=null){append('Recommendation score',p.score+' / 100 (relative to this shortlist)');for(const [k,v] of Object.entries(p.score_breakdown||{}))append(k+' evidence score',v+' / 100');append('Ranking weights',Object.entries(p.scoring_weights||{}).map(([k,v])=>k+' '+Math.round(v*100)+'%').join(', '));}
@@ -105,3 +106,129 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
  async function openDetails(p){onView?.(p);try{const full=await api('/api/products/'+encodeURIComponent(p.id));modal(full.name,[details({...full,score:p.score,score_breakdown:p.score_breakdown,scoring_weights:p.scoring_weights})])}catch(e){modal(p.name,[el('p','subtle','Could not load additional details. '+e.message),details(p)])}}
  return {budgetSlider,refinements,productImage,openDetails,query};
 }
+
+/* ---- Dynamic UI plan validation (pure; unit-tested) ----
+   The backend ui_plan proposes layout; the client alone decides what renders.
+   Unknown types are ignored, every component must be backed by real data on
+   the message (or on the component itself), interactive components only live
+   on the latest message, and greeting/help turns never show commerce UI. */
+export const KNOWN_COMPONENTS=new Set(['text','markdown','product_cards','budget_slider','category_selector','filter_chips','quick_replies','comparison_table','spec_table','review_summary','clarification','empty_state','error_state','purchase_links']);
+const INTERACTIVE=new Set(['budget_slider','category_selector','filter_chips','quick_replies','clarification']);
+const COMMERCE=new Set(['product_cards','budget_slider','category_selector','filter_chips','comparison_table','spec_table','purchase_links']);
+const GREETING_TYPES=new Set(['greeting','chitchat','help','small_talk']);
+const str=v=>typeof v==='string'?v.trim():'';
+export function normalizeOptions(raw,cap=8){
+ const out=[],seen=new Set();
+ for(const item of Array.isArray(raw)?raw:[]){
+  const label=str(typeof item==='string'?item:item?.label??item?.name??item?.text);
+  const value=str(typeof item==='string'?item:item?.value??item?.label??item?.name) || label;
+  if(!label||label.length>120||seen.has(label.toLowerCase()))continue;
+  seen.add(label.toLowerCase());out.push({label,value});
+  if(out.length>=cap)break;
+ }
+ return out;
+}
+const validSlider=d=>d&&Number.isFinite(Number(d.min))&&Number.isFinite(Number(d.max))&&Number(d.max)>Number(d.min);
+export function validateUiPlan(plan,message={},isLatest=true){
+ if(!plan||typeof plan!=='object'||!Array.isArray(plan.components))return null;
+ const greeting=GREETING_TYPES.has(str(plan.response_type).toLowerCase())||(Array.isArray(message.intents)&&message.intents.some(i=>GREETING_TYPES.has(str(i).toLowerCase())));
+ const products=Array.isArray(message.products)?message.products.filter(p=>p&&p.id):[];
+ const out=[],seen=new Set();
+ for(const raw of plan.components){
+  if(!raw||typeof raw!=='object')continue;
+  const type=str(raw.type);
+  if(!KNOWN_COMPONENTS.has(type)||seen.has(type))continue;
+  if(greeting&&COMMERCE.has(type))continue;
+  if(INTERACTIVE.has(type)&&!isLatest&&type!=='clarification')continue;
+  let comp=null;
+  if(type==='text'||type==='markdown'){
+   const content=str(raw.text??raw.content??raw.markdown)||str(message.text);
+   if(content)comp={type,content};
+  }else if(type==='product_cards'){
+   const ids=Array.isArray(raw.product_ids)?raw.product_ids.map(String):null;
+   const list=ids?products.filter(p=>ids.includes(String(p.id))):products;
+   if(list.length)comp={type,products:list.slice(0,20)};
+  }else if(type==='budget_slider'){
+   const data=validSlider(raw)?raw:message.budget_slider;
+   if(validSlider(data))comp={type,data};
+  }else if(type==='category_selector'){
+   const options=normalizeOptions(raw.options??raw.categories??message.categories,12);
+   if(options.length)comp={type,options};
+  }else if(type==='filter_chips'){
+   const options=normalizeOptions(raw.options??raw.chips??raw.filters,12);
+   if(options.length)comp={type,options};
+   else if(message.refinements&&isLatest)comp={type,refinements:message.refinements};
+  }else if(type==='quick_replies'){
+   const options=normalizeOptions(raw.options??raw.replies??raw.choices??message.choices,6);
+   if(options.length)comp={type,options};
+  }else if(type==='comparison_table'){
+   const data=raw.comparison??message.comparison;
+   if(data&&Array.isArray(data.products)&&data.products.length>=2&&Array.isArray(data.rows)&&data.rows.length)comp={type,data};
+  }else if(type==='spec_table'){
+   let rows=[];
+   if(Array.isArray(raw.rows))rows=raw.rows.filter(r=>r&&str(r.label)).map(r=>({label:str(r.label),value:String(r.value??'Not recorded')}));
+   else if(raw.specs&&typeof raw.specs==='object')rows=Object.entries(raw.specs).filter(([,v])=>v!=null&&v!=='').map(([k,v])=>({label:k.replaceAll('_',' '),value:String(v)}));
+   else if(products.length===1&&products[0].specs)rows=Object.entries(products[0].specs).filter(([,v])=>v).map(([k,v])=>({label:k.replaceAll('_',' '),value:String(v)}));
+   if(rows.length)comp={type,rows:rows.slice(0,30),title:str(raw.title)||'Specifications'};
+  }else if(type==='review_summary'){
+   const data=raw.data??message.review_insights;
+   if(data&&(data.message||data.intelligence||data.rating!=null))comp={type,data};
+   else if(str(raw.text??raw.content))comp={type,text:str(raw.text??raw.content)};
+  }else if(type==='clarification'){
+   const src=raw.question||raw.options?raw:(typeof message.clarification==='object'?message.clarification:{question:message.clarification});
+   const question=str(src?.question??src?.text);
+   const options=isLatest?normalizeOptions(src?.options??src?.choices,6):[];
+   if(question||options.length)comp={type,question,options};
+  }else if(type==='empty_state'||type==='error_state'){
+   const content=str(raw.text??raw.content??raw.message)||str(message.text);
+   if(content)comp={type,content};
+  }else if(type==='purchase_links'){
+   if(message.purchase)comp={type,purchase:message.purchase};
+   else{
+    const links=(Array.isArray(raw.links)?raw.links:[]).filter(l=>{try{const u=new URL(l?.url);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}}).map(l=>({label:str(l.label)||'View product',url:new URL(l.url).href,retailer:str(l.retailer)}));
+    if(links.length)comp={type,links:links.slice(0,6)};
+   }
+  }
+  if(comp){seen.add(type);out.push(comp)}
+ }
+ // Identical text+markdown is one answer, not two.
+ const texts=out.filter(c=>c.type==='text'||c.type==='markdown');
+ if(texts.length===2&&texts[0].content===texts[1].content)out.splice(out.indexOf(texts[1]),1);
+ // Never lose the answer itself because the plan omitted a text component.
+ if(!out.some(c=>['text','markdown','empty_state','error_state'].includes(c.type))&&str(message.text))out.unshift({type:'text',content:str(message.text)});
+ return out;
+}
+/* Safe markdown subset -> block/token tree. Renderer builds DOM with
+   textContent only; raw HTML in LLM text stays inert literal text. */
+export function parseInline(text){
+ const tokens=[];let rest=String(text);
+ const pattern=/(\*\*([^*]+)\*\*)|(\*([^*\n]+)\*)|(`([^`\n]+)`)|(\[([^\]]+)\]\((https:\/\/[^\s)]+)\))/;
+ while(rest){
+  const m=rest.match(pattern);
+  if(!m){tokens.push({kind:'text',text:rest});break}
+  if(m.index>0)tokens.push({kind:'text',text:rest.slice(0,m.index)});
+  if(m[2])tokens.push({kind:'strong',text:m[2]});
+  else if(m[4])tokens.push({kind:'em',text:m[4]});
+  else if(m[6])tokens.push({kind:'code',text:m[6]});
+  else if(m[8])tokens.push({kind:'link',text:m[8],href:m[9]});
+  rest=rest.slice(m.index+m[0].length);
+ }
+ return tokens;
+}
+export function parseMarkdown(text){
+ const blocks=[];let list=null;
+ const flush=()=>{if(list){blocks.push(list);list=null}};
+ for(const line of String(text||'').split('\n')){
+  const heading=line.match(/^(#{1,3})\s+(.+)/),bullet=line.match(/^\s*[-*]\s+(.+)/),numbered=line.match(/^\s*\d+[.)]\s+(.+)/);
+  if(heading){flush();blocks.push({kind:'heading',level:heading[1].length,tokens:parseInline(heading[2])})}
+  else if(bullet||numbered){const ordered=Boolean(numbered);if(!list||list.ordered!==ordered){flush();list={kind:'list',ordered,items:[]}}list.items.push(parseInline((bullet||numbered)[1]))}
+  else if(line.trim()){flush();blocks.push({kind:'paragraph',tokens:parseInline(line.trim())})}
+  else flush();
+ }
+ flush();return blocks;
+}
+/* Wishlist / recently-viewed list logic (pure). */
+export const toggleSaved=(list,p)=>list.some(x=>x.id===p.id)?list.filter(x=>x.id!==p.id):[p,...list].slice(0,100);
+export const pushRecent=(list,p,cap=100)=>[p,...list.filter(x=>x.id!==p.id)].slice(0,cap);
+/* Auto-scroll only when the reader is already near the bottom. */
+export const isNearBottom=({scrollTop,scrollHeight,clientHeight},threshold=160)=>scrollHeight-scrollTop-clientHeight<=threshold;

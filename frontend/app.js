@@ -1,4 +1,4 @@
-import {createShoppingUI} from './shopping-ui.js';
+import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,pushRecent,isNearBottom} from './shopping-ui.js';
 import {icon,hydrateIcons} from './icons.js';
 import {animate} from 'motion/mini';
 import '@fontsource-variable/nunito-sans';
@@ -15,7 +15,8 @@ if(typeof guestCapability!=='string'||!/^[0-9a-f]{64}$/.test(guestCapability)){
 let workspaceEpoch=null;
 const guestPath=path=>path==='/api/chat'||path==='/api/compare'||path==='/api/v3/bundles'||path.startsWith('/api/chat/');
 
-const money=(n,currency='INR')=>{if(n===null||n===undefined||n===''||!Number.isFinite(Number(n)))return 'Price not recorded';try{return new Intl.NumberFormat('en-IN',{style:'currency',currency,maximumFractionDigits:2}).format(Number(n))}catch{return String(currency)+' '+Number(n).toLocaleString('en-IN')}};
+const money=(n,currency='INR')=>{if(n===null||n===undefined||n===''||!Number.isFinite(Number(n)))return 'Price not recorded';try{return new Intl.NumberFormat('en-IN',{style:'currency',currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(n))}catch{return String(currency)+' '+Number(n).toLocaleString('en-IN')}};
+const displayBrand=v=>{if(!v)return v;const t=String(v).trim().replace(/[-_]+$/,'').replace(/\s+/g,' ');return /^(hp|lg|mi|tv)$/i.test(t)?t.toUpperCase():t};
 const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a};
 const btn=(txt,fn,cls)=>{const a=el('button',cls,txt);a.type='button';a.onclick=fn;return a};
 const API_BASE=(import.meta.env?.VITE_API_BASE||'').replace(/\/$/,'');
@@ -39,7 +40,7 @@ function syncAmbient(){
  $('motionProfile').value=requestedProfile;
  $('motionToggle').setAttribute('aria-pressed',String(pauseAmbient||motionProfile!=='high'));
  $('motionLabel').textContent=motionProfile!=='high'?'Background motion disabled':pauseAmbient?'Resume background motion':'Pause background motion';
- $('motionToggle').disabled=motionProfile!=='high';
+ $('motionToggle').hidden=motionProfile!=='high';
 }
 $('motionProfile').onchange=()=>{requestedProfile=$('motionProfile').value;try{localStorage.setItem('ssMotionProfile',JSON.stringify(requestedProfile))}catch{}syncAmbient()};
 $('motionToggle').onclick=()=>{pauseAmbient=!pauseAmbient;try{localStorage.setItem('ssPauseAmbient',JSON.stringify(pauseAmbient))}catch{}syncAmbient()};
@@ -66,15 +67,15 @@ async function api(path,body,method){
  }else if(!user&&guestPath(path))headers['X-ShopSmart-Guest']=guestCapability;
  const r=await fetch(API_BASE+path,{method:method||(body===undefined?'GET':'POST'),headers,body:body===undefined?undefined:JSON.stringify(body)});
  const data=await r.json().catch(()=>({}));
- if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Request failed ('+r.status+')');return data;
+ if(!r.ok){const e=Error(typeof data.detail==='string'?data.detail:'Request failed ('+r.status+')');e.status=r.status;throw e}return data;
 }
 async function streamChat(body,signal){
  const headers={'Content-Type':'application/json'};
  if(user&&authClient){const {data,error}=await authClient.token();if(error||!data?.token)throw Error('Sign in again to refresh your session');headers.Authorization='Bearer '+data.token;if(workspaceEpoch)headers['X-ShopSmart-Workspace-Epoch']=workspaceEpoch}else headers['X-ShopSmart-Guest']=guestCapability;
  const r=await fetch(API_BASE+'/api/chat/stream',{method:'POST',headers,body:JSON.stringify(body),signal});
- if(!r.ok)throw Error('Chat request failed ('+r.status+')');
+ if(!r.ok){const d=await r.json().catch(()=>({}));const e=Error(typeof d.detail==='string'?d.detail:'Chat request failed ('+r.status+')');e.status=r.status;throw e}
  const reader=r.body.getReader(),decoder=new TextDecoder();let buffer='',final;
- try{while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let boundary;while((boundary=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,boundary);buffer=buffer.slice(boundary+1);if(!line.trim())continue;const event=JSON.parse(line);if(event.type==='status')$('inputStatus').textContent=event.message;if(event.type==='error')throw Error(event.message);if(event.type==='final')final=event.data}}}finally{reader.releaseLock()}
+ try{while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let boundary;while((boundary=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,boundary);buffer=buffer.slice(boundary+1);if(!line.trim())continue;const event=JSON.parse(line);if(event.type==='status'){$('inputStatus').textContent=event.message;const l=document.querySelector('.loading-label');if(l)l.textContent=event.message}if(event.type==='error'){const e=Error(event.message||'Chat request failed');e.status=event.status;throw e}if(event.type==='final')final=event.data}}}finally{reader.releaseLock()}
  if(!final)throw Error('Response interrupted. Try again.');return final;
 }
 async function loadAccount(){
@@ -137,7 +138,7 @@ function account(mode='signin',email='',notice=''){
 $('account').onclick=()=>account();
 $('lang').value=read('ssLanguage','auto');$('lang').onchange=()=>localStorage.setItem('ssLanguage',JSON.stringify($('lang').value));
 async function initAuth(){try{const c=await api('/api/config');if(!c.auth_url)return;const {createAuthClient}=await import('@neon/auth');authClient=createAuthClient(c.auth_url);await loadAccount()}catch(e){$('syncStatus').textContent='Guest mode • account not connected'}}
-function newChat(){if(busy)return;active={id:crypto.randomUUID(),title:'New chat',messages:[],preferences:profile.consent===true?{...profile}:{}};selected=[];render();closeDrawers();if(matchMedia('(pointer:fine)').matches)$('input').focus()}
+function newChat(){if(busy)return;active={id:crypto.randomUUID(),title:'New chat',messages:[],preferences:profile.consent===true?{...profile}:{}};selected=[];$('input').value='';$('inputStatus').textContent='Type, speak, or search by image';render();closeDrawers();if(matchMedia('(pointer:fine)').matches)$('input').focus()}
 function addSession(){if(!sessions.some(s=>s.id===active.id))sessions.unshift(active);store()}
 function manageChat(s){
  const name=el('input');name.value=s.title;name.maxLength=70;name.setAttribute('aria-label','Chat name');
@@ -147,10 +148,10 @@ function manageChat(s){
 }
 function history(){const q=$('historySearch').value.toLowerCase();$('history').replaceChildren(...sessions.filter(s=>s.title.toLowerCase().includes(q)).map(s=>{const row=el('div','history-row');const open=btn(s.title,()=>{if(busy)return;active=s;selected=[];render();closeDrawers()},'history-item '+(active===s?'active':''));const menu=btn('⋯',()=>{if(!busy)manageChat(s)},'history-menu');menu.setAttribute('aria-label','Manage chat '+s.title);row.append(open,menu);return row}))}
 
-const shoppingUI=createShoppingUI({el,btn,api,money,send,modal,icon,onView:p=>{recentlyViewed=[p,...recentlyViewed.filter(x=>x.id!==p.id)].slice(0,100);store()},advancedTools,apiBase:API_BASE});
+const shoppingUI=createShoppingUI({el,btn,api,money,send,modal,icon,onView:p=>{recentlyViewed=pushRecent(recentlyViewed,p);store()},advancedTools,apiBase:API_BASE});
 function card(p){
  const a=el('article','product min-w-0');a.dataset.productId=p.id;a.append(shoppingUI.productImage(p),el('small','subtle',[p.category,p.product_type&&p.product_type!==p.category?p.product_type:null].filter(Boolean).join(' / ')),el('h3','',p.name));
- if(p.brand||p.model)a.append(el('div','subtle',[p.brand,p.model].filter(Boolean).join(' · ')));
+ if(p.brand||p.model)a.append(el('div','subtle',[displayBrand(p.brand),p.model].filter(Boolean).join(' · ')));
  if(p.labels?.length){const labels=el('div','recommendation-labels');p.labels.forEach(x=>labels.append(el('span','rec-label',x)));a.append(labels)}
  const price=el('div','price-row');price.append(el('strong','price',money(p.price,p.currency)));if(p.original_price!=null&&p.original_price>p.price)price.append(el('s','subtle',money(p.original_price,p.currency)));if(p.discount!=null)price.append(el('span','rec-label',p.discount+'% off'));a.append(price,el('div','subtle','Recorded price • '+(p.snapshot||'Date unknown')));
  a.append(el('div','rating-line',p.rating!=null?'★ '+p.rating+'/5 · '+(p.review_count!=null?p.review_count+' reviews':'Review count not recorded'):'Rating not recorded'));
@@ -163,11 +164,11 @@ function card(p){
  sourceLink(p.source,'View Kaggle source','www.kaggle.com');
 
  const actions=el('div','product-actions');
- const saveButton=btn('',()=>{saved=saved.some(x=>x.id===p.id)?saved.filter(x=>x.id!==p.id):[p,...saved];store();updateActions();feedback(saved.some(x=>x.id===p.id)?'Saved to your shortlist':'Removed from shortlist');render(false);if(modalMode==='saved')showSaved()});
+ const saveButton=btn('',()=>{saved=toggleSaved(saved,p);store();updateActions();feedback(saved.some(x=>x.id===p.id)?'Saved to your shortlist':'Removed from shortlist');render(false);if(modalMode==='saved')showSaved()});
  const compareButton=btn('',()=>{if(selected.some(x=>x.id===p.id))selected=selected.filter(x=>x.id!==p.id);else if(selected.length<5)selected.push(p);updateActions();feedback(selected.some(x=>x.id===p.id)?'Added to comparison':'Removed from comparison');render(false);if(modalMode==='saved')showSaved()});
  saveButton.dataset.cardAction='save';compareButton.dataset.cardAction='compare';
  function updateActions(){const isSaved=saved.some(x=>x.id===p.id),isSelected=selected.some(x=>x.id===p.id);saveButton.replaceChildren(icon(isSaved?'check':'heart'),document.createTextNode(isSaved?'Saved':'Save'));saveButton.setAttribute('aria-pressed',String(isSaved));compareButton.replaceChildren(icon(isSelected?'check':'compare'),document.createTextNode(isSelected?'Selected':'Compare'));compareButton.setAttribute('aria-pressed',String(isSelected));compareButton.disabled=!isSelected&&selected.length>=5;compareButton.classList.toggle('selected',isSelected)}
- updateActions();actions.append(btn('View details',()=>shoppingUI.openDetails(p)),saveButton,compareButton,btn('Select to buy',()=>send('Select '+p.name,{type:'purchase_select',product_id:p.id})));a.append(actions);return a
+ updateActions();actions.append(btn('View details',()=>shoppingUI.openDetails(p)),saveButton,compareButton,btn('Select to buy',()=>{if($('modal').open)$('modal').close();send('Select '+p.name,{type:'purchase_select',product_id:p.id})}));a.append(actions);return a
 }
 function reviewInsights(d){
  const box=el('details','review-insights');box.append(el('summary','','Review insights'),el('p','subtle',d.message||''));
@@ -191,21 +192,118 @@ function showTable(data){
  const tools=el('div','comparison-toolbar'),wrap=el('div','comparison');wrap.tabIndex=0;wrap.setAttribute('aria-label','Scroll to compare product details');
  let shown=data.products.map((_,i)=>i).slice(0,matchMedia('(max-width: 768px)').matches?2:4),highlight=true;
  const toggle=btn('Highlight differences',()=>{highlight=!highlight;toggle.setAttribute('aria-pressed',String(highlight));draw()},'choice');toggle.setAttribute('aria-pressed','true');
- const add=btn('Add product',()=>{const next=data.products.findIndex((_,i)=>!shown.includes(i));if(next>=0){shown.push(next);draw()}else{$('catalog').click()}},'choice');tools.append(toggle,add);section.append(tools,wrap,el('p','subtle',data.note));
+ const add=btn('Add product',()=>{const next=data.products.findIndex((_,i)=>!shown.includes(i));if(next>=0){shown.push(next);draw();add.disabled=!data.products.some((_,i)=>!shown.includes(i));add.textContent=add.disabled?'All products shown':'Add product'}},'choice');add.disabled=shown.length>=data.products.length;if(add.disabled)add.textContent='All products shown';tools.append(toggle,add);section.append(tools,wrap,el('p','subtle',data.note));const verdictText=data.verdict||data.conclusion;if(verdictText){const v=el('section','recommendation-conclusion');v.append(el('h3','','ShopSmart’s verdict'),el('p','',verdictText));section.append(v)}
  function draw(){const table=el('table');table.style.setProperty('--comparison-columns',shown.length);table.classList.toggle('extra-products',shown.length>2);const thead=el('thead'),head=el('tr');head.append(el('th','','Specification'));head.firstChild.scope='col';
  for(const i of shown){const p=data.products[i],th=el('th');th.scope='col';th.append(shoppingUI.productImage(p,true),el('span','comparison-name',p.name),el('strong','comparison-price',money(p.price,p.currency)));
- const remove=btn('Remove',()=>{if(shown.length>2){shown=shown.filter(x=>x!==i);draw()}},'choice');remove.disabled=shown.length<=2;remove.setAttribute('aria-label','Remove '+p.name+' from comparison');
- th.append(remove,btn('Select to buy',()=>send('Select '+p.name,{type:'purchase_select',product_id:p.id}),'choice'));head.append(th)}
+ th.append(...(shown.length>2?[(()=>{const remove=btn('Remove',()=>{shown=shown.filter(x=>x!==i);draw()},'choice');remove.setAttribute('aria-label','Remove '+p.name+' from comparison');return remove})()]:[]),btn('Select to buy',()=>send('Select '+p.name,{type:'purchase_select',product_id:p.id}),'choice'));head.append(th)}
  thead.append(head);table.append(thead);const body=el('tbody');
  for(const row of data.rows){const tr=el('tr'),label=el('th','',row.label);label.scope='row';tr.append(label,...shown.map(i=>{const v=row.values[i];return el('td',highlight&&new Set(shown.map(j=>row.values[j]).filter(x=>x!=='Not recorded')).size>1&&v!=='Not recorded'?'different':'',v)}));body.append(tr)}
  const insight=el('tr'),label=el('th','','Review insights');label.scope='row';insight.append(label);for(const i of shown){const p=data.products[i],td=el('td'),b=btn('View insights',async()=>{b.disabled=true;try{td.replaceChildren(reviewInsights(await api('/api/v3/products/'+encodeURIComponent(p.id)+'/reviews')));td.querySelector('details').open=true}catch(e){b.disabled=false;td.append(el('p','subtle',e.message))}},'choice');td.append(b);insight.append(td)}body.append(insight);table.append(body);wrap.replaceChildren(table);
  }draw();return section;
 }
-let lastRenderedMessageKey='';
-function render(scroll=true){history();const list=$('messages');const focused=document.activeElement;const focusIndex=focused?.dataset?.cardAction&&list.contains(focused)?Array.from(list.querySelectorAll('[data-card-action]')).indexOf(focused):-1;list.replaceChildren();let empty=!active?.messages.length;$('welcome').hidden=!empty;$('prompts').hidden=!empty;document.querySelector('main').classList.toggle('welcome-mode',empty);syncAmbient();(active?.messages||[]).forEach((m,index)=>{const outer=el('div','message '+m.role);if(m.role==='user'){outer.append(el('span','',m.text));if(m.before&&!busy)outer.append(btn('Edit',()=>editMessage(index),'choice'))}else{const avatar=el('img','botmark');avatar.src='./shopsmart.svg';avatar.alt='';avatar.width=34;avatar.height=34;outer.append(avatar);const r=el('div','response');r.append(el('p','reply-text',m.text));const actions=el('div','message-actions');actions.append(btn('Copy',async()=>{try{await navigator.clipboard.writeText(m.text||'');$('inputStatus').textContent='Response copied.';feedback('Response copied')}catch{$('inputStatus').textContent='Copy unavailable in this browser.'}},'choice'));if(index===active.messages.length-1&&active.messages[index-1]?.before&&!busy)actions.append(btn('Regenerate',()=>replay(index-1,active.messages[index-1].text),'choice'));r.append(actions);if(m.provider){const mode=m.mode==='research'?'Web research · ':m.mode==='catalog'?((m.shopping_mode||'catalog').replace(/^./,x=>x.toUpperCase())+' · '):'';r.append(el('p','subtle',mode+m.provider))}if(m.sources?.length){const group=el('section','web-sources');group.append(el('h4','','Web sources'));m.sources.forEach((source,i)=>{try{const u=new URL(source.url);if(u.protocol!=='https:'||u.username||u.password)return;const item=el('div','web-source');const a=el('a','source','['+(i+1)+'] '+source.title);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';item.append(a,el('small','subtle',source.domain||u.hostname),el('p','subtle',source.snippet));group.append(item)}catch{}});r.append(group)}if(m.choices?.length){const g=el('div','chips');m.choices.forEach(c=>g.append(btn(c,()=>send(c),'choice')));r.append(g)}if(m.budget_slider && index===active.messages.length-1)r.append(shoppingUI.budgetSlider(m.budget_slider,busy));if(m.products?.length){const g=el('div','results');m.products.forEach(p=>g.append(card(p)));r.append(g)}if(m.bundles?.length)r.append(bundleList(m.bundles));if(m.comparison)r.append(showTable(m.comparison));if(m.purchase)r.append(purchasePanel(m.purchase,index===active.messages.length-1));if(m.review_insights)r.append(reviewInsights(m.review_insights));if(m.tradeoffs?.length)r.append(tradeoffList(m.tradeoffs));if(m.conclusion){const verdict=el('section','recommendation-conclusion');verdict.append(el('h3','','ShopSmart’s recommendation'),el('p','',m.conclusion));r.append(verdict)}if(m.refinements&&index===active.messages.length-1){r.append(shoppingUI.refinements(m.refinements,busy));if(m.matching_count>m.products?.length)r.append(btn('Show five more',()=>send('Show five more products'),'choice'))}outer.append(r)}list.append(outer)});const messageKey=(active?.id||'')+':'+(active?.messages.length||0);
+let lastRenderedMessageKey='',stickToBottom=true,forceScroll=false;
+$('content').addEventListener('scroll',()=>{stickToBottom=isNearBottom($('content'));$('jumpLatest').hidden=stickToBottom||!active?.messages.length},{passive:true});
+$('jumpLatest').onclick=()=>{stickToBottom=true;$('jumpLatest').hidden=true;$('content').scrollTo({top:$('content').scrollHeight,behavior:motionProfile==='reduced'?'instant':'smooth'})};
+function announce(text){const a=$('announcer');a.textContent='';requestAnimationFrame(()=>{a.textContent=String(text||'').slice(0,300)})}
+function inlineNodes(tokens){return tokens.map(t=>{if(t.kind==='strong')return el('strong','',t.text);if(t.kind==='em')return el('em','',t.text);if(t.kind==='code')return el('code','',t.text);if(t.kind==='link'){const a=el('a','source-inline',t.text);a.href=t.href;a.target='_blank';a.rel='noopener noreferrer';return a}return document.createTextNode(t.text)})}
+function markdownNode(text){const box=el('div','reply-text markdown');for(const b of parseMarkdown(text)){if(b.kind==='heading'){const h=el('h'+Math.min(4,b.level+1),'md-heading');h.append(...inlineNodes(b.tokens));box.append(h)}else if(b.kind==='list'){const list=el(b.ordered?'ol':'ul','md-list');for(const item of b.items){const li=el('li');li.append(...inlineNodes(item));list.append(li)}box.append(list)}else{const p=el('p');p.append(...inlineNodes(b.tokens));box.append(p)}}return box}
+function chipGroup(options,label){const g=el('div','chips');g.setAttribute('role','group');if(label)g.setAttribute('aria-label',label);for(const o of options){const b=btn(o.label,()=>send(o.value),'choice');b.disabled=busy;g.append(b)}return g}
+function specTable(comp){const wrap=el('div','spec-table-wrap');wrap.tabIndex=0;wrap.setAttribute('aria-label',comp.title);const table=el('table','spec-table'),body=el('tbody');for(const row of comp.rows){const tr=el('tr'),th=el('th','',row.label);th.scope='row';tr.append(th,el('td','',row.value));body.append(tr)}table.append(body);wrap.append(el('h3','',comp.title),table);return wrap}
+function statePanel(kind,content,m,index,isLatest){const panel=el('section','state-panel '+kind);panel.setAttribute('role',kind==='error_state'?'alert':'status');panel.append(el('p','',content));if(kind==='error_state'&&isLatest&&active.messages[index-1]?.before&&!busy)panel.append(btn('Retry',()=>replay(index-1,active.messages[index-1].text),'action'));return panel}
+function renderComponent(comp,m,index,isLatest){
+ switch(comp.type){
+  case 'text':return el('p','reply-text',comp.content);
+  case 'markdown':return markdownNode(comp.content);
+  case 'product_cards':{const g=el('div','results');comp.products.forEach(p=>g.append(card(p)));return g}
+  case 'budget_slider':return shoppingUI.budgetSlider(comp.data,busy);
+  case 'category_selector':return chipGroup(comp.options,'Choose a category');
+  case 'filter_chips':return comp.refinements?shoppingUI.refinements(comp.refinements,busy):chipGroup(comp.options,'Filter results');
+  case 'quick_replies':return chipGroup(comp.options,'Suggested replies');
+  case 'comparison_table':return showTable(comp.data);
+  case 'spec_table':return specTable(comp);
+  case 'review_summary':return comp.data?reviewInsights(comp.data):el('p','subtle',comp.text);
+  case 'clarification':{const box=el('div','clarification');if(comp.question&&comp.question!==m.text)box.append(el('p','subtle',comp.question));if(comp.options.length)box.append(chipGroup(comp.options,'Answer options'));return box}
+  case 'empty_state':case 'error_state':return statePanel(comp.type,comp.content,m,index,isLatest);
+  case 'purchase_links':{if(comp.purchase)return purchasePanel(comp.purchase,isLatest);const g=el('div','chips');for(const l of comp.links){const a=el('a','action',l.retailer?l.label+' · '+l.retailer:l.label);a.href=l.url;a.target='_blank';a.rel='noopener noreferrer';g.append(a)}return g}
+  default:return null;
+ }
+}
+function messageActions(m,index,isLatest){
+ const actions=el('div','message-actions');
+ if(m.text)actions.append(btn('Copy',async()=>{try{await navigator.clipboard.writeText(m.text);feedback('Response copied')}catch{const ta=el('textarea');ta.value=m.text;document.body.append(ta);ta.select();const ok=document.execCommand?.('copy');ta.remove();feedback(ok?'Response copied':'Copy unavailable in this browser')}announce('Response copied')},'choice'));
+ if(isLatest&&active.messages[index-1]?.before&&!busy)actions.append(btn(m.error||m.stopped?'Retry':'Regenerate',()=>replay(index-1,active.messages[index-1].text),'choice'));
+ return actions.children.length?actions:null;
+}
+function sourcesNode(m){
+ if(!m.sources?.length)return null;
+ const group=el('section','web-sources');group.append(el('h4','','Web sources'));
+ m.sources.forEach((source,i)=>{try{const u=new URL(source.url);if(u.protocol!=='https:'||u.username||u.password)return;const item=el('div','web-source');const a=el('a','source','['+(i+1)+'] '+source.title);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';item.append(a,el('small','subtle',source.domain||u.hostname),el('p','subtle',source.snippet));group.append(item)}catch{}});
+ return group.children.length>1?group:null;
+}
+function renderAssistant(m,index){
+ const isLatest=index===active.messages.length-1;
+ const outer=el('div','message assistant'),avatar=el('img','botmark');avatar.src='./shopsmart.svg';avatar.alt='';avatar.width=34;avatar.height=34;outer.append(avatar);
+ const r=el('div','response');
+ if(m.authRequired){r.append(el('p','reply-text',m.text));const cta=el('div','chips');cta.append(btn('Sign in to continue',()=>account('signin'),'action'),btn('Browse the catalog instead',()=>browseCatalog(),'choice'));r.append(cta)}
+ else{
+  const plan=validateUiPlan(m.ui_plan,m,isLatest);
+  if(plan){
+   // Plan controls layout for every covered component type. Only evidence/
+   // extras with no component type (sources, bundles, trade-offs) append.
+   for(const comp of plan){const node=renderComponent(comp,m,index,isLatest);if(node)r.append(node)}
+   if(m.bundles?.length)r.append(bundleList(m.bundles));
+   if(m.tradeoffs?.length)r.append(tradeoffList(m.tradeoffs));
+   const src=sourcesNode(m);if(src)r.append(src);
+  }else{
+   // Legacy fallback (no ui_plan): same data gates, no stale interactive UI.
+   const greeting=Array.isArray(m.intents)&&m.intents.some(i=>['greeting','chitchat','help'].includes(String(i).toLowerCase()));
+   if(m.text)r.append(el('p','reply-text',m.text));
+   const clarOptions=isLatest?normalizeOptions((typeof m.clarification==='object'?m.clarification?.options??m.clarification?.choices:null),6):[];
+   const clarQuestion=typeof m.clarification==='string'?m.clarification:m.clarification?.question;
+   if(clarQuestion&&clarQuestion!==m.text)r.append(el('p','subtle',clarQuestion));
+   if(clarOptions.length)r.append(chipGroup(clarOptions,'Answer options'));
+   const src=sourcesNode(m);if(src)r.append(src);
+   const choiceOptions=isLatest&&!clarOptions.length?normalizeOptions(m.choices,6):[];
+   if(choiceOptions.length)r.append(chipGroup(choiceOptions,'Suggested replies'));
+   if(!greeting&&m.budget_slider&&isLatest)r.append(shoppingUI.budgetSlider(m.budget_slider,busy));
+   if(!greeting&&m.products?.length){const g=el('div','results');m.products.forEach(p=>g.append(card(p)));r.append(g)}
+   if(m.bundles?.length)r.append(bundleList(m.bundles));
+   if(!greeting&&m.comparison?.products?.length>=2)r.append(showTable(m.comparison));
+   if(m.purchase)r.append(purchasePanel(m.purchase,isLatest));
+   if(m.review_insights)r.append(reviewInsights(m.review_insights));
+   if(m.tradeoffs?.length)r.append(tradeoffList(m.tradeoffs));
+   if(m.conclusion&&m.conclusion!==m.comparison?.verdict&&m.conclusion!==m.comparison?.conclusion){const verdict=el('section','recommendation-conclusion');verdict.append(el('h3','','ShopSmart’s recommendation'),el('p','',m.conclusion));r.append(verdict)}
+   if(isLatest&&m.refinements&&!greeting){r.append(shoppingUI.refinements(m.refinements,busy));if(m.matching_count>m.products?.length)r.append(btn('Show five more',()=>send('Show five more products'),'choice'))}
+  }
+ }
+ if(m.provider){const mode=m.mode==='research'?'Web research · ':m.mode==='catalog'?((m.shopping_mode||'catalog').replace(/^./,x=>x.toUpperCase())+' · '):'';r.append(el('p','subtle provider-line',mode+m.provider))}
+ const actions=messageActions(m,index,isLatest);if(actions)r.append(actions);
+ outer.append(r);return outer;
+}
+function render(scroll=true){
+ history();const list=$('messages');
+ const focused=document.activeElement;const focusIndex=focused?.dataset?.cardAction&&list.contains(focused)?Array.from(list.querySelectorAll('[data-card-action]')).indexOf(focused):-1;
+ list.replaceChildren();
+ const empty=!active?.messages.length;
+ $('welcome').hidden=!empty;$('prompts').hidden=!empty;document.querySelector('main').classList.toggle('welcome-mode',empty);syncAmbient();
+ (active?.messages||[]).forEach((m,index)=>{
+  if(m.role==='user'){const outer=el('div','message user');outer.append(el('span','',m.text));if(m.before&&!busy)outer.append(btn('Edit',()=>editMessage(index),'choice'));list.append(outer)}
+  else list.append(renderAssistant(m,index));
+ });
+ const messageKey=(active?.id||'')+':'+(active?.messages.length||0);
  if(lastRenderedMessageKey!==messageKey){enter(list.lastElementChild);lastRenderedMessageKey=messageKey}
  if(focusIndex>=0)list.querySelectorAll('[data-card-action]')[focusIndex]?.focus({preventScroll:true});
- if(busy){const loading=el('p','shopping-loading','ShopSmart is thinking…');loading.setAttribute('role','status');list.append(loading)}const p=active?.preferences||profile;const lines=Object.entries({Category:p.category,Budget:p.budget?money(p.budget):p.budget_answered?'No limit':null,Use:p.use_case,Priorities:p.priorities?.join(', '),Brand:p.criteria?.brands?.length?p.criteria.brands.join(', '):p.brand,Product:p.product_type,Recipient:p.recipient,Occasion:p.occasion}).filter(([,v])=>v);$('prefList').replaceChildren(...(lines.length?lines.map(([k,v])=>{let l=el('div','pref-line');l.append(el('span','',k),el('strong','',v));return l}):[el('p','subtle','Your requirements will appear as we talk.')]));$('shortlist').replaceChildren(...(selected.length?selected.map(p=>{let r=el('div','short',p.name);const remove=btn('',()=>{selected=selected.filter(x=>x.id!==p.id);render(false)});remove.append(icon('x'));remove.setAttribute('aria-label','Remove '+p.name+' from comparison');r.append(remove);return r}):[el('span','subtle','Select products to compare.')]));$('count').textContent=selected.length;$('compare').disabled=busy||selected.length<2;$('send').disabled=busy;$('stop').hidden=!activeRequest;$('input').disabled=busy;if(scroll)requestAnimationFrame(()=>{if(empty)$('content').scrollTop=0;else if(busy)$('content').scrollTop=$('content').scrollHeight;else $('messages').lastElementChild?.scrollIntoView({block:'start',behavior:'instant'})})}
+ if(busy){const loading=el('div','shopping-loading');loading.setAttribute('role','status');const label=el('span','loading-label','ShopSmart is thinking…');const skeleton=el('div','skeleton');skeleton.setAttribute('aria-hidden','true');skeleton.append(el('span'),el('span'),el('span'));loading.append(label,skeleton);list.append(loading)}
+ const p=active?.preferences||profile;
+ const lines=Object.entries({Category:p.category,Budget:p.budget?money(p.budget):p.budget_answered?'No limit':null,Use:p.use_case,Priorities:p.priorities?.join(', '),Brand:p.criteria?.brands?.length?p.criteria.brands.join(', '):p.brand,Product:p.product_type,Recipient:p.recipient,Occasion:p.occasion}).filter(([,v])=>v);
+ $('prefList').replaceChildren(...(lines.length?lines.map(([k,v])=>{const l=el('div','pref-line');l.append(el('span','',k),el('strong','',v));return l}):[el('p','subtle','Your requirements will appear as we talk.')]));
+ $('shortlist').replaceChildren(...(selected.length?selected.map(p=>{const r=el('div','short',p.name);const remove=btn('',()=>{selected=selected.filter(x=>x.id!==p.id);render(false)});remove.append(icon('x'));remove.setAttribute('aria-label','Remove '+p.name+' from comparison');r.append(remove);return r}):[el('span','subtle','Select products to compare.')]));
+ $('count').textContent=selected.length;$('compare').disabled=busy||selected.length<2;$('send').disabled=busy;$('stop').hidden=!activeRequest;
+ // Composer stays editable while generating (ChatGPT-style); only Send waits.
+ if(scroll&&(forceScroll||stickToBottom||empty))requestAnimationFrame(()=>{const c=$('content');c.scrollTop=empty?0:c.scrollHeight;stickToBottom=true;$('jumpLatest').hidden=true});
+ else $('jumpLatest').hidden=stickToBottom||empty;
+ forceScroll=false;
+}
 function replay(index,text){
  if(busy)return;const m=active.messages[index];if(!m?.before)return;
  active.preferences=structuredClone(m.before);active.serverSession=undefined;active.messages=active.messages.slice(0,index);
@@ -215,10 +313,10 @@ function editMessage(index){
  const input=el('textarea');input.value=active.messages[index].text;input.maxLength=2000;input.setAttribute('aria-label','Edit message');
  modal('Edit message',[input,btn('Send edited message',()=>{const text=input.value.trim();if(!text)return;$('modal').close();replay(index,text)},'action')])
 }
-async function send(t,action){if(busy||!t.trim())return;if(!active)newChat();t=t.trim();const history=active.messages.slice(-10).map(m=>({role:m.role,text:String(m.text||'').slice(0,900)}));const recent=active.messages.slice().reverse().find(m=>m.role==='assistant'&&m.products?.length)?.products?.map(p=>p.id)||[];if(!active.messages.length)active.title=t.slice(0,70);active.messages.push({role:'user',text:t,before:structuredClone(active.preferences||{}),action:action||null});$('input').value='';busy=true;activeRequest=new AbortController();addSession();render();try{const d=await streamChat({message:t,preferences:active.preferences,language:$('lang').value,shopping_mode:$('shopMode').value,history,recent_product_ids:recent.slice(0,12),session_id:active.serverSession||undefined,action:action||undefined},activeRequest.signal);active.serverSession=d.session_id||active.serverSession;active.preferences=d.preferences;active.messages.push({role:'assistant',...d});}catch(err){active.messages.push({role:'assistant',text:err.name==='AbortError'?'Response stopped.':'Could not complete your request. Check your backend connection and try again. '+err.message});}finally{activeRequest=null;busy=false;$('inputStatus').textContent='Type, speak or attach an image';store();render();if(matchMedia('(pointer:fine)').matches)$('input').focus()}}
+async function send(t,action){if(busy||!t.trim())return;if(!active)newChat();t=t.trim();const history=active.messages.slice(-10).map(m=>({role:m.role,text:String(m.text||'').slice(0,900)}));const recent=active.messages.slice().reverse().find(m=>m.role==='assistant'&&m.products?.length)?.products?.map(p=>p.id)||[];if(!active.messages.length)active.title=t.slice(0,70);active.messages.push({role:'user',text:t,before:structuredClone(active.preferences||{}),action:action||null});$('input').value='';autogrow();busy=true;forceScroll=true;stickToBottom=true;activeRequest=new AbortController();addSession();render();const wakeTimer=setTimeout(()=>{if(busy)$('inputStatus').textContent='Waking up the catalog server — first response can take a while…'},6000);try{const d=await streamChat({message:t,preferences:active.preferences,language:$('lang').value,shopping_mode:$('shopMode').value,history,recent_product_ids:recent.slice(0,12),session_id:active.serverSession||undefined,action:action||undefined},activeRequest.signal);active.serverSession=d.session_id||active.serverSession;active.preferences=d.preferences;active.messages.push({role:'assistant',...d});announce(d.text||'Response ready');}catch(err){active.messages.push(err.status===401?{role:'assistant',authRequired:true,text:'Sign in to chat with ShopSmart AI. Your message is saved in this conversation — sign in, then send it again. You can also browse the catalog without an account.'}:{role:'assistant',stopped:err.name==='AbortError',error:err.name!=='AbortError',text:err.name==='AbortError'?'Response stopped.':'Could not complete your request. Check your backend connection and try again. '+err.message});}finally{clearTimeout(wakeTimer);activeRequest=null;busy=false;forceScroll=stickToBottom;$('inputStatus').textContent='Type, speak, or search by image';store();render();if(matchMedia('(pointer:fine)').matches)$('input').focus()}}
 let modalMode='';
 function modal(title,children,mode=''){modalMode=mode;closeDrawers();const heading=el('h2','',title);heading.id='modalHeading';$('modalContent').replaceChildren(heading,...children);if(!$('modal').open)$('modal').showModal()}
-function showSaved(){const g=el('div','results');saved.forEach(p=>g.append(card(p)));const actions=el('div','chips');if(saved.length)actions.append(btn('Clear shortlist',()=>{saved=[];store();showSaved();render(false)},'choice'),btn('Compare selected',()=>{if(selected.length>=2){$('modal').close();$('compare').click()}else alert('Select at least two products using Compare.')},'choice'));modal('Saved products',[actions,saved.length?g:el('p','subtle','Save recommended products to revisit them here.')],'saved')}
+function showSaved(){const g=el('div','results');saved.forEach(p=>g.append(card(p)));const actions=el('div','chips');if(saved.length)actions.append(btn('Clear shortlist',()=>{saved=[];store();showSaved();render(false)},'choice'),btn('Compare selected',()=>{if(selected.length>=2){$('modal').close();$('compare').click()}else feedback('Select at least two products using Compare.')},'choice'));modal('Saved products',[actions,saved.length?g:el('p','subtle','Save recommended products to revisit them here.')],'saved')}
 function showRecent(){const g=el('div','results');recentlyViewed.forEach(p=>g.append(card(p)));modal('Recently viewed',[recentlyViewed.length?btn('Clear history',()=>{recentlyViewed=[];store();showRecent()},'choice'):el('p','subtle','Open product details to add items here.'),g],'recent')}
 $('recent').onclick=showRecent;
 function tradeoffList(rows){const section=el('section','advanced-panel');section.append(el('h3','','Recorded price and feature trade-offs'));for(const r of rows){const row=el('article','tradeoff');row.append(el('strong','',r.other),el('p','subtle',money(r.price_difference,r.currency)+' more than '+r.cheaper));for(const d of r.differences.slice(0,6))row.append(el('p','',d.attribute.replaceAll('_',' ')+': '+d.cheaper+' → '+d.other));row.append(el('small','subtle',r.note));section.append(row)}return section}
@@ -271,9 +369,11 @@ function voiceFileDialog(){
 }
 $('voice').onclick=()=>{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;const status=$('inputStatus');if(!Speech||browserVoiceFailed){voiceFileDialog();return}const lang={en:'en-IN',hi:'hi-IN',te:'te-IN',hinglish:'hi-IN',auto:'en-IN'}[$('lang').value];const speech=new Speech();speech.lang=lang;speech.interimResults=false;speech.maxAlternatives=1;$('voice').disabled=true;status.textContent='Listening… Your browser’s speech service may process audio.';speech.onresult=e=>{$('input').value=e.results[0][0].transcript;status.textContent='Review the recognized text, then press Send.';$('input').focus()};speech.onerror=()=>{browserVoiceFailed=true;status.textContent='Voice recognition failed or permission was denied. Select the microphone again for recording or file upload.'};speech.onend=()=>{$('voice').disabled=false};try{speech.start()}catch{browserVoiceFailed=true;status.textContent='Voice recognition unavailable. Select the microphone again for recording or file upload.';$('voice').disabled=false}};
 
-function edit(){const p=active?.preferences||profile;const form=el('form');const fields=[['budget','Maximum budget (₹)',p.budget||''],['brand','Preferred brand',p.brand||''],['use_case','Main use',p.use_case||''],['priorities','Priorities (comma separated)',(p.priorities||[]).join(', ')]];for(const [key,label,value] of fields){const l=el('label','subtle',label),i=el('input');i.name=key;i.value=value;if(key==='budget'){i.type='number';i.min='1';i.max='9999999'}l.append(i);form.append(l)}const save=el('button','action','Save preferences');save.type='submit';form.append(save);form.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(form));const n={...p,budget:v.budget?Number(v.budget):null,budget_answered:!!v.budget,brand:v.brand,use_case:v.use_case,priorities:v.priorities.split(',').map(x=>x.trim()).filter(Boolean)};profile={consent:true,budget:n.budget,brand:n.brand,use_case:n.use_case,priorities:n.priorities,budget_answered:n.budget_answered}; if(active){active.preferences={...active.preferences,...n,criteria:{...(active.preferences.criteria||{}),max_price:n.budget,brand:n.brand||null},budget_confirmed:n.budget_answered};active.serverSession=undefined;}store();$('modal').close();render()};modal('My preferences',[form,btn('Clear preferences',()=>{profile={};if(active){active.preferences={};active.serverSession=undefined}store();$('modal').close();render(false)},'choice')])}
+function edit(){const p=active?.preferences||profile;const form=el('form');const fields=[['budget','Maximum budget (₹)',p.budget||''],['brand','Preferred brand',p.brand||''],['use_case','Main use',p.use_case||''],['priorities','Priorities (comma separated)',(p.priorities||[]).join(', ')]];for(const [key,label,value] of fields){const l=el('label','subtle',label),i=el('input');i.name=key;i.value=value;if(key==='budget'){i.type='number';i.min='1';i.max='9999999'}l.append(i);form.append(l)}const consentLabel=el('label','consent-line'),consent=el('input');consent.type='checkbox';consent.name='consent';consent.checked=profile.consent===true;consentLabel.append(consent,document.createTextNode('Remember these preferences in new chats'));form.append(consentLabel);const save=el('button','action','Save preferences');save.type='submit';form.append(save);form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const v=Object.fromEntries(new FormData(form));if(v.budget&&(!Number.isFinite(Number(v.budget))||Number(v.budget)<1||Number(v.budget)>9999999))return;const n={...p,budget:v.budget?Number(v.budget):null,budget_answered:!!v.budget,brand:v.brand,use_case:v.use_case,priorities:v.priorities.split(',').map(x=>x.trim()).filter(Boolean)};profile={consent:v.consent==='on',budget:n.budget,brand:n.brand,use_case:n.use_case,priorities:n.priorities,budget_answered:n.budget_answered}; if(active){active.preferences={...active.preferences,...n,criteria:{...(active.preferences.criteria||{}),max_price:n.budget,brand:n.brand||null},budget_confirmed:n.budget_answered};active.serverSession=undefined;}store();$('modal').close();render()};const savedLines=Object.entries({Category:p.category,Product:p.product_type,Recipient:p.recipient,Occasion:p.occasion}).filter(([,v])=>v).map(([k,v])=>el('p','subtle',k+': '+v+' (from this conversation; Clear removes it)'));modal('My preferences',[...savedLines,form,btn('Clear preferences',()=>{profile={};if(active){active.preferences={};active.serverSession=undefined}store();$('modal').close();render(false)},'choice')])}
 $('new').onclick=newChat;$('historySearch').oninput=history;$('saved').onclick=showSaved;$('edit').onclick=edit;$('pref').onclick=edit;$('closeModal').onclick=()=>$('modal').close();$('about').onclick=async()=>{modal('Catalog & data sources',[el('p','subtle','Loading source audit…')],'sources');try{const d=await api('/api/datasets/statistics');if(modalMode!=='sources'||!$('modal').open)return;const rows=el('div','dataset-list');for(const x of d.datasets){const row=el('article','dataset-item');const a=el('span','source',x.dataset);try{const u=new URL(x.source_url);if(u.protocol==='https:'&&!u.username&&!u.password){const link=el('a','source',x.dataset);link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';a.replaceChildren(link)}}catch{}row.append(a,el('p','',x.total_products.toLocaleString('en-IN')+' records · '+x.unique_brands+' documented brands'),el('p','subtle','License: '+(x.license||'Not recorded')+' · '+(x.snapshot||'Date unknown')),el('p','subtle',x.quality_status));rows.append(row)}modal('Catalog & data sources',[el('p','',d.total_products.toLocaleString('en-IN')+' records · '+d.unique_brands+' brands · '+d.category_count+' categories'),el('p','subtle','Historical Kaggle snapshots, not verified live prices or stock. Missing images, reviews and features remain unknown.'),rows],'sources')}catch(e){if(modalMode==='sources'&&$('modal').open)modal('Catalog & data sources',[el('p','subtle',e.message)],'sources')}};
 
+function autogrow(){const i=$('input');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,145)+'px'}
+$('input').addEventListener('input',autogrow);
 $('stop').onclick=()=>activeRequest?.abort();$('composer').onsubmit=e=>{e.preventDefault();send($('input').value)};$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($('input').value)}};document.querySelectorAll('.promptgrid button').forEach(b=>b.onclick=()=>send(b.dataset.prompt||b.textContent));function updateDrawers(){
  const rail=$('rail').classList.contains('open'),context=$('context').classList.contains('open');
  $('shopping').inert=rail||context; $('rail').inert=context; $('context').inert=rail;
@@ -299,7 +399,7 @@ function browseCatalog(initialCategory=''){
  if(semanticConfigured||archiveConfigured){const label=el('label','','Search method');label.append(method);form.prepend(label);method.onchange=()=>{const semantic=method.value==='semantic',archive=method.value==='archive';category.required=semantic||archive;query.required=semantic;query.placeholder=semantic?'e.g. lightweight laptop for travel':'Product name, e.g. iPhone 13';const prior=category.value;category.replaceChildren(new Option(archive?'Choose phones or laptops':'All categories',''),...categories.filter(c=>!archive||['Smartphones','Laptops'].includes(c.name)).map(c=>new Option(c.name,c.name)));category.value=Array.from(category.options).some(o=>o.value===prior)?prior:'';compareNow.hidden=archive;sequence++;submit.disabled=false;grid.replaceChildren();status.textContent=archive?'Historical Flipkart-source facts only. Prices and product pages are not verified live.':semantic?'Choose phones or laptops and describe a use case, such as gaming, coding, or battery life. Budget is enforced.':'Search actual catalog product names.'}}
  const submit=el('button','action','Search catalog');submit.type='submit';form.append(submit);
  let sequence=0;
- async function search(){const id=++sequence;submit.disabled=true;status.textContent='Searching catalog…';grid.replaceChildren();const params=new URLSearchParams();for(const [k,v] of new FormData(form))if(v.trim())params.set(k,v.trim());
+ async function search(){if(budget.value.trim()&&(!Number.isFinite(Number(budget.value))||Number(budget.value)<1||Number(budget.value)>9999999)){status.textContent='Enter a maximum price between ₹1 and ₹99,99,999, or leave it blank.';budget.focus();return}const id=++sequence;submit.disabled=true;status.textContent='Searching catalog…';grid.replaceChildren();const params=new URLSearchParams();for(const [k,v] of new FormData(form))if(v.trim())params.set(k,v.trim());
   try{if(params.has('budget')){params.set('max_price',params.get('budget'));params.delete('budget')}const byMeaning=method.value==='semantic',byArchive=method.value==='archive';const criteria={category:category.value,currency:'INR'};if(params.has('max_price'))criteria.max_price=Number(params.get('max_price'));const found=byArchive?await api('/api/v3/archive-search?'+params):byMeaning?await api('/api/v3/semantic-search',{query:query.value.trim(),criteria,limit:20}):await api('/api/products/search?'+params);const rows=found.items;if(id!==sequence||modalMode!=='catalog')return;status.textContent=byArchive?found.total+' archived variants • showing '+rows.length+' • historical facts, not live offers':byMeaning?(found.message||'Meaning-based search')+' • '+rows.length+' results':rows.length?found.total+' matching records • showing '+rows.length+' • historical prices':'No documented matches. Try another name, category or budget.';const results=el('div','results');for(const p of rows){if(!byArchive){results.append(card(p));continue}const row=el('article','dataset-item');row.append(el('h3','',p.name),el('p','',p.historical_price==null?'Historical price not recorded':money(p.historical_price,p.currency)+' • historical dataset price'));const specs=[p.colour,p.ram&&'RAM: '+p.ram,p.storage&&'Storage: '+p.storage].filter(Boolean);if(specs.length)row.append(el('p','subtle',specs.join(' · ')));row.append(el('p','subtle','Dataset published '+p.published_on+' • Current stock and price unavailable'));for(const [label,link,host] of [['Dataset source',p.source,'www.kaggle.com'],['Recorded product page (unverified)',p.recorded_product_url,'www.flipkart.com']]){if(!link)continue;try{const u=new URL(link);if(u.protocol==='https:'&&!u.username&&!u.password&&(u.hostname===host||u.hostname===host.replace('www.',''))){const a=el('a','source',label);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';row.append(a)}}catch{}}results.append(row)}grid.replaceChildren(results)}
   catch(e){if(id===sequence)status.textContent='Could not search the catalog. '+e.message}
   finally{if(id===sequence)submit.disabled=false}
@@ -307,24 +407,6 @@ function browseCatalog(initialCategory=''){
  const compareNow=btn('Compare selected products',()=>{if(selected.length>=2){$('modal').close();$('compare').click()}else status.textContent='Select at least two products using Compare.'},'action');form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())search()};modal('Find products',[form,status,compareNow,grid],'catalog');if(initialCategory)search();
 }
 $('catalog').onclick=()=>browseCatalog();$('browseWelcome').onclick=()=>browseCatalog();
-$('compare').onclick=async()=>{if(busy||selected.length<2)return;if(!active)newChat();busy=true;render();try{const d=await api('/api/compare',{ids:selected.map(p=>p.id),session_id:active.serverSession||undefined});active.messages.push({role:'assistant',text:'Here is the comparison using recorded catalog specifications.',comparison:d});addSession();}catch(e){active.messages.push({role:'assistant',text:'Comparison failed. '+e.message})}finally{busy=false;store();render();closeDrawers()}};
-// Curated searches correspond to documented catalog photo associations. Only records returned by
-// the current API with actual image evidence are shown; older/empty catalogs show nothing.
-async function loadFeatured(){
- const examples=['Amazon Basics Whiteboard Drywipe Magnetic','Amazon Basics Monitor Stand Height Adjustable Arm Mount','AmazonBasics AA Performance Alkaline Non-rechargeable Batteries'];
- const products=await Promise.allSettled(examples.map(q=>api('/api/products/search?'+new URLSearchParams({q,limit:'8'}))));
- const tiles=[];
- for(const entry of products){
-  if(entry.status!=='fulfilled')continue;const p=entry.value?.items?.find(item=>item.image_evidence?.length&&(item.image||item.images?.length)&&!tiles.some(tile=>tile.dataset.productId===item.id));
-  if(!p?.id||!p.image_evidence?.length||!(p.image||p.images?.length))continue;
-  const tile=el('article','featured-product');tile.dataset.productId=p.id;const cover=shoppingUI.productImage(p,true),title=el('h3','',p.name);
-  const titleButton=btn('View details',()=>shoppingUI.openDetails(p),'text-button');titleButton.setAttribute('aria-label','View details: '+p.name);
-  const credit=p.image_evidence[0];let creditLink;
-  try{const source=new URL(credit.source_url);if(source.protocol==='https:'&&!source.username&&!source.password){creditLink=el('a','photo-credit',credit.author+' · '+credit.license);creditLink.href=source.href;creditLink.target='_blank';creditLink.rel='noopener noreferrer'}}catch{}
-  tile.append(cover,title,el('strong','price',money(p.price,p.currency)));
-  if(creditLink)tile.append(creditLink);tile.append(titleButton);tiles.push(tile)
- }
- $('featuredProducts').replaceChildren(...tiles);$('featured').hidden=!tiles.length;
-}
-newChat();updateDrawers();initAuth();Promise.all([api('/health'),api('/api/categories')]).then(([h,c])=>{semanticConfigured=h.semantic_index_configured===true||h.semantic_concept_search_configured===true;archiveConfigured=h.historical_archive_search_configured===true;$('status').textContent=h.groq_configured?'Catalog connected':'Catalog mode';$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database;c.sort((a,b)=>b.count-a.count);categories=c;$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')));const deferred=()=>{if(!$('welcome').hidden)loadFeatured()};if('requestIdleCallback' in window)requestIdleCallback(deferred,{timeout:1800});else setTimeout(deferred,300)}).catch(()=>{$('status').textContent='Backend unavailable';$('status').classList.add('offline')});
+$('compare').onclick=async()=>{if(busy||selected.length<2)return;if(!active)newChat();busy=true;render();try{const d=await api('/api/compare',{ids:selected.map(p=>p.id),session_id:active.serverSession||undefined});active.messages.push({role:'assistant',text:'Here is the comparison using recorded catalog specifications.',comparison:d,ui_plan:{response_type:'comparison',components:[{type:'text'},{type:'comparison_table'}]}});addSession();}catch(e){active.messages.push(e.status===401?{role:'assistant',authRequired:true,text:'Sign in to compare products. Your shortlist is kept — sign in, then compare again.'}:{role:'assistant',text:'Comparison failed. '+e.message})}finally{busy=false;store();render();closeDrawers()}};
+newChat();updateDrawers();initAuth();const deepLink=new URLSearchParams(location.search);if(deepLink.get('q'))$('input').value=deepLink.get('q').slice(0,2000);const healthTimer=setTimeout(()=>{if($('status').textContent==='Connecting…')$('status').textContent='Waking up the catalog server…'},4000);Promise.all([api('/health'),api('/api/categories')]).then(([h,c])=>{clearTimeout(healthTimer);semanticConfigured=h.semantic_index_configured===true||h.semantic_concept_search_configured===true;archiveConfigured=h.historical_archive_search_configured===true;$('status').textContent=h.groq_configured?'Catalog connected':'Catalog mode';$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database;c.sort((a,b)=>b.count-a.count);categories=c;const wanted=deepLink.get('category');if(wanted&&c.some(x=>x.name===wanted))browseCatalog(wanted);$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')));}).catch(()=>{clearTimeout(healthTimer);$('status').textContent='Backend unavailable — tap New chat or reload to retry';$('status').classList.add('offline')});
 

@@ -45,8 +45,11 @@ def ready():
 # Source-supplied brand always wins. Brand evidence is visible.
 TITLE_BRANDS=['OnePlus','Apple','Samsung','Google','Xiaomi','Redmi','Realme','POCO','Vivo','OPPO','Motorola','Nokia','Honor','Huawei','iQOO','Infinix','Tecno','Nothing','Sony','LG','TCL','Hisense','Panasonic','Philips','Acer','Asus','Dell','HP','Lenovo','MSI','Microsoft','JBL','boAt','Noise','Fire-Boltt','Sennheiser','Bose','Logitech','Canon','Nikon','Fossil','Casio','Titan','Timex','Fastrack','Nike','Adidas','Puma','Reebok','Kaspersky','K7','Whirlpool','Haier','Bosch','IFB','Godrej','Voltas','Daikin','Blue Star','Havells','Bajaj','Prestige','Wonderchef','Butterfly','Portronics','Ambrane','Anker','SanDisk','Seagate','Western Digital','Kingston','Razer','Zebronics','TP-Link','D-Link']
 def known_brand(p,brand_names):
+ from backend.identity import normalize_brand
  b=str(p.get('brand') or '').strip()
- if b and norm(b) not in ('unknown','nan','none','null','not available','n/a','generic'):return b,'source column'
+ if b and norm(b) not in ('unknown','nan','none','null','not available','n/a','generic'):
+  normalized=normalize_brand(b)
+  return (normalized,'source column') if normalized else (None,None)
  title=norm(p['name'])
  # Match documented brands from source records or explicitly written brand labels.
  for candidate in brand_names.get(title.split(' ')[0],()):
@@ -92,7 +95,7 @@ def _upsert(c,rows,meta):
   deps[did]=(did,department);cats[cid]=(cid,did,cat);subs[sid]=(sid,cid,sub)
   brand,evidence=known_brand(p,brandmap);bid=ident(norm(brand)) if brand else None
   if bid:brands[bid]=(bid,brand)
-  attrs=extract(p,cat,typ);md=_metadata(p,attrs);flags=quality_flags(p);md['data_quality_flags']=flags
+  attrs=extract(p,cat,typ);md=_metadata(p,attrs);flags=quality_flags({**p,'category':cat});md['data_quality_flags']=flags
   fingerprint=hashlib.sha256((norm(p['name'])+'|'+p['currency']).encode()).hexdigest()[:32]
   classes.append((pid,cid,sid,typ,norm(typ),bid,evidence,fingerprint,j(attrs),j(md)))
   for k,a in attrs.items():
@@ -195,6 +198,9 @@ def where(criteria,exclude_budget=False):
    clause='pc.brand_id '+op+' ('+','.join('?' for _ in vals)+')'
    add(clause,*vals)
  if f.get('currency'):add('p.currency=?',str(f['currency']).upper())
+ if f.get('exclude_condition'):
+  for term in ('refurbished','renewed','second hand','second-hand','pre-owned','pre owned','used -','(used)'):
+   add('lower(p.name) NOT LIKE ?','%'+term+'%')
  if not exclude_budget:
   if f.get('min_price') is not None:add('p.price>=?',f['min_price'])
   if f.get('max_price') is not None:add('p.price<=?',f['max_price'])
@@ -229,6 +235,13 @@ def record(row):
  p['selling_price']=p['price'];p['images']=[];p['image']=None
  p['product_url']=safeurl(p.get('product_url'))
  p['price_note']='Historical dataset price; current price and stock are not verified.'
+ from backend.identity import implausible_price as _implausible
+ p['implausible_price']=_implausible(p['category'],p['price'],p['currency'])
+ if p['implausible_price']:
+  flags=list(p.get('data_quality_flags') or [])
+  note='Implausible device price for category; flagged and demoted, not repriced'
+  if note not in flags:flags.append(note)
+  p['data_quality_flags']=flags
  return p
 def all_matches(f,ids=None,include_evidence=True):
  w,args=where(f)
@@ -258,17 +271,47 @@ def all_matches(f,ids=None,include_evidence=True):
    out.sort(key=lambda p:(p['price'],p['id']))
  from backend.evidence import attach_images
  return attach_images(out) if include_evidence else out
+_ACCESSORY_NAME_LIKE=('%mouse pad%','%mousepad%','%sticker%','%decal%','%charger case%','%charging case%','%case for%','%cover for%','%compatible for%','%compatible with%','%watch strap%','%arm bag%','%armband%','%screen protector%','%tempered glass%','%charging cable%','%laptop sleeve%','%laptop bag%','%cooling pad%')
 def paginated(f,page=1,limit=24):
- if f.get('q') or f.get('sort','recommended')!='recommended':
+ sort=f.get('sort','recommended')
+ if f.get('q'):
   from backend.v3 import sort_products
-  rows=list(dedup(all_matches(f))) if f.get('sort','recommended')=='recommended' else list(dedup(sort_products(scoring(all_matches(f),f),f['sort'])))
+  from backend.product_search import relevance_key
+  rows=list(dedup(all_matches(f)))
+  if sort=='recommended':
+   # Relevance/identity before price: q=laptop must not lead with a ₹78
+   # mouse pad and q=iPhone 13 must not lead with charger cases.
+   rows.sort(key=lambda p:relevance_key(tokens(f['q']),p,f['q']))
+  else:
+   rows=list(dedup(sort_products(scoring(rows,f),sort)))
+  return rows[(page-1)*limit:page*limit],len(rows)
+ if sort not in ('recommended','price_asc'):
+  from backend.v3 import sort_products
+  rows=list(dedup(sort_products(scoring(all_matches(f),f),sort)))
   return rows[(page-1)*limit:page*limit],len(rows)
  w,args=where(f)
+ order='p.price,p.id'
+ if sort=='recommended':
+  # Category browse is not cheapest-first: implausible device prices and
+  # accessory-looking titles are demoted, and a stated budget ranks by
+  # budget-band fit. Explicit price_asc (bundles' minima) is unchanged.
+  from backend.identity import IMPLAUSIBLE_FLOOR_INR,DEVICE_CATEGORIES
+  cat=next((c for c in DEVICE_CATEGORIES if ident(c)==ident(f.get('category') or '')),None)
+  demote=[]
+  if cat:demote.append(f"(CASE WHEN p.currency='INR' AND p.price<{IMPLAUSIBLE_FLOOR_INR[cat]} THEN 1 ELSE 0 END)")
+  if cat:
+   likes=' OR '.join('lower(p.name) LIKE ?' for _ in _ACCESSORY_NAME_LIKE)
+   demote.append(f'(CASE WHEN {likes} THEN 1 ELSE 0 END)');args=args+list(_ACCESSORY_NAME_LIKE)
+  if f.get('max_price') is not None:
+   lo=f.get('min_price') or 0;target=lo+0.75*(float(f['max_price'])-lo)
+   demote.append(f'ABS(p.price-{target:.2f})')
+  order=','.join(demote+['p.price','p.id']) if demote else order
  with transaction() as c:
   cte='WITH eligible AS (SELECT p.id, ROW_NUMBER() OVER(PARTITION BY pc.fingerprint ORDER BY p.price,p.id) AS rn'+BASE+w+') '
-  sql=cte+SELECT+BASE+' JOIN eligible e ON e.id=p.id WHERE e.rn=1 ORDER BY p.price,p.id LIMIT ? OFFSET ?'
+  sql=cte+SELECT+BASE+' JOIN eligible e ON e.id=p.id WHERE e.rn=1 ORDER BY '+order+' LIMIT ? OFFSET ?'
+  # Demotion LIKE parameters bind in ORDER BY, after the WHERE parameters.
   rows=q(c,sql,args+[limit,(page-1)*limit]).fetchall()
-  count=q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,args).fetchone()[0]
+  count=q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,where(f)[1]).fetchone()[0]
  from backend.evidence import attach_images
  return attach_images([record(row) for row in rows]),count
 def get_product(pid):
@@ -295,7 +338,8 @@ def _sql_facets(f):
  def group(sql,join='',tail=''):
   with transaction() as c:return q(c,sql+BASE+join+w+tail,args).fetchall()
  count=group('SELECT COUNT(DISTINCT pc.fingerprint)')[0][0]
- brands=[{'value':v,'count':n} for v,n in group('SELECT b.name,COUNT(DISTINCT pc.fingerprint)',tail=' GROUP BY b.name ORDER BY COUNT(DISTINCT pc.fingerprint) DESC,b.name LIMIT 201') if v]
+ from backend.identity import normalize_brand as _nb
+ brands=[{'value':v,'count':n} for v,n in group('SELECT b.name,COUNT(DISTINCT pc.fingerprint)',tail=' GROUP BY b.name ORDER BY COUNT(DISTINCT pc.fingerprint) DESC,b.name LIMIT 201') if v and _nb(v)]
  types=[{'value':v,'count':n} for v,n in group('SELECT pc.product_type,COUNT(DISTINCT pc.fingerprint)',tail=' GROUP BY pc.product_type ORDER BY COUNT(DISTINCT pc.fingerprint) DESC,pc.product_type LIMIT 200')]
  attrs=collections.defaultdict(list)
  for k,v,n,mn,mx in group('SELECT av.attribute_id,av.value,COUNT(DISTINCT pc.fingerprint),MIN(av.numeric_value),MAX(av.numeric_value)',join=' JOIN product_attribute_values av ON av.product_id=p.id',tail=' GROUP BY av.attribute_id,av.value ORDER BY av.attribute_id,COUNT(DISTINCT pc.fingerprint) DESC,av.value'):
@@ -332,7 +376,8 @@ def facets(f,ignore_budget=False):
   if p['rating'] is not None:ratings.append(p['rating'])
   rng=currencies.setdefault(p['currency'],[p['price'],p['price']]);rng[0]=min(rng[0],p['price']);rng[1]=max(rng[1],p['price'])
  def options(counter,limit=200):return [{'value':v,'count':n} for v,n in sorted(counter.items(),key=lambda x:(-x[1],norm(x[0])))[:limit]]
- result={'count':len(ps),'brands':options(brands),'product_types':options(types),'attributes':[{'id':k,'name':k.replace('_',' ').title(),'unit':unit_for(k),'values':options(ctr),'distinct_values':len(ctr),'coverage':sum(ctr.values()),'range':{'min':min(nums[k]),'max':max(nums[k])} if nums[k] else None} for k,ctr in sorted(attrs.items())], 'price_ranges':{k:{'min':v[0],'max':v[1]} for k,v in currencies.items()},'rating_range':{'min':min(ratings),'max':max(ratings)} if ratings else None}
+ from backend.identity import normalize_brand as _nb2
+ result={'count':len(ps),'brands':[b for b in options(brands) if _nb2(b['value'])],'product_types':options(types),'attributes':[{'id':k,'name':k.replace('_',' ').title(),'unit':unit_for(k),'values':options(ctr),'distinct_values':len(ctr),'coverage':sum(ctr.values()),'range':{'min':min(nums[k]),'max':max(nums[k])} if nums[k] else None} for k,ctr in sorted(attrs.items())], 'price_ranges':{k:{'min':v[0],'max':v[1]} for k,v in currencies.items()},'rating_range':{'min':min(ratings),'max':max(ratings)} if ratings else None}
  with _facet_lock:
   if len(_facet_cache)>=96:_facet_cache.pop(next(iter(_facet_cache)))
   _facet_cache[cachekey]=(time.monotonic(),result)
@@ -410,7 +455,14 @@ def scoring(ps,f,priorities=(),review_evidence=None):
    from backend.review_rank import rating_multiplier
    multiplier=rating_multiplier(review);rating_score*=multiplier
    p['review_credibility_evidence']={**review,'rating_weight_multiplier':round(multiplier,4),'note':'Potentially suspicious patterns reduce rating confidence, not proof of review fraud.'}
-  affordability=1-(p['price']-lo)/(hi-lo) if hi>lo else 1
+  from backend.identity import budget_band_score,implausible_price,accessory_evidence,use_case_gate,DEVICE_CATEGORIES
+  if f.get('max_price') is not None and not any('cheap' in i for i in priorities):
+   # Rank within the stated budget band, not cheapest-first: a ₹12k 4GB
+   # Celeron must not beat capable machines for "coding under ₹60,000".
+   affordability=budget_band_score(p['price'],f['max_price'])
+  elif hi>lo and lo>0:
+   affordability=1-math.log(max(p['price'],lo)/lo)/math.log(hi/lo) if hi>lo else 1
+  else:affordability=1
   features=p['attributes'];coverage=min(len(features)/8,1)
   # Explicit required attributes passed SQL mandatory filters; softer priority
   # signals only from recorded relevant data, not inferred use cases.
@@ -431,21 +483,40 @@ def scoring(ps,f,priorities=(),review_evidence=None):
   value=.65*affordability+.35*rating_score
   parts={'match':match,'rating':rating_score,'value':value,'features':feature_score}
   p['score']=round(100*sum(weights[k]*v for k,v in parts.items()),2)
+  gate=use_case_gate(p,priorities)
+  if gate:
+   p['use_case_gate']=gate
+   # Recorded below-minimum evidence ranks below unknown, which ranks
+   # below a documented pass. Nothing is excluded or relabelled.
+   p['score']=round(p['score']+{'pass':6,'unknown':-4,'below':-18}[gate['status']],2)
+  p['implausible_price']=implausible_price(p['category'],p['price'],p['currency'])
+  if p['implausible_price']:p['score']=round(p['score']-25,2)
+  if p['category'] in DEVICE_CATEGORIES and accessory_evidence(p['name'],None,p.get('product_type')):
+   p['accessory_in_device_category']=True;p['score']=round(p['score']-25,2)
   p['score_breakdown']={k:round(v*100,1) for k,v in parts.items()}
   p['scoring_weights']=weights;p['adjusted_rating']=round(adjusted,3) if adjusted is not None else None
   p['rating_confidence']='review-count based' if n is not None else 'review count unavailable'
   p['reason']=('Within the selected budget and matches the recorded filters. ' if f.get('min_price') is not None or f.get('max_price') is not None else 'Matches the recorded filters. ')+('Recorded rating '+str(rating)+'/5; '+('review count unavailable.' if n is None else str(n)+' reviews.') if rating is not None else 'Rating not available.')+(' '+str(len(features))+' documented attributes.' if features else '')
   if p.get('review_credibility_evidence',{}).get('rating_weight_multiplier',1)<1:p['reason']+=' Review-pattern evidence reduced the weight of the recorded rating.'
   if profile:p['reason']+=' Use-case weighting uses documented specifications only, not verified performance benchmarks.'
+  if p.get('use_case_gate'):
+   g=p['use_case_gate']
+   p['reason']+=(' Meets the recorded '+g['use_case']+' minimum specifications.' if g['status']=='pass' else ' '+g['use_case'].title()+' minimum not established: '+'; '.join(g['missing'])+'.')
+  if p.get('implausible_price'):p['reason']+=' Recorded price is implausible for this category and needs review; it is flagged, not repriced.'
+  if p.get('accessory_in_device_category'):p['reason']+=' Title reads as an accessory, not the device itself.'
   p['labels']=[]
- ps.sort(key=lambda p:(-p['score'],p['price'],p['id']))
+ # A documented use-case pass outranks unknown evidence, which outranks a
+ # recorded below-minimum record, regardless of rating/price score.
+ tier={'pass':0,'unknown':1,'below':2}
+ ps.sort(key=lambda p:(tier.get((p.get('use_case_gate') or {}).get('status'),0),-p['score'],p['price'],p['id']))
  return ps
 def _rank_uncached(f,priorities=(),exclude=(),limit=5):
  all_=all_matches(f,include_evidence=False)
  if len({p['currency'] for p in all_})>1:raise ValueError('Choose one currency before ranking.')
  from backend.v3 import sort_products
  from backend.review_rank import ranking_evidence
- ranked=list(dedup(sort_products(scoring(all_,f,priorities,ranking_evidence(f)),f.get('sort','recommended'))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
+ from backend.identity import dedupe_variants
+ ranked=dedupe_variants(list(dedup(sort_products(scoring(all_,f,priorities,ranking_evidence(f)),f.get('sort','recommended')))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
  top=remaining[:limit];count=len(ranked)
  if top:
   top[0]['labels'].append('Highest documented match' if not exclude and f.get('sort','recommended')=='recommended' else 'First in selected ordering')
@@ -470,6 +541,9 @@ def recommend(f,priorities=(),exclude=(),limit=5):
    _rank_cache[key]=(time.monotonic(),copy.deepcopy(result))
   return result
 
+def _format_inr(price,currency):
+ from backend.identity import format_inr
+ return format_inr(price,currency)
 def comparison(ids):
  if len(set(ids))!=len(ids):raise ValueError('Choose distinct products')
  by={p['id']:p for p in all_matches({},ids)}
@@ -477,7 +551,7 @@ def comparison(ids):
  ps=[by[i] for i in ids]
  def row(name,func):return {'label':name,'values':[func(p) for p in ps]}
  def present(v):return str(v) if v is not None and v!='' else 'Not recorded'
- rows=[row('Brand',lambda p:present(p['brand'])),row('Model',lambda p:present(p['model'])),row('Recorded price',lambda p:f"{p['currency']} {p['price']:,.2f}"),row('Customer rating',lambda p:present(p['rating'])),row('Review count',lambda p:present(p['review_count']))]
+ rows=[row('Brand',lambda p:present(p['brand'])),row('Model',lambda p:present(p['model'])),row('Recorded price',lambda p:_format_inr(p['price'],p['currency'])),row('Customer rating',lambda p:present(p['rating'])),row('Review count',lambda p:present(p['review_count']))]
  # Only attributes from this comparison, not a universal list.
  essential={
   'Smartphones':['processor','ram_gb','storage_gb','display_type','screen_inches','refresh_rate_hz','camera','battery_mah','charging_w','network','software_support'],
