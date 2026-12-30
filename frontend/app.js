@@ -90,7 +90,7 @@ async function loadAccount(){
 }
 async function signOut(){
  clearTimeout(syncTimer);syncGeneration++;await syncQueue.catch(()=>{});
- await authClient.signOut();user=null;workspaceEpoch=null;sessions=read('ssSessions',[]);saved=read('ssSaved',[]);profile=read('ssProfile',{});recentlyViewed=read('ssRecent',[]);active=null;selected=[];
+ const result=await authClient.signOut();if(result?.error)throw Error('Sign out not confirmed. Please try again.');user=null;workspaceEpoch=null;sessions=read('ssSessions',[]);saved=read('ssSaved',[]);profile=read('ssProfile',{});recentlyViewed=read('ssRecent',[]);active=null;selected=[];
  $('accountName').textContent='Guest workspace';$('syncStatus').textContent='Saved on this device';$('modal').close();newChat();
 }
 async function eraseShoppingData(){
@@ -108,7 +108,7 @@ async function eraseShoppingData(){
 }
 function account(mode='signin',email='',notice=''){
  if(busy)return;
- if(user){modal('Your account',[el('p','',user.email),el('p','subtle','Your conversations, preferences and saved products are stored in your private cloud workspace.'),btn('Save to cloud now',()=>store(),'action'),btn('Delete cloud shopping data',eraseShoppingData,'choice'),btn('Sign out',()=>signOut().catch(e=>account('signin','',e.message)),'action')]);return}
+ if(user){const content=[el('p','',user.email),el('p','subtle','Your conversations, preferences and saved products are stored in your private cloud workspace.')];if(notice){const warning=el('p','subtle',notice);warning.setAttribute('role','alert');content.push(warning)}content.push(btn('Save to cloud now',()=>store(),'action'),btn('Delete cloud shopping data',eraseShoppingData,'choice'),btn('Sign out',()=>signOut().catch(()=>account('signin','','Sign out not confirmed. Please try again.')),'action'));modal('Your account',content);return}
  if(!authClient){modal('Account unavailable',[el('p','subtle','The account service is still connecting. Guest catalog chat remains available.')]);return}
  const form=el('form','auth-form'),msg=el('p','subtle',notice);
  const field=(name,label,type,value='')=>{const l=el('label','',label),i=el('input');i.name=name;i.type=type;i.required=true;i.value=value;if(type==='password'){i.minLength=10;i.autocomplete=mode==='signin'?'current-password':'new-password'}if(name==='otp'){i.inputMode='numeric';i.autocomplete='one-time-code';i.maxLength=8}l.append(i);form.append(l);return i};
