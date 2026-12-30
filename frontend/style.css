@@ -681,3 +681,33 @@ html[data-motion-profile="reduced"] .ambient-light,html[data-motion-profile="bal
 }
 @media(prefers-reduced-motion:reduce){.app{transition:none}}
 html[data-motion-profile="reduced"] .app{transition:none}
+
+/* Gap-audit polish (2026-12-31): dropzone upload, toast queue/dismiss,
+   streaming status steps, message windowing, markdown table/quote,
+   compare differences-only. Patterns: Sonner toast, Vaul drawer focus,
+   assistant-ui composer attachments, shadcn table — adapted, not copied. */
+.toast{display:flex;align-items:center;gap:10px;pointer-events:auto}
+.toast-text{min-width:0;overflow-wrap:anywhere}
+.toast-dismiss{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;flex:none}
+.toast-dismiss:hover{background:var(--raised);color:var(--text)}
+.dropzone{display:grid;gap:4px;place-items:center;text-align:center;padding:26px 16px;margin:12px 0;border:1.5px dashed var(--line-strong);border-radius:var(--radius-panel,12px);background:var(--raised);cursor:pointer;transition:background var(--duration-ui,160ms) var(--ease),border-color var(--duration-ui,160ms) var(--ease)}
+.dropzone:hover,.dropzone:focus-visible{border-color:var(--accent)}
+.dropzone.dragging,#composer.dragging{border-color:var(--accent);background:var(--selected-bg);box-shadow:0 0 0 2px var(--focus-color)}
+.upload-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.upload-preview:empty{display:none}
+.upload-thumb{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--img-bg)}
+.status-steps{margin:6px 0 2px;padding-left:20px;display:grid;gap:2px;color:var(--muted);font-size:13px}
+.status-steps li:last-child{color:var(--text);font-weight:650}
+.status-meta{display:block;margin-top:4px}
+.earlier-messages{display:block;margin:4px auto 14px}
+.md-quote{margin:8px 0;padding:4px 14px;border-left:3px solid var(--line-strong);color:var(--muted)}
+.md-quote p{margin:4px 0}
+.md-table-wrap{overflow-x:auto;max-width:100%;margin:10px 0;border-radius:8px}
+.md-table{border-collapse:collapse;min-width:100%;font-size:13px;text-align:left}
+.md-table th,.md-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.md-table th{color:var(--accent)}
+.diff-note{padding:8px 12px;margin:0}
+.image-carousel:focus-visible{outline:2px solid var(--focus-color);outline-offset:-2px}
+@media(max-width:390px){.dropzone{padding:20px 12px}.toast{bottom:14px;width:calc(100vw - 20px);justify-content:space-between}.upload-thumb{width:56px;height:56px}}
+@media(max-width:320px){.status-steps{font-size:12px}.md-table th,.md-table td{padding:6px}}
+@media(prefers-reduced-motion:reduce){.dropzone{transition:none}.toast{animation:none}}

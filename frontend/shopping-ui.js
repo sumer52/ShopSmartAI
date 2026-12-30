@@ -8,7 +8,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   const box=el('div',small?'product-photo small-photo':'product-photo');
   const urls=[...new Set([p.image,...(p.images||[])].map(imageURL).filter(Boolean))];
   if(urls.length){
-   const rail=el('div','image-carousel');rail.setAttribute('aria-label','Product photographs');
+   const rail=el('div','image-carousel');rail.setAttribute('aria-label','Product photographs of '+(p.name||'product'));rail.setAttribute('role','region');rail.setAttribute('aria-roledescription','carousel');
    const tiles=[];
    for(const url of (small?urls.slice(0,1):urls)){
     const img=el('img');img.src=url;img.alt=p.name;img.width=320;img.height=220;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
@@ -20,7 +20,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
    if(tiles.length>1){
     let index=0;const nav=el('div','carousel-navigation'),label=el('span','subtle');label.setAttribute('aria-live','polite');
     const move=delta=>{index=Math.max(0,Math.min(tiles.length-1,index+delta));rail.scrollTo({left:tiles[index].offsetLeft-tiles[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});update()};
-    const prev=btn('Previous',()=>move(-1),'mini'),next=btn('Next',()=>move(1),'mini');
+    const prev=btn('Previous',()=>move(-1),'mini'),next=btn('Next',()=>move(1),'mini');prev.setAttribute('aria-label','Previous photograph');next.setAttribute('aria-label','Next photograph');rail.tabIndex=0;rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();move(1)}else if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}else if(e.key==='Home'){e.preventDefault();index=0;move(0)}else if(e.key==='End'){e.preventDefault();index=tiles.length-1;move(0)}});
     const update=()=>{label.textContent=(index+1)+' / '+tiles.length;prev.disabled=index===0;next.disabled=index===tiles.length-1};
     nav.append(prev,label,next);box.append(nav);update();
     let frame=0;rail.addEventListener('scroll',()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;const left=rail.getBoundingClientRect().left;let nearest=0,dist=Infinity;tiles.forEach((tile,i)=>{const d=Math.abs(tile.getBoundingClientRect().left-left);if(d<dist){dist=d;nearest=i}});index=nearest;update()})},{passive:true});
@@ -215,13 +215,25 @@ export function parseInline(text){
  }
  return tokens;
 }
+const splitRow=line=>line.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+const isTableSep=line=>/^\s*\|?[\s:|-]+\|?\s*$/.test(line)&&line.includes('-')&&line.includes('|');
 export function parseMarkdown(text){
- const blocks=[];let list=null;
- const flush=()=>{if(list){blocks.push(list);list=null}};
- for(const line of String(text||'').split('\n')){
-  const heading=line.match(/^(#{1,3})\s+(.+)/),bullet=line.match(/^\s*[-*]\s+(.+)/),numbered=line.match(/^\s*\d+[.)]\s+(.+)/);
-  if(heading){flush();blocks.push({kind:'heading',level:heading[1].length,tokens:parseInline(heading[2])})}
-  else if(bullet||numbered){const ordered=Boolean(numbered);if(!list||list.ordered!==ordered){flush();list={kind:'list',ordered,items:[]}}list.items.push(parseInline((bullet||numbered)[1]))}
+ const blocks=[];let list=null,quote=null;
+ const flush=()=>{if(list){blocks.push(list);list=null}if(quote){blocks.push(quote);quote=null}};
+ const lines=String(text||'').split('\n');
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+  // Pipe table: header row followed by a --- separator row. Cells stay
+  // inert tokens; a malformed table falls back to plain paragraphs.
+  if(line.includes('|')&&i+1<lines.length&&isTableSep(lines[i+1])){
+   const head=splitRow(line);flush();const rows=[];i+=2;
+   while(i<lines.length&&lines[i].includes('|')&&lines[i].trim()){const cells=splitRow(lines[i]);rows.push(head.map((_,c)=>parseInline(cells[c]||'')));i++}
+   i--;blocks.push({kind:'table',head:head.map(h=>parseInline(h)),rows});continue;
+  }
+  const heading=line.match(/^(#{1,3})\s+(.+)/),bullet=line.match(/^\s*[-*]\s+(.+)/),numbered=line.match(/^\s*\d+[.)]\s+(.+)/),quoted=line.match(/^>\s?(.*)/);
+  if(quoted){if(list){blocks.push(list);list=null}if(!quote)quote={kind:'quote',items:[]};if(quoted[1].trim())quote.items.push(parseInline(quoted[1].trim()))}
+  else if(heading){flush();blocks.push({kind:'heading',level:heading[1].length,tokens:parseInline(heading[2])})}
+  else if(bullet||numbered){if(quote){blocks.push(quote);quote=null}const ordered=Boolean(numbered);if(!list||list.ordered!==ordered){flush();list={kind:'list',ordered,items:[]}}list.items.push(parseInline((bullet||numbered)[1]))}
   else if(line.trim()){flush();blocks.push({kind:'paragraph',tokens:parseInline(line.trim())})}
   else flush();
  }
@@ -253,3 +265,73 @@ export function differingRows(rows,shown){
 /** Clamp a compare shortlist to the supported 2–4 product table. */
 export const MAX_COMPARE=4;
 export const canAddCompare=(selected,p)=>selected.some(x=>x.id===p.id)||selected.length<MAX_COMPARE;
+
+/* ---- Gap-audit helpers (pure; unit-tested) ---- */
+/** Honest upload validation shared by picker, drag-drop and paste.
+    Only the image-search API exists; there is no generic document upload. */
+export const IMAGE_UPLOAD={types:['image/png','image/jpeg','image/webp'],maxBytes:2000000};
+export function validateUpload(file,{types=IMAGE_UPLOAD.types,maxBytes=IMAGE_UPLOAD.maxBytes}={}){
+ if(!file)return{ok:false,error:'Choose a PNG, JPEG or WebP image first.'};
+ if(!types.includes(file.type))return{ok:false,error:'That file type is not supported. Use a PNG, JPEG or WebP image — documents and PDFs cannot be uploaded.'};
+ if(!file.size)return{ok:false,error:'That file is empty. Choose another image.'};
+ if(file.size>maxBytes)return{ok:false,error:'That image is '+(file.size/1000000).toFixed(1)+' MB — the limit is '+(maxBytes/1000000)+' MB. Choose a smaller image.'};
+ return{ok:true,error:''};
+}
+/** Message-list windowing (virtualization-lite): render only the latest
+    window; earlier messages stay in storage and load on demand. */
+export const MESSAGE_WINDOW=24;
+export function messageWindow(total,shown=MESSAGE_WINDOW){
+ const t=Math.max(0,total|0),s=Math.min(t,Math.max(MESSAGE_WINDOW,shown|0));
+ return{start:t-s,hidden:t-s,shown:s};
+}
+/** Dedupe/cap real server status steps for the streaming indicator. */
+export function nextStatusSteps(steps,message,cap=6){
+ const text=String(message||'').trim();if(!text)return steps||[];
+ const out=[...(steps||[])];if(out[out.length-1]!==text)out.push(text);
+ return out.slice(-cap);
+}
+/** Data-backed suggested follow-ups only: derived from products/counts
+    actually in the message, never invented offers. Empty when the backend
+    already supplied choices/clarification or there is nothing to act on. */
+export function suggestedFollowups(m){
+ if(!m||m.error||m.stopped||m.authRequired)return[];
+ const products=Array.isArray(m.products)?m.products:[];
+ const hasChoices=(Array.isArray(m.choices)&&m.choices.length)||m.clarification;
+ if(hasChoices||!products.length)return[];
+ const out=[];
+ if(products.length>=2)out.push({label:'Compare the top two',value:'Compare the top two products'});
+ out.push({label:'Show cheaper options',value:'Show cheaper options'});
+ if(Number(m.matching_count)>products.length)out.push({label:'Show five more',value:'Show five more products'});
+ out.push({label:'Why these?',value:'Why did you recommend these?'});
+ return out.slice(0,4);
+}
+/** Catalog filter <-> URL sync (shareable, restorable deep links). */
+export const CATALOG_PARAMS=['cq','category','brand','budget','min_rating','sort'];
+export function parseCatalogParams(search){
+ const q=new URLSearchParams(String(search||'').replace(/^\?/,''));const out={};
+ for(const k of CATALOG_PARAMS){const v=q.get(k);if(v)out[k]=v.slice(0,150)}
+ if(out.budget&&(!Number.isFinite(Number(out.budget))||Number(out.budget)<1))delete out.budget;
+ if(out.min_rating&&!['3','4','4.5'].includes(out.min_rating))delete out.min_rating;
+ if(out.sort&&!['recommended','price_asc','price_desc','rating','reviews'].includes(out.sort))delete out.sort;
+ return out;
+}
+export function catalogParamsQuery(filters){
+ const q=new URLSearchParams();
+ for(const k of CATALOG_PARAMS){const v=filters?.[k];if(v!==undefined&&v!==null&&String(v).trim()&&!(k==='sort'&&v==='recommended'))q.set(k,String(v).trim())}
+ return q.toString();
+}
+/** Comparison table as copyable markdown; optionally differences only. */
+export function comparisonMarkdown(data,shown,diffOnly=false){
+ const idx=(shown?.length?shown:(data?.products||[]).map((_,i)=>i)).filter(i=>data?.products?.[i]);
+ if(idx.length<2)return'';
+ const esc=v=>String(v??'Not recorded').replaceAll('|','\\|').replaceAll('\n',' ');
+ const differs=differingRows(data.rows,idx);
+ const lines=['| Specification | '+idx.map(i=>esc(data.products[i].name)).join(' | ')+' |','|---|'+idx.map(()=>'---').join('|')+'|'];
+ (data.rows||[]).forEach((row,ri)=>{if(diffOnly&&!differs[ri])return;lines.push('| '+esc(row.label)+' | '+idx.map(i=>esc(row.values?.[i])).join(' | ')+' |')});
+ return lines.join('\n');
+}
+/** Bounded toast queue: newest replaces duplicates, cap prevents pile-up. */
+export function enqueueToast(queue,text,cap=3){
+ const t=String(text||'').trim();if(!t)return queue||[];
+ return[...(queue||[]).filter(x=>x!==t),t].slice(-cap);
+}
