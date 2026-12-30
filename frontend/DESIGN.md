@@ -61,6 +61,7 @@ pairs ≥ AA.
 
 - Motion mini handles latest-message and initial welcome entrance, between 120 and 240ms; CSS handles button feedback, stateful hover, drawers, dialogs, filter chips, focus, loading and toast.
 - An inert fixed ambient layer uses original CSS grain and slow lighting (no external image, GPU engine, canvas or WebGL). Pause via persisted navigation control, hidden tab, reduced-motion preference, data saving or constrained devices.
+- Premium audit (2026-12-31, premium-site-audit-skill, MIT; see `docs/PREMIUM_SITE_AUDIT_2026-12-31.md`, 15/24 → 23/24): enter easing `cubic-bezier(.22,1,.36,1)`, press 120ms / menu 200ms / dialog+list 280ms, exits faster; undo toasts for local clears, dialog outside-click close, guarded View Transitions, skeleton cards, eased compare count. All new motion stops under reduced motion.
 - Do not hijack scrolling. Native scrolling and scroll-snap are used for chat, forms and product galleries. CSS transforms and opacity are preferred; no global requestAnimationFrame animation loop.
 - Keep the documented backend/API contract. No new routes, product records, login mechanism or deployed environment configuration were introduced.
 

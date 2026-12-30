@@ -335,3 +335,26 @@ export function enqueueToast(queue,text,cap=3){
  const t=String(text||'').trim();if(!t)return queue||[];
  return[...(queue||[]).filter(x=>x!==t),t].slice(-cap);
 }
+
+/* ---- Premium-site-audit helpers (pure; unit-tested) ---- */
+/** Eased integer for count-up/down; progress is clamped, ends exact. */
+export function easedCount(from,to,progress){
+ const p=Math.min(1,Math.max(0,Number(progress)||0));
+ const a=Number(from)||0,b=Number(to)||0;
+ return Math.round(a+(b-a)*(1-(1-p)**3));
+}
+/** Undo a clear/remove: restored items first, anything added meanwhile
+    kept, duplicates by id dropped, capped like the saved/recent lists. */
+export function restoreList(current,restored,cap=100){
+ const keep=(Array.isArray(restored)?restored:[]).slice();
+ const ids=new Set(keep.map(x=>x?.id));
+ for(const item of Array.isArray(current)?current:[])if(!ids.has(item?.id))keep.push(item);
+ return keep.slice(0,cap);
+}
+/** View transitions only when supported, visible and motion is allowed. */
+export const shouldViewTransition=({supported,reduced,hidden}={})=>Boolean(supported&&!reduced&&!hidden);
+/** True when a dialog click landed on the backdrop, outside its box. */
+export function isBackdropClick(rect,x,y){
+ if(!rect)return false;
+ return x<rect.left||x>rect.right||y<rect.top||y>rect.bottom;
+}

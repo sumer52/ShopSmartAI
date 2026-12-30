@@ -711,3 +711,84 @@ html[data-motion-profile="reduced"] .app{transition:none}
 @media(max-width:390px){.dropzone{padding:20px 12px}.toast{bottom:14px;width:calc(100vw - 20px);justify-content:space-between}.upload-thumb{width:56px;height:56px}}
 @media(max-width:320px){.status-steps{font-size:12px}.md-table th,.md-table td{padding:6px}}
 @media(prefers-reduced-motion:reduce){.dropzone{transition:none}.toast{animation:none}}
+
+/* Premium site audit (2026-12-31, premium-site-audit-skill, MIT):
+   12-point polish on the existing ivory/borderless system. Motion only
+   answers an action; transform/opacity only; exits faster than enters;
+   every animation below is disabled by the reduced-motion rules. */
+:root{
+ --ease:cubic-bezier(.22,1,.36,1);--ease-exit:cubic-bezier(.4,0,1,1);
+ --duration-press:120ms;--duration-menu:200ms;--duration-dialog:280ms;
+ /* One type scale (values match the sizes already in use). */
+ --text-xs:12px;--text-sm:13px;--text-base:15px;--text-md:16px;
+ --text-lg:20px;--text-xl:25px;--text-display:clamp(38px,4.4vw,60px);
+}
+.message{font-size:var(--text-base)}
+.subtle,.notice{font-size:var(--text-sm)}
+.home-section h2{font-size:var(--text-lg)}
+dialog h2{font-size:var(--text-xl)}
+.welcome h1{font-size:var(--text-display)}
+.product h3,.md-heading{font-size:var(--text-md)}
+/* 1 Press feedback: every button/link reacts to hover, press, focus.
+   Transform is transitioned (it previously snapped on generic buttons). */
+button:not(:disabled),a,input,select,textarea,summary{transition:background-color var(--duration-press) var(--ease),border-color var(--duration-press) var(--ease),color var(--duration-press) var(--ease),transform var(--duration-press) var(--ease)}
+button:not(:disabled):active{transform:scale(.97)}
+.promptgrid button:active,.category-tile:active,.product-actions button:active{transform:scale(.985)}
+a:active{transform:scale(.98)}
+summary:active{transform:scale(.99)}
+@media(hover:hover) and (pointer:fine){
+ .icon-button:hover,.nav-item:hover,.history-item:hover,.history-menu:hover{transform:translateY(-1px)}
+ .text-button:hover{transform:translateX(1px)}
+}
+/* 2 Loading: skeletons match the final layout (catalog cards, chat
+   assistant row) so content arrival does not jump. */
+.skeleton-card{display:grid;gap:10px;align-content:start;min-height:230px}
+.skeleton-photo{display:block;height:110px;border-radius:6px;background:var(--photo-bg);animation:skeleton-pulse 1.1s ease-in-out infinite alternate}
+.skeleton-line{display:block;height:14px;border-radius:6px;background:var(--raised-hover);animation:skeleton-pulse 1.1s ease-in-out infinite alternate}
+.skeleton-line.short-line{width:58%}
+.shopping-loading .skeleton{width:100%}
+[aria-busy="true"]{cursor:progress}
+#send.is-busy .icon{animation:send-pulse .9s ease-in-out infinite alternate}
+@keyframes send-pulse{from{opacity:.35;transform:translateY(0)}to{opacity:1;transform:translateY(-2px)}}
+/* 4 Destructive: undo lives in the toast, 44px target, accent text. */
+.toast-undo{min-height:44px;padding:8px 12px;border-radius:7px;background:var(--selected-bg);color:var(--accent);font-weight:800;flex:none}
+.toast-undo:hover{background:var(--raised-hover)}
+.toast-dismiss{min-width:44px;min-height:44px}
+/* 5 Menus & dialogs grow from their trigger side; Esc + outside click
+   are wired in app.js (native dialog + backdrop handler). */
+dialog{transform-origin:center;animation:modal-in var(--duration-dialog) var(--ease)}
+@keyframes modal-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.settings-menu{transform-origin:bottom left;animation:menu-in var(--duration-menu) var(--ease)}
+@keyframes menu-in{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+/* 6 Navigation: active state eases in; language/mode choices keep place. */
+.history-item,.lang-chip,.mode-strip .choice{transition:background-color var(--duration-ui) var(--ease),color var(--duration-ui) var(--ease),transform var(--duration-press) var(--ease)}
+.history-item.active{background:var(--selected-bg)}
+.jump-latest:active{transform:translateX(-50%) scale(.97)}
+/* 7 Page changes cross-fade (View Transitions where supported). */
+::view-transition-old(root){animation:vt-out 140ms var(--ease-exit) both}
+::view-transition-new(root){animation:vt-in 240ms var(--ease) both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(6px)}}
+#welcome:not([hidden]){animation:vt-in 240ms var(--ease)}
+/* 8 Lists: newly added rows enter visibly; removal is instant + undo. */
+.list-enter{animation:list-in 280ms var(--ease)}
+@keyframes list-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.short,.history-row{transition:background-color var(--duration-ui) var(--ease)}
+/* 9 Numbers: fixed-width digits everywhere a value can change. */
+.comparison td,.comparison th,.spec-table td,.rating-line,#catalogInfo,.hero-note,.dataset-item,.range-summary,.price,#count,.char-count,.status{font-variant-numeric:tabular-nums}
+/* 12 Access & speed: stronger composer focus glow (still borderless),
+   reserved image space already fixed-height; no layout-shift sources. */
+#composer:focus-within,#heroForm:focus-within{box-shadow:0 18px 48px #6b5a3a2e,0 0 0 2px #97835e59,0 0 42px #b9975f2e,inset 0 1px 0 #ffffff12}
+@media(max-width:720px){
+ .app{display:block}.rail-icon-only{display:none}
+ .toast{width:calc(100vw - 20px);justify-content:space-between}
+ dialog{width:calc(100vw - 20px)}
+ .skeleton-card{min-height:200px}
+}
+@media(prefers-reduced-motion:reduce){
+ .settings-menu,#welcome:not([hidden]),.list-enter{animation:none}
+ #send.is-busy .icon,.skeleton-photo,.skeleton-line{animation:none}
+ ::view-transition-old(root),::view-transition-new(root){animation:none}
+ button:not(:disabled):active,a:active{transform:none}
+}
+html[data-motion-profile="reduced"] .settings-menu,html[data-motion-profile="reduced"] .list-enter,html[data-motion-profile="reduced"] #welcome:not([hidden]){animation:none}
