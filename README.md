@@ -1,12 +1,20 @@
 # ShopSmart AI
 
-## Portfolio overview and current scope
+A multilingual conversational shopping advisor that uses available catalog evidence to help users discover, filter and compare products.
 
 [Project case study](https://sumer-ai-engineering-lab.vercel.app/projects/shopsmart/) · [Developer portfolio](https://sumer-ai-engineering-lab.vercel.app/)
 
-**Documented stack:** Python, FastAPI, JavaScript/Vite, Neon PostgreSQL, Groq, Tailwind CSS and Neon Auth.
+## Project snapshot
 
-**Status:** V4.8 is staging only. Existing production is separate; no current retailer prices, authorized live offers or individual reviews claimed. This documentation refresh does not constitute a new deployment or fresh end-to-end validation.
+| Area | Overview |
+| --- | --- |
+| **Engineering focus** | Intent and preference tracking, catalog-grounded retrieval, strict filters, product comparison, responsive shopping workflows, and explicit evidence boundaries. |
+| **Technology stack** | Python, FastAPI, JavaScript/Vite, Neon PostgreSQL, Groq, Tailwind CSS and Neon Auth. |
+| **Current scope** | V4.8 is staging only. The existing public release remains separate. Historical dataset prices are not current retail offers, and authorized retailer review evidence remains outstanding. |
+
+**Explore the repository:** [Backend](backend/) · [Frontend](frontend/) · [Catalog](catalog/) · [Tests](tests/) · [Technical notes](docs/)
+
+> Documentation and source manifest review only. Existing test results and deployment links are historical evidence; no new runtime verification or production promotion is implied.
 
 
 ## Latest development release — V4.8 (staging)
