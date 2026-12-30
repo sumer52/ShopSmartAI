@@ -1,5 +1,14 @@
 # ShopSmart AI
 
+## Portfolio overview and current scope
+
+[Project case study](https://sumer-ai-engineering-lab.vercel.app/projects/shopsmart/) · [Developer portfolio](https://sumer-ai-engineering-lab.vercel.app/)
+
+**Documented stack:** Python, FastAPI, JavaScript/Vite, Neon PostgreSQL, Groq, Tailwind CSS and Neon Auth.
+
+**Status:** V4.8 is staging only. Existing production is separate; no current retailer prices, authorized live offers or individual reviews claimed. This documentation refresh does not constitute a new deployment or fresh end-to-end validation.
+
+
 ## Latest development release — V4.8 (staging)
 
 ShopSmart AI is an independent, evidence-grounded conversational shopping advisor. It helps users understand products, filter by strict requirements, compare catalog records and make informed buying decisions. Historical dataset prices are **not live retailer prices**.
