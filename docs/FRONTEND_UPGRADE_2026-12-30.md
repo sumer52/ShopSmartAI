@@ -2,9 +2,11 @@
 
 Scope: frontend only (`frontend/index.html`, `app.js`, `shopping-ui.js`,
 `style.css`, new tests). No backend, `master.py`, DB, push or deploy changes.
-The existing Vite + vanilla JS stack, branding (warm ink / paper / botanical /
-gold, Nunito Sans + Georgia display, ShopSmart monogram) and all API contracts
-are preserved. A React rewrite was rejected: the app is a single-surface
+The existing Vite + vanilla JS stack, typography (Nunito Sans + Georgia
+display), ShopSmart monogram shape and all API contracts are preserved. The
+colour theme was changed after PR #14 at the user's request — see
+"Theme: dark premium black + gold" below; that change is local only so far
+(no push, preview or deploy yet). A React rewrite was rejected: the app is a single-surface
 conversational UI with a validated `ui_plan` renderer; React + Radix/shadcn
 would add a large runtime for patterns that native `<dialog>`, CSS drawers and
 the existing renderer already cover.
@@ -76,6 +78,52 @@ Samsung filter, compare, cheaper follow-up, category switch, no-match) plus
   (brands include/exclude, product type, attributes, sort) already sync to
   backend criteria.
 
+### Theme: dark premium black + gold (2026-12-30, after PR #14)
+The user disliked the warm-ink/botanical theme and chose dark premium
+black + gold. Palette (single token block at the top of `style.css`; the
+old duplicated V3.5 palette block was removed):
+
+| Role | Hex |
+|---|---|
+| Canvas `--bg` / rail `--rail` | `#0B0A08` / `#12100C` |
+| Surface `--surface` / raised / hover | `#181510` / `#23201A` / `#2B261D` |
+| Borders `--line` / `--line-strong` (muted gold) | `#3D362A` / `#6E5F43` |
+| Text `--text` / muted `--muted` | `#F5EFE3` / `#CBC0AA` |
+| Accent `--accent` (champagne gold) / deep `--gold` | `#D9B36A` / `#C9A24B` |
+| Primary button / hover, label `--accent-dark` | `#D4AF5F` / `#E3C078`, label `#1A1408` |
+| Price `--price` / focus `--focus-color` | `#E3C078` / `#E8CC8A` |
+| Semantic green / warn | `#A9C79B` / `#EEA26B` |
+| Selected & compare-diff `--selected-bg`/`--different-bg`, user bubble, toast | `#332B1A`, `#2A2417`, `#262016` |
+
+Warm gold only — no neon/harsh yellow, no decorative gradients (ambient
+wash stays off; skeleton is solid + opacity pulse; the only gradients left
+are the disabled ambient layer and grain, re-tinted gold). Every hardcoded
+colour in `style.css` now goes through a token (remaining hexes are token
+definitions, gold alpha tints and neutral black shadows): header/mode
+strip, composer + hero form, prompt tiles/icons, product cards and hover,
+badges (`rec-label`), budget slider, filter/lang chips, wishlist-save and
+compare pressed states (gold on `--selected-bg`), comparison difference
+highlight, dialog/backdrop, toast, skeleton, scrollbars, selection.
+`index.html` `theme-color` is `#0B0A08` with `color-scheme: dark` meta;
+`public/404.html` matches; the logo bag is deep gold `#C9A24B` with an
+off-white sparkle and favicons/apple-touch icon were regenerated
+(`npm run brand`, background `#0B0A08`). `app.js` had no hardcoded colours;
+the only hexes in `shopping-ui.js` are semantic product-colour swatches,
+left as-is. There are no charts to retheme (the size chart is a form/table
+using the same tokens). **Light mode does not exist** in this app
+(`color-scheme: dark` only, no toggle, no `prefers-color-scheme`); dark
+stays the default and only scheme, and because all colours are tokens a
+future warm-ivory + black + gold light theme only redefines the first
+`:root` block. Reduced-motion behaviour is unchanged.
+
+Computed contrast (WCAG relative luminance; worst case across
+bg/rail/surface/raised/hover/selected/bubble/different/toast/composer/
+photo surfaces, asserted in `frontend/tests/theme.test.mjs`): text
+≥12.2:1, muted ≥7.8:1, gold accent ≥7.1:1, price ≥8.0:1, green ≥7.6:1,
+warn ≥6.7:1, primary-button label 8.8:1 (hover 10.5:1), focus ring
+12.7:1 on canvas, strong gold border 3.2:1 on canvas. All text pairs
+pass AA; most pass AAA.
+
 ### Design system, motion, responsive
 Existing tokens extended with spacing/measure tokens; one radius/duration
 scale; decorative gradients removed (ambient wash and skeleton are solid +
@@ -97,17 +145,21 @@ contained table scroll and 44 px touch targets for 320–1920 px widths
   | Initial JS | 90.96 kB (gzip 30.50) | 88.75 kB (gzip 29.27) |
   | Lazy motion chunk | — (in initial) | 13.63 kB (gzip 5.46) |
   | Lazy auth chunk | 159.63 kB | 159.63 kB (unchanged) |
-  | CSS | 46.44 kB (gzip 11.02) | 51.06 kB (gzip 11.87) |
-  | index.html | 9.42 kB (gzip 2.93) | 15.28 kB (gzip 4.54) |
+  | CSS | 46.44 kB (gzip 11.02) | 51.06 kB (gzip 11.87); black+gold theme: 53.81 kB (gzip 12.10) |
+  | index.html | 9.42 kB (gzip 2.93) | 15.28 kB (gzip 4.54); theme meta: 15.32 kB (gzip 4.54) |
+
+  Theme change bundle delta: CSS +2.75 kB (+0.23 kB gzip, longer token
+  names/references), initial JS byte-identical at 88,753 B, lazy chunks
+  unchanged. Build succeeds with the same pre-existing zod comment warning.
 
 - Lighthouse: **unmeasured** — no Chromium/Lighthouse in this environment.
 
 ### Accessibility
 Semantic landmarks, skip link, labelled controls, `role=log` + polite
 announcer, native dialogs, visible focus, aria-pressed toggles, live regions
-for status/toast/counts. Computed contrast on the dark surface: body text
-15.7:1, muted 8.6–10.1:1, accent 9.1:1, price gold 8.7:1, primary button
-10.3:1 (all ≥ WCAG AA). axe-core is a devDependency but **axe was not run**:
+for status/toast/counts. Computed contrast for the black + gold theme is in the Theme section
+above (all text ≥ WCAG AA, most ≥ AAA; machine-asserted in
+`tests/theme.test.mjs`). axe-core is a devDependency but **axe was not run**:
 it needs a real browser, which is unavailable here; manual/static checks are
 in `frontend/tests/homepage.test.mjs`.
 
@@ -127,10 +179,15 @@ in `frontend/tests/homepage.test.mjs`.
 | Commerce comparison tables (general) | Sticky spec column, difference highlighting | — (generic pattern) |
 
 ## Tests
-- Frontend: **39/39 pass** (`npm test` in `frontend/`; was 18). New:
-  `ui-plan-scenarios.test.mjs` (10 named behaviours + 100 generated scenarios
-  + helper units) and `homepage.test.mjs` (sections wired, no fake proof,
-  filters/cancellation, a11y basics, lazy motion). `npm run check` clean.
+- Frontend: **43/43 pass** (`npm test` in `frontend/`; 39 after PR #14, was
+  18 before this upgrade). New: `ui-plan-scenarios.test.mjs` (10 named
+  behaviours + 100 generated scenarios + helper units), `homepage.test.mjs`
+  (sections wired, no fake proof, filters/cancellation, a11y basics, lazy
+  motion) and `theme.test.mjs` (black + gold tokens defined once, AA
+  contrast for text/accent/price/badges/buttons/focus, no legacy palette
+  hexes in CSS/HTML/404/logo, components use tokens). `npm run check` clean.
+  The theme change still needs a browser visual pass on the next preview —
+  it has not been pushed, previewed or deployed.
 - Build: `npm run build` succeeds; `vite preview` smoke test returned HTTP 200
   with the new homepage markup.
 - Button audit: all 33 static buttons in `index.html` have handlers
@@ -144,6 +201,54 @@ in `frontend/tests/homepage.test.mjs`.
   but Playwright/Chromium are not installed here, so it was **not run** and no
   screenshots were captured. Visual verification at 320–1920 px still needs a
   browser pass (Vercel preview) before promotion.
+
+## Preview deployment — PR #14 / `ca86156` (2026-12-30, ~23:26–23:29 IST)
+
+Note: this preview carries the pre-theme-change (botanical) palette; the
+black + gold theme above is a later local change awaiting its own
+PR/preview.
+
+Verdict: **PREVIEW LIVE AND VERIFIED (HTTP level); production untouched.**
+PR #14 merged as `ca861563022fdcb2b5d0ac8be0fb11fd86cca1cd` on
+`shopsmart-v4-advisor`. The worktree `frontend/` tree is byte-identical to
+`ca86156:frontend/` for all 22 tracked files (verified by git blob hash).
+No settings, env, domain or protection changes were made.
+
+**Git deployment appeared** — Vercel git connect is working: deployments
+now carry `source: git` plus GitHub meta (ref/sha/repo), including branch
+previews. Recent provenance (`list_deployments`, project
+`shopsmartai-app` / `prj_pR1Z03ze52aaLoDUR4Hf2OSlIHAC`):
+
+| Deployment | Target | State | Created (IST) | Provenance |
+|---|---|---|---|---|
+| `dpl_H5wipck1uq8eqn3KgRuVb4udSezP` | preview (`null`) | READY | 23:27:40 | Manual `upload_file` ×17 + `create_deployment` of the `ca86156` frontend tree (this pass), https://shopsmartai-32q4nl9t4-sumer7.vercel.app |
+| `dpl_EeRK8SvmDt623F1iGEXUcd2ycbLT` | preview | ERROR | 23:27:26 | First manual attempt: failed with `The specified Root Directory "frontend" does not exist` — git connect set the project root directory to `frontend/`, so manual uploads must now prefix file paths with `frontend/` (the retry above did; no settings changed) |
+| `dpl_FEoS22p4s3xJddpUEboML9ARSwYf` | preview (`null`) | READY | 23:25:59 | **Git** (`source: git`), ref `shopsmart-v4-advisor`, sha `ca86156`, https://shopsmartai-6vawo6k3m-sumer7.vercel.app, branch alias `shopsmartai-app-git-shopsmart-v4-advisor-sumer7.vercel.app` (also verified 200) |
+| `dpl_CV7urgbMTK2rjUXUT8jp5Hda8NhM` | preview | READY | 23:25:38 | Git, ref `feat/frontend-upgrade-v5`, sha `0c66837` |
+| `dpl_3gHRPuPbwpMvEiZqL9vsQUbhJCA4` | preview | READY | 23:20:39 | Git, PR #13 merge `028e119` |
+| `dpl_H8VbUKDLnWyEVcvqqJjvYXqiyGuz` | **production (unchanged)** | READY | 2026-12-28 | Pre-git manual deploy, `meta: {}`; still serves the old build (5,648-byte HTML, `/robots.txt` 404) at `shopsmartai-app.vercel.app` |
+
+Both `ca86156` previews (manual + git) were verified via the authorized
+Vercel connector fetch (previews remain SSO-protected: unauthenticated
+request 302s to Vercel SSO, `X-Robots-Tag: noindex`):
+
+| Check | Result (both previews) |
+|---|---|
+| `GET /` | 200, 15,440 bytes; title `ShopSmart AI — Shop with confidence`, meta description, canonical, robots meta, OG (type/site_name/title/description/url/image), Twitter card, JSON-LD all present |
+| Homepage markers | `Start shopping`, `Shop by category`, `Start from a popular category`, `How it works`, hero heading present in static HTML |
+| JS/CSS | Initial JS 200, 88,753 B (gzip ≈29,174 B), no backend hostname (relative API); lazy motion chunk 13,631 B and lazy auth chunk 159,630 B both 200; CSS 200 with immutable cache — git build 51,060 B vs manual build 49,822 B (git CSS additionally contains `.filter`/`.sticky` utilities; JS text is identical). Bundle sizes match the Performance table above |
+| `/robots.txt`, `/sitemap.xml` | 200 with expected content |
+| Unknown path | 404 with custom `404.html` (`Page not found — ShopSmart AI`) |
+| Security headers on `/` | CSP `default-src 'self'; script-src 'self'; … frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), geolocation=(), payment=()`, HSTS, `Cache-Control: public, max-age=0, must-revalidate` |
+| `GET /health` via preview rewrite | 200 from staging backend: `status ok`, Neon PostgreSQL, `catalog_count 45650`, `assistant_version 0.7.6` |
+| `GET /api/categories` via preview rewrite | 200, 27 categories, counts sum 45,650 |
+
+Limitations of this pass: HTTP-level only — no browser was available, so
+Lighthouse, axe-core, screenshots/visual QA at 320–1920 px, and
+guest/signed-in chat interaction in a real browser remain unrun (see
+Limitations below). The git preview is the canonical `ca86156` preview
+going forward; the manual preview is a duplicate created to verify the
+upload path still works under the new root-directory setting.
 
 ## Limitations / follow-ups
 1. Browser visual QA + axe + Lighthouse pending a preview environment.
