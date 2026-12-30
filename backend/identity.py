@@ -273,3 +273,492 @@ def format_inr(value, currency='INR'):
     grouped = ','.join(groups + [tail]) if groups else tail
     symbol = '₹' if str(currency).upper() == 'INR' else str(currency).upper() + ' '
     return f"{sign}{symbol}{grouped}{'' if frac == '00' else '.' + frac}"
+
+
+# ---------------------------------------------------------------------------
+# Primary-item identity (2026-12-30 all-category audit).
+#
+# The actual product being sold is distinguished from a compatible device
+# name, an included accessory, a brand word ("Calvin Klein Jeans" backpack),
+# a use case ("lapdesk for couch/sofa") and a feature ("monitor with
+# headphone output", "printer with extended warranty"). Only explicit,
+# high-confidence object evidence returns a candidate; anything weaker
+# returns None (unknown, not a guess) so callers can flag it uncertain.
+# Legitimate bundles stay the device: an accessory named after the device
+# head-noun in a later clause never overrides the primary object.
+# This supersedes the narrow watch-band guard from branch
+# audit/catalog-identity-20261230 (9dd1241): watch straps/bands/chargers are
+# covered here and by ACCESSORY_PHRASE above; that branch is not present in
+# this worktree, so nothing is duplicated.
+# ---------------------------------------------------------------------------
+
+def _ident(category, product_type, reason, confidence='high'):
+    return {'candidate_category': category, 'candidate_type': product_type,
+            'confidence': confidence, 'uncertain': confidence == 'uncertain',
+            'reason': reason,
+            'is_accessory': product_type.endswith('Accessories') or
+            product_type in ('Device Accessories', 'Watch Accessories',
+                             'Footwear Accessories', 'Appliance Accessories',
+                             'TV Accessories', 'Camera Accessories', 'Stylus',
+                             'Power Accessories', 'Gaming Accessories')}
+
+
+# Brand phrases whose words are not garment/product types.
+_BRAND_WORDS = re.compile(
+    r'\b(?:calvin klein jeans|tommy jeans|guess jeans|ck jeans|'
+    r'calvin klein|tommy hilfiger|apple pencil)\b', re.I)
+_PHONE_MODEL = re.compile(
+    r'\b(?:iphone\s*\d{1,2}|galaxy\s+[amsfz]\d{1,3}|galaxy\s+z\s+(?:fold|flip)\s*\d|'
+    r'(?:redmi|realme|vivo|oppo|iqoo|oneplus|pixel|moto|motorola|poco|infinix|'
+    r'tecno|narzo|nord|nothing phone)\s+(?:[a-z]+\s+){0,3}[a-z]?\d+[a-z]?)\b', re.I)
+_LAPTOP_MODEL = re.compile(
+    r'\b(?:macbook|chromebook|thinkpad|ideapad|vivobook|zenbook|omnibook|'
+    r'yoga\s+(?:slim|book|pro)|inspiron|latitude|pavilion|victus|omen|nitro|'
+    r'aspire|swift|legion|loq|tuf\s+gaming|rog\s+strix|gram\s+\d|surface laptop)\b', re.I)
+_SPEC_EVIDENCE = re.compile(
+    r'\b(?:\d+\s*gb\s*(?:ram|lpddr|ddr[345])|\d+\s*(?:gb|tb)\s*(?:ssd|hdd|storage)|'
+    r'intel|ryzen|snapdragon|core\s+(?:i[3579]|ultra)|apple\s+m[1-9]|win(?:dows)?\s*11|'
+    r'\d{4,5}\s*mah|amoled|oled\s+display)\b', re.I)
+_ACCESSORY_HEAD = re.compile(
+    r'\b(?:case|cover|protector|guard|tempered glass|holster|pouch|bumper|'
+    r'charger|charging cable|cable|adapter|adaptor|holder|stand|bracket|mount|'
+    r'sleeve|strap|band|skin|sticker|decal|mouse ?pad|cooling pad|arm ?bag|'
+    r'armband|power ?bank|replacement|compatible)\b', re.I)
+
+
+def _before(pattern, text):
+    m = re.search(pattern, text, re.I)
+    return m
+
+
+def primary_identity(name, category=None, product_type=None):
+    """High-confidence primary-object identity, or None when unknown.
+
+    Returns {candidate_category, candidate_type, confidence, uncertain,
+    reason, is_accessory}. 'uncertain' confidence is used only for an
+    explicit-but-ambiguous object (e.g. a plain digital watch that could be
+    a smartwatch); callers must not treat it as a confirmed reclassification.
+    """
+    title = str(name or '').strip()
+    if not title:
+        return None
+    lead = _lead(title)
+    low = lead.casefold()
+    # Brand words are not product types; strip them before object matching
+    # (but remember Apple Pencil, which is itself the stylus product).
+    apple_pencil = bool(re.search(r'\bapple pencil\b', low))
+    stripped = _BRAND_WORDS.sub(' ', lead)
+    slow = stripped.casefold()
+
+    def has(pattern, text=None):
+        return re.search(pattern, text if text is not None else slow, re.I)
+
+    # --- Standalone plan vs physical product with included warranty. ---
+    physical = has(r'\b(?:printer|desktop|laptop|notebook|macbook|television|'
+                   r'smart tv|led tv|refrigerator|washing machine|air conditioner|'
+                   r'smartphone|mobile phone|tablet|monitor)\b')
+    plan = has(r'\b(?:extended warranty|protection plan|warranty plan|'
+               r'accidental damage protection|insurance plan|service plan|'
+               r'annual maintenance contract|amc plan)\b')
+    if plan:
+        if not physical or plan.start() < physical.start():
+            return _ident('Services & Plans', 'Protection Plans',
+                          'standalone warranty/protection plan is the product')
+        # Physical product with an included warranty: fall through so the
+        # physical object rules below decide; never a plan.
+
+    # --- Specific accessory / non-device objects (audit evidence). ---
+    if has(r'\b(?:ac|air conditioner)\b.{0,40}\bremote\s+(?:holder|stand|organiser|organizer)\b') or \
+       has(r'\bremote\s+(?:holder|stand)\b'):
+        return _ident('Home & Kitchen', 'Appliance Accessories',
+                      'remote holder/stand is an appliance accessory, not an air conditioner')
+    if has(r'\bremote(?:\s+control)?\b.{0,40}\bcompatible\s+(?:for|with)\b') or \
+       has(r'\b(?:replacement|spare|universal)\b.{0,60}\bremote(?:\s+control)?\b') or \
+       has(r'\bremote control for\b'):
+        return _ident('Home & Kitchen', 'Appliance Accessories',
+                      'replacement/compatible remote is an accessory, not the appliance')
+    if has(r'\b(?:lcd writing (?:tablet|pad)|writing tablet|magic slate)\b'):
+        return _ident('Books & Stationery', 'Writing Boards',
+                      'LCD writing board is stationery, not a tablet computer')
+    stylus_m = has(r'\b(?:digital stylus|stylus pen|active pen|'
+                   r'smart pen for (?:ipad|tablet))\b')
+    if apple_pencil or (stylus_m and not re.search(
+            r'\b(?:tablet|ipad|galaxy tab|redmi pad|xiaomi pad)\b',
+            slow[:stylus_m.start()])):
+        # A tablet sold with pen support is still a tablet; only a stylus
+        # named as the lead object (or Apple Pencil) is the accessory.
+        return _ident('Computer Accessories', 'Stylus',
+                      'digital stylus/accessory, not stationery')
+    if has(r'\bshoe\s+(?:liners?|insoles?|inserts?|socks? for shoes)\b') or \
+       has(r'\b(?:insoles?|shoe care|shoe polish|shoe cleaner|shoe rack|shoe laces)\b'):
+        return _ident('Fashion Accessories', 'Footwear Accessories',
+                      'shoe liner/insole/care item, not footwear')
+    if has(r'\blap\s?desk\b'):
+        return _ident('Furniture', 'Lap Desks',
+                      'lapdesk is the primary object; couch/sofa is use context')
+    if has(r'\b(?:pc\s+case fan|case fan|cabinet fan|cooling fan for (?:pc|cabinet|computer))\b'):
+        return _ident('Computer Accessories', 'Cooling Fans',
+                      'PC case fan is computer hardware, not sports/fitness')
+    if has(r'\b(?:video\s+)?capture card\b|\bgame capture device\b'):
+        return _ident('Computer Accessories', 'Capture Cards',
+                      'video capture card is gaming hardware, not a toy/game')
+    if has(r'\b(?:thumb\s*&\s*)?finger sleeves?\b'):
+        return _ident('Computer Accessories', 'Gaming Accessories',
+                      'gaming finger sleeve is a gaming accessory, not a toy/game')
+    if has(r'\b(?:gadget|electronics?|tech)\s+organi[sz]er\b') or \
+       has(r'\borgani[sz]er\s+(?:case|pouch|bag)\b'):
+        return _ident('Computer Accessories', 'Device Accessories',
+                      'gadget-organizer pouch/case, not earphones')
+    if has(r'\bring light\b'):
+        return _ident('Computer Accessories', 'Photography Accessories',
+                      'LED ring light is a photography accessory, not makeup')
+    if has(r'\b(?:tally|japa|mantra)\s+counter\b') or \
+       has(r'\bdigital electronic\b.{0,40}\bcounter\b'):
+        return _ident('Other Electronics', 'Counters',
+                      'electronic tally counter, not a fashion accessory')
+    # Watch accessories before any watch-device rule (prior narrow fix).
+    if has(r'\b(?:watch|smartwatch|smart watch|fitness band)\s+'
+           r'(?:usb\s+|magnetic\s+|fast\s+|silicone\s+|charging\s+)*'
+           r'(?:straps?|bands?|chargers?|charging cables?|cases?|covers?|'
+           r'screen (?:guards?|protectors?))\b') or \
+       has(r'\b(?:strap|band|charger|charging cable|case|cover)\s+'
+           r'(?:compatible\s+)?for\s+(?:apple\s+|samsung\s+|galaxy\s+|noise\s+|boat\s+)?'
+           r'(?:watch|smart ?watch|fitness band|colorfit)\b'):
+        return _ident('Computer Accessories', 'Watch Accessories',
+                      'watch strap/band/charger/case is an accessory, not a watch')
+    if has(r'\b(?:coin batter(?:y|ies)|button cell batter(?:y|ies))\b'):
+        return _ident('Computer Accessories', 'Watch Accessories',
+                      'coin/button-cell batteries are accessories')
+    if has(r'\bpower ?banks?\b') and not has(r'\b(?:smartphone|mobile phone|laptop)\b.{0,30}\bwith\b'):
+        m = has(r'\bpower ?banks?\b')
+        head = slow[:m.start()]
+        if not re.search(r'\b(?:smartphone|mobile phone|laptop|tablet)\b', head):
+            return _ident('Computer Accessories', 'Chargers',
+                          'power bank is a charging accessory, not a phone')
+    battery_m = has(r'\b(?:aa|aaa|alkaline|rechargeable|ni-?mh|lithium)\b.{0,30}\bbatter(?:y|ies)\b') or \
+       has(r'\bbatter(?:y|ies)\b.{0,40}\b(?:pack of|for (?:toys?|remotes?|clocks?|devices?))\b')
+    if battery_m and not re.search(
+            r'\b(?:fan|lamp|light|torch|speaker|headphones?|earbuds?|watch|'
+            r'phone|laptop|tablet|toy|car|drill)\b', slow[:battery_m.start()]):
+        if has(r'\b(?:for|replacement)\b.{0,40}\b(?:camera|dslr|laptop|phone|watch)\b'):
+            return _ident('Computer Accessories', 'Device Accessories',
+                          'replacement battery for a device is an accessory')
+        return _ident('Other Electronics', 'Batteries',
+                      'batteries are the primary product, not toys/games')
+    if has(r'\bdiapers?\b'):
+        return _ident('Baby Care', 'Diapers',
+                      'diapers belong to canonical Baby Care')
+    if has(r'\b(?:face wash|face mask|sheet mask|facial cleanser)\b'):
+        return _ident('Beauty & Personal Care', 'Skincare',
+                      'face wash/mask is personal care, not a fashion accessory')
+    if has(r'\b(?:underwear|trunks|briefs|boxers|innerwear)\b'):
+        return _ident('Clothing', 'Innerwear',
+                      'underwear/trunks are clothing, not fashion accessories')
+    # Backpack/bag is the object even when a brand word or "laptop" (the
+    # thing it carries) precedes it. A laptop sold with a bag names the
+    # laptop first with spec evidence, handled by the laptop rule order:
+    # only claim the bag when no laptop spec evidence is present.
+    if has(r'\b(?:backpacks?|handbags?|sling bags?|duffel bags?|tote bags?)\b') and \
+       not _SPEC_EVIDENCE.search(title):
+        return _ident('Fashion Accessories', 'Bags',
+                      'backpack/bag is the primary object; brand word and '
+                      'carried-device word are not the product type')
+
+    if has(r'\b(?:micro[ -]?sd(?:hc|xc)?|sdhc|sdxc|memory cards?|flash drives?|pen drives?)\b'):
+        return _ident('Computer Accessories', 'Storage Devices',
+                      'memory/flash card is storage, not the camera/device it fits')
+    cable_m = has(r'\b(?:charging cables?|data cables?|usb(?: [a-c])? cables?|'
+                  r'hdmi cables?|audio cables?|cords?)\b')
+    if not cable_m:
+        # Adapter/converter/dongle/hub only as the lead object, never as
+        # an included part ("wiper blade, comes with quick-clip adapter",
+        # "fountain pen with refill converter").
+        lead_obj = has(r'\b(?:adapters?|adaptors?|converters?|dongles?|usb hubs?)\b')
+        if lead_obj and len(slow[:lead_obj.start()].split()) <= 3 and \
+           not re.search(r'\b(?:with|comes with|includes?)\b',
+                         slow[:lead_obj.start()]):
+            cable_m = lead_obj
+    if cable_m:
+        device_m = has(r'\b(?:laptops?|macbooks?|smartphones?|mobile phones?|'
+                       r'tablets?|ipads?|cameras?|televisions?|smart tvs?)\b')
+        included = re.search(r'\b(?:with|comes with|includes?|in[- ]box)\b',
+                             slow[:cable_m.start()])
+        if not included and (not device_m or cable_m.start() < device_m.start()):
+            return _ident('Computer Accessories', 'Cables',
+                          'cable/cord/adapter is the primary object; the '
+                          'device named after it is compatibility')
+    # --- Physical devices / hardware. ---
+    if has(r'\b(?:all-in-one|aio)\b.{0,30}\b(?:desktop|pc|computer)\b') or \
+       has(r'\b(?:mac mini|desktop computer|mini pc|desktop pc)\b'):
+        return _ident('Other Electronics', 'Desktops',
+                      'desktop computer (no Desktops category in the 27)')
+    if has(r'\b(?:landline|corded phone|caller id phone)\b'):
+        return _ident('Other Electronics', 'Landline Phones',
+                      'landline/corded phone, not a smartphone')
+    if has(r'\b(?:feature phone|keypad phone|basic phone)\b'):
+        return _ident('Other Electronics', 'Feature Phones',
+                      'feature/keypad phone, separated from smartphones')
+    if has(r'\b(?:ink\s+)?(?:cartridges?|toners?)\b.{0,40}\bprinters?\b'):
+        return _ident('Computer Accessories', 'Device Accessories',
+                      'printer cartridge/toner is a consumable accessory')
+    printer_m = has(r'\bprinters?\b')
+    if printer_m and not has(r'\b(?:printer|ink)\s+(?:cartridge|stand|cover|cable)\b') \
+            and not _ACCESSORY_HEAD.search(slow[:printer_m.start()]) \
+            and not re.search(r'\b(?:paper|sheets?|ink bottle|cartridge|toner)\b',
+                              slow[:printer_m.start()]):
+        return _ident('Computer Accessories', 'Printers',
+                      'physical printer, even when a warranty is included')
+    monitor_m = has(r'\bmonitors?\b')
+    if monitor_m and not has(r'\b(?:monitor|display)\s+(?:stand|mount|arm|cover)\b') \
+            and not _ACCESSORY_HEAD.search(slow[:monitor_m.start()]) \
+            and not re.search(r'\b(?:smart ?watch|watch|phone|laptop|tablet|'
+                              r'health|spo2|heart rate|sleep|fitness)\b',
+                              slow[:monitor_m.start()]):
+        return _ident('Computer Accessories', 'Monitors',
+                      'monitor is the primary object; headphone output is a feature')
+    # Genuine laptop: model or laptop noun + spec evidence, and no accessory
+    # head-noun before it ("laptop bag/sleeve/stand" is not a laptop).
+    laptop_m = has(r'\b(?:laptops?|notebook computers?|netbooks?)\b') or _LAPTOP_MODEL.search(slow)
+    if laptop_m:
+        before = slow[:laptop_m.start()]
+        after = slow[laptop_m.end():laptop_m.end() + 24]
+        accessory_compound = re.match(
+            r'\s*(?:bags?|backpacks?|sleeves?|stands?|skins?|tables?|chargers?|'
+            r'adapters?|covers?|cooling pads?|mouse ?pads?|stickers?)\b', after)
+        if not accessory_compound and not _ACCESSORY_HEAD.search(before):
+            if _SPEC_EVIDENCE.search(title) or has(r'\b(?:laptops?|netbooks?)\b'):
+                return _ident('Laptops', 'Laptops',
+                              'genuine laptop (model/noun with spec evidence)')
+    tablet_m = has(r'\b(?:ipad|galaxy tab|redmi pad|xiaomi pad|oneplus pad|'
+                   r'realme pad|lenovo (?:tab|yoga tab)|honor pad|oppo pad)\b')
+    if tablet_m and re.search(r'\b(?:display|screen|ram|storage|snapdragon|'
+                              r'processor|chip|\d+\s*gb|inch|cm)\b', title, re.I) \
+            and not _ACCESSORY_HEAD.search(slow[:tablet_m.start()]) \
+            and not re.search(r'\b(?:tempered glass|screen (?:protector|guard)|'
+                              r'case|cover|sleeve|stand|holder)\b',
+                              slow[tablet_m.end():tablet_m.end() + 40]):
+        return _ident('Tablets', 'Tablets',
+                      'genuine tablet model with display/spec evidence')
+    if has(r'\btablets?\b') and re.search(
+            r'\b(?:\d+(?:\.\d+)?\s*(?:inch|inches)|\d+\s*gb\s*ram|wi-?fi|'
+            r'android|display|storage)\b', title, re.I) \
+            and not _ACCESSORY_HEAD.search(slow[:has(r'\btablets?\b').start()]):
+        return _ident('Tablets', 'Tablets',
+                      'tablet computer with display/spec evidence')
+    # Genuine smartphone: model + phone spec evidence, no accessory head.
+    phone_m = _PHONE_MODEL.search(slow)
+    if phone_m and (_SPEC_EVIDENCE.search(title) or category == 'Smartphones'):
+        before = slow[:phone_m.start()]
+        if not _ACCESSORY_HEAD.search(before) and \
+           not re.search(r'\b(?:case|cover|charger|cable|strap|holder|stand)\b',
+                         slow[phone_m.end():phone_m.end() + 30]):
+            return _ident('Smartphones', 'Smartphones',
+                          'genuine smartphone model with spec evidence; '
+                          'esports/sports wording is a feature, not the type')
+    if has(r'\b(?:tv\s+)?(?:wall mounts?|brackets?|stands?|covers?|cabinets?)\b.{0,40}\b(?:tv|television)\b') or \
+       has(r'\btv\s+(?:wall mounts?|brackets?|stands?|covers?|cabinets?|remote)\b'):
+        return _ident('Computer Accessories', 'TV Accessories',
+                      'TV mount/stand/cover is an accessory, not a television')
+    if has(r'\b(?:smart tv|led tv|oled tv|qled tv|google tv|android tv|televisions?)\b') and \
+       re.search(r'\b\d{2,3}\s*(?:inch|inches|cm)\b', title, re.I):
+        return _ident('Televisions', 'Televisions',
+                      'genuine television; bundled remote/warranty are included accessories')
+    watch_m = has(r'\b(?:smart ?watch(?:es)?|fitness bands?)\b') or \
+        has(r'\bgarmin\b.{0,40}\b(?:forerunner|vivoactive|venu|fenix|instinct|epix)\b')
+    if watch_m:
+        before_watch = re.sub(r'fitness bands?', ' ', slow[:watch_m.start()])
+        if not _ACCESSORY_HEAD.search(before_watch):
+            return _ident('Smartwatches', 'Smartwatches',
+                          'genuine smartwatch/fitness wearable')
+    if has(r'\b(?:mirrorless|dslr)\b.{0,40}\bcameras?\b') or \
+       has(r'\bsony alpha\b') or \
+       has(r'\bcameras?\b.{0,60}\b(?:\d+\s*mp|interchangeable lens|aps-c|full frame)\b') or \
+       (has(r'\bcameras?\b') and re.search(
+           r'\b(?:\d+(?:\.\d+)?\s*mp|1080p|2k|4k|8k|cctv|security camera|'
+           r'action camera|spy camera|night vision|optical zoom|sensor)\b',
+           title, re.I)):
+        if not _ACCESSORY_HEAD.search(slow) and not re.search(
+                r'\b(?:card|cable|cord|adapter|battery|cover|case|mount|tripod|protector|bag|'
+                r'junction box|dummy|fake|wipes?|cleaner)\b', slow):
+            return _ident('Cameras', 'Cameras', 'genuine camera with sensor/lens evidence')
+    if has(r'\b(?:headphones?|audio)\b.{0,30}\bsplitters?\b') or has(r'\bsound ?bars?\b'):
+        if has(r'\bsound ?bars?\b'):
+            return _ident('Other Electronics', 'Soundbars',
+                          'soundbar is home audio, not a computer speaker')
+        return _ident('Computer Accessories', 'Cables',
+                      'headphone splitter is a cable/accessory, not headphones')
+    if has(r'\b(?:ear ?buds?|tws|airpods)\b'):
+        m = has(r'\b(?:ear ?buds?|tws|airpods)\b')
+        audio_evidence = re.search(
+            r'\b(?:drivers?|playtime|bluetooth|anc|latency|spatial audio|'
+            r'wireless|charging case)\b', title, re.I)
+        if audio_evidence or not _ACCESSORY_HEAD.search(slow[:m.start()]):
+            if not re.search(r'\b(?:case|cover|pouch)\s+(?:for|compatible)\b', slow):
+                return _ident('Headphones', 'Earbuds', 'earbuds are personal audio')
+    if has(r'\b(?:headphones?|headsets?|earphones?|neckbands?)\b'):
+        m = has(r'\b(?:headphones?|headsets?|earphones?|neckbands?)\b')
+        if not _ACCESSORY_HEAD.search(slow[:m.start()]) and \
+           not re.search(r'\bheadphone\s+(?:output|jack|port)\b', slow) and \
+           not (re.search(r'\b(?:carrying case|case|cover|stand|holder|pouch)\b',
+                          slow[m.end():m.end() + 30]) and not re.search(
+               r'\b(?:drivers?|bluetooth|wireless|playtime|anc|battery)\b',
+               title, re.I)):
+            typ = 'Earphones' if m.group(0).casefold().startswith(('earphone', 'neckband')) else 'Headphones'
+            return _ident('Headphones', typ, 'headphones/earphones are personal audio')
+    if has(r'\b(?:phone|mobile(?:phone)?)\s+cooler\b'):
+        return _ident('Computer Accessories', 'Device Accessories',
+                      'phone cooler is a phone accessory')
+    if has(r'\b(?:adhesive|glue)\b') and len(slow.split()) <= 12:
+        return _ident('Tools & Hardware', 'Adhesives',
+                      'adhesive/glue is the primary product')
+    if has(r'\bwiper blades?\b'):
+        return _ident('Automotive', 'Wiper Blades', 'wiper blade is an automotive part')
+    if has(r'\b(?:ayurvedic|herbal)\b.{0,40}\btablets?\b') or \
+       has(r'\bpack of \d+ tablets\b'):
+        return _ident('Beauty & Personal Care', 'Wellness',
+                      'medicinal tablets, not a tablet computer')
+    return None
+
+
+# Category pairs where a candidate in one is not a leakage error for the
+# other at type level only (same shelf, different label). Kept empty by
+# design: cross-category leakage target is zero on confirmed fixtures, so
+# every candidate/current mismatch is reported, never silently forgiven.
+_COMPATIBLE_PAIRS = set()
+
+
+def identity_mismatch(name, category, product_type=None):
+    """Primary-identity candidate when it disagrees with the stored
+    category (or, within a category, with a known-wrong product_type such
+    as lapdesk-as-Sofas). None when identity agrees or is unknown."""
+    ident = primary_identity(name, category, product_type)
+    if not ident or ident['uncertain']:
+        return None
+    if ident['candidate_category'] != category and \
+       (category, ident['candidate_category']) not in _COMPATIBLE_PAIRS:
+        return dict(ident, scope='category')
+    if product_type and ident['candidate_type'] != product_type and \
+       ident['candidate_category'] == category and \
+       product_type not in (category, 'Unclassified'):
+        # Only flag type-level disagreement for the audited wrong-type
+        # patterns, not for every subtype synonym.
+        wrong_types = {'Sofas', 'Jeans', 'Shoes', 'Makeup', 'Stationery',
+                       'Air Conditioners', 'Protection Plans',
+                       'Other Fashion'}
+        if product_type in wrong_types:
+            return dict(ident, scope='type')
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Typed spec / source-field anomaly validation.
+#
+# Rotated smartphone source columns (display->battery, camera->display,
+# Android OS in the camera field), title-vs-normalized conflicts (title
+# 1TB vs normalized 512GB) and impossible quantities (nailpaint 222,000 ml)
+# are quarantined as unknown. Values are never guess-corrected, swapped
+# back, or rescaled: the raw value is preserved and flagged for review.
+# ---------------------------------------------------------------------------
+
+_OS_TEXT = re.compile(r'\b(?:android|ios|windows|harmonyos|no wi-?fi|bluetooth)\b', re.I)
+
+
+def _num(value):
+    if value is None:
+        return None
+    if isinstance(value, dict):
+        value = value.get('number', value.get('value'))
+    if isinstance(value, (int, float)):
+        return float(value)
+    m = re.search(r'-?\d+(?:\.\d+)?', str(value).replace(',', ''))
+    return float(m.group(0)) if m else None
+
+
+def _field(product, *keys):
+    for src in (product.get('attributes') or {}, product.get('specs') or {},
+                product.get('original_specifications') or {}):
+        for k in keys:
+            if src.get(k) not in (None, ''):
+                v = src[k]
+                return v.get('value', v.get('number')) if isinstance(v, dict) else v
+    return None
+
+
+def spec_anomalies(product):
+    """Implausible/rotated/conflicting spec values, as issue strings.
+
+    Each issue means: quarantine that field as unknown; do not display or
+    filter on it, and do not infer a corrected value."""
+    issues = []
+    category = product.get('category')
+    name = str(product.get('name') or '')
+
+    def flag(field, detail):
+        issues.append(f'spec_anomaly:{field}: {detail} (quarantined as unknown, not corrected)')
+
+    battery_raw = _field(product, 'battery_mah', 'battery')
+    battery = _num(battery_raw)
+    if battery_raw is not None and re.search(r'\b(?:inch|inches|display|amoled|oled|lcd)\b',
+                                             str(battery_raw), re.I):
+        flag('battery', f'battery field contains display text {battery_raw!r} (rotated source column?)')
+    elif battery is not None:
+        lo, hi = (500, 20000) if category in ('Smartphones', 'Tablets') else (50, 60000)
+        if battery < lo or battery > hi:
+            hint = 'value is in display-size range (rotated column?)' if battery < 20 else 'outside plausible mAh range'
+            flag('battery_mah', f'{battery:g} mAh implausible for {category or "category"}; {hint}')
+    display_raw = _field(product, 'screen_inches', 'display', 'screen_size_inches')
+    display = _num(display_raw)
+    if display_raw is not None and re.search(r'\b(?:mah|camera|mp\b|rear|front)\b',
+                                             str(display_raw), re.I) and \
+       not re.search(r'\b(?:inch|inches|cm)\b', str(display_raw), re.I):
+        flag('display', f'display field contains battery/camera text {display_raw!r} (rotated source column?)')
+    elif display is not None and category in ('Smartphones', 'Tablets', 'Laptops', 'Televisions'):
+        lo, hi = {'Smartphones': (3.0, 9.0), 'Tablets': (6.0, 16.0),
+                  'Laptops': (9.0, 20.0), 'Televisions': (18.0, 120.0)}[category]
+        if display < lo or display > hi:
+            hint = 'value looks like a camera MP figure (rotated column?)' if display > hi else 'below plausible display size'
+            flag('screen_inches', f'{display:g} in implausible for {category}; {hint}')
+    camera_raw = _field(product, 'rear_camera_mp', 'camera')
+    if camera_raw is not None and _OS_TEXT.search(str(camera_raw)):
+        flag('camera', f'camera field contains OS/connectivity text {camera_raw!r} (rotated source column?)')
+    else:
+        camera = _num(camera_raw)
+        if camera is not None and category in ('Smartphones', 'Tablets', 'Cameras') and \
+           not (0.3 <= camera <= 250):
+            flag('rear_camera_mp', f'{camera:g} MP outside plausible camera range')
+    processor_raw = _field(product, 'processor', 'cpu_name', 'cpu')
+    if processor_raw is not None and re.fullmatch(
+            r'\s*(?:no wi-?fi|bluetooth(?:\s*\d(?:\.\d)?)?|wi-?fi)\s*',
+            str(processor_raw), re.I):
+        flag('processor', f'processor field contains connectivity text {processor_raw!r}')
+    ram = _num(_field(product, 'ram_gb'))
+    if ram is not None and category in ('Smartphones', 'Tablets', 'Laptops') and \
+       not (1 <= ram <= 128):
+        flag('ram_gb', f'{ram:g} GB RAM outside plausible range')
+    # Title vs normalized storage conflict (e.g. title 1TB, normalized
+    # 512GB): flag both, guess neither.
+    storage = _num(_field(product, 'storage_gb'))
+    if storage is not None and category in ('Laptops', 'Smartphones', 'Tablets'):
+        for m in re.finditer(r'\b(\d+(?:\.\d+)?)\s*(TB|GB)\b', name, re.I):
+            if not re.search(r'\b(?:SSD|HDD|storage|ROM)\b',
+                             name[m.end():m.end() + 16], re.I):
+                continue
+            title_gb = float(m.group(1)) * (1024 if m.group(2).upper() == 'TB' else 1)
+            if title_gb >= 64 and abs(title_gb - storage) > 1:
+                flag('storage_gb', f'title states {title_gb:g} GB storage but normalized '
+                                   f'value is {storage:g} GB; conflict preserved, not guessed')
+                break
+    # Impossible pack quantities (e.g. nailpaint 222,000 ml).
+    qty_ml = _num(_field(product, 'quantity_ml'))
+    if qty_ml is not None and qty_ml > 20000:
+        flag('quantity_ml', f'{qty_ml:g} ml is an impossible consumer pack quantity (unit anomaly)')
+    weight_g = _num(_field(product, 'net_weight_g'))
+    if weight_g is not None and weight_g > 100000:
+        flag('net_weight_g', f'{weight_g:g} g is an impossible consumer pack weight (unit anomaly)')
+    m = re.search(r'\b([\d,]{4,})\s*(ml|litres?|liters?)\b', name, re.I)
+    if m:
+        val = float(m.group(1).replace(',', ''))
+        ml = val if m.group(2).casefold() == 'ml' else val * 1000
+        if ml > 20000:
+            flag('quantity_ml', f'title quantity {m.group(0)!r} is impossible (unit anomaly)')
+    return issues

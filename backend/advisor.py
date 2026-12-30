@@ -74,8 +74,12 @@ def local_decision(text,lang):
         return 'greeting',GREETINGS.get(lang,GREETINGS['en'])
     if t in {'how are you','how are you doing','how is it going','how are things','kaise ho','kaise hain','कैसे हो','आप कैसे हैं','ఎలా ఉన్నావు','ఎలా ఉన్నారు','ela unnavu','ela unnaru','ela unnava'}:
         return 'casual',HOW.get(lang,HOW['en'])
-    if t in {'thanks','thank you','thanks a lot','thank you so much','shukriya','धन्यवाद','ధన్యవాదాలు'}:
+    if t in {'thanks','thank you','thanks a lot','thank you so much','shukriya','धन्यवाद','ధన్యవాదాలు','dhanyavaad','dhanyavadalu'}:
         return 'casual',THANKS.get(lang,THANKS['en'])
+    if t in {'who are you','your name','what is your name','tum kaun ho','aap kaun ho','meeru evaru','nuvvu evaru'}:
+        return 'casual','I am the ShopSmart AI shopping assistant. I can search the recorded catalog, compare products and explain shopping terms.'
+    if t in {'bye','goodbye','alvida','see you','phir milte hain'}:
+        return 'casual','Bye! Come back any time you want help choosing a product.'
     # Only match a complete technical-definition question, never a SKU,
     # recommendation, feature constraint or compound shopping request.
     aliases = {

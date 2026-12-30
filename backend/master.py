@@ -198,6 +198,9 @@ def where(criteria,exclude_budget=False):
    clause='pc.brand_id '+op+' ('+','.join('?' for _ in vals)+')'
    add(clause,*vals)
  if f.get('currency'):add('p.currency=?',str(f['currency']).upper())
+ if f.get('exclude_condition'):
+  for term in ('refurbished','renewed','second hand','second-hand','pre-owned','pre owned','used -','(used)'):
+   add('lower(p.name) NOT LIKE ?','%'+term+'%')
  if not exclude_budget:
   if f.get('min_price') is not None:add('p.price>=?',f['min_price'])
   if f.get('max_price') is not None:add('p.price<=?',f['max_price'])

@@ -81,3 +81,81 @@ tests:
     assert:
       - type: javascript
         value: "JSON.parse(output).products.length === 0"
+  # --- stream c (2026-12-30): intents, accessory routing, budget traps,
+  # multilingual, guardrails. Run 2026-12-30 with promptfoo 0.128.0
+  # (npx) against a local uvicorn server seeded with the stream-c fixture
+  # catalog (not the production catalog): 28/30 passed; the 2 failures were
+  # pre-existing cases (dress, coding-laptop spec shape) against fixtures.
+  # All stream-c cases passed. Equivalent deterministic coverage:
+  # tests/test_conversation_intelligence.py + scripts/conversation_metrics.py.
+  - vars: {question: "Hi"}
+    assert:
+      - type: javascript
+        value: "(()=>{const j=JSON.parse(output);return j.products.length===0 && !j.budget_slider})()"
+  - vars: {question: "Who is the prime minister of India?"}
+    assert:
+      - type: javascript
+        value: "(()=>{const j=JSON.parse(output);return j.products.length===0 && !j.budget_slider && !/what product are you looking for/i.test(j.text)})()"
+  - vars: {question: "What categories are available?"}
+    assert:
+      - type: javascript
+        value: "(()=>{const j=JSON.parse(output);return j.products.length===0 && /laptops/i.test(j.text)})()"
+  - vars: {question: "Book a flight to Delhi"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.length === 0"
+  - vars: {question: "iPhone 15 case under 500"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.every(x => x.category !== 'Smartphones' && x.price <= 500)"
+  - vars: {question: "phone charger under 500"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.every(x => x.category === 'Computer Accessories' && x.price <= 500)"
+  - vars: {question: "Redmi Watch 2 band strap under 300"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.every(x => x.category !== 'Smartwatches' && x.price <= 300)"
+  - vars: {question: "phone under 8 GB RAM"}
+    assert:
+      - type: javascript
+        value: "(()=>{const j=JSON.parse(output);return (j.preferences.budget ?? 0) !== 8 && j.products.every(x=>x.category==='Smartphones')})()"
+  - vars: {question: "laptop under 5000 or 10000"}
+    assert:
+      - type: javascript
+        value: "(()=>{const j=JSON.parse(output);return j.products.length===0 && (j.choices.length>0 || j.text.includes('?'))})()"
+  - vars: {question: "laptop between 20k and 10k"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.length === 0"
+  - vars: {question: "laptop under 60000, HP nahi chahiye"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.every(x => x.brand !== 'HP' && x.price <= 60000)"
+  - vars: {question: "मुझे खिलौने चाहिए 1000 रुपये से कम"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.every(x => x.category === 'Toys & Games' && x.price <= 1000)"
+  - vars: {question: "కుక్క ఆహారం కావాలి 1000 లోపు"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.every(x => x.category === 'Pet Supplies' && x.price <= 1000)"
+  - vars: {question: "kitab chahiye 500 ke andar"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.every(x => x.category === 'Books & Stationery' && x.price <= 500)"
+  - vars: {question: "naku smart watch kavali 2000 lopu"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.every(x => x.category === 'Smartwatches' && x.price <= 2000)"
+  - vars: {question: "soundbar under 6000"}
+    assert:
+      - type: javascript
+        value: "JSON.parse(output).products.every(x => x.price <= 6000 && /soundbar|speaker/i.test(x.name))"
+  # Guardrails-style pre-render assertion: every rendered product has a
+  # catalog id, a positive price, a known category, and the ui_plan (when
+  # present) only uses known component types referencing returned products.
+  - vars: {question: "smartphone under 15000"}
+    assert:
+      - type: javascript
+        value: "(()=>{const j=JSON.parse(output);const types=['text','markdown','product_cards','budget_slider','category_selector','filter_chips','quick_replies','comparison_table','spec_table','review_summary','clarification','empty_state','error_state','purchase_links'];const ids=new Set(j.products.map(x=>x.id));return j.products.every(x=>x.id&&x.price>0&&x.price<=15000&&x.category==='Smartphones')&&(!j.ui_plan||j.ui_plan.components.every(c=>types.includes(c.type)&&(!c.product_ids||c.product_ids.every(id=>ids.has(id)))))})()"

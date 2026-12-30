@@ -14,29 +14,47 @@ EXPAND={
 ACCESSORY={
  'Smartphones':r'\b(?:case|pouch|cover|screen protector|tempered glass|charger|charging cable|adapter|mount|holder|wallet|bumper|lens protector|back skin|strap|stand|dock|holster|sleeve|power\s?bank|arm ?bag|armband|monitor|splitter|charging pad|charging station|ring holder|selfie stick|tripod|charger case|charging case|stickers?|decals?|mouse ?pad)\b|\bcompatible with\b|\bfor (?:apple |samsung |google )?(?:iphone|galaxy|pixel|oneplus|redmi)\b',
  'Laptops':r'\b(?:laptop bag|laptop sleeve|laptop backpack|laptop stand|laptop charger|laptop adapter|laptop cover|laptop skin|laptop cooling pad|replacement battery|keyboard cover|mouse ?pads?|stickers?|decals?|cooling pads?)\b|\bcompatible (?:for|with)\b',
- 'Headphones':r'\b(?:protective case|replacement ear pads|ear pads|ear cushions|earphone cover|headphone stand|headphone case|earbuds case|charging case|audio adapter|bluetooth adapter|replacement cable|headphone holder)\b|\bfor (?:headphones|earbuds|airpods)\b',
+ 'Headphones':r'\b(?:splitter|audio jack splitter|protective case|replacement ear pads|ear pads|ear cushions|earphone cover|headphone stand|headphone case|earbuds case|charging case|audio adapter|bluetooth adapter|replacement cable|headphone holder)\b|\bfor (?:headphones|earbuds|airpods)\b',
 }
 def is_catalog_item(row,query=''):
  cat=row.get('category','');name=row.get('name','').lower()
- if re.search(r'\b(?:extended warranty|warranty plan|protection plan|accidental damage protection|insurance plan|repair service)\b',name):return False
+ # Primary-item identity guard (2026-12-30 audit): a record whose actual
+ # object belongs to another category (AC remote holder as Air
+ # Conditioner, monitor as Headphones, printer+warranty as Protection
+ # Plan, case fan / phone as Sports & Fitness, batteries / capture card
+ # as Toys & Games, shoe liners as Shoes, Apple Pencil as Stationery,
+ # backpack as Jeans, genuine laptop in Computer Accessories, Garmin
+ # smartwatch in Fashion Accessories) never enters strict search /
+ # recommend / compare / chat pools for the stored category. Uncertain
+ # identity is not excluded here; validate_product owns that gate.
+ from backend.identity import accessory_evidence,identity_mismatch,DEVICE_CATEGORIES
+ if identity_mismatch(row.get('name',''),cat,row.get('product_type')):return False
+ # Standalone plans belong only to Services & Plans; a physical product
+ # with an included warranty is still the physical product.
+ if re.search(r'\b(?:extended warranty|warranty plan|protection plan|accidental damage protection|insurance plan|repair service)\b',name):
+  if cat!='Services & Plans' and not re.search(r'\b(?:printer|desktop|laptop|notebook|macbook|television|smart tv|led tv|refrigerator|washing machine|air conditioner|smartphone|mobile phone|tablet|monitor)\b',name):return False
  if cat=='Headphones':
-  if not re.search(r'\b(?:headphones?|earphones?|ear\s?buds?|headsets?|neckband|tws|airpods)\b',name):return False
-  if re.search(r'\b(?:cleaning|brush|pouch|carrying|protector|replacement|ear hooks|ear tips|anti-lost|cable string|adapter|transmitter|receiver|power bank|splitter|audio jack|output cable|charging cable|holder|ear pads|ear cushions|skin|case cover|case for|silicone strap)\b',name[:95]):return False
+  head=re.search(r'\b(?:headphones?|earphones?|ear\s?buds?|headsets?|neckband|tws|airpods)\b',name)
+  if not head:return False
+  # Accessory noun before the audio noun = accessory; a genuine earbud
+  # title mentioning its charging case later stays a device.
+  if re.search(r'\b(?:cleaning|brush|pouch|carrying|protector|replacement|ear hooks|ear tips|anti-lost|cable string|adapter|transmitter|receiver|power bank|splitter|audio jack|output cable|charging cable|holder|ear pads|ear cushions|skin|case cover|case for|silicone strap)\b',name[:head.start()]):return False
   if re.search(r'\bfor (?:apple |wireless )?(?:earbuds|headphones|earphones|airpods)\b',name[:120]):return False
-
  if cat=='Laptops':
   # The dedicated laptop dataset records device specifications. An unstructured
   # catalog title must itself demonstrate that it is a computer, not a cable.
   if not (row.get('specs',{}).get('ram_gb') or row.get('specs',{}).get('cpu_name')):
-   if not re.search(r'\b(?:laptop|notebook|macbook|chromebook|thinkpad|vivobook|ideapad)\b',name):return False
-   if not re.search(r'\b(?:intel|ryzen|celeron|pentium|core i[3579]|[0-9]+\s*gb\s*(?:ram|ssd)|m[1-9] chip|chromebook)\b',name):return False
-  if re.search(r'\b(?:power cord|power cable|mouse pad|mousepad|backpack|sleeve|cooling pad|laptop stand|laptop bag|keyboard cover|replacement adapter|replacement battery)\b',name[:100]):return False
- pattern=ACCESSORY.get(cat)
- if pattern and re.search(pattern,name):return False
- # Identity guard for every device category, incl. ones without a pattern
- # above (Tablets/TVs/watches/cameras): compatible-for phrasing and lead
- # accessory phrases are never the device itself.
- from backend.identity import accessory_evidence,DEVICE_CATEGORIES
+   if not re.search(r'\b(?:laptop|notebook|macbook|chromebook|thinkpad|vivobook|ideapad|omnibook|yoga slim)\b',name):return False
+   if not re.search(r'\b(?:intel|ryzen|celeron|pentium|core i[3579]|core ultra|snapdragon|[0-9]+\s*gb\s*(?:ram|ssd|lpddr)|m[1-9] chip|chromebook)\b',name):return False
+  # Accessory compound as lead object only; a laptop bundled with a bag,
+  # charger or sleeve later in the title is still a laptop.
+  lead=re.split(r'[|;]',name,maxsplit=1)[0]
+  m=re.search(r'\b(?:power cord|power cable|mouse pad|mousepad|backpack|sleeve|cooling pad|laptop stand|laptop bag|keyboard cover|replacement adapter|replacement battery)\b',lead)
+  dev=re.search(r'\b(?:laptop|notebook|macbook|chromebook|thinkpad|vivobook|ideapad|omnibook|yoga slim)\b',lead)
+  if m and (not dev or m.start()<dev.start() or lead[dev.end():m.start()].strip(' -')==''):return False
+ # Lead-phrase accessory evidence for every device category, incl. ones
+ # without a pattern above (Tablets/TVs/watches/cameras). No blanket
+ # keyword rejects: bundled accessories after the device head-noun pass.
  if cat in DEVICE_CATEGORIES and accessory_evidence(row.get('name','')):return False
  if query:
   q=' '.join(query.lower().split())

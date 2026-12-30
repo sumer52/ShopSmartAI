@@ -15,7 +15,7 @@ FASHION=[
 ELECTRONICS=[
  ('Computer Accessories','Device Accessories',r'\b(?:case for|cover for|screen protector|tempered glass|replacement battery|laptop bag|laptop stand|laptop sleeve|laptop skin|laptop table|lap desk|keyboard cover|watch strap|watch band|tv remote|remote control for|compatible (?:for|with)|carrying case|mouse ?pads?|stickers?|decals?|cooling pads?|charger cases?|charging cases?|arm ?bags?|armbands?|phone holders?)\b'),
  ('Televisions','Televisions',r'\b(?:televisions?|(?:smart|led|oled|qled|4k|android) tvs?|tvs?)\b'),
- ('Headphones','Earbuds',r'\b(?:ear ?buds?|tws|airpods)\b'),('Headphones','Earphones',r'\b(?:earphones?|neckbands?)\b'),('Headphones','Headphones',r'\b(?:headphones?|headsets?)\b'),
+ ('Computer Accessories','Cables',r'\b(?:headphone|audio) splitters?\b'),('Other Electronics','Soundbars',r'\bsound ?bars?\b'),('Headphones','Earbuds',r'\b(?:ear ?buds?|tws|airpods)\b'),('Headphones','Earphones',r'\b(?:earphones?|neckbands?)\b'),('Headphones','Headphones',r'\b(?:headphones?|headsets?)\b'),
  ('Smartphones','Smartphones',r'\b(?:smartphones?|mobile phones?|iphone|android phone|phones?)\b'),('Laptops','Laptops',r'\b(?:laptops?|notebook computer|macbook|chromebook|thinkpad|ideapad|vivobook)\b'),
  ('Tablets','Tablets',r'\b(?:tablets?|ipad)\b'),('Cameras','Cameras',r'\b(?:cameras?|dslr)\b'),
  ('Computer Accessories','Keyboards',r'\bkeyboards?\b'),('Computer Accessories','Mice',r'\b(?:mouse|mice)\b'),('Computer Accessories','Monitors',r'\bmonitors?\b'),('Computer Accessories','Chargers',r'\b(?:chargers?|charging adapters?|power banks?)\b'),('Computer Accessories','Cables',r'\bcables?\b'),('Computer Accessories','Speakers',r'\bspeakers?\b'),('Computer Accessories','Storage Devices',r'\b(?:ssds?|hard drives?|flash drives?|memory cards?)\b'),
@@ -106,6 +106,18 @@ def identity_device(title,cat):
 
 def classify(p):
  title=p['name']; old=p['category']; source=p.get('source','')
+ # Primary-item identity first (2026-12-30 audit): the actual object beats
+ # brand words, compatible-device names, included accessories, use cases
+ # and features. Dedicated device datasets keep their device records;
+ # the Flipkart grocery/personal-care source stays authoritative except
+ # for the canonical Baby Care diaper mapping.
+ from backend.identity import primary_identity
+ _ident=primary_identity(title,old)
+ if _ident and not _ident['uncertain'] and not any(x in source for x in ('laptop-prices','smartphone-specifications')):
+  if 'flipkart-products-dataset' not in source or _ident['candidate_category']=='Baby Care':
+   _cat,_typ=_ident['candidate_category'],_ident['candidate_type']
+   _sub=_typ if _typ!=_cat else {'Laptops':'Portable Computers','Smartphones':'Mobile Phones','Televisions':'TV & Display','Smartwatches':'Wearables','Watches':'Wristwatches','Headphones':'Personal Audio'}.get(_cat,_cat)
+   return DEPARTMENTS.get(_cat,'Other'),_cat,_sub,_typ
  if source.lower().endswith('/promptcloudhq/flipkart-products'):
   cat=FLIPKART_ROOTS.get(old)
   if cat in ('Clothing','Footwear','Fashion Accessories','Watches'):
@@ -180,7 +192,7 @@ def classify(p):
  if cat=='Watches' and typ=='Smartwatches':cat='Smartwatches'
  # Prevent accessories, warranty services and incidental title mentions from becoming products of the wrong type.
  if not ('flipkart-products-dataset' in source or 'laptop-prices' in source or 'smartphone-specifications' in source):
-  if re.search(r'\b(?:extended warranty|protection plan|warranty plan|accidental damage protection|insurance plan)\b',title,re.I):
+  if re.search(r'\b(?:extended warranty|protection plan|warranty plan|accidental damage protection|insurance plan)\b',title,re.I) and not re.search(r'\b(?:printer|desktop|laptop|notebook|macbook|television|smart tv|led tv|refrigerator|washing machine|air conditioner|smartphone|mobile phone|tablet|monitor)\b',re.split(r'[|;]',title,maxsplit=1)[0],re.I):
    cat,typ='Services & Plans','Protection Plans'
   elif cat=='Televisions' and re.search(r'\b(?:stabilizer|voltage stabiliser|tv wall mount|tv remote|tv cover|set top box|tv stand)\b',title,re.I):
    cat,typ='Computer Accessories','TV Accessories'
