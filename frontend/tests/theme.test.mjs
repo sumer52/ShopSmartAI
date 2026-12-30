@@ -105,9 +105,9 @@ test('borderless surfaces with soft warm lighting, states stay clear',()=>{
   '.filter-chip.chosen,.lang-chip[aria-pressed="true"]{border-color:transparent',
   '.history-item.active{border-left-color:transparent'])
   assert.ok(layer.includes(rule),rule);
- /* Focus stays visible: 2px ring on controls and composer/hero wells. */
+ /* Focus stays visible: 2px ring on general controls; composer/hero wells
+    use a blurred glow instead (asserted in the override test below). */
  assert.ok(css.includes('outline:2px solid var(--focus-color)'),'focus-visible ring');
- assert.ok(layer.includes('box-shadow:0 0 0 2px var(--focus-color)'),'composer focus ring');
  /* Lighting: faint warm ambient/hero glow, hover light, composer glow;
     low-alpha muted gold only, still + reduced-motion safe. */
  for(const rule of ['.ambient-light{','radial-gradient(ellipse 62% 46% at 50% 0%,#a98d5c17',
@@ -117,4 +117,42 @@ test('borderless surfaces with soft warm lighting, states stay clear',()=>{
   assert.ok(layer.includes(rule),rule);
  for(const hex of ['#a98d5c17','#c0a87e14','#a98d5c0f','#a98d5c12'])
   assert.ok(parseInt(hex.slice(7),16)<=0x20,hex+' glow stays faint');
+});
+
+test('composer + hero form have no borders or solid focus outline',()=>{
+ /* Screenshot regression: transparent borders + a solid focus ring still
+    read as gold borders. The final override layer must come after every
+    competing rule and remove border width, not just its colour. */
+ const at=css.indexOf('Composer borderless override');
+ assert.ok(at>0,'composer override layer present');
+ for(const competing of ['.bottom form:focus-within{border-color:var(--accent)',
+   '#composer:focus-within{border-color:var(--accent)',
+   'textarea:focus-visible,summary:focus-visible{outline:2px solid var(--focus-color)',
+   '.input-tools .icon-button{border-color:var(--line-strong)!important}',
+   '.hero-form:focus-within{border-color:var(--accent)'])
+  assert.ok(at>css.lastIndexOf(competing),'override after '+competing);
+ const layer=css.slice(css.lastIndexOf('/*',at),css.indexOf('@media(forced-colors:active)',at))
+  .replace(/\/\*[\s\S]*?\*\//g,'');
+ /* Outer containers, textarea/input and every button: border removed. */
+ for(const rule of ['#composer,#heroForm{border:0;border-color:transparent',
+   '#composer:focus-within,#heroForm:focus-within{border:0;border-color:transparent',
+   '#composer #input,#heroForm #heroInput{border:0;border-color:transparent;outline:none;box-shadow:none',
+   '#composer #input:focus-visible','#heroForm #heroInput:focus-visible',
+   '#composer .composebar button,#heroForm .action{border:0!important;border-color:transparent!important}'])
+  assert.ok(layer.includes(rule),rule);
+ for(const id of ['composer','input','imageSearch','voice','send','stop','heroForm','heroInput','startShopping'])
+  assert.ok(html.includes(`id="${id}"`),id+' in index.html');
+ /* No solid gold outline anywhere in the layer: no focus ring spread,
+    no outline stroke, no accent border, no 1px border. */
+ for(const banned of ['0 0 0 2px','outline:2px solid','border-color:var(--accent)','border:1px'])
+  assert.ok(!layer.includes(banned),'no '+banned+' in composer override');
+ /* Focus = blurred warm glow on the well; keyboard buttons get a soft
+    glow + fill shift; Send/hero action keep their gold fill, borderless. */
+ assert.ok(layer.includes('box-shadow:0 18px 48px #00000066,0 0 42px #a98d5c2e'),'focus-within soft glow');
+ assert.ok(layer.includes('#composer button:focus-visible,#heroForm button:focus-visible{outline:none'),'button focus-visible has no outline');
+ assert.ok(layer.includes('box-shadow:0 0 18px #c0a87e59'),'button focus-visible soft glow');
+ assert.ok(layer.includes('#composer .input-tools button:focus-visible{background:var(--raised-hover)'),'icon button focus fill shift');
+ assert.ok(layer.includes('#composer #send,#composer #stop,#heroForm #startShopping{background:var(--primary)'),'send keeps fill');
+ /* Forced-colors keeps a system-colour indicator (glows are stripped). */
+ assert.ok(css.slice(at).includes('@media(forced-colors:active)'),'forced-colors fallback');
 });
