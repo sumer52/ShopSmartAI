@@ -8,7 +8,21 @@ any of this until promoted. Evidence:
 `docs/AUDIT_27_CATEGORIES_2026-12-30.md`,
 `docs/CATALOG_CHANGE_MANIFEST_2026-12-30.md`.
 
-## Current status (2026-12-30, after PR #9)
+## Current status (2026-12-30, after PR #12 P1 + env mitigation)
+
+- **P1 crash loop (PR #12, `a0bae3e`, live 22:59 IST)**: staging
+  restarted every ~1–2 min 23:00–23:10 IST (health 200/502, chats
+  502, `q=laptop` 14.5 s) as prewarm retained two annotated pools
+  (32,744 rows) plus browse/sorted entries and title-keyed classifier
+  caches on the free 512 MB instance. **Env mitigation applied by
+  main agent**: `SHOPSMART_WARM_CACHE=0` +
+  `SHOPSMART_DERIVED_POOL_MAX_ROWS=0` via Render API, deploy
+  `dep-dcqk496c6qcc73aiek4g`. Verified stable 23:12–23:19 IST (no
+  502/restart, derived 0/0, HP/Dell/Samsung/case chats correct but
+  cold: `q=laptop` 15.81 s, HP chat 21.71 s). Memory-bound hotfix
+  code defaults are in the local worktree only (see
+  STAGING_VERIFICATION "P1 hotfix"); **do not remove the env
+  mitigation until the hotfix is deployed and re-verified live.**
 
 - **Backend staging live**: PRs #6–#9 merged into `shopsmart-v4-advisor`
   and verified live on `https://shopsmartai-v4-staging.onrender.com`
@@ -35,32 +49,35 @@ any of this until promoted. Evidence:
   STAGING_VERIFICATION "Cold-chat TTL + caching pass"). Needs its
   own PR + staging deploy + live re-verification before it counts
   toward promotion.
-- **Tests (local)**: backend 302 passed + 1 known failure
+- **Tests (local)**: backend 311 passed + 1 known failure
   (`test_v32` semantic index needs optional `requirements-semantic.txt`
   deps, e.g. numpy) + 1129 subtests; frontend `npm run check` ✅,
   `npm test` 18/18, `npm run build` ✅.
 
 ## 0. Preconditions / blockers (resolve or explicitly accept)
 
-- [ ] **Cold distinct-query latency on Render free instance** — PR #11
-      live: prewarmed `q=laptop` 0.29s, cold HP-exclusion chat 8.88s,
-      distinct Dell chat 6.19s, warm repeats 1.54/1.23s. User chose to
-      stay on free Render (no paid upgrade). Local cold-chat TTL +
-      caching pass (not deployed): pool TTL 180s → 1800s so prewarm
-      no longer expires ~3 min after deploy, derived-pool LRU,
-      identity flags precomputed once per pool row, fewer per-chat
-      passes. Local synthetic (17k laptops): cold HP chat ~3.3s,
-      Dell distinct after HP ~0.9s, warm repeat 248ms → ~90ms,
-      `q=laptop` after prewarm 3ms (cold `q=laptop` itself slower,
-      ~2.2s, flag precompute paid at pool build). Still to verify
-      live after deploying: `/health` cache warm at +10 min, HP/Dell
-      distinct + warm chats, Render memory (≤3 base pools/≤60k rows
-      + derived LRU ≤6 entries/≤30k row copies). Prewarm is
-      sequential, time-budgeted (`SHOPSMART_WARM_BUDGET_S`, default
-      90s); `SHOPSMART_WARM_CACHE=0` disables it. Stale risk: catalog
-      writes bypassing the app (direct SQL) need a restart or lower
-      TTLs — in-process import/migration clears caches with a
-      generation bump.
+- [ ] **Cold distinct-query latency + memory bound on Render free
+      instance (P1)** — PR #11 live: prewarmed `q=laptop` 0.29s, cold
+      HP chat 8.88s, Dell distinct 6.19s. PR #12 (1800s TTLs, derived
+      LRU, identity flags) crash-looped staging; env mitigation
+      (`SHOPSMART_WARM_CACHE=0`, `SHOPSMART_DERIVED_POOL_MAX_ROWS=0`)
+      stabilised it cold-slow (`q=laptop` 15.81s, HP chat 21.71s,
+      correct results). User chose to stay on free Render (no paid
+      upgrade). Local P1 hotfix (not deployed): classifier/search lru
+      caps 65536→4096 (token-set 1024), compact flags, base pool
+      ≤2 entries/≤20k rows total, derived ≤2/≤12k, browse ≤6 /
+      sorted ≤2 / facet ≤32 entries, prewarm = largest-category
+      facets+browse only behind RSS guard (340MB) + 45s budget
+      (`SHOPSMART_WARM_FULL=1` restores extra steps), heavy
+      concurrency 1; TTLs stay 1800s. Synthetic: annotation retained
+      86MB→18MB per 17k pool. Still to verify live after deploying
+      the hotfix: probes with env mitigation on, then (with approval)
+      mitigation removed — health cache + Render memory through
+      prewarm and at +10 min (pool ≤20k rows, derived ≤12k, no
+      restarts), HP/Dell/Samsung/case chats, 27-category audit.
+      Stale risk: catalog writes bypassing the app (direct SQL) need
+      a restart or lower TTLs — in-process import/migration clears
+      caches with a generation bump.
 - [ ] **Retailer offers / permitted reviews = 0** — content-rights blocker
       (`retailer: null`, `purchase_url: null`, price freshness unknown).
       Decide: promote without them (UI must stay honest — no fabricated
@@ -105,14 +122,24 @@ Backend (Render): `GROQ_API_KEY`, `GROQ_MODEL`, `DATABASE_URL`,
 `VOICE_LOCAL_MODEL_PATH`, `VOICE_LOCAL_ALLOWED_LANGUAGES`, `METRICS_TOKEN`,
 `CATALOG_IMPORT_TOKEN`, `SHOPSMART_LOCAL_RESEARCH_EVIDENCE`,
 `SHOPSMART_SEMANTIC_INDEX`, `SHOPSMART_VISUAL_MODEL`, `SHOPSMART_VISUAL_INDEX`.
-Optional perf (defaults in `.env.example`; leave unset on free
-Render unless tuning): `SHOPSMART_CACHE_TTL_S` (1800),
-`SHOPSMART_POOL_TTL_S` (1800), `SHOPSMART_RANK_TTL_S` (900),
-`SHOPSMART_COUNT_TTL_S` (pool TTL),
-`SHOPSMART_DERIVED_POOL_MAX_ENTRIES` (6),
-`SHOPSMART_DERIVED_POOL_MAX_ROWS` (30000),
-`SHOPSMART_HEAVY_CONCURRENCY`, `SHOPSMART_DB_POOL`,
-`SHOPSMART_WARM_CACHE`, `SHOPSMART_WARM_BUDGET_S`.
+Optional perf/memory (defaults in `.env.example`, sized for free
+512MB after the P1; leave unset unless tuning):
+`SHOPSMART_CACHE_TTL_S` (1800), `SHOPSMART_POOL_TTL_S` (1800),
+`SHOPSMART_RANK_TTL_S` (900), `SHOPSMART_COUNT_TTL_S` (pool TTL),
+`SHOPSMART_POOL_MAX_ENTRIES` (2), `SHOPSMART_POOL_MAX_ROWS` (20000),
+`SHOPSMART_DERIVED_POOL_MAX_ENTRIES` (2),
+`SHOPSMART_DERIVED_POOL_MAX_ROWS` (12000),
+`SHOPSMART_BROWSE_MAX_ENTRIES` (6), `SHOPSMART_SORTED_MAX_ENTRIES`
+(2), `SHOPSMART_FACET_MAX_ENTRIES` (32),
+`SHOPSMART_IDENTITY_CACHE_MAXSIZE` (4096),
+`SHOPSMART_SEARCH_CACHE_MAXSIZE` (4096),
+`SHOPSMART_HEAVY_CONCURRENCY` (1), `SHOPSMART_DB_POOL`,
+`SHOPSMART_WARM_CACHE`, `SHOPSMART_WARM_BUDGET_S` (45),
+`SHOPSMART_WARM_MAX_RSS_MB` (340), `SHOPSMART_WARM_FULL` (0).
+**Staging currently carries the P1 env mitigation**
+`SHOPSMART_WARM_CACHE=0` + `SHOPSMART_DERIVED_POOL_MAX_ROWS=0` —
+remove only after the memory-bound hotfix is deployed and verified
+live (§4), with approval.
 
 - [ ] `FRONTEND_ORIGINS` includes exact staging + production frontend
       origins for direct cross-origin calls (CORS is strict; guest header
@@ -151,8 +178,10 @@ requires `--i-have-owner-approval` and still never connects to a DB.
 
 ## 4. Staging verification (after each staging deploy, with approval)
 
-- [ ] `GET /health` 200; version + `cache` stats sane (prewarm populated
-      pools/browse/facets within ~2 min of deploy).
+- [ ] `GET /health` 200; version + `cache` stats sane (prewarm
+      populated the largest-category pool/browse within ~2 min of
+      deploy; `pool_rows` ≤20k, `derived_pool_rows` ≤12k, no restart
+      / cache reset over >10 min — P1 regression check).
 - [ ] Cold probes on a fresh instance: `q=laptop`, HP-exclusion chat,
       distinct Dell/budget chat, `q=iPhone 15 case`,
       `q=iPhone 15 screen protector` (screen above lens, exact only),
@@ -212,8 +241,11 @@ requires `--i-have-owner-approval` and still never connects to a DB.
 
 ## Readiness verdict (2026-12-30)
 
-Staging backend (PR #6–#9) and frontend preview are live and verified at
-HTTP/probe level; **not ready to promote** until §0 blockers are resolved
-or explicitly waived, the local cold-latency/protector/manifest work is
-landed via PR and re-verified live on staging, and §4 passes including
+Staging backend is live on PR #12 under the P1 env mitigation
+(prewarm + derived pool disabled; stable but cold-slow) and the
+frontend preview is live at HTTP/probe level; **not ready to
+promote** until the memory-bound hotfix is landed via PR, deployed
+to staging, re-verified live with the env mitigation removed (§0/§4
+P1 checks + 27-category audit), remaining §0 blockers are resolved
+or explicitly waived, and §4 passes including
 signed-in/device/Lighthouse. Production remains the old release.

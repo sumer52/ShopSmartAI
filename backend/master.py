@@ -33,6 +33,24 @@ VERSION='1.6'
 # in-process hooks (direct SQL against Neon, another process) is
 # visible only after the TTL or a restart/clear_cache(); operators
 # doing that must restart the service or lower the TTL env knobs.
+#
+# Memory bound (staging P1, 2026-12-30): PR #12 (1800s TTLs + identity
+# flags + derived LRU) crash-looped the free 512MB instance within a
+# minute of going live -- restarts every 1-2 min, health 200/502, chats
+# 502 -- while prewarm built two annotated pools (Laptops 17,031 +
+# q=laptop 15,713 rows) plus browse/sorted/recommend entries. Synthetic
+# profile of one annotated 17k with-attrs pool: rows ~2.9KB/row plus
+# annotation ~5.1KB/row retained, mostly title-keyed classifier lru
+# caches (token frozensets, primary-identity tuples) and _attr_items;
+# two pools alone took RSS to ~314MB before browse/sorted/derived and
+# concurrent-request transients. Mitigated live by env
+# (SHOPSMART_WARM_CACHE=0, SHOPSMART_DERIVED_POOL_MAX_ROWS=0); the code
+# defaults below are now sized so the env mitigation is not load-
+# bearing: classifier caches capped (backend/identity.py,
+# product_search.py), base pool <=2 entries/<=20k rows total, derived
+# LRU <=2/<=12k, browse/sorted entry caps, prewarm = largest-category
+# facets+browse only behind an RSS guard, heavy-work concurrency 1.
+# Every bound stays env-tunable for a larger instance.
 _perf=logging.getLogger('shopsmart.perf')
 def _ttl(env,default):
  try:return max(5.0,float(os.getenv(env,default)))
@@ -62,7 +80,11 @@ _subcategories_cache={};_subcategories_lock=threading.Lock()
 def _log_slow(op,start,rows=None):
  ms=(time.monotonic()-start)*1000
  if ms>=500:_perf.info('slow_op op=%s ms=%.0f rows=%s',op,ms,rows)
-_heavy_sem=threading.BoundedSemaphore(max(1,min(4,int(os.getenv('SHOPSMART_HEAVY_CONCURRENCY','2') or 2))))
+# Default 1 (was 2): on the free single-worker instance a second
+# concurrent heavy pass (prewarm racing a chat) doubles the transient
+# 17k-row copy/scoring footprint; queueing is cheaper than OOM.
+# SHOPSMART_HEAVY_CONCURRENCY raises it on a larger instance.
+_heavy_sem=threading.BoundedSemaphore(max(1,min(4,int(os.getenv('SHOPSMART_HEAVY_CONCURRENCY','1') or 1))))
 _heavy_local=threading.local()
 @contextmanager
 def _heavy_gate():
@@ -78,7 +100,7 @@ def _heavy_gate():
   finally:_heavy_local.depth=0
 def _stripes():return [threading.Lock() for _ in range(16)]
 _categories_stripes=_stripes();_subcategories_stripes=_stripes()
-def _cached(cache,lock,stripes,key,ttl,compute,max_entries,copy_fn=lambda v:v):
+def _cached(cache,lock,stripes,key,ttl,compute,max_entries,copy_fn=lambda v:v,cache_if=None):
  # Per-key coalescing: concurrent identical requests wait for the one
  # computation instead of each scanning the catalog (stampede guard).
  stripe=stripes[int(hashlib.sha256(repr(key).encode()).hexdigest()[:8],16)%len(stripes)]
@@ -87,9 +109,10 @@ def _cached(cache,lock,stripes,key,ttl,compute,max_entries,copy_fn=lambda v:v):
    hit=cache.get(key)
    if hit and time.monotonic()-hit[0]<ttl:return copy_fn(hit[1])
   with _heavy_gate():result=compute()
-  with lock:
-   while len(cache)>=max_entries:cache.pop(next(iter(cache)))
-   cache[key]=(time.monotonic(),result)
+  if cache_if is None or cache_if(result):
+   with lock:
+    while len(cache)>=max_entries:cache.pop(next(iter(cache)))
+    cache[key]=(time.monotonic(),result)
   return copy_fn(result)
 def _db_key():
  return (os.getenv('SQLITE_FILE',''),hashlib.sha256(os.getenv('DATABASE_URL','').encode()).hexdigest(),_cache_generation[0])
@@ -385,7 +408,11 @@ def _light_row(row,with_attrs):
   try:attrs=json.loads(row[12]) if isinstance(row[12],str) else (row[12] or {})
   except ValueError:attrs={}
   out['attributes']=attrs
-  out['specs']={k:a['value']+((' '+a['unit']) if a.get('unit') else '') for k,a in attrs.items() if isinstance(a,dict) and a.get('value') is not None}
+  # No specs dict on light rows: it duplicated every attribute value
+  # as a new string (~1KB/row retained in a 17k pool) and light-row
+  # consumers read attributes; displayed rows are hydrated full
+  # records with real specs. Downgraded/light rows already had {}.
+  out['specs']={}
  else:
   # Minimal attributes: only the dedupe spec-signature keys.
   out['attributes']={k:{'value':v} for k,v in zip(('ram_gb','storage_gb','size','capacity_l'),row[12:16]) if v not in (None,'')}
@@ -424,12 +451,9 @@ def _annotate_identity(rows):
    # downgrade (the four signature keys are exactly the ones the
    # downgrade preserves, with the same recorded values).
    r['_spec_sig']=spec_signature(r)
-   # Facet aggregation items (key,value,number) for this row shape;
-   # _pool_facets (always with-attrs rows) iterates this tuple
-   # instead of re-walking the attributes dict on every facet pass.
-   r['_attr_items']=tuple((k,a['value'],a.get('number'))
-    for k,a in (r.get('attributes') or {}).items()
-    if isinstance(a,dict) and a.get('value') is not None)
+   # No retained _attr_items tuple: it cost ~0.6KB/row (~10MB per 17k
+   # pool) to save _pool_facets re-walking the attributes dict; the
+   # facet pass now builds those items transiently per row instead.
  return rows
 def _accessory_fallback_light(f,with_attrs=False):
  """Compatible accessories across stored categories, SQL-prefiltered.
@@ -539,20 +563,34 @@ _pool_cache={};_pool_lock=threading.Lock();_pool_stripes=_stripes()
 # 60000", or after startup prewarm of the base Laptops pool) then
 # reuses the base pool instead of re-scanning/re-parsing 17k rows.
 # Derived scopes are themselves cached in a separate bounded LRU
-# (default <=6 entries / <=30k rows, env-tunable): one chat derives
+# (default <=2 entries / <=12k rows, env-tunable): one chat derives
 # the same brand/budget scope for slider facets, count, recommend
 # and refinement facets, and previously re-filtered+re-copied
 # thousands of rows on every one of those passes. The derived cache
 # is separate from the base pool cache, so derived scopes can never
 # evict the base pool; total pool memory stays bounded by
-# <=3 base pools/<=60k rows plus the derived LRU bound. A derived
+# <=2 base pools/<=20k rows plus the derived LRU bound. A derived
 # entry expires no later than the base pool it was derived from, so
 # it never extends the stale window beyond the pool TTL.
 _SIMPLE_POOL_FILTERS=('brand','brands','exclude_brands','min_price','max_price','product_type')
 _derived_cache=collections.OrderedDict();_derived_lock=threading.Lock();_derived_stripes=_stripes()
 def _derived_limits():
- return (_env_int('SHOPSMART_DERIVED_POOL_MAX_ENTRIES',6,0,32),
-  _env_int('SHOPSMART_DERIVED_POOL_MAX_ROWS',30000,0,120000))
+ # Default <=2 entries/<=12k rows (was 6/30k): derived row dicts are
+ # cheap copies, but they pin the base pool's nested attributes/flags
+ # alive after base eviction, so the bound counts against the same
+ # 512MB budget. 0 disables (the live P1 env mitigation).
+ return (_env_int('SHOPSMART_DERIVED_POOL_MAX_ENTRIES',2,0,32),
+  _env_int('SHOPSMART_DERIVED_POOL_MAX_ROWS',12000,0,120000))
+def _pool_limits():
+ # Base-pool bound: <=2 entries and <=20k rows TOTAL across entries
+ # (was <=3/<=60k, which two annotated prewarm pools filled to
+ # 32,744 rows and crash-looped the free instance). One largest-
+ # category pool (17,031 live) fits; a second large pool evicts it
+ # instead of coexisting. A single scope larger than the row cap is
+ # served uncached rather than retained. 0 entries/rows disables
+ # pool caching entirely.
+ return (_env_int('SHOPSMART_POOL_MAX_ENTRIES',2,0,16),
+  _env_int('SHOPSMART_POOL_MAX_ROWS',20000,0,120000))
 def _pool_key(scope,with_attrs):
  return (_db_key(),with_attrs,j(scope))
 def _cached_pool_entry(scope,with_attrs):
@@ -664,26 +702,29 @@ def light_matches(f,with_attrs=False):
 
  One computation serves the concurrent search+filters+price-range
  calls a page makes; identical concurrent requests coalesce. Bounded
- (<=3 base pools / <=60k rows, plus the bounded derived-pool
- LRU) so it cannot OOM a small instance. Rows are
- copies; nested attributes are shared read-only."""
+ (<=2 base pools / <=20k rows total by default, plus the bounded
+ derived-pool LRU; _pool_limits) so it cannot OOM a small instance.
+ Rows are copies; nested attributes are shared read-only."""
  start=time.monotonic()
  scope=_canonical_scope({k:v for k,v in f.items() if k not in ('priorities','sort')})
  derived=_superset_pool(scope,with_attrs)
  if derived is not None:
   _log_slow('light_pool_derived',start,len(derived));return derived
  key=_pool_key(scope,with_attrs)
+ max_entries,max_rows=_pool_limits()
  def compute():
   rows=_light_matches_uncached(scope,with_attrs=with_attrs)
-  with _pool_lock:
-   total=sum(len(v[1]) for v in _pool_cache.values())
-   while _pool_cache and (len(_pool_cache)>=3 or total+len(rows)>60000):
-    old=next(iter(_pool_cache));total-=len(_pool_cache.pop(old)[1])
+  if max_entries and len(rows)<=max_rows:
+   with _pool_lock:
+    total=sum(len(v[1]) for v in _pool_cache.values())
+    while _pool_cache and (len(_pool_cache)>=max_entries or total+len(rows)>max_rows):
+     old=next(iter(_pool_cache));total-=len(_pool_cache.pop(old)[1])
   _log_slow('light_pool',start,len(rows))
   return rows
  return _cached(_pool_cache,_pool_lock,_pool_stripes,key,
-  _pool_ttl(),compute,4,
-  copy_fn=lambda rows:[dict(r) for r in rows])
+  _pool_ttl(),compute,max(1,max_entries),
+  copy_fn=lambda rows:[dict(r) for r in rows],
+  cache_if=lambda rows:bool(max_entries) and len(rows)<=max_rows)
 _SCORE_KEYS=('score','score_breakdown','scoring_weights','adjusted_rating','rating_confidence','reason','labels','implausible_price','accessory_in_device_category','use_case_gate','priority_evidence','review_credibility_evidence')
 def _hydrate(light_rows):
  """Full records for a displayed page/shortlist, in light-row order,
@@ -747,8 +788,13 @@ def _strict_browse_rows(f,sort):
  start=time.monotonic()
  def compute():
   rows=_strict_browse_rows_uncached(f,sort);_log_slow('strict_browse',start,len(rows));return rows
+ # <=6 entries by default (was 24): each entry is a deduped category
+ # list (up to ~15k light dicts live), so 24 scopes could pin far
+ # more than the pool bound. Oversize lists are served uncached.
  return _cached(_browse_cache,_browse_lock,_browse_stripes,cachekey,
-  _cache_ttl(),compute,24,copy_fn=list)
+  _cache_ttl(),compute,
+  _env_int('SHOPSMART_BROWSE_MAX_ENTRIES',6,1,64),copy_fn=list,
+  cache_if=lambda rows:len(rows)<=20000)
 def _strict_browse_rows_uncached(f,sort):
  """Category-browse pool (light columns): stored-category pollution is
  quarantined query-time, colour variants collapse to one slot, and the
@@ -833,9 +879,13 @@ def paginated(f,page=1,limit=24):
   # then only hydrate their page instead of re-sorting 17k rows.
   _scope=_canonical_scope({k:v for k,v in f.items() if k!='priorities'});_scope.setdefault('sort','recommended')
   cachekey=(_db_key(),j(_scope))
+  # <=2 entries by default (was 3): each is a scored copy of a whole
+  # search pool (~15k dicts live). Oversize pools served uncached.
   rows=_cached(_sorted_cache,_sorted_lock,_sorted_stripes,cachekey,
    _pool_ttl(),
-   lambda:_paginated_pool(f,sort),3,copy_fn=list)
+   lambda:_paginated_pool(f,sort),
+   _env_int('SHOPSMART_SORTED_MAX_ENTRIES',2,1,16),copy_fn=list,
+   cache_if=lambda rows:len(rows)<=20000)
   _log_slow('paginated',start,len(rows))
   return _hydrate([_explain_scored(r) for r in rows[(page-1)*limit:page*limit]]),len(rows)
  light=_strict_browse_rows(f,sort)
@@ -944,32 +994,44 @@ def cache_stats():
   'rank_entries':len(_rank_cache),
   'cache_generation':_cache_generation[0]}
 _warm_started=[False]
+def _rss_mb():
+ """Current RSS in MB (Linux /proc), or None when unavailable."""
+ try:
+  for line in Path('/proc/self/status').read_text().splitlines():
+   if line.startswith('VmRSS:'):return int(line.split()[1])/1024
+ except (OSError,ValueError,IndexError):pass
+ return None
 def _warm_cache_now(cats=None):
- """Sequential, time-budgeted startup prewarm (background thread).
+ """Sequential, time- and memory-budgeted startup prewarm (background).
 
  Cold distinct laptop search was 7.84s and HP-exclusion chat 13.7s
  on the Render free instance (PR #9 staging) while warm was fast:
  the first request paid pool fetch + facets aggregations + strict
- browse identity scan. Prewarm now populates, in order:
+ browse identity scan. But the PR #12 prewarm (largest-category
+ facets + facets-type + browse + q=laptop pool + search page +
+ recommend + two more category browses) retained two annotated
+ pools totalling 32,744 rows plus browse/sorted entries and
+ crash-looped the free 512MB instance within a minute (staging P1,
+ 2026-12-30; mitigated live with SHOPSMART_WARM_CACHE=0).
+
+ Default prewarm is therefore ONE pool only:
   1. largest category facets (populates the shared with-attrs base
      pool + strict-browse count that chat/search/recommend reuse;
      distinct budget/brand scopes derive from it in Python),
-  2. largest category strict browse (usually already cached by 1),
-  3. common laptop search pool q=laptop (with-attrs; serves search,
-     facets and count) + first search page + no-budget laptop
-     recommend, when a Laptops category >=1000 rows exists,
-  4. strict browse for the next two largest categories (browse
-     cache only; deliberately no facets, so their pools cannot
-     evict the laptop pools from the bounded pool cache).
+  2. largest category strict browse (derives from that pool).
+ SHOPSMART_WARM_FULL=1 restores the extra steps (facets-type,
+ q=laptop pool/search, recommend, next-two browses) for a larger
+ instance; the pool row cap still bounds retained rows there.
  Each step is heavy-gated through the normal cache paths, failures
  are logged per step and never block serving, and steps stop when
- SHOPSMART_WARM_BUDGET_S (default 90s) is exhausted. Memory stays
- bounded by the existing caches (<=3 base pools/<=60k light
- rows plus the derived-pool LRU). With the 1800s pool TTL the
- prewarm now survives well past the first minutes after deploy.
- Returns the list of completed step labels."""
- try:budget=max(5.0,float(os.getenv('SHOPSMART_WARM_BUDGET_S','90')))
- except (TypeError,ValueError):budget=90.0
+ SHOPSMART_WARM_BUDGET_S (default 45s) is exhausted or current RSS
+ exceeds SHOPSMART_WARM_MAX_RSS_MB (default 340; 0 disables the
+ guard). With the 1800s pool TTL the prewarm survives well past
+ the first minutes after deploy. Returns completed step labels."""
+ try:budget=max(5.0,float(os.getenv('SHOPSMART_WARM_BUDGET_S','45')))
+ except (TypeError,ValueError):budget=45.0
+ max_rss=_env_int('SHOPSMART_WARM_MAX_RSS_MB',340,0,65536)
+ full=os.getenv('SHOPSMART_WARM_FULL')=='1'
  deadline=time.monotonic()+budget
  if cats is None:cats=catalog_categories()
  cats=sorted(cats,key=lambda c:-c['count'])
@@ -977,6 +1039,10 @@ def _warm_cache_now(cats=None):
  def step(label,fn):
   if time.monotonic()>=deadline:
    _perf.info('cache_warm step=%s skipped=budget',label);return False
+  rss=_rss_mb()
+  if max_rss and rss is not None and rss>max_rss:
+   _perf.info('cache_warm step=%s skipped=memory rss_mb=%.0f max_rss_mb=%s',
+    label,rss,max_rss);return False
   start=time.monotonic()
   try:
    fn();done.append(label)
@@ -990,25 +1056,27 @@ def _warm_cache_now(cats=None):
   top=big[0]
   step('facets:'+top['name'],
    lambda:facets({'category':top['name'],'currency':'INR'}))
-  # Chat criteria commonly carry product_type == category; that
-  # facet scope is distinct in the cache even though it derives
-  # from the same pool.
-  step('facets-type:'+top['name'],
-   lambda:facets({'category':top['name'],'product_type':top['name'],
-    'currency':'INR'}))
+  if full:
+   # Chat criteria commonly carry product_type == category; that
+   # facet scope is distinct in the cache even though it derives
+   # from the same pool.
+   step('facets-type:'+top['name'],
+    lambda:facets({'category':top['name'],'product_type':top['name'],
+     'currency':'INR'}))
   step('browse:'+top['name'],
    lambda:_strict_browse_rows({'category':top['name'],'currency':'INR'},'recommended'))
- laptops=next((c for c in big if c['name']=='Laptops'),None)
- if laptops:
-  step('pool:q=laptop',
-   lambda:light_matches({'q':'laptop','currency':'INR'},with_attrs=True))
-  step('search:q=laptop',
-   lambda:paginated({'q':'laptop','currency':'INR'},1,24))
-  step('recommend:Laptops',
-   lambda:recommend({'category':'Laptops','currency':'INR'}))
- for cat in big[1:3]:
-  step('browse:'+cat['name'],
-   lambda cat=cat:_strict_browse_rows({'category':cat['name'],'currency':'INR'},'recommended'))
+ if full:
+  laptops=next((c for c in big if c['name']=='Laptops'),None)
+  if laptops:
+   step('pool:q=laptop',
+    lambda:light_matches({'q':'laptop','currency':'INR'},with_attrs=True))
+   step('search:q=laptop',
+    lambda:paginated({'q':'laptop','currency':'INR'},1,24))
+   step('recommend:Laptops',
+    lambda:recommend({'category':'Laptops','currency':'INR'}))
+  for cat in big[1:3]:
+   step('browse:'+cat['name'],
+    lambda cat=cat:_strict_browse_rows({'category':cat['name'],'currency':'INR'},'recommended'))
  return done
 def warm_cache_async():
  """Start _warm_cache_now in a background thread after deploy, so
@@ -1063,7 +1131,7 @@ def facets(f,ignore_budget=False):
  def compute():
   result=_facets_uncached(base);_log_slow('facets',start,result.get('count'));return result
  return _cached(_facet_cache,_facet_lock,_facet_stripes,cachekey,
-  _cache_ttl(),compute,64)
+  _cache_ttl(),compute,_env_int('SHOPSMART_FACET_MAX_ENTRIES',32,1,256))
 def _pool_facets(base):
  """Category facets aggregated from the shared light pool.
 

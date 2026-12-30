@@ -227,13 +227,21 @@ class ColdLatencyCatalogTests(unittest.TestCase):
         self.assertEqual(master.cache_stats()['pool_entries'], 1)
 
     def test_prewarm_populates_bounded_pools(self):
+        # P1 hotfix default: one pool only (largest-category facets +
+        # browse); the q=laptop/search/recommend steps that retained a
+        # second annotated pool are opt-in via SHOPSMART_WARM_FULL=1.
         steps = master._warm_cache_now()
-        self.assertIn('facets:Laptops', steps)
+        self.assertEqual(steps, ['facets:Laptops', 'browse:Laptops'])
+        stats = master.cache_stats()
+        self.assertLessEqual(stats['pool_entries'], 2)
+        self.assertLessEqual(stats['pool_rows'], 20000)
+        with patch.dict(os.environ, {'SHOPSMART_WARM_FULL': '1'}):
+            steps = master._warm_cache_now()
         self.assertIn('pool:q=laptop', steps)
         self.assertIn('search:q=laptop', steps)
         stats = master.cache_stats()
-        self.assertLessEqual(stats['pool_entries'], 3)
-        self.assertLessEqual(stats['pool_rows'], 60000)
+        self.assertLessEqual(stats['pool_entries'], 2)
+        self.assertLessEqual(stats['pool_rows'], 20000)
         # First distinct chat after prewarm is correct.
         d = shopping_chat('HP nahi chahiye, laptop dikhao under 60000')
         names = [p['name'] for p in d['products']]

@@ -15,7 +15,19 @@ except ImportError:
 
 STOP = set("a an the show find me please want need buy looking for under budget catalog product products search in with".split())
 
-@lru_cache(maxsize=65536)
+# Bounded like the identity classifier caches (staging P1, 2026-12-30):
+# keyed by full title, a 65536-entry cache retains a token tuple for
+# every title a pool scan touches. 4096 covers duplicate titles and
+# repeat queries; SHOPSMART_SEARCH_CACHE_MAXSIZE tunes it (0 disables).
+def _search_cache_maxsize():
+    try:
+        return max(0, min(65536, int(os.getenv(
+            'SHOPSMART_SEARCH_CACHE_MAXSIZE', '4096'))))
+    except (TypeError, ValueError):
+        return 4096
+
+
+@lru_cache(maxsize=_search_cache_maxsize())
 def _words_cached(text):
     text=re.sub(r'(?i)(iphone|pixel)(\d+)',r'\1 \2',text)
     return tuple(re.findall(r"[^\W_]+", text.casefold(), re.UNICODE))
@@ -26,7 +38,7 @@ def words(text):
 def tokens(text):
     return list(dict.fromkeys(t for t in words(text) if t not in STOP))[:12]
 
-@lru_cache(maxsize=32768)
+@lru_cache(maxsize=8192)
 def equivalent(a, b):
     if a == b:
         return True
