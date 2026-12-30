@@ -42,9 +42,10 @@ test('gold stays muted antique/champagne, not bright or saturated',()=>{
  assert.ok(sat(focus)<=0.42,'focus saturation '+(sat(focus)*100).toFixed(0)+'%');
  for(const hex of ['#d9b36a','#d4af5f','#e3c078','#e8cc8a','#c9a24b','#6e5f43','#332b1a'])
   assert.ok(!css.toLowerCase().includes(hex),'bright gold '+hex+' is back in style.css');
- /* Selected/compare/wishlist: muted text on near-surface tint, soft ring. */
- assert.ok(css.includes('button[aria-pressed=true]{color:var(--accent);background:var(--selected-bg);box-shadow:inset 0 0 0 1px var(--line-strong)}'),'pressed ring is subtle');
+ /* Selected/compare/wishlist: muted text on near-surface tint, no ring. */
+ assert.ok(css.includes('button[aria-pressed=true]{color:var(--accent);background:var(--selected-bg);font-weight:750}'),'pressed state is tint+weight');
  assert.ok(!css.includes('box-shadow:inset 0 0 0 1px var(--accent)'),'no bright pressed outline');
+ assert.ok(!css.includes('box-shadow:inset 0 0 0 1px var(--line-strong)'),'no pressed outline ring at all');
 });
 
 test('text, accent, price, badges and buttons meet WCAG AA (>=4.5:1)',()=>{
@@ -55,12 +56,14 @@ test('text, accent, price, badges and buttons meet WCAG AA (>=4.5:1)',()=>{
  /* Primary button label (near-black on gold), incl. hover. */
  assert.ok(ratio('accent-dark','primary')>=4.5,'button label on primary '+ratio('accent-dark','primary').toFixed(2));
  assert.ok(ratio('accent-dark','primary-hover')>=4.5,'button label on primary-hover '+ratio('accent-dark','primary-hover').toFixed(2));
- /* Non-text: focus ring and strong gold border vs canvas (>=3:1). */
+ /* Non-text: focus ring vs every surface (>=3:1). Borders are removed
+    (2026-12-30), so line tokens must stay near-surface, not outlines. */
  const focus=css.match(/--focus-color:(#[0-9a-f]{6})/)[1];
  tokens.focus=focus;
  for(const bg of surfaces)
   assert.ok(ratio('focus',bg)>=3,`focus ring on ${bg} = ${ratio('focus',bg).toFixed(2)}:1`);
- assert.ok(ratio('line-strong','bg')>=3,'strong border on bg '+ratio('line-strong','bg').toFixed(2));
+ for(const bg of ['bg','rail','surface','raised'])
+  assert.ok(ratio('line',bg)<1.5&&ratio('line-strong',bg)<1.9,`border tokens stay subtle on ${bg}`);
 });
 
 test('no legacy teal/botanical palette left in CSS, HTML, 404 or logo',()=>{
@@ -76,11 +79,42 @@ test('no legacy teal/botanical palette left in CSS, HTML, 404 or logo',()=>{
 test('components use theme tokens, not hardcoded colours',()=>{
  for(const rule of ['.toast{','.comparison td.different{background:var(--different-bg)}',
   '.skeleton span{background:var(--raised)','button[aria-pressed=true]{color:var(--accent);background:var(--selected-bg)',
-  '.rec-label{','border:1px solid var(--green-line)','::selection{background:var(--selected-bg)'])
+  '.rec-label{border-color:transparent','::selection{background:var(--selected-bg)'])
   assert.ok(css.includes(rule),rule);
  /* app.js carries no colours; shopping-ui.js only semantic product-colour swatches. */
  assert.ok(!/#[0-9a-fA-F]{6}\b/.test(app),'app.js has no hardcoded hex');
  const uiHex=ui.match(/#[0-9a-fA-F]{6}\b/g)||[];
  assert.ok(uiHex.length>0&&ui.includes('const colours='),'swatches are the only ui hexes');
  assert.ok(css.includes('prefers-reduced-motion'),'reduced motion unchanged');
+});
+
+test('borderless surfaces with soft warm lighting, states stay clear',()=>{
+ const layer=css.slice(css.indexOf('Borderless + soft lighting'));
+ assert.ok(layer.length>500,'borderless/lighting layer present');
+ /* Cards, chips, inputs, sidebar, compare, dialogs, buttons: no outline. */
+ for(const rule of ['.rail,.context,header,.mode-strip','border-color:transparent',
+  '.product,.promptgrid button,.category-tile,.budget-panel','dialog{border-color:transparent',
+  '.chip,.choice,.nav-item,.foot .guest,.search-wrap','dialog input,dialog select,.budget-fields input',
+  '.bottom form,.hero-form{border-color:transparent','box-shadow:inset 0 2px 5px'])
+  assert.ok(layer.includes(rule),rule);
+ /* Separation without lines: zebra rows, different-cell tint still wins. */
+ assert.ok(layer.includes('.comparison tbody tr:nth-child(even) td'));
+ assert.ok(layer.indexOf('.comparison td.different')>layer.indexOf('nth-child(even)'),'different tint after zebra');
+ /* Selected/compare/wishlist/chosen: tint + accent + weight, no border. */
+ for(const rule of ['.product-actions .selected{color:var(--accent);background:var(--selected-bg);border-color:transparent',
+  '.filter-chip.chosen,.lang-chip[aria-pressed="true"]{border-color:transparent',
+  '.history-item.active{border-left-color:transparent'])
+  assert.ok(layer.includes(rule),rule);
+ /* Focus stays visible: 2px ring on controls and composer/hero wells. */
+ assert.ok(css.includes('outline:2px solid var(--focus-color)'),'focus-visible ring');
+ assert.ok(layer.includes('box-shadow:0 0 0 2px var(--focus-color)'),'composer focus ring');
+ /* Lighting: faint warm ambient/hero glow, hover light, composer glow;
+    low-alpha muted gold only, still + reduced-motion safe. */
+ for(const rule of ['.ambient-light{','radial-gradient(ellipse 62% 46% at 50% 0%,#a98d5c17',
+  '.hero::before{','#c0a87e14','0 0 28px #a98d5c0f','0 0 32px #a98d5c12',
+  '@media(prefers-reduced-motion:reduce){.ambient-light{animation:none}',
+  'html[data-motion-profile="reduced"] .ambient-light'])
+  assert.ok(layer.includes(rule),rule);
+ for(const hex of ['#a98d5c17','#c0a87e14','#a98d5c0f','#a98d5c12'])
+  assert.ok(parseInt(hex.slice(7),16)<=0x20,hex+' glow stays faint');
 });
