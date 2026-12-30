@@ -230,3 +230,20 @@ preview verification, catalog repair/re-migration for stored data,
 retailer authorization. First strict browse of a large category
 (e.g. Laptops, 17k rows) pays a one-off identity scan (~2 s
 synthetic); results are cached 45 s like facets.
+
+---
+
+## Perf P1 + accessory ranking fix pass (2026-12-30, local only)
+
+See "Perf P1 + accessory ranking fix pass" in
+`docs/STAGING_VERIFICATION_2026-12-30.md` for root cause, measured
+before/after timings (synthetic 17k-laptop fixture,
+`scripts/perf_profile.py`), deploy/verify steps and remaining risks.
+Summary: light candidate pools + shared/coalesced/bounded caches +
+heavy-work gate, identity fast paths, accessory-fallback SQL
+prefilter, Postgres connection pool, startup cache warm-up, slow-op
+timing logs + `/health` cache stats; accessory sub-type ranking
+(cases above lens/screen protectors in chat/search/best picks);
+Lava A2 colour dedupe and lip-colour Footwear quarantine. Backend
+254 passed / 1 pre-existing `numpy` failure / 1 skipped; frontend 17
+passed. Not pushed/deployed; no DB write.

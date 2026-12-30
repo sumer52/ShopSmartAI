@@ -452,6 +452,14 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
     excluded_conditions.discard(None)
     condition_strict = bool(constraints.get('condition_strict'))
     required = constraints.get('required') or {}
+    accessory_kind = constraints.get('accessory_kind')
+    if not accessory_kind and constraints.get('q'):
+        try:
+            from backend.identity import parse_accessory_query
+            parsed = parse_accessory_query(constraints['q'])
+            accessory_kind = parsed['kind'] if parsed else None
+        except Exception:
+            accessory_kind = None
 
     candidates = [_candidate(p) for p in (products or [])]
     # One slot per product identity; keep every offer for the pick.
@@ -562,6 +570,7 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
                'excluded_brands': sorted(excluded_brands),
                'priorities': priorities, 'condition': condition,
                'excluded_conditions': sorted(excluded_conditions),
+               'accessory_kind': accessory_kind,
                'condition_label': constraints.get('condition_label') or (
                    'New only (verified condition required)' if condition_strict
                    else 'Excluding ' + '/'.join(sorted(excluded_conditions))
@@ -737,15 +746,26 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
                            for o in offers_by_candidate.get(
                                id(product), [product])]}
 
-    by_overall = sorted(scored, key=lambda e: (-e['overall_score'],
+    def subtype_rank(entry):
+        if not accessory_kind:
+            return 0
+        from backend.identity import accessory_subtype_rank
+        return accessory_subtype_rank(
+            entry['product'].get('name') or '', accessory_kind)
+
+    # Exact accessory sub-type first: for a case query a lens/screen
+    # protector can never be best overall/value, however cheap.
+    by_overall = sorted(scored, key=lambda e: (subtype_rank(e),
+                                               -e['overall_score'],
                                                e['product'].get('price')
                                                or float('inf')))
     best_overall_entry = by_overall[0]
     remaining = [e for e in by_overall if e is not best_overall_entry]
     priced_remaining = [e for e in remaining
                         if e['product'].get('price') is not None]
-    best_value_entry = max(priced_remaining,
-                           key=lambda e: e['value_score']) \
+    best_value_entry = max(
+        priced_remaining,
+        key=lambda e: (-subtype_rank(e), e['value_score'])) \
         if priced_remaining else None
     chosen = {id(best_overall_entry)}
     if best_value_entry is not None:
@@ -755,7 +775,8 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
                     for e in (best_overall_entry, best_value_entry) if e}
     more_entries = []
     for entry in sorted((e for e in by_overall if id(e) not in chosen),
-                        key=lambda e: ((e['identity'].brand or '').casefold()
+                        key=lambda e: (subtype_rank(e),
+                                       (e['identity'].brand or '').casefold()
                                        in shown_brands,
                                        -e['overall_score'])):
         if len(more_entries) >= max_more:

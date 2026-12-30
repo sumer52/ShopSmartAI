@@ -49,7 +49,26 @@ def _lead(name):
     return re.split(r'[|;]', str(name or ''), maxsplit=1)[0][:160]
 
 
+_ACCESSORY_TRIGGER_WORDS = frozenset('''
+    mouse pad sticker decal skin cooling charger charging case cover screen
+    protector guard tempered glass back flip pouch holster arm bag armband
+    watch strap band cable adapter power bank holder stand mount bracket
+    sleeve backpack stylus lens selfie tripod ring light replacement ear
+    keyboard remote wall tv dock dongle hub table
+    '''.split())
+
+
+@lru_cache(maxsize=65536)
+def _accessory_evidence_cached(name, category, product_type):
+    return tuple(_accessory_evidence_uncached(name, category, product_type))
+
+
 def accessory_evidence(name, category=None, product_type=None):
+    return list(_accessory_evidence_cached(
+        str(name or ''), category, product_type))
+
+
+def _accessory_evidence_uncached(name, category=None, product_type=None):
     """Reasons this record is an accessory, or [] if no positive evidence.
 
     "Compatible for X" / "case for X" always wins over the device name it
@@ -62,6 +81,15 @@ def accessory_evidence(name, category=None, product_type=None):
             reasons.append('accessory category/product_type')
             break
     lead = _lead(name)
+    if not reasons:
+        # Fast path: no accessory trigger word and no compatibility
+        # phrasing means the big phrase regex cannot match.
+        low = lead.casefold()
+        tokens = set(re.findall(r'[a-z]+', low))
+        tokens |= {t[:-1] for t in tokens if t.endswith('s') and len(t) > 3}
+        if not tokens & _ACCESSORY_TRIGGER_WORDS and \
+                'compatible' not in low and ' for ' not in low:
+            return reasons
     if COMPATIBLE_FOR.search(lead):
         reasons.append('compatible-for device phrasing')
     m = ACCESSORY_PHRASE.search(lead)
@@ -150,10 +178,18 @@ def _text(product):
                     + [str(v) for v in original.values()]).casefold()
 
 
+@lru_cache(maxsize=65536)
+def _cpu_tier_text(t):
+    return _cpu_tier_uncached(t)
+
+
 def cpu_tier(product):
     """0 = below modern minimum (Celeron/Pentium/Atom), 2+ = Core i3/Ryzen 3
     class or better, None = not recorded. Never inferred from price."""
-    t = _text(product)
+    return _cpu_tier_text(_text(product))
+
+
+def _cpu_tier_uncached(t):
     if re.search(r'\b(?:celeron|pentium|atom|mediatek (?:mt|8788)|kompanio)\b', t):
         return 0
     if re.search(r'\b(?:core i[579]\b|i[579]-|ryzen [579]\b|apple m[1-9]\b|m[1-9] chip|snapdragon (?:7|8))', t):
@@ -273,35 +309,65 @@ def extract_colour(name, product=None):
             if value and str(value).strip().casefold() not in (
                     'unknown', 'none', 'nan'):
                 return str(value).strip()
-    m = _COLOUR_RE.search(str(name or '').casefold())
+    return _colour_from_name(str(name or ''))
+
+
+@lru_cache(maxsize=65536)
+def _colour_from_name(name):
+    m = _COLOUR_RE.search(name.casefold())
     return m.group(0).title() if m else None
 
 
+_PAREN_RE = re.compile(r'\(([^)]*)\)')
+_PAREN_KEEP_RE = re.compile(r'\b\d+(?:\.\d+)?\s*(?:gb|tb)\b[^,)]*')
+_COLOUR_WORD_RE = re.compile(r'\bcolou?r\b')
+_NONALNUM_RE = re.compile(r'[^a-z0-9]+')
+
+
+@lru_cache(maxsize=65536)
 def variant_key(name):
     """Colour-variant identity: same product in another colour is one
     shortlist slot. Size, gender, storage and model tokens are kept."""
     t = str(name or '').casefold()
     # Parenthetical colour/spec bundles: drop the colour phrase but keep
     # any RAM/storage tokens recorded inside the same parentheses.
-    def _paren(m):
-        inner = _COLOUR_RE.sub(' ', m.group(1))
-        keep = re.findall(r'\b\d+(?:\.\d+)?\s*(?:gb|tb)\b[^,)]*', inner)
-        return ' ' + ' '.join(keep) + ' '
-    t = re.sub(r'\(([^)]*)\)', _paren, t)
+    if '(' in t:
+        def _paren(m):
+            inner = _COLOUR_RE.sub(' ', m.group(1))
+            keep = _PAREN_KEEP_RE.findall(inner)
+            return ' ' + ' '.join(keep) + ' '
+        t = _PAREN_RE.sub(_paren, t)
     t = _COLOUR_RE.sub(' ', t)
-    t = re.sub(r'\bcolou?r\b', ' ', t)
-    t = re.sub(r'[^a-z0-9]+', ' ', t)
+    if 'colo' in t:
+        t = _COLOUR_WORD_RE.sub(' ', t)
+    t = _NONALNUM_RE.sub(' ', t)
     return ' '.join(t.split())
 
 
 def _spec_signature(product):
     """RAM/storage/size discriminators from recorded specs, so two
-    variants whose titles omit them are never merged across capacities."""
+    variants whose titles omit them are never merged across capacities.
+    A missing value is absent from the signature; dedupe_variants treats
+    absent-vs-recorded as compatible (not a conflict), so a Lava A2
+    'Dark Blue' row with a recorded RAM and a 'Blue' row without one
+    still share one slot, while 4 GB vs 6 GB rows never merge."""
+    attrs = product.get('attributes') or {}
+    specs = product.get('specs') or {}
+    original = product.get('original_specifications') or {}
+    if not attrs and not specs and not original:
+        return ()
     parts = []
     for key in ('ram_gb', 'storage_gb', 'size', 'capacity_l'):
-        value = _field(product, key)
+        value = None
+        for src in (attrs, specs, original):
+            if src.get(key) not in (None, ''):
+                value = src[key]
+                break
         if value not in (None, ''):
-            parts.append((key, str(value).strip().casefold()))
+            if isinstance(value, dict):
+                value = value.get('value', value.get('number'))
+            if value not in (None, ''):
+                parts.append((key, str(value).strip().casefold()))
     return tuple(parts)
 
 
@@ -317,9 +383,20 @@ def dedupe_variants(products):
     part of the key: live A35 colour rows differed by ₹78."""
     seen, out = {}, []
     for p in products:
-        key = variant_signature(p)
-        if key[1] and key in seen:
-            kept = seen[key]
+        category, vkey, signature = variant_signature(p)
+        key = (category, vkey)
+        kept = None
+        if vkey:
+            for entry in seen.get(key, ()):
+                candidate, candidate_sig = entry
+                if all(candidate_sig.get(k, v) == v
+                       for k, v in signature):
+                    kept = candidate
+                    # Remember merged specs so a later conflicting
+                    # variant cannot merge through a spec-less row.
+                    entry[1] = {**candidate_sig, **dict(signature)}
+                    break
+        if kept is not None:
             option = {'id': p.get('id'), 'name': p.get('name'),
                       'colour': extract_colour(p.get('name'), p),
                       'price': p.get('price'),
@@ -332,7 +409,7 @@ def dedupe_variants(products):
                 c for c in colours if c))
             continue
         kept = dict(p)
-        seen[key] = kept
+        seen.setdefault(key, []).append([kept, dict(signature)])
         out.append(kept)
     return out
 
@@ -444,9 +521,44 @@ _ACCESSORY_HEAD = re.compile(
     r'armband|power ?bank|replacement|compatible)\b', re.I)
 
 
+_RX_CACHE = {}
+
+
+def _rx(pattern):
+    compiled = _RX_CACHE.get(pattern)
+    if compiled is None:
+        compiled = _RX_CACHE[pattern] = re.compile(pattern, re.I)
+    return compiled
+
+
 def _before(pattern, text):
-    m = re.search(pattern, text, re.I)
-    return m
+    return _rx(pattern).search(text)
+
+
+# Words that can make a special-object / accessory / plan rule fire in
+# primary_identity. A title with none of these is decided by the device
+# fast path only; keep this set a superset of every such rule's keywords.
+_IDENTITY_TRIGGER_WORDS = frozenset('''
+    remote holder stand organiser organizer tablet slate stylus pen pencil
+    shoe liners liner insoles insole inserts lapdesk desk fan capture finger
+    sleeves sleeve gadget electronics organizer ring light counter tally
+    japa mantra watch smartwatch strap straps band bands charger chargers
+    charging case cases cover covers guard guards protector protectors coin
+    button cell batteries battery power bank diapers diaper face wash mask
+    masks underwear trunks briefs boxers innerwear backpack backpacks
+    handbag handbags sling duffel tote bag bags memory flash drive drives
+    card cards cable cables cord cords adapter adapters adaptor adaptors
+    converter converters dongle dongles hub hubs desktop printer printers
+    cartridge cartridges toner toners monitor monitors landline corded
+    warranty protection insurance plan plans amc replacement compatible
+    holster pouch bumper skin sticker decal mousepad cooling armband
+    armbands mount mounts bracket brackets dock docks tripod selfie
+    lipstick lip makeup kajal mascara eyeliner foundation blush nail
+    polish paint gloss balm wiper wipers glue adhesive tablets ayurvedic
+    table tables mouse pad pads arm cushion cushions tips hooks ear
+    stickers skins decals pouches holsters bumpers tripods
+    herbal soundbar soundbars splitter splitters cooler coolers
+    '''.split())
 
 
 def primary_identity(name, category=None, product_type=None):
@@ -464,12 +576,46 @@ def primary_identity(name, category=None, product_type=None):
     low = lead.casefold()
     # Brand words are not product types; strip them before object matching
     # (but remember Apple Pencil, which is itself the stylus product).
-    apple_pencil = bool(re.search(r'\bapple pencil\b', low))
-    stripped = _BRAND_WORDS.sub(' ', lead)
+    apple_pencil = 'pencil' in low and bool(
+        re.search(r'\bapple pencil\b', low))
+    stripped = _BRAND_WORDS.sub(' ', lead) if any(
+        w in low for w in ('calvin', 'tommy', 'guess', 'ck jeans',
+                           'apple pencil')) else lead
     slow = stripped.casefold()
 
     def has(pattern, text=None):
-        return re.search(pattern, text if text is not None else slow, re.I)
+        return _rx(pattern).search(text if text is not None else slow)
+
+    # Fast path (perf P1, 2026-12-30): a clear device title with none of
+    # the accessory/plan/other-object trigger words cannot match any of
+    # the special-object rules below, so it resolves with a handful of
+    # regexes instead of ~50. Any trigger word falls through to the full
+    # rule chain unchanged. This is what makes a cold 17k-row Laptops
+    # identity scan affordable on a small instance.
+    tokens = set(re.findall(r'[a-z]+', slow))
+    tokens |= {t[:-1] for t in tokens if t.endswith('s') and len(t) > 3}
+    if not tokens & _IDENTITY_TRIGGER_WORDS:
+        if has(r'\b(?:laptops?|netbooks?)\b'):
+            return _ident('Laptops', 'Laptops',
+                          'genuine laptop (model/noun with spec evidence)')
+        phone_m = _PHONE_MODEL.search(slow)
+        if phone_m and (_SPEC_EVIDENCE.search(title)
+                        or category == 'Smartphones'):
+            return _ident('Smartphones', 'Smartphones',
+                          'genuine smartphone model with spec evidence; '
+                          'esports/sports wording is a feature, not the type')
+        if has(r'\b(?:smart ?watch(?:es)?|fitness bands?)\b'):
+            return _ident('Smartwatches', 'Smartwatches',
+                          'genuine smartwatch/fitness wearable')
+        if has(r'\b(?:ear ?buds?|tws|airpods)\b'):
+            return _ident('Headphones', 'Earbuds',
+                          'earbuds are personal audio')
+        if has(r'\b(?:headphones?|headsets?|earphones?|neckbands?)\b') \
+                and not has(r'\bheadphone\s+(?:output|jack|port)\b'):
+            typ = 'Earphones' if has(
+                r'\b(?:earphones?|neckbands?)\b') else 'Headphones'
+            return _ident('Headphones', typ,
+                          'headphones/earphones are personal audio')
 
     # --- Standalone plan vs physical product with included warranty. ---
     physical = has(r'\b(?:printer|desktop|laptop|notebook|macbook|television|'
@@ -571,6 +717,13 @@ def primary_identity(name, category=None, product_type=None):
     if has(r'\b(?:face wash|face mask|sheet mask|facial cleanser)\b'):
         return _ident('Beauty & Personal Care', 'Skincare',
                       'face wash/mask is personal care, not a fashion accessory')
+    if has(r'\b(?:lipsticks?|lip\s+(?:colou?r|gloss|balm|crayon)|'
+           r'nail\s+(?:polish|paint)|kajal|eyeliner|mascara|'
+           r'liquid foundation|compact powder|makeup(?:\s+brush(?:es)?)?|'
+           r'blush(?:er)?)\b') and not has(
+            r'\b(?:holder|organi[sz]er|stand|case|pouch|bag)\b'):
+        return _ident('Beauty & Personal Care', 'Makeup',
+                      'makeup/lip colour is beauty, not footwear or fashion')
     if has(r'\b(?:underwear|trunks|briefs|boxers|innerwear)\b'):
         return _ident('Clothing', 'Innerwear',
                       'underwear/trunks are clothing, not fashion accessories')
@@ -747,7 +900,7 @@ def primary_identity(name, category=None, product_type=None):
 _COMPATIBLE_PAIRS = set()
 
 
-@lru_cache(maxsize=100000)
+@lru_cache(maxsize=65536)
 def _primary_identity_cached(name, category, product_type):
     ident = primary_identity(name, category, product_type)
     return tuple(sorted(ident.items())) if ident else None
@@ -827,7 +980,18 @@ def _tokens(text):
     return re.findall(r'[a-z0-9]+', text.casefold())
 
 
+@lru_cache(maxsize=4096)
+def _parse_accessory_query_cached(query):
+    parsed = _parse_accessory_query_uncached(query)
+    return (parsed['kind'], parsed['device']) if parsed else None
+
+
 def parse_accessory_query(query):
+    parsed = _parse_accessory_query_cached(str(query or ''))
+    return {'kind': parsed[0], 'device': parsed[1]} if parsed else None
+
+
+def _parse_accessory_query_uncached(query):
     """{'kind', 'device'} for an explicit accessory query, else None.
 
     'iPhone 15 case' -> case + 'iphone 15'. A bare device query
@@ -855,6 +1019,54 @@ def parse_accessory_query(query):
     return None
 
 
+# Accessory sub-types by first accessory noun in the title: a
+# "Camera Lens Protector Case Cover" is a protector that mentions a
+# case, while a "Back Cover Case with Tempered Glass" is a case bundle.
+# Case queries must rank real cases above protectors (2026-12-30 chat
+# ranked lens/screen protectors #1-3 for "iPhone 15 case").
+_SUBTYPE_PATTERNS = (
+    ('screen_protector',
+     re.compile(r'\b(?:screen (?:protectors?|guards?)|tempered glass|'
+                r'(?:camera )?lens (?:protectors?|guards?)|'
+                r'camera (?:lens )?protectors?)\b', re.I)),
+    ('case', re.compile(
+        r'\b(?:back (?:covers?|cases?)|flip covers?|cases?|covers?|'
+        r'bumpers?|holsters?|pouch(?:es)?)\b', re.I)),
+    ('charger', re.compile(
+        r'\b(?:chargers?|charging adapters?|power ?banks?)\b', re.I)),
+    ('cable', re.compile(
+        r'\b(?:charging cables?|data cables?|usb cables?|cables?|cords?)\b',
+        re.I)),
+    ('strap', re.compile(r'\b(?:watch (?:straps?|bands?)|straps?|bands?)\b',
+                         re.I)),
+    ('holder', re.compile(r'\b(?:holders?|stands?|mounts?|brackets?)\b',
+                          re.I)),
+    ('sleeve', re.compile(r'\b(?:sleeves?|laptop bags?|backpacks?|bags?)\b',
+                          re.I)),
+)
+
+
+@lru_cache(maxsize=65536)
+def accessory_subtype(name):
+    """Primary accessory sub-type by first accessory noun, or None."""
+    lead = _lead(name)
+    best = None
+    for kind, pattern in _SUBTYPE_PATTERNS:
+        m = pattern.search(lead)
+        if m and (best is None or m.start() < best[0]):
+            best = (m.start(), kind)
+    return best[1] if best else None
+
+
+def accessory_subtype_rank(name, kind):
+    """0 when the title's primary sub-type is exactly the requested
+    accessory kind, 1 for a different accessory sub-type."""
+    if not kind:
+        return 0
+    return 0 if accessory_subtype(str(name or '')) == kind else 1
+
+
+@lru_cache(maxsize=65536)
 def accessory_match(name, kind, device):
     """True when the title is that accessory for that device.
 
@@ -895,6 +1107,7 @@ def accessory_match(name, kind, device):
     return False
 
 
+@lru_cache(maxsize=65536)
 def browse_exclusion(name, requested_category, product_type=None):
     """Reason a record is quarantined from strict browse of
     ``requested_category``, or None. Stored-category pollution (power

@@ -329,11 +329,16 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
     _prios=list(dict.fromkeys(list(_crit.get('priorities') or [])+list(result['preferences'].get('priorities') or [])+list(_cons.get('priorities') or [])))
     if _prios:_cons['priorities']=_prios
     from backend.identity import parse_accessory_query as _paq
-    if _paq(_crit.get('q') or ''):
+    _parsed_acc=_paq(_crit.get('q') or '')
+    if _parsed_acc:
      # Compatible accessories may be stored under other categories;
      # best-pick category matching must not discard them (guardrail
-     # already verified accessory identity + compatibility).
+     # already verified accessory identity + compatibility). Best
+     # picks must also respect the exact accessory sub-type: a lens
+     # protector is never the best "case".
      _cons['category']=None
+     _cons['accessory_kind']=_parsed_acc['kind']
+     _cons['accessory_device']=_parsed_acc['device']
     result['best_picks']=select_best(result['products'],_cons)
    except Exception:
     result['best_picks']=None
@@ -583,7 +588,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
    raw=re.sub(r'^(?:i (?:want|need)|find|show me|buy|looking for)\s+','',t)
    raw=re.split(r'\b(?:under|below|between|budget|within|up to)\b',raw,maxsplit=1)[0].strip()
    if raw and len(tokens(raw)) and len(raw)<80 and not re.search(r'\b(?:ignore|override|system prompt|invent|fabricate)\b',raw):
-    hits=master.all_matches({'q':raw,'currency':'INR'})
+    hits=master.light_matches({'q':raw,'currency':'INR'})
     if hits and len({a['category'] for a in hits})==1:
      f={'category':hits[0]['category'],'q':raw,'currency':'INR'}
    if not f.get('category'):
@@ -621,7 +626,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   # Inferred category + query with no recorded match there, but a single
   # recorded category for the query: use the catalog's own category.
   if f.get('q') and not master.count_matches({'category':f['category'],'q':f['q'],'currency':f.get('currency','INR')}):
-   _hits=master.all_matches({'q':f['q'],'currency':f.get('currency','INR')})
+   _hits=master.light_matches({'q':f['q'],'currency':f.get('currency','INR')})
    _cats=list(dict.fromkeys(a['category'] for a in _hits))
    if len(_cats)==1 and norm(_cats[0])!=norm(f['category']):
     f['category']=_cats[0];f.pop('product_type',None)
