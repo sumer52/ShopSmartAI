@@ -87,6 +87,8 @@ def run(output, browsers):
 
                 with sync_playwright() as pw:
                     for name in browsers:
+                        # Independent identities prevent prior browser test state from becoming the next fixture.
+                        alice_name=f'fixture-{name}-alice';bob_name=f'fixture-{name}-bob'
                         options={'headless':True}
                         if name=='chromium' and os.getenv('SHOPSMART_CHROMIUM'):
                             options.update(executable_path=os.environ['SHOPSMART_CHROMIUM'],args=['--no-sandbox'])
@@ -148,7 +150,7 @@ def run(output, browsers):
                             page.locator('#account').click()
                             page.get_by_role('button',name='Sign out',exact=True).click()
                             expect(page.locator('#accountName')).to_have_text('Guest workspace')
-                        sign_in('fixture-alice')
+                        sign_in(alice_name)
                         page.locator('#input').fill('What is RAM?')
                         with page.expect_response(lambda r: '/api/chat/stream' in r.url) as chat:
                             page.locator('#send').click()
@@ -157,7 +159,7 @@ def run(output, browsers):
                         expect(page.locator('#syncStatus')).to_have_text('Cloud memory synced',timeout=20000)
                         expect(page.locator('#history .history-item')).to_have_count(1)
                         page.reload()
-                        expect(page.locator('#accountName')).to_have_text('fixture-alice',timeout=20000)
+                        expect(page.locator('#accountName')).to_have_text(alice_name,timeout=20000)
                         expect(page.locator('#history .history-item')).to_have_count(1)
                         page.locator('#history .history-item').first.click()
                         expect(page.locator('#messages .response')).to_have_count(1)
@@ -165,21 +167,22 @@ def run(output, browsers):
                         page.locator('#account').click()
                         page.get_by_role('button',name='Sign out',exact=True).click()
                         expect(page.get_by_text('Sign out not confirmed. Please try again.',exact=True)).to_be_visible(timeout=20000)
-                        expect(page.locator('#accountName')).to_have_text('fixture-alice')
+                        expect(page.locator('#accountName')).to_have_text(alice_name)
                         current['fail_sign_out']=False
                         page.locator('#closeModal').click()
                         sign_out()
                         expect(page.locator('#history .history-item')).to_have_count(0)
-                        sign_in('fixture-bob')
+                        sign_in(bob_name)
                         expect(page.locator('#history .history-item')).to_have_count(0)
                         sign_out()
-                        sign_in('fixture-alice')
+                        sign_in(alice_name)
                         expect(page.locator('#history .history-item')).to_have_count(1)
                         assert not errors,errors
                         results.append({'browser':name,'simulated_sign_in':True,'signed_api_chat':True,
                                         'cloud_save_reload':True,'failed_signout_retains_account':True,'signed_out_history_hidden':True,
                                         'other_account_isolated':True,'returning_account_history':True,
                                         'js_errors':0})
+                        print('PASS simulated account workflow:',name,flush=True)
                         context.close();browser.close()
             finally:
                 server.should_exit=True;thread.join(timeout=10)
