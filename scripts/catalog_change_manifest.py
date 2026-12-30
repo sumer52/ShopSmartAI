@@ -28,13 +28,31 @@ script reports exactly what it was given -- never extrapolated counts as
 if they were all-record counts, and never a claim that all records were
 manually verified.
 
+Migration prep (still no DB write, ever):
+  --dry-run-sql-out PATH   PostgreSQL migration script for the candidate
+                           rows: backup snapshot, taxonomy upserts,
+                           per-record UPDATEs guarded on the expected
+                           current category_id, before/after count
+                           assertions, verification SELECTs, and the
+                           rollback section (commented out).
+  --rollback-sql-out PATH  Standalone per-record rollback script
+                           (candidate -> current).
+  Both SQL files are approval-gated: without --i-have-owner-approval
+  they start a transaction and immediately RAISE, so running one
+  changes nothing. With the flag the guard is omitted (executable
+  SQL), but this script still never connects to or writes any DB --
+  a human runs the file, after approval, or nobody does.
+
 Usage:
   python3 scripts/catalog_change_manifest.py [--db PATH] [--csv PATH]
       [--audit-md PATH] [--json-out PATH] [--md-out PATH]
+      [--dry-run-sql-out PATH] [--rollback-sql-out PATH]
+      [--i-have-owner-approval]
 Default output: JSON summary + per-record candidates on stdout.
 """
 import argparse
 import csv
+import hashlib
 import json
 import re
 import sqlite3
@@ -47,6 +65,7 @@ sys.path.insert(0, str(ROOT))
 
 from backend.category_schemas import CATEGORY_SCHEMAS, validate_product  # noqa: E402
 from backend.identity import identity_mismatch, primary_identity  # noqa: E402
+from backend.taxonomy import DEPARTMENTS, norm, slug  # noqa: E402
 
 STAGING_TOTAL = 45650
 
@@ -88,7 +107,45 @@ def candidate_for(record):
             'issues': hard_issues}
 
 
-def summarize(records, candidates):
+def candidate_deltas(candidates):
+    """Net per-category movement from candidate changes only. A
+    same-category type change (e.g. Furniture/Sofas -> Furniture/Lap
+    Desks) moves no category count."""
+    deltas = Counter()
+    for c in candidates:
+        if c['change'] and c['current_category'] != c['candidate_category']:
+            deltas[c['current_category']] -= 1
+            deltas[c['candidate_category']] += 1
+    return {cat: d for cat, d in deltas.items() if d}
+
+
+def expected_staging_counts(aggregate, candidates):
+    """Expected staging counts IF ONLY the validated candidates were
+    applied to the inventory aggregate: aggregate +/- candidate deltas.
+    Explicitly NOT an extrapolation of the sample to all records --
+    unvalidated records are assumed unchanged, which is exactly the
+    assumption a sample-only migration would make. Returns None when
+    no aggregate evidence was supplied."""
+    if not aggregate:
+        return None
+    deltas = candidate_deltas(candidates)
+    counts = {}
+    for cat in sorted(set(aggregate) | set(deltas)):
+        before = aggregate.get(cat, 0)
+        delta = deltas.get(cat, 0)
+        counts[cat] = {'before': before, 'delta': delta,
+                       'after': before + delta}
+    return {
+        'basis': ('inventory aggregate +/- validated candidate deltas '
+                  'only; not extrapolated, unvalidated records assumed '
+                  'unchanged'),
+        'total_before': sum(aggregate.values()),
+        'total_after': sum(v['after'] for v in counts.values()),
+        'per_category': counts,
+    }
+
+
+def summarize(records, candidates, aggregate=None):
     before = Counter(c['current_category'] for c in candidates)
     after = Counter(c['candidate_category'] for c in candidates)
     categories = sorted(set(CATEGORY_SCHEMAS) | set(before) | set(after))
@@ -106,7 +163,338 @@ def summarize(records, candidates):
         'per_category_before_after': {
             cat: {'before': before.get(cat, 0), 'after': after.get(cat, 0)}
             for cat in categories},
+        'candidate_category_deltas': candidate_deltas(candidates),
+        'expected_staging_counts_if_only_validated_candidates_applied':
+            expected_staging_counts(aggregate, candidates),
     }
+
+
+# --- Dry-run / rollback SQL generation (text only; never executed) ----
+# ID formation mirrors backend/master.py `_upsert` + backend/taxonomy.py
+# `classify`: category_id = ident(cat), subcategory_id =
+# category_id + '--' + ident(sub), product_type_key = norm(type), where
+# ident(s) = slug(s) or sha256(s)[:16], and sub = type unless type ==
+# category, in which case a fixed display subcategory is used.
+# backend.master is deliberately not imported (heavy, import-time
+# effects); slug/norm/DEPARTMENTS come from backend.taxonomy directly.
+_SUBCATEGORY_WHEN_TYPE_IS_CATEGORY = {
+    'Laptops': 'Portable Computers', 'Smartphones': 'Mobile Phones',
+    'Televisions': 'TV & Display', 'Smartwatches': 'Wearables',
+    'Watches': 'Wristwatches', 'Headphones': 'Personal Audio'}
+
+
+def ident(s):
+    return slug(s) or hashlib.sha256(str(s).encode()).hexdigest()[:16]
+
+
+def subcategory_name(category, product_type):
+    if product_type and product_type != category:
+        return product_type
+    return _SUBCATEGORY_WHEN_TYPE_IS_CATEGORY.get(category, category)
+
+
+def classification_ids(category, product_type):
+    """The (category_id, subcategory_id, product_type_key) a row for
+    category/product_type carries in product_classifications."""
+    cid = ident(category)
+    return {'category_id': cid,
+            'subcategory_id': cid + '--' + ident(
+                subcategory_name(category, product_type)),
+            'product_type_key': norm(product_type or category)}
+
+
+def _sql_str(value):
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def _sql_comment(text):
+    return '-- ' + str(text).replace('\n', ' ')[:200]
+
+
+def _changes(candidates):
+    return [c for c in candidates if c['change'] and c.get('id')]
+
+
+def _taxonomy_inserts(changes, side):
+    """INSERT ... ON CONFLICT DO NOTHING for the department/category/
+    subcategory rows the target side needs (FK targets for the
+    UPDATEs). Existing rows are never modified."""
+    departments, categories, subcategories = {}, {}, {}
+    for c in changes:
+        cat = c[f'{side}_category']
+        typ = c[f'{side}_type'] or cat
+        dept = DEPARTMENTS.get(cat, 'Other')
+        cid = ident(cat)
+        sid = classification_ids(cat, typ)['subcategory_id']
+        departments[ident(dept)] = dept
+        categories[cid] = (ident(dept), cat)
+        subcategories[sid] = (cid, subcategory_name(cat, typ))
+    lines = []
+    for did, name in sorted(departments.items()):
+        lines.append(
+            'INSERT INTO departments (id, name) VALUES '
+            f'({_sql_str(did)}, {_sql_str(name)}) ON CONFLICT (id) DO NOTHING;')
+    for cid, (did, name) in sorted(categories.items()):
+        lines.append(
+            'INSERT INTO categories (id, department_id, name) VALUES '
+            f'({_sql_str(cid)}, {_sql_str(did)}, {_sql_str(name)}) '
+            'ON CONFLICT (id) DO NOTHING;')
+    for sid, (cid, name) in sorted(subcategories.items()):
+        lines.append(
+            'INSERT INTO subcategories (id, category_id, name) VALUES '
+            f'({_sql_str(sid)}, {_sql_str(cid)}, {_sql_str(name)}) '
+            'ON CONFLICT (id) DO NOTHING;')
+    return lines
+
+
+def _update_statement(change, from_side, to_side):
+    """One guarded UPDATE: only fires if the row is still in the
+    expected from-side category, so a stale manifest cannot silently
+    reclassify a row that has already moved."""
+    target_cat = change[f'{to_side}_category']
+    target_type = change[f'{to_side}_type'] or target_cat
+    ids = classification_ids(target_cat, target_type)
+    from_cid = ident(change[f'{from_side}_category'])
+    return (
+        'UPDATE product_classifications SET '
+        f"category_id = {_sql_str(ids['category_id'])}, "
+        f"subcategory_id = {_sql_str(ids['subcategory_id'])}, "
+        f'product_type = {_sql_str(target_type)}, '
+        f"product_type_key = {_sql_str(ids['product_type_key'])} "
+        f"WHERE product_id = {_sql_str(change['id'])} "
+        f'AND category_id = {_sql_str(from_cid)};')
+
+
+def _count_assertions(expected, label):
+    """DO blocks raising unless per-category classification counts
+    equal `expected` {category_name: count}. Only categories passed
+    in are asserted."""
+    lines = []
+    for cat in sorted(expected):
+        cid = ident(cat)
+        lines += [
+            'DO $$ DECLARE n bigint; BEGIN',
+            '  SELECT count(*) INTO n FROM product_classifications '
+            f'WHERE category_id = {_sql_str(cid)};',
+            f'  IF n <> {expected[cat]} THEN RAISE EXCEPTION '
+            f"{_sql_str(f'{label}: category {cat} ({cid}) expected ')}"
+            f" || {expected[cat]} || ' rows, found ' || n; END IF;",
+            'END $$;']
+    return lines
+
+
+def _matched_assertion(changes, side, label):
+    """DO block raising unless every candidate row currently sits in
+    its expected `side` category (catches stale manifests and rows
+    whose UPDATE guard would not fire)."""
+    if not changes:
+        return [_sql_comment(f'{label}: no candidate rows')]
+    values = ',\n    '.join(
+        f"({_sql_str(c['id'])}, {_sql_str(ident(c[f'{side}_category']))})"
+        for c in changes)
+    return [
+        'DO $$ DECLARE n bigint; BEGIN',
+        '  SELECT count(*) INTO n FROM product_classifications pc',
+        f'  JOIN (VALUES\n    {values}\n  ) AS expected(product_id, category_id)',
+        '    ON expected.product_id = pc.product_id',
+        '   AND expected.category_id = pc.category_id;',
+        f'  IF n <> {len(changes)} THEN RAISE EXCEPTION '
+        f"{_sql_str(label + ': expected ')} || {len(changes)} || "
+        "' candidate rows in expected category, found ' || n; END IF;",
+        'END $$;']
+
+
+def _sql_header(kind, changes, owner_approved):
+    lines = [
+        f'-- ShopSmart AI catalog {kind} -- generated 2026-12-30 by',
+        '-- scripts/catalog_change_manifest.py from audit evidence.',
+        f'-- Candidate rows: {len(changes)} (validated sample only; NOT',
+        '-- an all-record migration and NOT extrapolated).',
+        '-- Dialect: PostgreSQL (staging). The generator never connects',
+        '-- to or writes any database; a human runs this file or nobody',
+        '-- does. fingerprint is a name/currency hash (backend/master.py)',
+        '-- so it is unaffected; attributes_json is left untouched and',
+        '-- may need a category-attribute review after reclassification.',
+    ]
+    if owner_approved:
+        lines += [
+            '-- OWNER APPROVAL ASSERTED via --i-have-owner-approval at',
+            '-- generation time: the dry-run guard is omitted and this',
+            '-- file COMMITS. Re-confirm approval, target database and',
+            '-- backup before running.']
+    else:
+        lines += [
+            '-- DRY-RUN ONLY: no owner approval was asserted. The guard',
+            '-- below aborts the transaction immediately, so running',
+            '-- this file changes nothing. Regenerate with',
+            '-- --i-have-owner-approval only after explicit owner',
+            '-- approval of the manifest, metrics and rollback plan.']
+    return lines
+
+
+def _guard(owner_approved, kind):
+    if owner_approved:
+        return ['BEGIN;']
+    return [
+        'BEGIN;',
+        "DO $$ BEGIN RAISE EXCEPTION 'DRY-RUN ONLY: catalog "
+        f"{kind} requires explicit owner approval; regenerate with "
+        "--i-have-owner-approval after approval. Nothing was changed.'; "
+        'END $$;',
+        '-- Everything below is unreachable in dry-run mode: the RAISE',
+        '-- aborts this transaction, and later statements error until',
+        '-- the ROLLBACK at the end of the transaction block.']
+
+
+def render_dry_run_sql(candidates, aggregate=None, owner_approved=False):
+    """Forward migration script (text). Guarded dry-run unless
+    owner_approved; never executed by this script either way."""
+    changes = _changes(candidates)
+    expected = expected_staging_counts(aggregate, candidates)
+    lines = _sql_header('migration (dry-run)', changes, owner_approved)
+    lines += ['', *_guard(owner_approved, 'migration'), '']
+    lines += [
+        '-- 1. Backup snapshot (fails if the snapshot already exists, so',
+        '--    a previous backup is never overwritten). Record row',
+        '--    counts + a DB-level snapshot/export alongside this.',
+        'CREATE TABLE product_classifications_backup_20261230 AS',
+        '  SELECT * FROM product_classifications;',
+        'CREATE TABLE categories_backup_20261230 AS SELECT * FROM categories;',
+        'CREATE TABLE subcategories_backup_20261230 AS',
+        '  SELECT * FROM subcategories;',
+        'CREATE TABLE departments_backup_20261230 AS SELECT * FROM departments;',
+        '',
+        '-- 2. Preflight: every candidate row is still in its expected',
+        '--    current category, and (when inventory evidence was',
+        '--    supplied) staging counts still match the aggregate.',
+        *_matched_assertion(changes, 'current', 'preflight'),
+    ]
+    if expected:
+        lines += _count_assertions(
+            {cat: v['before'] for cat, v in expected['per_category'].items()
+             if v['delta']}, 'preflight count')
+    lines += [
+        '',
+        '-- 3. Taxonomy rows the candidate side needs (FK targets).',
+        *_taxonomy_inserts(changes, 'candidate'),
+        '',
+        '-- 4. Per-record reclassification, each guarded on the expected',
+        '--    current category_id.',
+    ]
+    for c in changes:
+        lines.append(_sql_comment(
+            f"{c['id']}: {c['current_category']}/{c['current_type']} -> "
+            f"{c['candidate_category']}/{c['candidate_type']} "
+            f"({c['reason']}; confidence {c['confidence']})"))
+        lines.append(_update_statement(c, 'current', 'candidate'))
+    lines += [
+        '',
+        '-- 5. Post-checks: all candidate rows landed, and per-category',
+        '--    counts equal aggregate +/- candidate deltas (sample',
+        '--    candidates only; not extrapolated).',
+        *_matched_assertion(changes, 'candidate', 'post-check'),
+    ]
+    if expected:
+        lines += _count_assertions(
+            {cat: v['after'] for cat, v in expected['per_category'].items()
+             if v['delta']}, 'post-check count')
+        lines += [
+            'DO $$ DECLARE n bigint; BEGIN',
+            '  SELECT count(*) INTO n FROM product_classifications;',
+            f"  IF n <> {expected['total_after']} THEN RAISE EXCEPTION "
+            f"'post-check total: expected {expected['total_after']} "
+            "classification rows, found ' || n; END IF;",
+            'END $$;']
+    lines += ['', 'COMMIT;' if owner_approved else 'ROLLBACK;', '']
+    lines += _verification_block(changes, expected)
+    lines += ['', '-- 6. Rollback (commented out here; the standalone',
+              '--    rollback file is the same statements, guarded the',
+              '--    same way). Exact alternative: restore',
+              '--    product_classifications from',
+              '--    product_classifications_backup_20261230.']
+    for line in _rollback_body(changes):
+        lines.append('-- ' + line if line else '--')
+    lines.append('')
+    return '\n'.join(lines)
+
+
+def _rollback_body(changes):
+    lines = ['-- Taxonomy rows the current side needs (FK targets).',
+             *_taxonomy_inserts(changes, 'current'),
+             '-- Per-record reversal, each guarded on the candidate',
+             '-- category_id. NOTE: the restored subcategory_id is',
+             '-- derived with the classify() rule; if a row originally',
+             '-- carried a different subcategory, restore that row from',
+             '-- product_classifications_backup_20261230 instead.']
+    for c in changes:
+        lines.append(_sql_comment(
+            f"{c['id']}: {c['candidate_category']}/{c['candidate_type']}"
+            f" -> {c['current_category']}/{c['current_type']}"))
+        lines.append(_update_statement(c, 'candidate', 'current'))
+    lines += ['-- Post-check: all rows back in their current category.',
+              *_matched_assertion(changes, 'current', 'rollback post-check')]
+    return lines
+
+
+def render_rollback_sql(candidates, aggregate=None, owner_approved=False):
+    """Standalone rollback script (text), guarded like the forward
+    script. `aggregate` is accepted for symmetry/future count checks."""
+    changes = _changes(candidates)
+    expected = expected_staging_counts(aggregate, candidates)
+    lines = _sql_header('rollback', changes, owner_approved)
+    lines += ['', *_guard(owner_approved, 'rollback'), '']
+    lines += [
+        '-- Preflight: every candidate row is in its candidate category',
+        '-- (i.e. the forward migration actually ran).',
+        *_matched_assertion(changes, 'candidate', 'rollback preflight'),
+        '',
+        *_rollback_body(changes),
+    ]
+    if expected:
+        lines += ['', '-- Counts must be back to the pre-migration '
+                      'aggregate.',
+                  *_count_assertions(
+                      {cat: v['before']
+                       for cat, v in expected['per_category'].items()
+                       if v['delta']}, 'rollback count')]
+    lines += ['', 'COMMIT;' if owner_approved else 'ROLLBACK;', '']
+    lines += _verification_block(changes, expected, rolled_back=True)
+    lines.append('')
+    return '\n'.join(lines)
+
+
+def _verification_block(changes, expected, rolled_back=False):
+    lines = [
+        '-- Verification (read-only SELECTs; safe to run on their own).',
+        '-- Candidate rows in their '
+        + ('original' if rolled_back else 'candidate') + ' category:',
+        'SELECT pc.product_id, pc.category_id, pc.subcategory_id,',
+        '       pc.product_type, pc.product_type_key',
+        'FROM product_classifications pc',
+        'WHERE pc.product_id IN ('
+        + (', '.join(_sql_str(c['id']) for c in changes) or 'NULL') + ')',
+        'ORDER BY pc.product_id;',
+        '-- Per-category counts vs expected '
+        + ('pre-migration' if rolled_back else 'post-migration')
+        + ' (aggregate +/- sample candidate deltas only):',
+        'SELECT c.name AS category, count(pc.product_id) AS rows',
+        'FROM categories c',
+        'LEFT JOIN product_classifications pc ON pc.category_id = c.id',
+        'GROUP BY c.name ORDER BY c.name;',
+    ]
+    if expected:
+        key = 'before' if rolled_back else 'after'
+        for cat in sorted(expected['per_category']):
+            v = expected['per_category'][cat]
+            if v['delta']:
+                lines.append(_sql_comment(
+                    f"expected {cat}: {v[key]} "
+                    f"(before {v['before']}, delta {v['delta']:+d}, "
+                    f"after {v['after']})"))
+        lines.append(_sql_comment(
+            f"expected total classification rows: "
+            f"{expected['total_before']} (unchanged by reclassification)"))
+    return lines
 
 
 def load_db(path):
@@ -287,6 +675,30 @@ def render_markdown(result):
         if counts['before'] or counts['after']:
             lines.append(f"| {cat} | {counts['before']:,} | "
                          f"{counts['after']:,} |")
+    expected = s.get(
+        'expected_staging_counts_if_only_validated_candidates_applied')
+    if expected:
+        lines += [
+            '',
+            '## Expected staging counts if ONLY these candidates applied',
+            '',
+            'Inventory aggregate +/- validated candidate deltas only. '
+            '**Not extrapolated**: unvalidated records are assumed '
+            'unchanged, so this is the exact expected result of a '
+            'sample-candidates-only migration, not a forecast for an '
+            'all-record migration. Same-category type changes move no '
+            'category count. Only categories with a non-zero delta are '
+            'listed; every other category stays at its inventory count.',
+            '',
+            '| Category | Staging before | Delta | Expected after |',
+            '|---|---:|---:|---:|',
+        ]
+        for cat, v in expected['per_category'].items():
+            if v['delta']:
+                lines.append(f"| {cat} | {v['before']:,} | "
+                             f"{v['delta']:+,} | {v['after']:,} |")
+        lines.append(f"| **Total** | **{expected['total_before']:,}** | "
+                     f"**0** | **{expected['total_after']:,}** |")
     changes = [c for c in result['candidates'] if c['change']]
     if changes:
         lines += ['', '## Candidate changes (record-by-record)', '',
@@ -310,15 +722,46 @@ def render_markdown(result):
         'sources and raw values are retained for every row.',
         '- Backup: take a full staging DB snapshot/export (and record its '
         'checksum + row counts per category) before any write; keep the '
-        'pre-migration manifest JSON alongside it.',
+        'pre-migration manifest JSON alongside it. The dry-run SQL also '
+        'snapshots product_classifications/categories/subcategories/'
+        'departments into `*_backup_20261230` tables inside the '
+        'transaction (failing if they already exist, so a prior backup '
+        'is never overwritten).',
         '- Rollback: restore the snapshot, or replay the manifest in '
         'reverse (candidate -> current per record ID); verify per-category '
         'counts match the pre-migration counts exactly before reopening '
-        'traffic.',
+        'traffic. The rollback SQL derives the restored subcategory_id '
+        'with the taxonomy classify() rule; rows whose original '
+        'subcategory differed must be restored from the backup snapshot '
+        'table instead (exact).',
         '- **Owner-approval gate: NO production (or staging) data change '
         'without separate explicit owner approval of this manifest, the '
         'error metrics below, and the backup/rollback plan.** This '
-        'document and script perform no writes.',
+        'document and script perform no writes. The generated SQL is '
+        'guarded dry-run (transaction aborted by a RAISE) unless '
+        'regenerated with `--i-have-owner-approval`; even then the '
+        'script never connects to a database -- a human runs the file '
+        'or nobody does.',
+        '- Dry-run SQL: per-record UPDATEs on product_classifications '
+        '(category_id/subcategory_id/product_type/product_type_key, '
+        'slug ids per backend/master.py ident() + taxonomy classify()), '
+        'each guarded on the expected current category_id, with '
+        'preflight/post-check count assertions against the expected '
+        'counts above and a read-only verification block. '
+        'fingerprint (name/currency hash) is unaffected; '
+        'attributes_json is untouched and needs a category-attribute '
+        'review after any reclassification.',
+    ]
+    if result.get('dry_run_sql_out'):
+        lines.append(f"- Generated dry-run SQL: `{result['dry_run_sql_out']}`"
+                     + (' (owner approval asserted at generation; '
+                        'executable, still not run)'
+                        if result.get('owner_approved') else
+                        ' (guarded dry-run; running it changes nothing)'))
+    if result.get('rollback_sql_out'):
+        lines.append(f"- Generated rollback SQL: "
+                     f"`{result['rollback_sql_out']}`")
+    lines += [
         '',
         '## Error-metrics method (stratified human sample)',
         '',
@@ -377,6 +820,15 @@ def main(argv=None):
     ap.add_argument('--audit-md', help='audit markdown title-evidence sample')
     ap.add_argument('--json-out', help='write full JSON manifest here')
     ap.add_argument('--md-out', help='write markdown manifest doc here')
+    ap.add_argument('--dry-run-sql-out',
+                    help='write guarded dry-run migration SQL here '
+                         '(text only; never executed)')
+    ap.add_argument('--rollback-sql-out',
+                    help='write guarded rollback SQL here (text only)')
+    ap.add_argument('--i-have-owner-approval', action='store_true',
+                    help='assert explicit owner approval: emit executable '
+                         '(unguarded, committing) SQL instead of guarded '
+                         'dry-run SQL. Still never connects/writes a DB.')
     args = ap.parse_args(argv)
 
     records, notes, aggregate = [], [], None
@@ -395,8 +847,27 @@ def main(argv=None):
     candidates = [candidate_for(r) for r in records]
     result = {'input_notes': notes, 'staging_total': STAGING_TOTAL,
               'inventory_aggregate': aggregate,
-              'summary': summarize(records, candidates),
-              'candidates': candidates}
+              'summary': summarize(records, candidates, aggregate),
+              'candidates': candidates,
+              'owner_approved': bool(args.i_have_owner_approval),
+              'dry_run_sql_out': args.dry_run_sql_out,
+              'rollback_sql_out': args.rollback_sql_out}
+    if args.dry_run_sql_out:
+        Path(args.dry_run_sql_out).write_text(
+            render_dry_run_sql(candidates, aggregate,
+                               args.i_have_owner_approval),
+            encoding='utf-8')
+        notes.append(
+            f"dry-run SQL written to {args.dry_run_sql_out} "
+            f"({'owner approval asserted; executable but NOT run'
+               if args.i_have_owner_approval else
+               'guarded dry-run; running it changes nothing'})")
+    if args.rollback_sql_out:
+        Path(args.rollback_sql_out).write_text(
+            render_rollback_sql(candidates, aggregate,
+                                args.i_have_owner_approval),
+            encoding='utf-8')
+        notes.append(f'rollback SQL written to {args.rollback_sql_out}')
     if args.json_out:
         Path(args.json_out).write_text(
             json.dumps(result, indent=2, ensure_ascii=False),

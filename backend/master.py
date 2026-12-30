@@ -357,7 +357,8 @@ def _fetch_light(f,ids=None,with_attrs=False,extra=None,extra_args=()):
   rows=q(c,_light_sql(with_attrs)+w+' ORDER BY p.price,p.id',args).fetchall()
  return [_light_row(r,with_attrs) for r in rows]
 _KIND_LIKE={'case':('case','cover','bumper','holster','pouch'),
- 'screen_protector':('protector','guard','tempered'),
+ 'screen_protector':('screen','protector','guard','tempered','glass'),
+ 'lens_protector':('lens','protector','guard','camera'),
  'charger':('charger','charging','power bank','powerbank','adapter'),
  'cable':('cable','cord'),'strap':('strap','band'),
  'holder':('holder','stand','mount','bracket'),
@@ -462,6 +463,86 @@ def _canonical_scope(f):
   out[k]=v
  return dict(sorted(out.items()))
 _pool_cache={};_pool_lock=threading.Lock();_pool_stripes=_stripes()
+# Filters that can be applied exactly in Python on a cached superset
+# pool (same semantics as where(): brand matched by normalized brand
+# id, brandless rows dropped by brand IN/NOT IN, inclusive price
+# bounds, pool order price/id preserved by filtering). A distinct
+# cold chat ("exclude Dell under 45000" after "exclude HP under
+# 60000", or after startup prewarm of the base Laptops pool) then
+# reuses the base pool instead of re-scanning/re-parsing 17k rows.
+# Derived pools are NOT cached, so they cannot evict the base pool;
+# memory stays bounded by the base pool cache (<=3 pools/<=60k rows).
+_SIMPLE_POOL_FILTERS=('brand','brands','exclude_brands','min_price','max_price','product_type')
+def _pool_key(scope,with_attrs):
+ return (_db_key(),with_attrs,j(scope))
+def _cached_pool(scope,with_attrs):
+ key=_pool_key(scope,with_attrs)
+ with _pool_lock:
+  hit=_pool_cache.get(key)
+  if hit and time.monotonic()-hit[0]<_ttl('SHOPSMART_POOL_TTL_S',180):
+   return hit[1]
+ return None
+def _product_type_filter(scope):
+ # Replicates where(): broad type labels matching the category add
+ # no SQL filter; a specific type is exact on product_type_key.
+ if not scope.get('product_type'):return None
+ t=norm(scope['product_type'])
+ if t not in ('shoes','footwear','clothing','fashion accessories','watches','headphones') or not scope.get('category'):
+  if t=='headphones' and scope.get('category')=='Headphones':return None
+  return t
+ return None
+def _filter_pool_rows(rows,scope):
+ type_key=_product_type_filter(scope)
+ brand_ids=None
+ if scope.get('brand'):brand_ids={ident(norm(scope['brand']))}
+ elif scope.get('brands'):brand_ids={ident(norm(x)) for x in scope['brands']}
+ exclude_ids={ident(norm(x)) for x in scope['exclude_brands']} if scope.get('exclude_brands') else None
+ lo=scope.get('min_price');hi=scope.get('max_price')
+ out=[];_bid_cache={};_type_cache={}
+ for r in rows:
+  if type_key is not None:
+   pt=r.get('product_type') or ''
+   if _type_cache.get(pt) is None:_type_cache[pt]=norm(pt)
+   if _type_cache[pt]!=type_key:continue
+  if brand_ids is not None or exclude_ids is not None:
+   if not r.get('brand'):continue  # SQL IN/NOT IN drops NULL brand
+   bid=_bid_cache.get(r['brand'])
+   if bid is None:bid=_bid_cache[r['brand']]=ident(norm(r['brand']))
+   if brand_ids is not None and bid not in brand_ids:continue
+   if exclude_ids is not None and bid in exclude_ids:continue
+  if lo is not None and not (r['price'] is not None and r['price']>=lo):continue
+  if hi is not None and not (r['price'] is not None and r['price']<=hi):continue
+  out.append(dict(r))
+ return out
+def _downgrade_pool_rows(rows):
+ # with_attrs=True pool serving a light request: same row shape as
+ # _light_row(with_attrs=False) (minimal dedupe attributes, no specs).
+ out=[]
+ for r in rows:
+  row=dict(r);attrs=r.get('attributes') or {}
+  row['attributes']={k:{'value':attrs[k]['value']} for k in ('ram_gb','storage_gb','size','capacity_l')
+   if isinstance(attrs.get(k),dict) and attrs[k].get('value') not in (None,'')}
+  row['specs']={};out.append(row)
+ return out
+def _superset_pool(scope,with_attrs):
+ """Rows for scope derived from a cached base pool, or None.
+
+ Only for non-q scopes: a q pool already had exact-accessory
+ filtering applied on the unfiltered set, so budget-filtering it
+ afterwards could hide near accessories the SQL path would show."""
+ base={k:v for k,v in scope.items() if k not in _SIMPLE_POOL_FILTERS}
+ if scope.get('q') and base!=scope:return None
+ if base==scope and with_attrs:return None
+ # Prefer the with_attrs pool (serves both shapes); fall back to a
+ # same-shape base pool.
+ for source_attrs in ((True,False) if with_attrs else (True,False)):
+  if with_attrs and not source_attrs:continue
+  rows=_cached_pool(base,source_attrs)
+  if rows is None:continue
+  derived=_filter_pool_rows(rows,scope) if base!=scope else [dict(r) for r in rows]
+  if source_attrs and not with_attrs:derived=_downgrade_pool_rows(derived)
+  return derived
+ return None
 def light_matches(f,with_attrs=False):
  """Shared light candidate pool for search/browse/count/facets/chat.
 
@@ -471,7 +552,10 @@ def light_matches(f,with_attrs=False):
  copies; nested attributes are shared read-only."""
  start=time.monotonic()
  scope=_canonical_scope({k:v for k,v in f.items() if k not in ('priorities','sort')})
- key=(_db_key(),with_attrs,j(dict(sorted(scope.items()))))
+ derived=_superset_pool(scope,with_attrs)
+ if derived is not None:
+  _log_slow('light_pool_derived',start,len(derived));return derived
+ key=_pool_key(scope,with_attrs)
  def compute():
   rows=_light_matches_uncached(scope,with_attrs=with_attrs)
   with _pool_lock:
@@ -558,9 +642,31 @@ def _strict_browse_rows_uncached(f,sort):
  after the same identity quarantine + dedupe. No DB write is made."""
  from backend.identity import (browse_exclusion,dedupe_variants,
   implausible_price,placeholder_price,cpu_tier)
- w,args=where(f)
- with transaction() as c:
-  rows=q(c,'SELECT p.id,p.name,p.price,p.currency,c.name,pc.product_type,b.name,pc.fingerprint'+BASE+w+' ORDER BY p.price,p.id',args).fetchall()
+ # Exact derivation from a cached superset pool when available: the
+ # pool holds the same rows the SQL below would return for the base
+ # scope (price/id order, fingerprint included); simple brand/price
+ # filters, fingerprint dedup, identity quarantine and variant
+ # dedupe then run in the same order as the SQL path. Attributes are
+ # stripped so variant dedupe sees the same (empty) spec signature
+ # as SQL browse rows. Cold distinct chat scopes (facets count for
+ # max_price/exclude variants) no longer re-scan 17k rows in SQL +
+ # identity classification per scope.
+ scope=_canonical_scope({k:v for k,v in f.items() if k not in ('priorities','sort')})
+ derived=_superset_pool(scope,False) if f.get('category') else None
+ if derived is not None:
+  rows=[(r['id'],r['name'],r['price'],r['currency'],r['category'],
+   r['product_type'],r['brand'],r['fingerprint']) for r in derived]
+ else:
+  w,args=where(f)
+  with transaction() as c:
+   rows=q(c,'SELECT p.id,p.name,p.price,p.currency,c.name,pc.product_type,b.name,pc.fingerprint'+BASE+w+' ORDER BY p.price,p.id',args).fetchall()
+ return _strict_browse_tail(rows,f,sort)
+def _strict_browse_tail(rows,f,sort):
+ # rows: (id,name,price,currency,category,product_type,brand,
+ # fingerprint) in price/id order. Fingerprint dedup, identity
+ # quarantine, variant dedupe, then sort (sort=None: count only).
+ from backend.identity import (browse_exclusion,dedupe_variants,
+  implausible_price,placeholder_price,cpu_tier)
  requested=f.get('category')
  light=[];seen_fingerprint=set()
  for pid,name,price,currency,cat,typ,brand,fingerprint in rows:
@@ -569,6 +675,8 @@ def _strict_browse_rows_uncached(f,sort):
   if requested and browse_exclusion(name,requested,typ):continue
   light.append({'id':pid,'name':name,'price':price,'currency':currency,'category':cat,'product_type':typ,'brand':brand})
  light=dedupe_variants(light)
+ if sort is None:
+  return light
  if sort=='price_asc':
   light.sort(key=lambda p:(p['price'],p['id']))
  else:
@@ -594,7 +702,7 @@ def paginated(f,page=1,limit=24):
    _ttl('SHOPSMART_POOL_TTL_S',180),
    lambda:_paginated_pool(f,sort),3,copy_fn=list)
   _log_slow('paginated',start,len(rows))
-  return _hydrate(rows[(page-1)*limit:page*limit]),len(rows)
+  return _hydrate([_explain_scored(r) for r in rows[(page-1)*limit:page*limit]]),len(rows)
  light=_strict_browse_rows(f,sort)
  total=len(light);_log_slow('paginated_browse',start,total)
  return _hydrate(light[(page-1)*limit:page*limit]),total
@@ -613,11 +721,11 @@ def _paginated_pool(f,sort):
     rows.sort(key=lambda p:relevance_key(tokens(f['q']),p,f['q']))
     rows=dedupe_variants(rows)
    else:
-    rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f),sort))))
+    rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f,explain=False),sort))))
   else:
    if f.get('category'):
     rows=[p for p in rows if not browse_exclusion(p['name'],f['category'],p.get('product_type'))]
-   rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f),sort))))
+   rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f,explain=False),sort))))
   return rows
 def get_product(pid):
  rows=all_matches({},[pid]);return rows[0] if rows else None
@@ -649,27 +757,83 @@ def cache_stats():
   'sorted_entries':len(_sorted_cache),
   'rank_entries':len(_rank_cache)}
 _warm_started=[False]
+def _warm_cache_now(cats=None):
+ """Sequential, time-budgeted startup prewarm (background thread).
+
+ Cold distinct laptop search was 7.84s and HP-exclusion chat 13.7s
+ on the Render free instance (PR #9 staging) while warm was fast:
+ the first request paid pool fetch + facets aggregations + strict
+ browse identity scan. Prewarm now populates, in order:
+  1. largest category facets (populates the shared with-attrs base
+     pool + strict-browse count that chat/search/recommend reuse;
+     distinct budget/brand scopes derive from it in Python),
+  2. largest category strict browse (usually already cached by 1),
+  3. common laptop search pool q=laptop (with-attrs; serves search,
+     facets and count) + first search page + no-budget laptop
+     recommend, when a Laptops category >=1000 rows exists,
+  4. strict browse for the next two largest categories (browse
+     cache only; deliberately no facets, so their pools cannot
+     evict the laptop pools from the bounded pool cache).
+ Each step is heavy-gated through the normal cache paths, failures
+ are logged per step and never block serving, and steps stop when
+ SHOPSMART_WARM_BUDGET_S (default 90s) is exhausted. Memory stays
+ bounded by the existing caches (<=3 pools/<=60k light rows).
+ Returns the list of completed step labels."""
+ try:budget=max(5.0,float(os.getenv('SHOPSMART_WARM_BUDGET_S','90')))
+ except (TypeError,ValueError):budget=90.0
+ deadline=time.monotonic()+budget
+ if cats is None:cats=catalog_categories()
+ cats=sorted(cats,key=lambda c:-c['count'])
+ done=[]
+ def step(label,fn):
+  if time.monotonic()>=deadline:
+   _perf.info('cache_warm step=%s skipped=budget',label);return False
+  start=time.monotonic()
+  try:
+   fn();done.append(label)
+   _perf.info('cache_warm step=%s ms=%.0f cache=%s',label,
+    (time.monotonic()-start)*1000,cache_stats())
+   return True
+  except Exception:
+   _perf.exception('cache_warm step=%s failed',label);return False
+ big=[c for c in cats if c['count']>=1000]
+ if big:
+  top=big[0]
+  step('facets:'+top['name'],
+   lambda:facets({'category':top['name'],'currency':'INR'}))
+  # Chat criteria commonly carry product_type == category; that
+  # facet scope is distinct in the cache even though it derives
+  # from the same pool.
+  step('facets-type:'+top['name'],
+   lambda:facets({'category':top['name'],'product_type':top['name'],
+    'currency':'INR'}))
+  step('browse:'+top['name'],
+   lambda:_strict_browse_rows({'category':top['name'],'currency':'INR'},'recommended'))
+ laptops=next((c for c in big if c['name']=='Laptops'),None)
+ if laptops:
+  step('pool:q=laptop',
+   lambda:light_matches({'q':'laptop','currency':'INR'},with_attrs=True))
+  step('search:q=laptop',
+   lambda:paginated({'q':'laptop','currency':'INR'},1,24))
+  step('recommend:Laptops',
+   lambda:recommend({'category':'Laptops','currency':'INR'}))
+ for cat in big[1:3]:
+  step('browse:'+cat['name'],
+   lambda cat=cat:_strict_browse_rows({'category':cat['name'],'currency':'INR'},'recommended'))
+ return done
 def warm_cache_async():
- """Warm strict-browse/facet caches for the largest categories in a
- background thread after deploy, so the first user search does not pay
- the cold identity scan. Sequential + heavy-gated; failures are logged
- and never block serving. Only for a real (Postgres) catalog unless
- SHOPSMART_WARM_CACHE=1."""
+ """Start _warm_cache_now in a background thread after deploy, so
+ the first user search/chat does not pay the cold scans. Only for a
+ real (Postgres) catalog unless SHOPSMART_WARM_CACHE=1;
+ SHOPSMART_WARM_CACHE=0 disables even on Postgres."""
  if _warm_started[0]:return False
+ if os.getenv('SHOPSMART_WARM_CACHE')=='0':return False
  if not os.getenv('DATABASE_URL') and os.getenv('SHOPSMART_WARM_CACHE')!='1':return False
  _warm_started[0]=True
  def run():
   time.sleep(2)
-  try:
-   cats=sorted(catalog_categories(),key=lambda c:-c['count'])[:3]
-   for cat in cats:
-    if cat['count']<1000:continue
-    start=time.monotonic()
-    facets({'category':cat['name'],'currency':'INR'})
-    _strict_browse_rows({'category':cat['name'],'currency':'INR'},'recommended')
-    _perf.info('cache_warm category=%s rows=%s ms=%.0f',cat['name'],cat['count'],(time.monotonic()-start)*1000)
-  except Exception:
-   _perf.exception('cache_warm failed')
+  try:_warm_cache_now()
+  except Exception:_perf.exception('cache_warm failed')
  threading.Thread(target=run,name='shopsmart-cache-warm',daemon=True).start()
  return True
 def _sql_facets(f):
@@ -711,7 +875,64 @@ def facets(f,ignore_budget=False):
   result=_facets_uncached(base);_log_slow('facets',start,result.get('count'));return result
  return _cached(_facet_cache,_facet_lock,_facet_stripes,cachekey,
   _ttl('SHOPSMART_CACHE_TTL_S',600),compute,64)
+def _pool_facets(base):
+ """Category facets aggregated from the shared light pool.
+
+ Replicates _sql_facets semantics exactly (distinct-fingerprint
+ counts per brand/type/attribute value, numeric ranges, rating and
+ price ranges, stored_count vs strict browsable count) while
+ populating/reusing the pool that search/chat/recommend share, so
+ one cold chat no longer pays 6 GROUP BY scans + a strict-browse
+ identity scan for each of its ~4 facet scopes. Distinct scopes
+ (max_price, exclude_brands) derive from the cached base pool."""
+ rows=light_matches(base,with_attrs=True)
+ from backend.identity import normalize_brand as _nb
+ stored=len({r['fingerprint'] for r in rows})
+ brand_fps={};type_fps={};attr_fps={};attr_nums={}
+ ratings=[];currencies={}
+ for r in rows:
+  fp=r['fingerprint']
+  if r['brand']:brand_fps.setdefault(r['brand'],set()).add(fp)
+  type_fps.setdefault(r['product_type'],set()).add(fp)
+  for k,a in (r.get('attributes') or {}).items():
+   if not isinstance(a,dict) or a.get('value') is None:continue
+   attr_fps.setdefault(k,{}).setdefault(a['value'],set()).add(fp)
+   if a.get('number') is not None:
+    rng=attr_nums.setdefault(k,[a['number'],a['number']])
+    rng[0]=min(rng[0],a['number']);rng[1]=max(rng[1],a['number'])
+  if r['rating'] is not None:ratings.append(r['rating'])
+  rng=currencies.setdefault(r['currency'],[r['price'],r['price']])
+  rng[0]=min(rng[0],r['price']);rng[1]=max(rng[1],r['price'])
+ # SQL: ORDER BY count DESC,name LIMIT 201, then normalize-filter,
+ # then [:200]. Replicate the order of operations.
+ brands=[{'value':v,'count':len(fps)} for v,fps in
+  sorted(brand_fps.items(),key=lambda kv:(-len(kv[1]),kv[0]))[:201]]
+ brands=[b for b in brands if _nb(b['value'])][:200]
+ types=[{'value':v,'count':len(fps)} for v,fps in
+  sorted(type_fps.items(),key=lambda kv:(-len(kv[1]),kv[0] or ''))[:200]]
+ fields=[]
+ for k in sorted(attr_fps):
+  values=[{'value':v,'count':len(fps)} for v,fps in
+   sorted(attr_fps[k].items(),key=lambda kv:(-len(kv[1]),str(kv[0])))]
+  fields.append({'id':k,'name':k.replace('_',' ').title(),
+   'unit':unit_for(k),'values':values[:200],
+   'distinct_values':len(values),
+   'coverage':sum(v['count'] for v in values),
+   'range':({'min':attr_nums[k][0],'max':attr_nums[k][1]}
+    if k in attr_nums else None)})
+ try:
+  count=len(_strict_browse_tail(
+   [(r['id'],r['name'],r['price'],r['currency'],r['category'],
+     r['product_type'],r['brand'],r['fingerprint']) for r in rows],
+   base,None))
+ except Exception:count=stored
+ return {'count':count,'stored_count':stored,'brands':brands,
+  'product_types':types,'attributes':fields,
+  'price_ranges':{k:{'min':v[0],'max':v[1]} for k,v in currencies.items()},
+  'rating_range':({'min':min(ratings),'max':max(ratings)}
+   if ratings else None)}
 def _facets_uncached(base):
+ if base.get('category') and not base.get('q'):return _pool_facets(base)
  if not base.get('q'):return _sql_facets(base)
  # SQL filters applied before aggregation over the shared light pool.
  # Exact model match uses the same matcher as recommendations.
@@ -793,7 +1014,38 @@ def feature_profile(ps,priorities):
   if values:ranges[k]=(min(values),max(values))
  return p,{k:(w,*ranges[k]) for k,w in profile.items() if k in ranges}
 _PRIORITY_ATTR={'camera':('rear_camera_mp','rear camera','MP'),'photography':('rear_camera_mp','rear camera','MP'),'battery':('battery_mah','battery','mAh'),'display':('screen_inches','display','inch'),'performance':('ram_gb','RAM','GB'),'ram':('ram_gb','RAM','GB'),'storage':('storage_gb','storage','GB'),'charging':('charging_w','charging','W')}
-def scoring(ps,f,priorities=(),review_evidence=None):
+def _explain_scored(p):
+ """Build reason/priority_evidence for one scored row (deferred).
+
+ scoring(explain=False) skips per-row explanation string/dict
+ building for the thousands of pool rows that are never displayed;
+ callers explain only the shortlist/page before hydration. Score,
+ breakdown, gate and flags are computed for every row either way,
+ so ordering is identical."""
+ ctx=p.pop('_explain_ctx',None)
+ if ctx is None:return p
+ f,profile,priority_norms=ctx
+ rating=p['rating'];n=p['review_count'];features=p['attributes']
+ p['reason']=('Within the selected budget and matches the recorded filters. ' if f.get('min_price') is not None or f.get('max_price') is not None else 'Matches the recorded filters. ')+('Recorded rating '+str(rating)+'/5; '+('review count unavailable.' if n is None else str(n)+' reviews.') if rating is not None else 'Rating not available.')+(' '+str(len(features))+' documented attributes.' if features else '')
+ if p.get('review_credibility_evidence',{}).get('rating_weight_multiplier',1)<1:p['reason']+=' Review-pattern evidence reduced the weight of the recorded rating.'
+ if profile:p['reason']+=' Use-case weighting uses documented specifications only, not verified performance benchmarks.'
+ if p.get('use_case_gate'):
+  g=p['use_case_gate']
+  p['reason']+=(' Meets the recorded '+g['use_case']+' minimum specifications.' if g['status']=='pass' else ' '+g['use_case'].title()+' minimum not established: '+'; '.join(g['missing'])+'.')
+ if p.get('implausible_price'):p['reason']+=' Recorded price is implausible for this category and needs review; it is flagged, not repriced.'
+ if p.get('accessory_in_device_category'):p['reason']+=' Title reads as an accessory, not the device itself.'
+ # Stated-priority evidence, recorded values only (camera/battery/
+ # display/performance captured from EN/Hinglish chat turns).
+ evidence={}
+ for pr in priority_norms:
+  spec=_PRIORITY_ATTR.get(pr)
+  if not spec or spec[0] in evidence:continue
+  value=features.get(spec[0],{}).get('number')
+  evidence[spec[0]]={'priority':pr,'label':spec[1],'value':value,'unit':spec[2],'status':'recorded' if value is not None else 'unknown'}
+  p['reason']+=f" {spec[1].title()} priority: "+(f"recorded {value:g} {spec[2]}." if value is not None else 'specification unknown (not recorded).')
+ if evidence:p['priority_evidence']=evidence
+ return p
+def scoring(ps,f,priorities=(),review_evidence=None,explain=True):
  if not ps:return []
  # Rating confidence shrinks toward a neutral documented mean. Missing review counts
  # have minimal confidence, while missing ratings receive no positive evidence.
@@ -859,24 +1111,8 @@ def scoring(ps,f,priorities=(),review_evidence=None):
   p['score_breakdown']={k:round(v*100,1) for k,v in parts.items()}
   p['scoring_weights']=weights;p['adjusted_rating']=round(adjusted,3) if adjusted is not None else None
   p['rating_confidence']='review-count based' if n is not None else 'review count unavailable'
-  p['reason']=('Within the selected budget and matches the recorded filters. ' if f.get('min_price') is not None or f.get('max_price') is not None else 'Matches the recorded filters. ')+('Recorded rating '+str(rating)+'/5; '+('review count unavailable.' if n is None else str(n)+' reviews.') if rating is not None else 'Rating not available.')+(' '+str(len(features))+' documented attributes.' if features else '')
-  if p.get('review_credibility_evidence',{}).get('rating_weight_multiplier',1)<1:p['reason']+=' Review-pattern evidence reduced the weight of the recorded rating.'
-  if profile:p['reason']+=' Use-case weighting uses documented specifications only, not verified performance benchmarks.'
-  if p.get('use_case_gate'):
-   g=p['use_case_gate']
-   p['reason']+=(' Meets the recorded '+g['use_case']+' minimum specifications.' if g['status']=='pass' else ' '+g['use_case'].title()+' minimum not established: '+'; '.join(g['missing'])+'.')
-  if p.get('implausible_price'):p['reason']+=' Recorded price is implausible for this category and needs review; it is flagged, not repriced.'
-  if p.get('accessory_in_device_category'):p['reason']+=' Title reads as an accessory, not the device itself.'
-  # Stated-priority evidence, recorded values only (camera/battery/
-  # display/performance captured from EN/Hinglish chat turns).
-  evidence={}
-  for pr in priority_norms:
-   spec=_PRIORITY_ATTR.get(pr)
-   if not spec or spec[0] in evidence:continue
-   value=features.get(spec[0],{}).get('number')
-   evidence[spec[0]]={'priority':pr,'label':spec[1],'value':value,'unit':spec[2],'status':'recorded' if value is not None else 'unknown'}
-   p['reason']+=f" {spec[1].title()} priority: "+(f"recorded {value:g} {spec[2]}." if value is not None else 'specification unknown (not recorded).')
-  if evidence:p['priority_evidence']=evidence
+  p['_explain_ctx']=(f,profile,priority_norms)
+  if explain:_explain_scored(p)
   p['labels']=[]
  # A documented use-case pass outranks unknown evidence, which outranks a
  # recorded below-minimum record, regardless of rating/price score.
@@ -899,7 +1135,7 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
  from backend.v3 import sort_products
  from backend.review_rank import ranking_evidence
  from backend.identity import dedupe_variants,parse_accessory_query,accessory_subtype_rank,filter_exact_accessory,accessory_mismatch_label
- scored=scoring(all_,f,priorities,ranking_evidence(f))
+ scored=scoring(all_,f,priorities,ranking_evidence(f),explain=False)
  parsed=parse_accessory_query(f.get('q') or '')
  if parsed:
   # Exact sub-type strictly above other sub-types, and other
@@ -910,7 +1146,7 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
   if f.get('sort','recommended')=='recommended':
    scored=sorted(scored,key=lambda p:accessory_subtype_rank(p['name'],parsed['kind']))
  ranked=dedupe_variants(list(dedup(sort_products(scored,f.get('sort','recommended')))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
- top=_hydrate(remaining[:limit]);count=len(ranked)
+ top=_hydrate([_explain_scored(r) for r in remaining[:limit]]);count=len(ranked)
  if top:
   for p in top:
    p.setdefault('labels',[])

@@ -7,6 +7,8 @@ Read-only machine validation. **No database was written, no production data was 
 - database /home/hatch/workspace/ShopSmartAI-v4-fix/catalog/local.sqlite is empty (0 bytes); 0 local records
 - csv /home/hatch/workspace/user/files/ShopSmartAI_all_27_categories_inventory_20261230.csv is the category-inventory aggregate (45650 staging records across 27 categories); per-record candidates cannot be derived from aggregates
 - 218 title-evidence SAMPLE records parsed from /home/hatch/workspace/user/files/ShopSmartAI_all_27_categories_audit_20261230.md (stratified sample, not all records)
+- dry-run SQL written to docs/CATALOG_MIGRATION_DRY_RUN_2026-12-30.sql (guarded dry-run; running it changes nothing)
+- rollback SQL written to docs/CATALOG_MIGRATION_ROLLBACK_2026-12-30.sql
 - Staging catalog total (audit evidence): 45,650 records.
 - Records machine-validated in this run: 218.
 - **This is not an all-record manifest.** The local catalog is empty and no staging export was available to this run. An all-record manifest requires a read-only staging DB export (owner-approved), then: `python3 scripts/catalog_change_manifest.py --db <export.sqlite> --json-out manifest.json --md-out docs/CATALOG_CHANGE_MANIFEST_2026-12-30.md`. Counts below describe only the records actually validated; they are not extrapolated to 45,650 and not a claim that every product was manually verified.
@@ -48,8 +50,8 @@ Read-only machine validation. **No database was written, no production data was 
 
 - Total validated: 218
 - Candidate reclassifications (high-confidence identity mismatch): 43
-- Uncertain -> review queue (excluded from strict recommendations, raw values preserved): 18
-- Unchanged and certain: 157
+- Uncertain -> review queue (excluded from strict recommendations, raw values preserved): 25
+- Unchanged and certain: 150
 - Price/spec flagged (₹1, implausible floor, rotated/conflicting/impossible spec values quarantined as unknown): 11
 
 ## Per-category before/after candidate counts (validated records)
@@ -83,6 +85,31 @@ Read-only machine validation. **No database was written, no production data was 
 | Tools & Hardware | 2 | 3 |
 | Toys & Games | 9 | 1 |
 | Watches | 9 | 9 |
+
+## Expected staging counts if ONLY these candidates applied
+
+Inventory aggregate +/- validated candidate deltas only. **Not extrapolated**: unvalidated records are assumed unchanged, so this is the exact expected result of a sample-candidates-only migration, not a forecast for an all-record migration. Same-category type changes move no category count. Only categories with a non-zero delta are listed; every other category stays at its inventory count.
+
+| Category | Staging before | Delta | Expected after |
+|---|---:|---:|---:|
+| Appliances | 33 | -2 | 31 |
+| Baby Care | 2 | +1 | 3 |
+| Books & Stationery | 509 | -3 | 506 |
+| Computer Accessories | 5,278 | +9 | 5,287 |
+| Fashion Accessories | 3,283 | -2 | 3,281 |
+| Footwear | 1,151 | -3 | 1,148 |
+| Headphones | 732 | -2 | 730 |
+| Home & Kitchen | 592 | +2 | 594 |
+| Laptops | 17,031 | +3 | 17,034 |
+| Other | 1,128 | -6 | 1,122 |
+| Other Electronics | 153 | +11 | 164 |
+| Services & Plans | 130 | -1 | 129 |
+| Smartphones | 1,408 | +2 | 1,410 |
+| Smartwatches | 272 | +2 | 274 |
+| Sports & Fitness | 36 | -4 | 32 |
+| Tools & Hardware | 2 | +1 | 3 |
+| Toys & Games | 33 | -8 | 25 |
+| **Total** | **45,650** | **0** | **45,650** |
 
 ## Candidate changes (record-by-record)
 
@@ -135,9 +162,12 @@ Read-only machine validation. **No database was written, no production data was 
 ## Migration impact, backup/rollback, approval gate
 
 - Impact if approved: only high-confidence candidate rows change category/type; uncertain rows move to the classification review queue and out of strict recommendations; ₹1/implausible prices and quarantined spec fields stay preserved as raw evidence, flagged, never repriced or guess-corrected. Original IDs, sources and raw values are retained for every row.
-- Backup: take a full staging DB snapshot/export (and record its checksum + row counts per category) before any write; keep the pre-migration manifest JSON alongside it.
-- Rollback: restore the snapshot, or replay the manifest in reverse (candidate -> current per record ID); verify per-category counts match the pre-migration counts exactly before reopening traffic.
-- **Owner-approval gate: NO production (or staging) data change without separate explicit owner approval of this manifest, the error metrics below, and the backup/rollback plan.** This document and script perform no writes.
+- Backup: take a full staging DB snapshot/export (and record its checksum + row counts per category) before any write; keep the pre-migration manifest JSON alongside it. The dry-run SQL also snapshots product_classifications/categories/subcategories/departments into `*_backup_20261230` tables inside the transaction (failing if they already exist, so a prior backup is never overwritten).
+- Rollback: restore the snapshot, or replay the manifest in reverse (candidate -> current per record ID); verify per-category counts match the pre-migration counts exactly before reopening traffic. The rollback SQL derives the restored subcategory_id with the taxonomy classify() rule; rows whose original subcategory differed must be restored from the backup snapshot table instead (exact).
+- **Owner-approval gate: NO production (or staging) data change without separate explicit owner approval of this manifest, the error metrics below, and the backup/rollback plan.** This document and script perform no writes. The generated SQL is guarded dry-run (transaction aborted by a RAISE) unless regenerated with `--i-have-owner-approval`; even then the script never connects to a database -- a human runs the file or nobody does.
+- Dry-run SQL: per-record UPDATEs on product_classifications (category_id/subcategory_id/product_type/product_type_key, slug ids per backend/master.py ident() + taxonomy classify()), each guarded on the expected current category_id, with preflight/post-check count assertions against the expected counts above and a read-only verification block. fingerprint (name/currency hash) is unaffected; attributes_json is untouched and needs a category-attribute review after any reclassification.
+- Generated dry-run SQL: `docs/CATALOG_MIGRATION_DRY_RUN_2026-12-30.sql` (guarded dry-run; running it changes nothing)
+- Generated rollback SQL: `docs/CATALOG_MIGRATION_ROLLBACK_2026-12-30.sql`
 
 ## Error-metrics method (stratified human sample)
 
