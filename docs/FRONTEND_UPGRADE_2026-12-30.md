@@ -78,34 +78,44 @@ Samsung filter, compare, cheaper follow-up, category switch, no-match) plus
   (brands include/exclude, product type, attributes, sort) already sync to
   backend criteria.
 
-### Theme: dark premium black + gold (2026-12-30, after PR #14)
+### Theme: dark premium black + muted antique gold (2026-12-30, after PR #14)
 The user disliked the warm-ink/botanical theme and chose dark premium
-black + gold. Palette (single token block at the top of `style.css`; the
-old duplicated V3.5 palette block was removed):
+black + gold, then found the first champagne gold over-highlighted, so the
+gold was toned down the same day: saturation cut from 53–66% (HSL) to
+≤40% on every gold role, borders desaturated toward taupe, the primary
+button softened to an antique fill, price dimmed, and
+selected/compare/wishlist states moved to a near-surface tint
+(`#282219`) with a soft `--line-strong` ring instead of a bright gold
+outline. Black surfaces and warm off-white text are unchanged. Palette
+(single token block at the top of `style.css`; the old duplicated V3.5
+palette block was removed):
 
 | Role | Hex |
 |---|---|
 | Canvas `--bg` / rail `--rail` | `#0B0A08` / `#12100C` |
 | Surface `--surface` / raised / hover | `#181510` / `#23201A` / `#2B261D` |
-| Borders `--line` / `--line-strong` (muted gold) | `#3D362A` / `#6E5F43` |
+| Borders `--line` / `--line-strong` (subtle taupe-gold) | `#332E26` / `#6B5F4A` |
 | Text `--text` / muted `--muted` | `#F5EFE3` / `#CBC0AA` |
-| Accent `--accent` (champagne gold) / deep `--gold` | `#D9B36A` / `#C9A24B` |
-| Primary button / hover, label `--accent-dark` | `#D4AF5F` / `#E3C078`, label `#1A1408` |
-| Price `--price` / focus `--focus-color` | `#E3C078` / `#E8CC8A` |
+| Accent `--accent` (muted champagne) / antique `--gold` | `#C0A87E` / `#A98D5C` |
+| Primary button / hover, label `--accent-dark` | `#B89B6A` / `#C6AB7C`, label `#1A1408` |
+| Price `--price` / focus `--focus-color` | `#C2A878` / `#CDB691` |
 | Semantic green / warn | `#A9C79B` / `#EEA26B` |
-| Selected & compare-diff `--selected-bg`/`--different-bg`, user bubble, toast | `#332B1A`, `#2A2417`, `#262016` |
+| Selected & compare-diff `--selected-bg`/`--different-bg`, user bubble, toast | `#282219`, `#241F18`, `#211D16` |
 
-Warm gold only — no neon/harsh yellow, no decorative gradients (ambient
-wash stays off; skeleton is solid + opacity pulse; the only gradients left
-are the disabled ambient layer and grain, re-tinted gold). Every hardcoded
+Muted antique gold only — no neon/harsh yellow, no decorative gradients
+(ambient wash stays off; skeleton is solid + opacity pulse; the only
+gradients left are the disabled ambient layer and grain, re-tinted to the
+muted gold at lower alpha). Hover borders use `--line-strong`, not the
+accent; focus-within keeps the muted accent border plus a faint ring, and
+the keyboard focus outline (`--focus-color`) stays clearly visible. Every hardcoded
 colour in `style.css` now goes through a token (remaining hexes are token
 definitions, gold alpha tints and neutral black shadows): header/mode
 strip, composer + hero form, prompt tiles/icons, product cards and hover,
 badges (`rec-label`), budget slider, filter/lang chips, wishlist-save and
-compare pressed states (gold on `--selected-bg`), comparison difference
+compare pressed states (muted champagne on `--selected-bg`, soft ring), comparison difference
 highlight, dialog/backdrop, toast, skeleton, scrollbars, selection.
 `index.html` `theme-color` is `#0B0A08` with `color-scheme: dark` meta;
-`public/404.html` matches; the logo bag is deep gold `#C9A24B` with an
+`public/404.html` matches the canvas with a muted-accent link; the logo bag keeps brand deep gold `#C9A24B` (mark only) with an
 off-white sparkle and favicons/apple-touch icon were regenerated
 (`npm run brand`, background `#0B0A08`). `app.js` had no hardcoded colours;
 the only hexes in `shopping-ui.js` are semantic product-colour swatches,
@@ -118,11 +128,12 @@ future warm-ivory + black + gold light theme only redefines the first
 
 Computed contrast (WCAG relative luminance; worst case across
 bg/rail/surface/raised/hover/selected/bubble/different/toast/composer/
-photo surfaces, asserted in `frontend/tests/theme.test.mjs`): text
-≥12.2:1, muted ≥7.8:1, gold accent ≥7.1:1, price ≥8.0:1, green ≥7.6:1,
-warn ≥6.7:1, primary-button label 8.8:1 (hover 10.5:1), focus ring
-12.7:1 on canvas, strong gold border 3.2:1 on canvas. All text pairs
-pass AA; most pass AAA.
+photo surfaces, asserted in `frontend/tests/theme.test.mjs`, which also
+caps gold saturation and bans the old bright hexes in `style.css`): text
+≥13.1:1, muted ≥8.3:1, muted accent ≥6.5:1, price ≥6.6:1, green ≥8.1:1,
+warn ≥7.2:1, primary-button label 6.9:1 (hover 8.3:1), focus ring
+≥7.7:1 on every surface (10.1:1 on canvas), strong border 3.2:1 on
+canvas. All text pairs pass AA; focus/border pass non-text AA (3:1).
 
 ### Design system, motion, responsive
 Existing tokens extended with spacing/measure tokens; one radius/duration
