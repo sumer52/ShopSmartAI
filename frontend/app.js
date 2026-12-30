@@ -1,4 +1,4 @@
-import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,pushRecent,isNearBottom,popularQueries,priceKindLabel,differingRows,canAddCompare,MAX_COMPARE} from './shopping-ui.js';
+import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,pushRecent,isNearBottom,popularQueries,priceKindLabel,differingRows,canAddCompare,MAX_COMPARE,validateUpload,IMAGE_UPLOAD,messageWindow,MESSAGE_WINDOW,nextStatusSteps,suggestedFollowups,parseCatalogParams,catalogParamsQuery,comparisonMarkdown,enqueueToast} from './shopping-ui.js';
 import {icon,hydrateIcons} from './icons.js';
 let animate=null;import('motion/mini').then(m=>{animate=m.animate}).catch(()=>{});
 import '@fontsource-variable/nunito-sans';
@@ -47,8 +47,18 @@ $('motionToggle').onclick=()=>{pauseAmbient=!pauseAmbient;try{localStorage.setIt
 motionPreference.addEventListener('change',syncAmbient);pointerPreference.addEventListener('change',syncAmbient);navigator.connection?.addEventListener?.('change',syncAmbient);document.addEventListener('visibilitychange',syncAmbient);syncAmbient();
 function enter(node){if(node&&animate&&motionProfile!=='reduced'&&!document.hidden)animate(node,{opacity:[0,1],transform:['translateY(5px)','translateY(0)']},{duration:motionProfile==='high'?.2:.14,ease:'easeOut'})}
 enter(document.querySelector('.welcome-art'));
-let toastTimer;
-function feedback(text){const toast=$('toast');clearTimeout(toastTimer);toast.textContent=text;toast.hidden=false;toastTimer=setTimeout(()=>{toast.hidden=true},2200)}
+let toastTimer,toastQueue=[];
+function feedback(text){toastQueue=enqueueToast(toastQueue,text);showToast()}
+function showToast(){
+ const toast=$('toast');clearTimeout(toastTimer);
+ if(!toastQueue.length){toast.hidden=true;return}
+ const label=el('span','toast-text',toastQueue[0]);
+ const dismiss=btn('',()=>{toastQueue.shift();showToast()},'toast-dismiss');dismiss.append(icon('x'));dismiss.setAttribute('aria-label','Dismiss notification');
+ toast.replaceChildren(label,dismiss);toast.hidden=false;
+ const arm=()=>{clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastQueue.shift();showToast()},3600)};
+ toast.onmouseenter=()=>clearTimeout(toastTimer);toast.onmouseleave=arm;
+ toast.onfocusin=()=>clearTimeout(toastTimer);toast.onfocusout=arm;arm();
+}
 const workspaceData=()=>({sessions:sessions.slice(0,30).map(s=>({...s,messages:s.messages.slice(-40)})),saved:saved.slice(0,100),recent:recentlyViewed.slice(0,100),profile});
 const store=()=>{
  if(!user){localStorage.setItem('ssSessions',JSON.stringify(sessions.slice(0,30)));localStorage.setItem('ssSaved',JSON.stringify(saved));localStorage.setItem('ssProfile',JSON.stringify(profile));localStorage.setItem('ssRecent',JSON.stringify(recentlyViewed));return}
@@ -69,13 +79,14 @@ async function api(path,body,method,signal){
  const data=await r.json().catch(()=>({}));
  if(!r.ok){const e=Error(typeof data.detail==='string'?data.detail:'Request failed ('+r.status+')');e.status=r.status;throw e}return data;
 }
-async function streamChat(body,signal){
+let streamSteps=[],streamStartedAt=0;
+async function streamChat(body,signal){streamSteps=[];streamStartedAt=Date.now();
  const headers={'Content-Type':'application/json'};
  if(user&&authClient){const {data,error}=await authClient.token();if(error||!data?.token)throw Error('Sign in again to refresh your session');headers.Authorization='Bearer '+data.token;if(workspaceEpoch)headers['X-ShopSmart-Workspace-Epoch']=workspaceEpoch}else headers['X-ShopSmart-Guest']=guestCapability;
  const r=await fetch(API_BASE+'/api/chat/stream',{method:'POST',headers,body:JSON.stringify(body),signal});
  if(!r.ok){const d=await r.json().catch(()=>({}));const e=Error(typeof d.detail==='string'?d.detail:'Chat request failed ('+r.status+')');e.status=r.status;throw e}
  const reader=r.body.getReader(),decoder=new TextDecoder();let buffer='',final;
- try{while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let boundary;while((boundary=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,boundary);buffer=buffer.slice(boundary+1);if(!line.trim())continue;const event=JSON.parse(line);if(event.type==='status'){$('inputStatus').textContent=event.message;const l=document.querySelector('.loading-label');if(l)l.textContent=event.message}if(event.type==='error'){const e=Error(event.message||'Chat request failed');e.status=event.status;throw e}if(event.type==='final')final=event.data}}}finally{reader.releaseLock()}
+ try{while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let boundary;while((boundary=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,boundary);buffer=buffer.slice(boundary+1);if(!line.trim())continue;const event=JSON.parse(line);if(event.type==='status'){streamSteps=nextStatusSteps(streamSteps,event.message);$('inputStatus').textContent=event.message;const l=document.querySelector('.loading-label');if(l)l.textContent=event.message;const list=document.querySelector('.status-steps');if(list)list.replaceChildren(...streamSteps.map(step=>el('li','',step)))}if(event.type==='error'){const e=Error(event.message||'Chat request failed');e.status=event.status;throw e}if(event.type==='final')final=event.data}}}finally{reader.releaseLock()}
  if(!final)throw Error('Response interrupted. Try again.');return final;
 }
 async function loadAccount(){
@@ -194,23 +205,26 @@ function purchasePanel(info,isLatest){
 function showTable(data){
  const section=el('section','comparison-section');section.append(el('h3','','Compare your shortlist'));
  const tools=el('div','comparison-toolbar'),wrap=el('div','comparison');wrap.tabIndex=0;wrap.setAttribute('aria-label','Scroll to compare product details');
- let shown=data.products.map((_,i)=>i).slice(0,matchMedia('(max-width: 768px)').matches?2:4),highlight=true;
+ let shown=data.products.map((_,i)=>i).slice(0,matchMedia('(max-width: 768px)').matches?2:4),highlight=true,diffOnly=false;
  const toggle=btn('Highlight differences',()=>{highlight=!highlight;toggle.setAttribute('aria-pressed',String(highlight));draw()},'choice');toggle.setAttribute('aria-pressed','true');
- const add=btn('Add product',()=>{const next=data.products.findIndex((_,i)=>!shown.includes(i));if(next>=0){shown.push(next);draw();add.disabled=!data.products.some((_,i)=>!shown.includes(i));add.textContent=add.disabled?'All products shown':'Add product'}},'choice');add.disabled=shown.length>=data.products.length;if(add.disabled)add.textContent='All products shown';tools.append(toggle,add);section.append(tools,wrap,el('p','subtle',data.note));if(data.best_match?.name||data.best_match_reasons?.length){const bm=el('section','recommendation-conclusion');bm.append(el('h3','','Best match'+(data.best_match?.name?': '+data.best_match.name:'')));(data.best_match_reasons||data.best_match?.reasons||[]).forEach(r=>bm.append(el('p','',r)));section.append(bm)}const verdictText=data.verdict||data.conclusion;if(verdictText){const v=el('section','recommendation-conclusion');v.append(el('h3','','ShopSmart’s verdict'),el('p','',verdictText));section.append(v)}
+ const add=btn('Add product',()=>{const next=data.products.findIndex((_,i)=>!shown.includes(i));if(next>=0){shown.push(next);draw();add.disabled=!data.products.some((_,i)=>!shown.includes(i));add.textContent=add.disabled?'All products shown':'Add product'}},'choice');add.disabled=shown.length>=data.products.length;if(add.disabled)add.textContent='All products shown';
+ const diffToggle=btn('Differences only',()=>{diffOnly=!diffOnly;diffToggle.setAttribute('aria-pressed',String(diffOnly));draw()},'choice');diffToggle.setAttribute('aria-pressed','false');
+ const copyTable=btn('Copy comparison',async()=>{try{await navigator.clipboard.writeText(comparisonMarkdown(data,shown,diffOnly));feedback('Comparison copied')}catch{feedback('Copy unavailable in this browser')}},'choice');
+ tools.append(toggle,diffToggle,copyTable,add);section.append(tools,wrap,el('p','subtle',data.note));if(data.best_match?.name||data.best_match_reasons?.length){const bm=el('section','recommendation-conclusion');bm.append(el('h3','','Best match'+(data.best_match?.name?': '+data.best_match.name:'')));(data.best_match_reasons||data.best_match?.reasons||[]).forEach(r=>bm.append(el('p','',r)));section.append(bm)}const verdictText=data.verdict||data.conclusion;if(verdictText){const v=el('section','recommendation-conclusion');v.append(el('h3','','ShopSmart’s verdict'),el('p','',verdictText));section.append(v)}
  function draw(){const table=el('table');table.style.setProperty('--comparison-columns',shown.length);table.classList.toggle('extra-products',shown.length>2);const thead=el('thead'),head=el('tr');head.append(el('th','','Specification'));head.firstChild.scope='col';
  for(const i of shown){const p=data.products[i],th=el('th');th.scope='col';th.append(shoppingUI.productImage(p,true),el('span','comparison-name',p.name),el('strong','comparison-price',money(p.price,p.currency)));
  th.append(...(shown.length>2?[(()=>{const remove=btn('Remove',()=>{shown=shown.filter(x=>x!==i);draw()},'choice');remove.setAttribute('aria-label','Remove '+p.name+' from comparison');return remove})()]:[]),btn('Select to buy',()=>send('Select '+p.name,{type:'purchase_select',product_id:p.id}),'choice'));head.append(th)}
  thead.append(head);table.append(thead);const body=el('tbody');
- const differs=differingRows(data.rows,shown);data.rows.forEach((row,ri)=>{const tr=el('tr'),label=el('th','',row.label);label.scope='row';tr.append(label,...shown.map(i=>{const v=row.values[i];return el('td',highlight&&differs[ri]&&v!=='Not recorded'?'different':'',v)}));body.append(tr)});
- const insight=el('tr'),label=el('th','','Review insights');label.scope='row';insight.append(label);for(const i of shown){const p=data.products[i],td=el('td'),b=btn('View insights',async()=>{b.disabled=true;try{td.replaceChildren(reviewInsights(await api('/api/v3/products/'+encodeURIComponent(p.id)+'/reviews')));td.querySelector('details').open=true}catch(e){b.disabled=false;td.append(el('p','subtle',e.message))}},'choice');td.append(b);insight.append(td)}body.append(insight);table.append(body);wrap.replaceChildren(table);
+ const differs=differingRows(data.rows,shown);let hiddenRows=0;data.rows.forEach((row,ri)=>{if(diffOnly&&!differs[ri]){hiddenRows++;return}const tr=el('tr'),label=el('th','',row.label);label.scope='row';tr.append(label,...shown.map(i=>{const v=row.values[i];return el('td',highlight&&differs[ri]&&v!=='Not recorded'?'different':'',v)}));body.append(tr)});
+ const insight=el('tr'),label=el('th','','Review insights');label.scope='row';insight.append(label);for(const i of shown){const p=data.products[i],td=el('td'),b=btn('View insights',async()=>{b.disabled=true;try{td.replaceChildren(reviewInsights(await api('/api/v3/products/'+encodeURIComponent(p.id)+'/reviews')));td.querySelector('details').open=true}catch(e){b.disabled=false;td.append(el('p','subtle',e.message))}},'choice');td.append(b);insight.append(td)}body.append(insight);table.append(body);wrap.replaceChildren(table);if(diffOnly)wrap.append(el('p','subtle diff-note',hiddenRows?hiddenRows+' identical row'+(hiddenRows===1?'':'s')+' hidden. Turn off Differences only to see everything.':'Every recorded row differs.'));
  }draw();return section;
 }
-let lastRenderedMessageKey='',stickToBottom=true,forceScroll=false;
+let lastRenderedMessageKey='',stickToBottom=true,forceScroll=false,visibleMessages=MESSAGE_WINDOW,windowSessionId='';
 $('content').addEventListener('scroll',()=>{stickToBottom=isNearBottom($('content'));$('jumpLatest').hidden=stickToBottom||!active?.messages.length},{passive:true});
 $('jumpLatest').onclick=()=>{stickToBottom=true;$('jumpLatest').hidden=true;$('content').scrollTo({top:$('content').scrollHeight,behavior:motionProfile==='reduced'?'instant':'smooth'})};
 function announce(text){const a=$('announcer');a.textContent='';requestAnimationFrame(()=>{a.textContent=String(text||'').slice(0,300)})}
 function inlineNodes(tokens){return tokens.map(t=>{if(t.kind==='strong')return el('strong','',t.text);if(t.kind==='em')return el('em','',t.text);if(t.kind==='code')return el('code','',t.text);if(t.kind==='link'){const a=el('a','source-inline',t.text);a.href=t.href;a.target='_blank';a.rel='noopener noreferrer';return a}return document.createTextNode(t.text)})}
-function markdownNode(text){const box=el('div','reply-text markdown');for(const b of parseMarkdown(text)){if(b.kind==='heading'){const h=el('h'+Math.min(4,b.level+1),'md-heading');h.append(...inlineNodes(b.tokens));box.append(h)}else if(b.kind==='list'){const list=el(b.ordered?'ol':'ul','md-list');for(const item of b.items){const li=el('li');li.append(...inlineNodes(item));list.append(li)}box.append(list)}else{const p=el('p');p.append(...inlineNodes(b.tokens));box.append(p)}}return box}
+function markdownNode(text){const box=el('div','reply-text markdown');for(const b of parseMarkdown(text)){if(b.kind==='heading'){const h=el('h'+Math.min(4,b.level+1),'md-heading');h.append(...inlineNodes(b.tokens));box.append(h)}else if(b.kind==='list'){const list=el(b.ordered?'ol':'ul','md-list');for(const item of b.items){const li=el('li');li.append(...inlineNodes(item));list.append(li)}box.append(list)}else if(b.kind==='quote'){const q=el('blockquote','md-quote');for(const item of b.items){const p=el('p');p.append(...inlineNodes(item));q.append(p)}box.append(q)}else if(b.kind==='table'){const wrap=el('div','md-table-wrap');wrap.tabIndex=0;wrap.setAttribute('aria-label','Table from response');const table=el('table','md-table'),thead=el('thead'),hrow=el('tr');for(const cell of b.head){const th=el('th');th.scope='col';th.append(...inlineNodes(cell));hrow.append(th)}thead.append(hrow);const tbody=el('tbody');for(const row of b.rows){const tr=el('tr');for(const cell of row){const td=el('td');td.append(...inlineNodes(cell));tr.append(td)}tbody.append(tr)}table.append(thead,tbody);wrap.append(table);box.append(wrap)}else{const p=el('p');p.append(...inlineNodes(b.tokens));box.append(p)}}return box}
 function chipGroup(options,label){const g=el('div','chips');g.setAttribute('role','group');if(label)g.setAttribute('aria-label',label);for(const o of options){const b=btn(o.label,()=>send(o.value),'choice');b.disabled=busy;g.append(b)}return g}
 function specTable(comp){const wrap=el('div','spec-table-wrap');wrap.tabIndex=0;wrap.setAttribute('aria-label',comp.title);const table=el('table','spec-table'),body=el('tbody');for(const row of comp.rows){const tr=el('tr'),th=el('th','',row.label);th.scope='row';tr.append(th,el('td','',row.value));body.append(tr)}table.append(body);wrap.append(el('h3','',comp.title),table);return wrap}
 function statePanel(kind,content,m,index,isLatest){const panel=el('section','state-panel '+kind);panel.setAttribute('role',kind==='error_state'?'alert':'status');panel.append(el('p','',content));if(kind==='error_state'&&isLatest&&active.messages[index-1]?.before&&!busy)panel.append(btn('Retry',()=>replay(index-1,active.messages[index-1].text),'action'));return panel}
@@ -258,6 +272,7 @@ function renderAssistant(m,index){
    if(m.bundles?.length)r.append(bundleList(m.bundles));
    if(m.tradeoffs?.length)r.append(tradeoffList(m.tradeoffs));
    const src=sourcesNode(m);if(src)r.append(src);
+   if(isLatest&&!plan.some(c=>['quick_replies','clarification'].includes(c.type))){const follow=suggestedFollowups(m);if(follow.length&&!busy)r.append(chipGroup(follow,'Suggested follow-ups'))}
   }else{
    // Legacy fallback (no ui_plan): same data gates, no stale interactive UI.
    const greeting=Array.isArray(m.intents)&&m.intents.some(i=>['greeting','chitchat','help'].includes(String(i).toLowerCase()));
@@ -277,7 +292,7 @@ function renderAssistant(m,index){
    if(m.review_insights)r.append(reviewInsights(m.review_insights));
    if(m.tradeoffs?.length)r.append(tradeoffList(m.tradeoffs));
    if(m.conclusion&&m.conclusion!==m.comparison?.verdict&&m.conclusion!==m.comparison?.conclusion){const verdict=el('section','recommendation-conclusion');verdict.append(el('h3','','ShopSmart’s recommendation'),el('p','',m.conclusion));r.append(verdict)}
-   if(isLatest&&m.refinements&&!greeting){r.append(shoppingUI.refinements(m.refinements,busy));if(m.matching_count>m.products?.length)r.append(btn('Show five more',()=>send('Show five more products'),'choice'))}
+   if(isLatest&&m.refinements&&!greeting)r.append(shoppingUI.refinements(m.refinements,busy));if(isLatest&&!greeting&&!clarOptions.length&&!choiceOptions.length&&!busy){const follow=suggestedFollowups(m);if(follow.length)r.append(chipGroup(follow,'Suggested follow-ups'))}
   }
  }
  if(m.provider){const mode=m.mode==='research'?'Web research · ':m.mode==='catalog'?((m.shopping_mode||'catalog').replace(/^./,x=>x.toUpperCase())+' · '):'';r.append(el('p','subtle provider-line',mode+m.provider))}
@@ -290,14 +305,19 @@ function render(scroll=true){
  list.replaceChildren();
  const empty=!active?.messages.length;
  $('welcome').hidden=!empty;if(empty)renderHomeRecent();document.querySelector('main').classList.toggle('welcome-mode',empty);syncAmbient();
- (active?.messages||[]).forEach((m,index)=>{
+ const allMessages=active?.messages||[];
+ if(windowSessionId!==(active?.id||'')){windowSessionId=active?.id||'';visibleMessages=MESSAGE_WINDOW}
+ const win=messageWindow(allMessages.length,visibleMessages);
+ if(win.hidden){const earlier=btn('Show earlier messages ('+win.hidden+' hidden)',()=>{visibleMessages+=MESSAGE_WINDOW;render(false);document.querySelector('.earlier-messages')?.focus()},'choice earlier-messages');earlier.setAttribute('aria-label','Show '+Math.min(MESSAGE_WINDOW,win.hidden)+' earlier messages, '+win.hidden+' currently hidden');list.append(earlier)}
+ allMessages.forEach((m,index)=>{
+  if(index<win.start)return;
   if(m.role==='user'){const outer=el('div','message user');outer.append(el('span','',m.text));if(m.before&&!busy)outer.append(btn('Edit',()=>editMessage(index),'choice'));list.append(outer)}
   else list.append(renderAssistant(m,index));
  });
  const messageKey=(active?.id||'')+':'+(active?.messages.length||0);
  if(lastRenderedMessageKey!==messageKey){enter(list.lastElementChild);lastRenderedMessageKey=messageKey}
  if(focusIndex>=0)list.querySelectorAll('[data-card-action]')[focusIndex]?.focus({preventScroll:true});
- if(busy){const loading=el('div','shopping-loading');loading.setAttribute('role','status');const label=el('span','loading-label','ShopSmart is thinking…');const skeleton=el('div','skeleton');skeleton.setAttribute('aria-hidden','true');skeleton.append(el('span'),el('span'),el('span'));loading.append(label,skeleton);list.append(loading)}
+ if(busy){const loading=el('div','shopping-loading');loading.setAttribute('role','status');const label=el('span','loading-label',streamSteps[streamSteps.length-1]||'ShopSmart is thinking…');const steps=el('ol','status-steps');steps.setAttribute('aria-label','Progress so far');steps.replaceChildren(...streamSteps.map(step=>el('li','',step)));const elapsed=streamStartedAt?Math.max(0,Math.round((Date.now()-streamStartedAt)/1000)):0;const meta=el('span','subtle status-meta',elapsed>=3?elapsed+'s elapsed · status updates come from the server, text arrives when ready':'Status updates come from the server; the answer arrives when ready.');const skeleton=el('div','skeleton');skeleton.setAttribute('aria-hidden','true');skeleton.append(el('span'),el('span'),el('span'));loading.append(label,steps,meta,skeleton);list.append(loading)}
  const p=active?.preferences||profile;
  const lines=Object.entries({Category:p.category,Budget:p.budget?money(p.budget):p.budget_answered?'No limit':null,Use:p.use_case,Priorities:p.priorities?.join(', '),Brand:p.criteria?.brands?.length?p.criteria.brands.join(', '):p.brand,Product:p.product_type,Recipient:p.recipient,Occasion:p.occasion}).filter(([,v])=>v);
  $('prefList').replaceChildren(...(lines.length?lines.map(([k,v])=>{const l=el('div','pref-line');l.append(el('span','',k),el('strong','',v));return l}):[el('p','subtle','Your requirements will appear as we talk.')]));
@@ -339,7 +359,53 @@ function advancedTools(p){const section=el('section','advanced-panel');section.a
 }
 $('bundle').onclick=()=>bundleDialog();$('gift').onclick=()=>send('Help me find a gift');
 $('shopMode').value=read('ssShoppingMode','auto');$('shopMode').onchange=()=>localStorage.setItem('ssShoppingMode',JSON.stringify($('shopMode').value));
-$('imageSearch').onclick=()=>{const input=el('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.setAttribute('aria-label','Product image file');const status=el('p','subtle','Select a PNG, JPEG or WebP up to 2 MB. No image is stored or sent to an external service.');status.setAttribute('role','status');const results=el('div','results');const run=btn('Check image',async()=>{const file=input.files?.[0];if(!file||file.size>2000000||!['image/png','image/jpeg','image/webp'].includes(file.type)){status.textContent='Choose a supported image no larger than 2 MB.';return}run.disabled=true;results.replaceChildren();try{const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(file)});const d=await api('/api/v3/image-search',{mime:file.type,image_base64:data,criteria:active?.preferences?.criteria||{}});status.textContent=d.message;for(const p of d.products||[])results.append(card(p))}catch(e){status.textContent=e.message||'Image could not be read'}finally{run.disabled=false}},'action');modal('Search by image',[status,input,run,results])};
+function openImageSearch(presetFile=null){
+ const input=el('input');input.type='file';input.accept=IMAGE_UPLOAD.types.join(',');input.setAttribute('aria-label','Product image file');
+ const status=el('p','subtle','Drop, paste or choose a PNG, JPEG or WebP up to 2 MB. The image is sent only to the ShopSmart backend for matching and is not stored. Documents and PDFs cannot be uploaded — image search is the only upload.');
+ status.setAttribute('role','status');
+ const drop=el('div','dropzone');drop.tabIndex=0;drop.setAttribute('role','button');
+ drop.setAttribute('aria-label','Drop a product image here, or press Enter to choose a file');
+ drop.append(el('strong','','Drop a product photo here'),el('span','subtle','or press Enter / click to choose · paste works too'));
+ const preview=el('div','upload-preview');const results=el('div','results');
+ let chosen=null,previewUrl='';
+ const clearPreview=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl='';preview.replaceChildren()};
+ const choose=file=>{
+  const check=validateUpload(file);
+  if(!check.ok){chosen=null;run.disabled=true;clearPreview();status.textContent=check.error;return}
+  chosen=file;run.disabled=false;clearPreview();previewUrl=URL.createObjectURL(file);
+  const img=el('img','upload-thumb');img.src=previewUrl;img.alt='Preview of '+file.name;
+  const meta=el('span','subtle',file.name+' · '+(file.size/1000).toFixed(0)+' KB');
+  const remove=btn('Remove image',()=>{chosen=null;input.value='';run.disabled=true;clearPreview();status.textContent='Image removed. Choose another to search.'},'choice');
+  preview.append(img,meta,remove);status.textContent='Ready. Press Check image to find similar catalog products.';
+ };
+ const run=btn('Check image',async()=>{
+  const check=validateUpload(chosen);if(!check.ok){status.textContent=check.error;return}
+  run.disabled=true;results.replaceChildren();status.textContent='Matching your image against the catalog…';
+  try{
+   const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(chosen)});
+   const d=await api('/api/v3/image-search',{mime:chosen.type,image_base64:data,criteria:active?.preferences?.criteria||{}});
+   status.textContent=d.message;for(const p of d.products||[])results.append(card(p));
+   if(!d.products?.length)results.append(el('p','subtle','No similar catalog products were found for this image.'));
+  }catch(e){status.textContent=e.message||'Image could not be read'}finally{run.disabled=!chosen}
+ },'action');run.disabled=true;
+ input.onchange=()=>choose(input.files?.[0]);
+ drop.onclick=()=>input.click();
+ drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click()}};
+ for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('dragging')});
+ for(const ev of ['dragleave','drop'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('dragging')});
+ drop.addEventListener('drop',e=>choose(e.dataTransfer?.files?.[0]));
+ const onPaste=e=>{const file=[...(e.clipboardData?.files||[])][0];if(file){e.preventDefault();choose(file)}};
+ document.addEventListener('paste',onPaste);
+ $('modal').addEventListener('close',()=>{document.removeEventListener('paste',onPaste);clearPreview()},{once:true});
+ modal('Search by image',[status,drop,input,preview,run,results]);
+ if(presetFile)choose(presetFile);
+}
+$('imageSearch').onclick=()=>openImageSearch();
+// Paste / drop an image straight onto the composer (assistant-ui pattern).
+$('composer').addEventListener('paste',e=>{const file=[...(e.clipboardData?.files||[])][0];if(file&&validateUpload(file).ok){e.preventDefault();openImageSearch(file)}});
+for(const ev of ['dragenter','dragover'])$('composer').addEventListener(ev,e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();$('composer').classList.add('dragging')}});
+for(const ev of ['dragleave','drop'])$('composer').addEventListener(ev,()=>$('composer').classList.remove('dragging'));
+$('composer').addEventListener('drop',e=>{const file=e.dataTransfer?.files?.[0];if(file){e.preventDefault();openImageSearch(file)}});
 let browserVoiceFailed=false;
 function voiceFileDialog(){
  const input=el('input');input.type='file';input.accept='audio/wav,audio/mpeg,audio/webm,audio/mp4';input.setAttribute('aria-label','Audio file');
@@ -413,39 +479,42 @@ $('toggleRailDesktop').onclick=()=>setRailExpanded(appEl.classList.contains('rai
 $('conversationsIcon').onclick=()=>{setRailExpanded(true);$('historySearch').focus()};
 $('settingsToggle').onclick=()=>{if(appEl.classList.contains('rail-collapsed')&&!matchMedia('(max-width:720px)').matches){setRailExpanded(true);setSettingsOpen(true)}else setSettingsOpen($('settingsMenu').hidden)};
 document.addEventListener('click',e=>{if(!$('settingsMenu').hidden&&!e.target.closest('.foot'))setSettingsOpen(false)});
-$('openRail').onclick=()=>{closeDrawers();$('rail').classList.add('open');updateDrawers();$('closeRail').focus()};
+$('openRail').onclick=()=>{drawerOpener=$('openRail');closeDrawers();$('rail').classList.add('open');updateDrawers();$('closeRail').focus()};
 $('closeRail').onclick=()=>{closeDrawers();$('openRail').focus()};
-$('contextToggle').onclick=()=>{const open=!briefVisible();if(briefDrawer())closeDrawers();setBriefOpen(open);if(open&&briefDrawer())$('closeContext').focus()};
+$('contextToggle').onclick=()=>{drawerOpener=$('contextToggle');const open=!briefVisible();if(briefDrawer())closeDrawers();setBriefOpen(open);if(open&&briefDrawer())$('closeContext').focus()};
 $('closeContext').onclick=()=>{setBriefOpen(false);$('contextToggle').focus()};
-$('scrim').onclick=closeDrawers;
+let drawerOpener=null;
+$('scrim').onclick=()=>{closeDrawers();drawerOpener?.focus()};
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||$('modal').open)return;
  if(!$('settingsMenu').hidden){const inside=$('settingsMenu').contains(document.activeElement);setSettingsOpen(false);if(inside)$('settingsToggle').focus();return}
- closeDrawers();
+ const wasOpen=$('rail').classList.contains('open')||$('context').classList.contains('open');
+ closeDrawers();if(wasOpen)drawerOpener?.focus();
 });
 matchMedia('(max-width:1150px)').addEventListener('change',closeDrawers);matchMedia('(max-width:720px)').addEventListener('change',closeDrawers);
 $('modal').addEventListener('close',()=>{modalMode=''});
-function browseCatalog(initialCategory=''){
+function browseCatalog(initialCategory='',preset=null){
  closeDrawers();const form=el('form','catalog-form'),grid=el('div','catalog-results'),status=el('p','subtle','Search real catalog product names. Prices are historical, not store offers.');status.setAttribute('role','status');
- const query=el('input');query.type='search';query.name='q';query.placeholder='Product name, e.g. iPhone 13';query.maxLength=150;query.autocomplete='off';
- const category=el('select');category.name='category';category.append(new Option('All categories',''),...categories.map(c=>new Option(c.name,c.name)));category.value=initialCategory;
- const budget=el('input');budget.type='number';budget.name='budget';budget.min=1;budget.max=9999999;budget.placeholder='No limit';
- const brand=el('input');brand.type='text';brand.name='brand';brand.maxLength=100;brand.placeholder='Any brand';brand.autocomplete='off';
- const rating=el('select');rating.name='min_rating';rating.append(new Option('Any rating',''),new Option('3★ and above','3'),new Option('4★ and above','4'),new Option('4.5★ and above','4.5'));
- const sort=el('select');sort.name='sort';sort.append(new Option('Recommended','recommended'),new Option('Price: low to high','price_asc'),new Option('Price: high to low','price_desc'),new Option('Highest rated','rating'),new Option('Most reviewed','reviews'));
+ const query=el('input');query.type='search';query.name='q';if(preset?.cq)query.value=preset.cq;query.placeholder='Product name, e.g. iPhone 13';query.maxLength=150;query.autocomplete='off';
+ const category=el('select');category.name='category';category.append(new Option('All categories',''),...categories.map(c=>new Option(c.name,c.name)));category.value=initialCategory||preset?.category||'';
+ const budget=el('input');budget.type='number';budget.name='budget';budget.min=1;budget.max=9999999;budget.placeholder='No limit';if(preset?.budget)budget.value=preset.budget;
+ const brand=el('input');brand.type='text';brand.name='brand';brand.maxLength=100;brand.placeholder='Any brand';brand.autocomplete='off';if(preset?.brand)brand.value=preset.brand;
+ const rating=el('select');rating.name='min_rating';rating.append(new Option('Any rating',''),new Option('3★ and above','3'),new Option('4★ and above','4'),new Option('4.5★ and above','4.5'));if(preset?.min_rating)rating.value=preset.min_rating;
+ const sort=el('select');sort.name='sort';sort.append(new Option('Recommended','recommended'),new Option('Price: low to high','price_asc'),new Option('Price: high to low','price_desc'),new Option('Highest rated','rating'),new Option('Most reviewed','reviews'));if(preset?.sort)sort.value=preset.sort;
  for(const [name,field] of [['Product name',query],['Category',category],['Maximum price (₹)',budget],['Brand',brand],['Minimum rating',rating],['Sort by',sort]]){const label=el('label','',name);field.setAttribute('aria-label',name);label.append(field);form.append(label)}
  const method=el('select');method.setAttribute('aria-label','Search method');method.append(new Option('Exact product name','exact'));if(semanticConfigured)method.append(new Option('Meaning-based description','semantic'));if(archiveConfigured)method.append(new Option('Historical Flipkart archive','archive'));
  if(semanticConfigured||archiveConfigured){const label=el('label','','Search method');label.append(method);form.prepend(label);method.onchange=()=>{const semantic=method.value==='semantic',archive=method.value==='archive';category.required=semantic||archive;query.required=semantic;query.placeholder=semantic?'e.g. lightweight laptop for travel':'Product name, e.g. iPhone 13';const prior=category.value;category.replaceChildren(new Option(archive?'Choose phones or laptops':'All categories',''),...categories.filter(c=>!archive||['Smartphones','Laptops'].includes(c.name)).map(c=>new Option(c.name,c.name)));category.value=Array.from(category.options).some(o=>o.value===prior)?prior:'';compareNow.hidden=archive;brand.disabled=rating.disabled=sort.disabled=semantic||archive;sequence++;submit.disabled=false;grid.replaceChildren();status.textContent=archive?'Historical Flipkart-source facts only. Prices and product pages are not verified live.':semantic?'Choose phones or laptops and describe a use case, such as gaming, coding, or battery life. Budget is enforced.':'Search actual catalog product names.'}}
  const submit=el('button','action','Search catalog');submit.type='submit';form.append(submit);
  let sequence=0,searchAbort=null,debounceTimer=null;
- async function search(){if(budget.value.trim()&&(!Number.isFinite(Number(budget.value))||Number(budget.value)<1||Number(budget.value)>9999999)){status.textContent='Enter a maximum price between ₹1 and ₹99,99,999, or leave it blank.';budget.focus();return}const id=++sequence;searchAbort?.abort();searchAbort=new AbortController();submit.disabled=true;status.textContent='Searching catalog…';grid.replaceChildren();const params=new URLSearchParams();for(const [k,v] of new FormData(form))if(v.trim())params.set(k,v.trim());
+ const syncFilterUrl=()=>{try{const qs=catalogParamsQuery({cq:query.value,category:category.value,brand:brand.value,budget:budget.value,min_rating:rating.value,sort:sort.value});history.replaceState(null,'',location.pathname+(qs?'?'+qs:''))}catch{}};
+ async function search(){syncFilterUrl();if(budget.value.trim()&&(!Number.isFinite(Number(budget.value))||Number(budget.value)<1||Number(budget.value)>9999999)){status.textContent='Enter a maximum price between ₹1 and ₹99,99,999, or leave it blank.';budget.focus();return}const id=++sequence;searchAbort?.abort();searchAbort=new AbortController();submit.disabled=true;status.textContent='Searching catalog…';grid.replaceChildren();const params=new URLSearchParams();for(const [k,v] of new FormData(form))if(v.trim())params.set(k,v.trim());
   try{if(params.has('budget')){params.set('max_price',params.get('budget'));params.delete('budget')}const byMeaning=method.value==='semantic',byArchive=method.value==='archive';const criteria={category:category.value,currency:'INR'};if(params.has('max_price'))criteria.max_price=Number(params.get('max_price'));const found=byArchive?await api('/api/v3/archive-search?'+params,undefined,undefined,searchAbort.signal):byMeaning?await api('/api/v3/semantic-search',{query:query.value.trim(),criteria,limit:20},undefined,searchAbort.signal):await api('/api/products/search?'+params,undefined,undefined,searchAbort.signal);const rows=found.items;if(id!==sequence||modalMode!=='catalog')return;status.textContent=byArchive?found.total+' archived variants • showing '+rows.length+' • historical facts, not live offers':byMeaning?(found.message||'Meaning-based search')+' • '+rows.length+' results':rows.length?found.total+' matching records • showing '+rows.length+' • historical prices':'No documented matches. Try another name, category or budget.';const results=el('div','results');for(const p of rows){if(!byArchive){results.append(card(p));continue}const row=el('article','dataset-item');row.append(el('h3','',p.name),el('p','',p.historical_price==null?'Historical price not recorded':money(p.historical_price,p.currency)+' • historical dataset price'));const specs=[p.colour,p.ram&&'RAM: '+p.ram,p.storage&&'Storage: '+p.storage].filter(Boolean);if(specs.length)row.append(el('p','subtle',specs.join(' · ')));row.append(el('p','subtle','Dataset published '+p.published_on+' • Current stock and price unavailable'));for(const [label,link,host] of [['Dataset source',p.source,'www.kaggle.com'],['Recorded product page (unverified)',p.recorded_product_url,'www.flipkart.com']]){if(!link)continue;try{const u=new URL(link);if(u.protocol==='https:'&&!u.username&&!u.password&&(u.hostname===host||u.hostname===host.replace('www.',''))){const a=el('a','source',label);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';row.append(a)}}catch{}}results.append(row)}grid.replaceChildren(results)}
   catch(e){if(e.name==='AbortError')return;if(id===sequence)status.textContent='Could not search the catalog. '+e.message}
   finally{if(id===sequence)submit.disabled=false}
  }
- const clearFilters=btn('Clear filters',()=>{query.value='';brand.value='';budget.value='';rating.value='';sort.value='recommended';if(method.value==='exact')category.value='';grid.replaceChildren();status.textContent='Filters cleared. Search the catalog or pick a category.'},'choice');
+ const clearFilters=btn('Clear filters',()=>{query.value='';brand.value='';budget.value='';rating.value='';sort.value='recommended';if(method.value==='exact')category.value='';syncFilterUrl();grid.replaceChildren();status.textContent='Filters cleared. Search the catalog or pick a category.'},'choice');
  for(const field of [category,rating,sort])field.addEventListener('change',()=>{if(modalMode==='catalog'&&method.value==='exact'){clearTimeout(debounceTimer);debounceTimer=setTimeout(search,350)}});
- const compareNow=btn('Compare selected products',()=>{if(selected.length>=2){$('modal').close();$('compare').click()}else status.textContent='Select at least two products using Compare.'},'action');form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())search()};modal('Find products',[form,status,clearFilters,compareNow,grid],'catalog');if(initialCategory)search();
+ const compareNow=btn('Compare selected products',()=>{if(selected.length>=2){$('modal').close();$('compare').click()}else status.textContent='Select at least two products using Compare.'},'action');form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())search()};modal('Find products',[form,status,clearFilters,compareNow,grid],'catalog');if(initialCategory||preset)search();
 }
 $('catalog').onclick=()=>browseCatalog();$('browseWelcome').onclick=()=>browseCatalog();
 $('compare').onclick=async()=>{if(busy||selected.length<2)return;if(!active)newChat();busy=true;render();try{const d=await api('/api/compare',{ids:selected.map(p=>p.id),session_id:active.serverSession||undefined});active.messages.push({role:'assistant',text:'Here is the comparison using recorded catalog specifications.',comparison:d,ui_plan:{response_type:'comparison',components:[{type:'text'},{type:'comparison_table'}]}});addSession();}catch(e){active.messages.push(e.status===401?{role:'assistant',authRequired:true,text:'Sign in to compare products. Your shortlist is kept — sign in, then compare again.'}:{role:'assistant',text:'Comparison failed. '+e.message})}finally{busy=false;store();render();closeDrawers()}};
@@ -489,6 +558,6 @@ newChat();updateDrawers();initAuth();const deepLink=new URLSearchParams(location
 function loadCatalogMeta(){
  const healthTimer=setTimeout(()=>{if($('status').textContent==='Connecting…')$('status').textContent='Waking up the catalog server…'},4000);
  $('homeCats').replaceChildren(...Array.from({length:8},()=>{const d=el('div','category-tile skeleton-tile');d.setAttribute('aria-hidden','true');return d}));
- return Promise.all([api('/health'),api('/api/categories')]).then(([h,c])=>{clearTimeout(healthTimer);catalogMetaLoaded=true;semanticConfigured=h.semantic_index_configured===true||h.semantic_concept_search_configured===true;archiveConfigured=h.historical_archive_search_configured===true;$('status').textContent=h.groq_configured?'Catalog connected':'Catalog mode';$('status').classList.remove('offline');$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database;$('heroCatalogNote').textContent=h.catalog_count.toLocaleString('en-IN')+' documented products across '+c.length+' categories. Prices are recorded snapshots — confirm with the seller.';c.sort((a,b)=>b.count-a.count);categories=c;const wanted=deepLink.get('category');if(wanted&&c.some(x=>x.name===wanted))browseCatalog(wanted);$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')));renderHomeCategories();}).catch(()=>{clearTimeout(healthTimer);$('status').textContent='Backend unavailable — tap New chat or reload to retry';$('status').classList.add('offline');$('heroCatalogNote').textContent='The catalog server is not responding yet. You can still type a question, or retry.';$('homeCatsNote').textContent='Could not load categories.';const retry=btn('Retry loading categories',()=>loadCatalogMeta(),'choice');$('homeCats').replaceChildren(retry);});
+ return Promise.all([api('/health'),api('/api/categories')]).then(([h,c])=>{clearTimeout(healthTimer);catalogMetaLoaded=true;semanticConfigured=h.semantic_index_configured===true||h.semantic_concept_search_configured===true;archiveConfigured=h.historical_archive_search_configured===true;$('status').textContent=h.groq_configured?'Catalog connected':'Catalog mode';$('status').classList.remove('offline');$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database;$('heroCatalogNote').textContent=h.catalog_count.toLocaleString('en-IN')+' documented products across '+c.length+' categories. Prices are recorded snapshots — confirm with the seller.';c.sort((a,b)=>b.count-a.count);categories=c;const preset=parseCatalogParams(location.search);if(preset.category&&!c.some(x=>x.name===preset.category))delete preset.category;if(Object.keys(preset).length)browseCatalog('',preset);$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')));renderHomeCategories();}).catch(()=>{clearTimeout(healthTimer);$('status').textContent='Backend unavailable — tap New chat or reload to retry';$('status').classList.add('offline');$('heroCatalogNote').textContent='The catalog server is not responding yet. You can still type a question, or retry.';$('homeCatsNote').textContent='Could not load categories.';const retry=btn('Retry loading categories',()=>loadCatalogMeta(),'choice');$('homeCats').replaceChildren(retry);});
 }
 loadCatalogMeta();

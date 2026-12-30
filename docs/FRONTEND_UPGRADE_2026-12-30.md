@@ -1,5 +1,12 @@
 # ShopSmart AI — Frontend upgrade (2026-12-30)
 
+> **Final delivery report (2026-12-31 gap audit) is at the end of this file**
+> and supersedes earlier sections where they conflict — notably the theme:
+> the shipped theme is **light ivory + muted antique gold, borderless, quiet
+> sidebars** (PR #14–#20, preview live), not the dark black+gold described in
+> the historical section below. Frontend tests: **63/63** after the gap audit
+> (51 before it). No push/deploy/DB/production change in the gap-audit pass.
+
 Scope: frontend only (`frontend/index.html`, `app.js`, `shopping-ui.js`,
 `style.css`, new tests). No backend, `master.py`, DB, push or deploy changes.
 The existing Vite + vanilla JS stack, typography (Nunito Sans + Georgia
@@ -269,3 +276,136 @@ upload path still works under the new root-directory setting.
    layout correctness).
 4. Recently-viewed/saved cards on the homepage reuse chat card actions;
    "Select to buy" starts a conversation, by design.
+
+
+---
+
+## Final delivery report — gap audit (2026-12-31)
+
+Method: audited the 17-section upgrade spec against the current worktree
+(PR #14–#20 state: homepage, chat history/stop/regenerate/edit/copy/retry/
+voice/language, `ui_plan` + 100 scenarios, 27 categories, compare 2–4, light
+ivory theme, borderless, quiet sidebars, 51 frontend tests, preview live),
+then implemented every feasible remaining gap in vanilla JS. No React
+rewrite, no new dependency, no backend/DB/push/deploy change.
+
+### Implemented in this pass
+
+- **File upload (honest/API):** drag-drop dropzone + paste (dialog and
+  composer) + picker, image preview with name/size, remove/replace,
+  shared `validateUpload` (PNG/JPEG/WebP, ≤2 MB, empty/oversize/wrong-type
+  messages). Copy states plainly that image search
+  (`POST /api/v3/image-search`, not stored) is the only upload — documents/
+  PDFs are not supported because no such API exists. Preview object URLs
+  are revoked on remove/close.
+- **Streaming status:** real NDJSON status events now render as a deduped,
+  capped step list in the loading panel with honest elapsed/meta copy
+  ("status updates come from the server; the answer arrives when ready").
+  Still no token streaming and no fake typing — backend emits status+final.
+- **Virtualization (lite):** message list renders only the latest 24
+  messages (`messageWindow`); "Show earlier messages (N hidden)" expands by
+  24. Storage caps unchanged (30 chats × 40 messages). Not true DOM
+  virtualization — see Partial below.
+- **Carousel pattern:** keyboard ←/→/Home/End, `role=region` +
+  `aria-roledescription=carousel`, labelled prev/next, focus-visible ring,
+  reduced-motion-aware scrolling (already), scroll-snap + counter (already).
+- **Table compare:** "Differences only" toggle (hides identical rows, counts
+  them, "Not recorded" never counts as a difference) and "Copy comparison"
+  (markdown, pipe-escaped, respects diff-only) on top of existing 2–4 cap,
+  sticky spec column/header, highlight toggle, add/remove, verdict.
+- **Toast/drawer polish:** bounded deduped toast queue (cap 3), dismiss
+  button, pause on hover/focus, 3.6 s dwell; drawer Escape/scrim returns
+  focus to the opener (inert siblings + scrim already present).
+- **Markdown:** pipe tables and blockquotes added to the safe parser/renderer
+  (inert tokens, `textContent` DOM, malformed tables fall back to
+  paragraphs, raw HTML/`javascript:` links stay literal).
+- **Suggested follow-ups:** data-backed only (`suggestedFollowups`): compare
+  top two (≥2 products), cheaper options, show five more (only when
+  `matching_count` exceeds shown), "Why these?" — suppressed when backend
+  choices/clarification exist, on errors, or with no products. Wired into
+  both `ui_plan` and legacy render paths, latest message only.
+- **Filters sync:** catalog browse filters (query/category/brand/budget/
+  min-rating/sort) sync to the URL via `replaceState` (validated
+  `parseCatalogParams`/`catalogParamsQuery`, defaults omitted) and deep
+  links prefill + auto-search; clear-filters clears the URL too. Chat
+  refinements already synced to backend criteria.
+- **Animations/reduced-motion:** global `prefers-reduced-motion` kill-switch
+  verified + new components (dropzone/toast) covered; manual motion profile,
+  data-saver and hidden-tab handling already present.
+- **Mobile widths CSS tests:** static tests assert breakpoints
+  320/360/390/580/600/720/768/1150, `overflow-x:clip`, `minmax(0,…)` guards,
+  44 px targets, dropzone/toast small-width rules. This is CSS-contract
+  testing, not visual verification (no browser here).
+
+### Per-section status (17 sections)
+
+| # | Section | Status | Evidence / remaining gap |
+|---|---|---|---|
+| 1 | Homepage / welcome | Implemented | Hero, live counts, categories, starters, how-it-works, demo table labelled placeholder, personalization, language, recent, footer (PR #14–20) |
+| 2 | Chat thread & history | Implemented | Search/rename/delete, guest local + cloud, stop/regenerate/edit/copy/retry, autoscroll + jump-to-latest |
+| 3 | Composer & input | Implemented | Labelled, Enter/Shift+Enter, char count, voice (Web Speech + record/file fallback), language switch, paste/drop image now |
+| 4 | File upload | Implemented (image only) | Dropzone/paste/picker/preview/validation → `/api/v3/image-search`; generic document upload **blocked**: no backend API, UI says so |
+| 5 | Streaming & status | Partial | Real status steps + elapsed; token-by-token streaming **blocked** on backend (NDJSON status+final only) |
+| 6 | Logical UI (`ui_plan`) | Implemented | Validator sole layout authority, 100 scenarios + named behaviours tested |
+| 7 | Categories & product cards | Implemented | 27 categories, facets/refinements, honest price provenance, "Not recorded" specs, wishlist/compare/details/source |
+| 8 | Comparison table | Implemented | 2–4, sticky column/header, highlight, differences-only, copy markdown, add/remove, verdict only from backend |
+| 9 | Filters & search sync | Implemented | Brand/rating/sort/budget/category, debounce + abort, URL sync + deep links, chat refinements → criteria |
+| 10 | Markdown & content | Implemented | Headings/lists/quote/table/code/links, inert rendering, sources list |
+| 11 | Follow-ups & clarification | Implemented | Backend choices/clarifications + data-backed suggested follow-ups, latest-only |
+| 12 | Toast / drawer / dialog | Implemented | Toast queue/dismiss/pause; drawers inert+scrim+Escape+focus-return; native `<dialog>` |
+| 13 | Carousel & media | Implemented | Scroll-snap carousel, keyboard, counter, lazy images, credits, zoom dialog; no autoplay (deliberate) |
+| 14 | Theme & design system | Implemented | Light ivory + muted antique gold, borderless, quiet sidebars, tokens, AA contrast machine-asserted (`theme.test.mjs`) |
+| 15 | Motion & responsive | Partial | Transform/opacity 120–240 ms, reduced-motion + profiles; CSS-contract tests at 320–1150 px, but **visual QA at 320–1920 px blocked** (no browser) |
+| 16 | Performance & virtualization | Partial | Lazy motion/auth chunks, debounce/abort/cache, message windowing (24); true virtualization not done — capped history makes it low-value, revisit if caps rise. Bundle after this pass: initial JS 99.64 kB (gzip 32.93), CSS 64.47 kB (gzip 13.89), lazy motion 13.63 kB, lazy auth 159.63 kB |
+| 17 | Accessibility & verification | Partial | Landmarks/skip link/labels/live regions/focus/aria-pressed, static a11y tests; **axe, Lighthouse, Playwright, screenshots blocked** — no Chromium/Playwright/Lighthouse in this environment (axe-core is installed but needs a browser; Playwright spec exists at `tests/e2e/test_conversation_ui_playwright.py`, not run) |
+
+### References evaluated (patterns only — no code copied, nothing installed)
+
+Licenses as published by each project; re-verify before ever vendoring code.
+
+| Reference | Verdict | License |
+|---|---|---|
+| shadcn/ui | Adopted pattern: tokens, dialog/table composition | MIT |
+| Radix Primitives | Adopted pattern: dialog/drawer focus + aria via native `<dialog>`/inert | MIT |
+| Tailwind CSS | Already in stack (v4 Vite plugin) | MIT |
+| Lucide | Already in stack, tree-shaken | ISC |
+| Sonner | Adopted pattern: toast queue/dismiss/pause (this pass) | MIT |
+| Vaul | Adopted pattern: mobile drawer + scrim + focus return | MIT |
+| Motion (`motion/mini`) | Already in stack, lazy-loaded | MIT |
+| assistant-ui | Adopted pattern: composer, message actions, thread history, attachments (paste/drop) | MIT |
+| Vercel AI Elements | Adopted pattern: chat component composition | Apache-2.0 (legacy; now part of shadcn/ui, MIT) |
+| Vercel AI SDK | Evaluated, not adopted: would need React + backend streaming change | Apache-2.0 |
+| react-dropzone | Evaluated, pattern reimplemented natively (dropzone/paste/validation) | MIT |
+| Embla Carousel | Evaluated, not adopted: scroll-snap + keyboard suffices, no autoplay wanted | MIT |
+| TanStack Virtual | Evaluated, not adopted: React-first; windowing covers capped history | MIT |
+| react-markdown / remark | Evaluated, not adopted: existing inert-token parser is safer/smaller | MIT |
+| cmdk | Evaluated, not adopted: no command palette in spec; history search exists | MIT |
+| GSAP | Evaluated, rejected: non-OSS license terms + heavier than Motion | GreenSock standard (no-charge, not MIT) |
+| Commerce comparison tables (general) | Adopted pattern: sticky spec column, difference highlighting/diff-only | — (generic pattern) |
+
+### Tests (this pass)
+
+- Frontend: **63/63 pass** (`npm test`; was 51). New
+  `frontend/tests/gap-audit.test.mjs` (12 tests): upload validation,
+  windowing, status steps, follow-ups, filter URL round-trip/validation,
+  comparison markdown/diff-only, toast queue, markdown table/quote safety,
+  carousel keyboard, drawer focus return, mobile-width/reduced-motion CSS
+  contract, static a11y basics. `npm run check` clean; `npm run build`
+  succeeds (sizes in §16).
+- Backend: **not run** — no pytest/FastAPI in this environment and this pass
+  touches no backend code. `python3 -m compileall backend tests` passes;
+  `backend.ui_plan` imports cleanly; `backend.category_schemas` exposes 27
+  categories.
+- Browser: **unavailable** — no Chromium/Chrome/Playwright/Lighthouse
+  binary; axe-core present in `node_modules` but cannot run without a DOM
+  browser. No screenshots captured. Visual QA + axe + Lighthouse +
+  Playwright remain for the next preview pass.
+
+### Remaining honest gaps
+
+1. Token streaming needs a backend change; status streaming is honest today.
+2. Generic file/document upload needs a backend API; UI explicitly refuses.
+3. True list virtualization not implemented (windowing instead).
+4. Browser visual QA (320–1920 px), axe, Lighthouse, Playwright, screenshots
+   pending a browser/preview environment.
+5. This pass is local only: no push, preview, deploy, DB or production change.
