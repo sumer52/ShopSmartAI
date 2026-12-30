@@ -1176,3 +1176,173 @@ the worktree (unpushed):
    approved step. Before promoting, confirm production `VITE_API_BASE`
    still points at the production backend (the host guard is the
    backstop, not the mechanism).
+
+---
+
+## PR #11 live verification — cold latency + protector granularity (2026-12-30, ~19:33–19:37 IST)
+
+Verdict: **LIVE — protector granularity fixed exactly; laptop search
+cold-start effectively solved by warm-up; cold *distinct* laptop chat
+improved but still slow (6–9 s). NOT fully promotion-ready** for that
+latency plus the pre-existing blockers below. Read-only probes only:
+**68 staging GETs** (8 manual + 60/60 audit script, cap 60), **8 guest
+chat POSTs** (6 checks + HP/Dell warm repeats), **3 CORS preflights
+(OPTIONS)**, plus Render API deploy polling. No 429/502/timeout, no
+deploy/push/DB write by this verification. Production untouched.
+
+### Deploy timeline (Render API, `render.py deploys`)
+
+| Time (IST) | Observation |
+|---|---|
+| 19:32:51 | Merge commit `0d4d5d3` ("Merge PR #11: cold latency and manifest (staging)") created |
+| 19:32:53 | Deploy `dep-dcqgu3cs728c73abil7g` created, trigger `new_commit` (auto-deploy), `build_in_progress` on first poll |
+| 19:33:37 | Deploy `finishedAt`; status **`live`** (previous PR #10 `e5d5725` deactivated at the same instant) |
+| 19:35:25 | First probe: `GET /health` 200 in 0.59 s — `status ok`, Neon PostgreSQL, `catalog_count 45650`, `assistant_version 0.7.6`, groq/auth configured, web_search not configured, `v3_schema_ready`/`master_catalog_ready` true, full security header set (CSP `default-src 'none'; frame-ancestors 'none'`, nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, HSTS, Permissions-Policy). `cache` already warm: `pool_entries 2, pool_rows 32744, browse_entries 3, facet_entries 2, sorted_entries 1, rank_entries 1` |
+
+### Timing / correctness (before = PR #9 live ~19:15 IST; local ref per brief)
+
+| Check | Before | After (PR #11 live) | Pass? |
+|---|---|---|---|
+| Search `q=laptop&limit=5` first | **7.84 s** cold, total 14,801 | **0.29 s**, total **14,801**, same real-laptop top-5 (Yoga Slim 7 ₹109,990, Primebook 2 Neo ₹14,990, Vivobook 14 ₹47,990, Acer Nitro V 15 ₹68,990, Vivobook 15 ₹33,990). Note: ~1.8 min after go-live with warm-up caches already populated (`pool_rows 32744`), so this is first-probe-after-warm-up, not a bare cold instance | ✅ |
+| `q=laptop` warm repeat | 0.15 s (PR #8) | **0.12 s**, identical total/top-5 | ✅ |
+| Chat "HP nahi chahiye, laptop dikhao under 60000" (cold distinct) | **13.70 s** (local after-fix ref 3.27 s) | **8.88 s**, correct: hinglish, `intents [search, brand_exclusion]`, `exclude_brands [HP]`, `max_price 60000`, matching 6,943, 5 Asus/Acer ≤₹60,000, no HP, Best Overall ASUS Vivobook 15 i7 ₹59,990, Best Value Acer Aspire Lite ₹46,990. Warm repeat **1.54 s**, same brands | ⚠️ correct, ~35% faster, still ≫ local |
+| Chat "Dell laptop under 70000 dikhao" (distinct) | — | **6.19 s**, correct: hinglish, `brand Dell`, `max_price 70000`, matching 1,391, 5/5 Dell ≤₹70,000 (Inspiron 3530 i7 ₹66,990 … Dell 15 i3 ₹39,490), Best Overall Inspiron 3530 ₹66,990, Best Value Dell 14 5440 ₹34,490. Warm repeat **1.23 s** | ⚠️ correct, cold-distinct slow |
+| Chat "Best Samsung phone under 20000 with good camera, not refurbished" | 1.99 s, matching 82 | **3.09 s**, unchanged result: matching 82, `priorities [camera]`, `exclude_condition refurbished`, 5 distinct Samsung ≤₹20,000 (F41 ₹19,999, M34 5G ₹16,999, M32 Prime ₹14,859, M32 ₹14,490, M33 5G ₹19,499), Best Overall F41, Best Value M32 | ✅ (slower than PR #9 run; single sample) |
+| Search `q=iPhone 15 case&limit=10` | Total 42, pure cases, 0.47 s | **0.24 s, total 42**, top-10 all real back-cover cases (TheGiftKart/EGOTUDE/Spigen/Zapcase ₹180–₹989), no protector/phone | ✅ |
+| Chat "iPhone 15 case" | 42 matching, cases top-5, BO case | **1.31 s**, matching 42, top-5 all cases (ZedGear ₹119, WOW IMAGINE ₹129, Prolet ₹139, Fashionury ₹141, Solimo ₹149), Best Overall ZedGear case, Best Value WOW IMAGINE case | ✅ |
+| Search `q=iPhone 15 screen protector&limit=10` | Total 20, lens protectors mixed in (#1 lens) | **0.20 s, total 18**, top-10 **all screen protectors** (ESR/Spigen/BATCHONE/POPIO tempered glass/screen guard), **no lens protector** | ✅ exact |
+| Chat "iPhone 15 screen protector" | Matching 20, lens in top-5/BO | **0.80 s**, matching **18**, top-5 all screen protectors (Solimo ₹109, Case-Mania ₹109, BATCHONE ₹159, OpenTech ₹239 ×2), Best Overall + Best Value both screen protectors | ✅ exact |
+| Search `q=iPhone 15 camera lens protector&limit=10` | (part of the mixed 20) | **0.32 s, total 6**: 5 pure lens protectors + #3 Spigen bundle ("Tempered Glass Screen Guard … + Camera Lens Protector" ₹699) — bundle nuance only, no pure screen protector | ✅ mostly |
+| Chat "iPhone 15 camera lens protector" | — | **0.59 s**, matching 6, top-5 **all pure lens protectors** (CELLMASTER ₹223, POPIO ₹226, Solimo ₹109 ×2, ZedGear ₹109; bundle excluded from top-5), Best Overall CELLMASTER lens, Best Value POPIO lens (₹226 > BO ₹223 — value ordering oddity, both exact sub-type) | ✅ exact |
+| Browse Smartphones (Lava) | Total 1,281, Lava A2 one slot w/ variants | **0.20 s, total 1,281**: #1 Lava A3 ₹1,099, **#2 Lava A2 ₹1,132 one slot, `variant_colours [Dark Blue, Blue]`, `variant_count 2`**, #3 Lava A3 Torch ₹1,209, #4 Nokia 105 Plus ₹1,299 | ✅ |
+| CORS | Prod+preview 200 exact ACAO, evil 400 | Identical: preflight `OPTIONS /api/chat` **200 + exact `Access-Control-Allow-Origin`** for `https://shopsmartai-app.vercel.app` and `https://shopsmartai-9bjr6qpen-sumer7.vercel.app` (allow-headers include `X-ShopSmart-Guest`); `https://evil.example.com` → **400**, no ACAO; chat POSTs + `/health` with prod Origin returned exact ACAO | ✅ |
+
+### Full 27-category audit (`scripts/audit_27_categories.py`, 60/60 GETs, cap 60)
+
+69.8 s wall; 58×200 + 2×422 (invalid inputs), **no 502/timeout/429**;
+0 untested; all 27 price-filter checks passed (0 over cap, monotonic).
+Verdicts **P1: 0, P2: 13, P3: 12, PASS(sample): 2 — identical to
+PR #7/#8/#9**. Strict totals unchanged (Smartphones 1,281/1,408,
+Laptops 15,872/17,031, Clothing 4,347, Other 886/1,128 stored,
+`Gaming` still missing/`Other` extra). Global probes: `q=laptop`
+total 14,801 real laptops; `q=iPhone 13` total 10, phones first;
+`Smartphones&max_price=10000` total 240, deduped real phones.
+Remaining P2s are the same stored-data set (empty specs in
+Books/Cameras/Computer Accessories/Other/Other Electronics/Services/
+Sports/Toys, stub Automotive/Baby Care/Tools, Appliances ₹199-fan
+floor flag, Smartphones raw spec keys).
+
+### Remaining blockers
+
+1. **Cold distinct laptop-chat latency (improved, not resolved)** —
+   HP-exclusion 13.70 s → **8.88 s**, distinct Dell **6.19 s** (warm
+   repeats 1.54/1.23 s; laptop search first/warm 0.29/0.12 s thanks to
+   warm-up). Still well above the 3.27 s local HP reference — Render
+   instance CPU/Neon latency on uncached distinct recommend paths.
+   Check `slow_op`/`slow_request` logs + memory; larger instance or
+   broader pre-warming of common distinct criteria is the durable fix.
+2. **Frontend preview (Vercel)** — preview redeploy verified at HTTP
+   level (previous section), but browser E2E (guest/signed-in chat,
+   Lighthouse, real-device) still not run; frontend provenance is a
+   manual upload, not a git deployment.
+3. **Catalog repair/re-migration** — stored pollution unchanged
+   (`Other` 1,128, `Gaming` absent, empty-spec/stub categories,
+   obsolete-laptop browse headliners, raw spec keys); PR #11's
+   manifest dry-run still needs snapshot/backup + approved apply
+   before any DB write (none made here).
+4. **Retailer authorization** — unchanged (`retailer: null`,
+   `purchase_url: null`, price freshness unknown).
+5. Minor: Spigen screen+lens bundle ranks #3 in lens-protector
+   *search* (excluded from chat top-5); lens Best Value (₹226) priced
+   above Best Overall (₹223); Samsung chat single-sample 3.09 s vs
+   1.99 s on PR #9. Checklist items still not run: signed-in E2E,
+   real-device, Lighthouse, promptfoo/live Groq eval.
+
+## Cold-chat TTL + caching pass — local only, not deployed (2026-12-30)
+
+User decision: stay on the **free Render instance, no paid upgrade**.
+This pass is local worktree only (no push/deploy/DB write); live
+numbers above (HP cold distinct 8.88 s, Dell distinct 6.19 s,
+prewarmed `q=laptop` 0.29 s) are the baseline it targets. Root
+causes: pool cache TTL was 180 s, so startup prewarm expired ~3 min
+after deploy; and one distinct chat ran ~4 uncached Python passes
+over thousands of rows (slider facets, strict count, recommend
+scoring, refinement facets), re-deriving brand/budget scopes and
+re-classifying identity per pass on a single worker.
+
+Changes (all in-process, no schema/DB change):
+
+1. **TTLs**: pool/browse/facet/count/sorted 1800 s, recommend/rank
+   900 s (was pool/count/sorted 180 s, browse/facet 600 s, rank
+   300 s), all env-configurable (`SHOPSMART_POOL_TTL_S`,
+   `SHOPSMART_CACHE_TTL_S`, `SHOPSMART_RANK_TTL_S`,
+   `SHOPSMART_COUNT_TTL_S` defaulting to the pool TTL). The catalog
+   is a static historical archive; every in-process write
+   (migrate, import, evidence import, review ingest/refresh, legacy
+   catalog ingest, retailer offer ingest) calls `clear_cache()`,
+   which now also bumps a cache generation embedded in every cache
+   key, so an in-flight computation cannot repopulate caches with
+   pre-import rows. **Stale risk**: a write bypassing the app
+   (direct SQL against Neon, another process) is visible only after
+   the TTL or a restart — restart or lower TTLs after such a write.
+2. **Derived-pool LRU**: brand/brands/exclude_brands/budget/
+   product_type scopes derived from a cached base pool are cached
+   in a separate bounded LRU (default ≤6 entries / ≤30k rows,
+   `SHOPSMART_DERIVED_POOL_MAX_ENTRIES`/`_MAX_ROWS`, 0 disables;
+   full-size copies of the base pool are not cached). Exact filter
+   semantics incl. NULL-brand rows dropped by brand IN/NOT IN and
+   inclusive budget bounds; entries expire no later than their base
+   pool; callers get row copies. `/health` `cache` now also reports
+   `derived_pool_entries`, `derived_pool_rows`, `cache_generation`.
+3. **Identity flags precomputed once per pool row** (primary
+   identity, stored-category quarantine, accessory evidence/kind,
+   variant + near-variant key, spec signature, facet attr items),
+   reused by facet/count/recommend/refinement/browse/search passes
+   instead of re-running classifiers per pass. Accessory sub-type
+   is eager for accessory-evidence rows and lazily resolved (exact,
+   lru-cached) otherwise. Flags are internal only; displayed rows
+   are hydrated full records (asserted no leakage in tests).
+4. **Fewer passes**: product-type validation is an existence scan
+   over the shared base pool instead of a full facet
+   aggregation+count; facet strict counts and q counts use a
+   count-only variant dedupe (no variant-option bookkeeping);
+   `catalog_categories`/`subcategories`/`ready()` are TTL-cached
+   (they were DB round-trips several times per chat turn — a large
+   share of the 1.54 s live warm repeat).
+
+Local synthetic (`scripts/perf_profile.py`, 17k laptops / 25,325
+rows; before = single run on the pre-pass tree, after = final run;
+headline chat scenarios also median-of-5 in a repeated bench):
+
+| Scenario | Before | After |
+|---|---|---|
+| Cold HP chat | 3,352 ms (seq 3,508) | 3,269 ms (median-of-5 3,359) |
+| Dell distinct after HP | 1,041 ms | 887 ms (median-of-5 960) |
+| HP warm repeat | 248 ms | 88–91 ms |
+| `q=laptop` cold search | 1,590 ms | 2,323 ms (median-of-5 2,166) — identity-flag precompute is paid at pool build; prewarm + 1800 s TTL cover the live path (first search after prewarm 3 ms) |
+| First HP chat after prewarm | 1,228 ms | 1,514 ms single run (1,182–1,569 across runs; noise-dominated) |
+| Dell distinct after prewarm+HP | 1,053 ms | 761 ms |
+| Prewarm | 6,132 ms, pools 2/34,000 rows | 6,669 ms, pools 2/34,000 rows, derived 0/0 |
+| Cache after HP+Dell chats | pool 1/17,000 rows | pool 1/17,000 + derived 4 entries/24,847 rows (~12 MB of row-dict copies; values shared) |
+| 5 concurrent `q=laptop` cold/warm | 1,558 / 12 ms wall | 2,203 / 12 ms wall |
+
+Counts/tops unchanged in every profile line (HP count 5,677, Dell
+3,245, `q=laptop` total 17,000). Tests: backend **302 passed / 1
+failed** (baseline 292/1; the failure is the pre-existing
+`test_v32` semantic-index test needing optional numpy), frontend
+**18/18**. New coverage:
+`tests/test_cold_chat_ttl_cache_2026_12_30.py` (TTL defaults/env,
+derived exactness incl. NULL brand, LRU bounds/expiry, flag
+equivalence, dedupe-count equivalence, import invalidation +
+generation bump, category-cache copies, chat correctness/no
+leakage).
+
+**Not yet verified live.** After the next staging deploy, re-probe:
+`/health` cache stats after prewarm and again >3 min later (pool
+must still be warm at, say, +10 min), cold distinct HP chat, Dell
+distinct chat, warm repeats, `q=laptop`, and Render memory (derived
+LRU adds ≤30k row copies on top of ≤60k base-pool rows). Cold
+distinct chat on the free instance will still be seconds-scale when
+caches are genuinely cold (first deploy / >30 min idle / eviction);
+this pass removes the 3-minute prewarm expiry and the repeated
+per-pass work, it does not make a cold single worker fast.
