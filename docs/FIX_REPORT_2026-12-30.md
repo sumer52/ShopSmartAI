@@ -247,3 +247,21 @@ timing logs + `/health` cache stats; accessory sub-type ranking
 Lava A2 colour dedupe and lip-colour Footwear quarantine. Backend
 254 passed / 1 pre-existing `numpy` failure / 1 skipped; frontend 17
 passed. Not pushed/deployed; no DB write.
+
+---
+
+## PR #8 remaining-gaps fix pass (2026-12-30, local only)
+
+See "PR #8 remaining-gaps fix pass" in
+`docs/STAGING_VERIFICATION_2026-12-30.md`. Summary: (1) Case-Mania
+brand prefix no longer classifies a tempered-glass protector as a
+case, and exact accessory sub-type filtering now applies end-to-end
+(shared pool/search/chat/count/facets, legacy search, best picks),
+with an honest mismatch label only when no exact sub-type exists;
+(2) Lava A2 Dark Blue/Blue pair collapses to one slot with variant
+colours (connector stopwords in variant_key, spec-format
+normalization, guarded generic-descriptor near-merge); (3) cache-key
+canonicalization so semantically identical recommend/pool criteria
+share one computation (cold distinct queries unchanged; perf profile
+shows no regression). Backend 268 passed / 1 pre-existing `numpy`
+failure; frontend 17 passed. Not pushed/deployed; no DB write.
