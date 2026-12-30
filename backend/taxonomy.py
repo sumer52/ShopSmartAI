@@ -69,7 +69,7 @@ def mixed_identity(title,old):
  if old in ('Tablets','Books & Stationery','Other','Other Electronics','Computer Accessories') and re.search(r'\b(?:ipad|galaxy tab|redmi pad|xiaomi pad|lenovo (?:tab|yoga tab)|oneplus pad|realme pad|honor pad)\b',lead,re.I) and re.search(r'\b(?:display|screen|ram|storage|chip|snapdragon|[0-9]+\s*gb)\b',title,re.I) and not re.search(DEVICE_ACCESSORY,lead,re.I):
   return 'Tablets','Tablets'
  if old in ('Watches','Smartwatches','Other','Other Electronics','Fashion & Accessories') and re.search(r'\b(?:watch|smartwatch|smart watch|watches|fitness band)\b',title,re.I):
-  if re.search(r'\b(?:screen guard|screen protector|strap band|silicone strap band|watch charger|charging cable|charger cable|coin batter(?:y|ies)|button cell batteries|protective case)\b',lead,re.I) or re.search(r'\b(?:for|compatible with)\b.{0,70}\b(?:watch|smartwatch|smart watch|colorfit)\b',lead,re.I) or re.search(r'\bwatch\b.{0,30}\b(?:case|cover)\b',lead,re.I):
+  if re.search(r'\b(?:screen guard|screen protector|strap band|band strap|silicone strap band|watch charger|charging cable|charger cable|coin batter(?:y|ies)|button cell batteries|protective case)\b',lead,re.I) or re.search(r'\b(?:for|compatible with)\b.{0,70}\b(?:watch|smartwatch|smart watch|colorfit)\b',lead,re.I) or re.search(r'\bwatch\b.{0,30}\b(?:case|cover)\b',lead,re.I):
    return 'Computer Accessories','Watch Accessories'
  if old=='Tablets' and re.search(r'\b(?:ayurved|ayurvedic|tablet[- ]?\d+ tab|pack of [0-9]+ tablets|mg tablets)\b',title,re.I):return 'Beauty & Personal Care','Wellness'
  # A named peripheral precedes compatibility references (e.g. "Mouse ... for Chromebook").
