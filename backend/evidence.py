@@ -151,10 +151,23 @@ def import_manifest(manifest,root):
  master.clear_cache()
  return counts()
 
+_attach_probe={'at':0.0,'has_images':None,'db':None}
 def attach_images(products):
- if not products or not ready():return products
+ if not products:return products
+ # Probe results cached 60s: attach_images runs on every search/chat
+ # page and the ready/empty checks were 3 DB round-trips per call.
+ import time as _time
+ now=_time.monotonic()
+ import os as _os,hashlib as _hashlib
+ db=(_os.getenv('SQLITE_FILE',''),_hashlib.sha256(_os.getenv('DATABASE_URL','').encode()).hexdigest())
+ if _attach_probe['db']==db and _attach_probe['has_images'] is False and now-_attach_probe['at']<60:
+  return products
+ if not ready():
+  _attach_probe.update(at=now,has_images=False,db=db);return products
  with master.transaction() as c:
-  if not master.q(c,'SELECT 1 FROM evidence_images LIMIT 1').fetchone() and not master.q(c,'SELECT 1 FROM evidence_image_links LIMIT 1').fetchone():return products
+  if not master.q(c,'SELECT 1 FROM evidence_images LIMIT 1').fetchone() and not master.q(c,'SELECT 1 FROM evidence_image_links LIMIT 1').fetchone():
+   _attach_probe.update(at=now,has_images=False,db=db);return products
+  _attach_probe.update(at=now,has_images=True,db=db)
   lookup={p['id']:p for p in products}
   ids=list(lookup)
   for i in range(0,len(ids),400):

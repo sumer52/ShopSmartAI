@@ -12,5 +12,5 @@ def report(request:Request):
   result={}
   for k,window in windows.items():
    values=sorted(window)
-   result[k]={'requests':counts[k,'requests'],'errors':counts[k,'errors'],'sample_count':len(values),'p95_ms':values[max(0,math.ceil(len(values)*.95)-1)] if values else None}
+   result[k]={'requests':counts[k,'requests'],'errors':counts[k,'errors'],'sample_count':len(values),'p95_ms':values[max(0,math.ceil(len(values)*.95)-1)] if values else None,'max_ms':values[-1] if values else None}
  return {'scope':'process-local; stream timing is first response headers, not final token','endpoints':result}

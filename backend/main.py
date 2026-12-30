@@ -67,6 +67,7 @@ async def lifespan(app):
    if f.exists():load_file(f)
   master.migrate()
   v3.ensure_schema()
+ master.warm_cache_async()
  yield
 app=FastAPI(title='ShopSmart AI',version='0.7.0',lifespan=lifespan)
 origins=frontend_origins()
@@ -137,13 +138,15 @@ async def v3_request_guard(request,call_next):
   except HTTPException as e:return JSONResponse(status_code=e.status_code,content={'detail':e.detail})
  start=time.monotonic()
  try:
-  response=await call_next(request);monitoring.observe(request.url.path,time.monotonic()-start,response.status_code);return response
+  response=await call_next(request);elapsed=time.monotonic()-start;monitoring.observe(request.url.path,elapsed,response.status_code)
+  if elapsed>=2:logging.getLogger('shopsmart.perf').info('slow_request path=%s status=%s ms=%.0f',request.url.path,response.status_code,elapsed*1000)
+  return response
  except Exception:
   monitoring.observe(request.url.path,time.monotonic()-start,503);return JSONResponse(status_code=503,content={'detail':'Shopping service temporarily unavailable'})
 @app.get('/api/metrics')
 def metrics(request:Request):return monitoring.report(request)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.7.6','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG','semantic_index_configured':semantic.enabled(),'semantic_concept_search_configured':True,'historical_archive_search_configured':True}
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.7.6','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG','semantic_index_configured':semantic.enabled(),'semantic_concept_search_configured':True,'historical_archive_search_configured':True,'cache':master.cache_stats()}
 @app.get('/api/categories')
 def categories():return master.catalog_categories()
 @app.get('/api/config')

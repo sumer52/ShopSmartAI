@@ -405,3 +405,253 @@ preview verification, catalog repair/re-migration for stored data,
 retailer authorization. First strict browse of a large category
 (e.g. Laptops, 17k rows) pays a one-off identity scan (~2 s
 synthetic); results are cached 45 s like facets.
+
+---
+
+## PR #7 live verification (2026-12-30, ~18:18–18:27 IST)
+
+Verdict: **LIVE — all six PR #7 gap fixes verify functionally, but NOT
+promotion-ready: severe latency / instability under laptop-scale queries.**
+User-confirmed Render live commit `557feab` + `FRONTEND_ORIGINS` set.
+Read-only probes only: **87 GETs** (27 manual incl. 6 health polls during
+the 502 window + 60/60 audit script), **3 CORS preflights (OPTIONS),
+5 guest chat POSTs**. No 429s, no writes/deploys/pushes. Production
+untouched; Vercel preview not browser-verified (protected, not bypassed).
+
+### Stability incident (new, blocking)
+
+First `q=laptop` search timed out at 30 s, then **all search endpoints
+returned Render 502** (8/8) and `/health` 502 once; instance recovered
+~18:20 IST (health 200s thereafter). Even after recovery, laptop-scale
+work is far too slow: `q=laptop` **54 s**, chat "HP nahi chahiye, laptop
+dikhao under 60000" **49 s**, chat "iPhone 15 case" **36 s** (search API
+same query 5.2 s; Samsung chat 5.9 s, Hinglish 4.3 s, greeting 0.5 s).
+Whether the 502 was OOM, worker timeout, or a restart cannot be told from
+outside — check Render logs/metrics for ~18:18–18:20 IST. Query-time
+identity scans over the 17k-row Laptops category are the prime suspect
+(local note already flagged a ~2 s synthetic scan; live is ~25× that).
+
+### Health & CORS
+
+`GET /health` → 200, `status ok`, Neon PostgreSQL, `catalog_count 45650`,
+`assistant_version 0.7.6`, groq/auth configured, web_search not
+configured, `v3_schema_ready`/`master_catalog_ready` true; full security
+header set present (CSP `default-src 'none'; frame-ancestors 'none'`,
+nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, HSTS,
+Permissions-Policy).
+
+CORS fixed: preflight `OPTIONS /api/chat` and actual `GET /health` with
+`Origin: https://shopsmartai-app.vercel.app` and with preview origin
+`https://shopsmartai-9bjr6qpen-sumer7.vercel.app` → **200 with exact
+`Access-Control-Allow-Origin`** echo (allow-headers include
+`X-ShopSmart-Guest`); evil origin `https://evil.example.com` → preflight
+**400 "Disallowed CORS origin"**, no ACAO on actual request. Chat POSTs
+with the production Origin also returned exact ACAO. (Before: preflight
+400, no ACAO for the legitimate origin.)
+
+### Search / browse — before (7e23d87) / after (557feab)
+
+| Probe | Before | After | Pass? |
+|---|---|---|---|
+| `q=laptop&limit=5` | Real laptops top-5, total 15,692 | Same real-laptop top-5 (Yoga Slim 7 ₹109,990 … Vivobook 15 ₹33,990), total 14,806 (deduped) — but **54 s** and first attempt timed out into the 502 window | ⚠️ correct, too slow |
+| `q=iPhone 13&limit=5` | 4 phones then charger case, total 15 | Same top-5, total **10** (charger-case colour variants collapsed, `variant_count 4`) | ✅ |
+| `category=Smartphones&max_price=10000` | Real phones, Galaxy M06 colour duplicate #1/#4, total 287 | No duplicates: M06 5G ₹7,499 (`variant_colours [Sage Green, Blazing Black]`), Vivo Y25, JioPhone Next, Redmi A4 5G (variants collapsed), Redmi 9 Activ… total 241 | ✅ |
+| Browse Smartphones (cheapest) | Lava keypads + duplicate pair, **2× Ambrane power bank #4/#5**, total = stored | Power banks gone; Lava A3 ₹1,099, Lava A2 ₹1,132 ×2, A3 Torch ₹1,209, Nokia 105 Plus ₹1,299… strict total 1,282/1,408 stored. ⚠️ Lava A2 Dark Blue/Blue duplicate pair remains #2/#3 | ✅ mostly |
+| Browse Appliances | **AC remote holder ₹179 #1**, AC remote ₹339 #5 | Remote holder/remote gone; portable USB fans ₹199–₹540 top-10, strict total 26/33 stored | ✅ |
+| Browse Footwear | Shoe liners #1/#2/#4 typed `Shoes` (script PASS miss) | Shoe liners gone; flip-flops/flats ₹363–₹499, strict total 753/1,151. ⚠️ Lakme lip colour ₹400 at #5 typed `Shoes` — residual pollution now visible | ✅ mostly |
+| Browse Groceries | **₹1 items #1–#5** | ₹1 demoted: cheapest ₹9 lemon rice paste, then real ₹10 small items, strict total 3,376/4,227 | ✅ |
+| `q=iPhone 15 case&limit=10` (search API) | (chat: 0 products) | **Total 50, all real iPhone 15 back-cover cases** ₹180–₹989 (TheGiftKart, EGOTUDE, Spigen, Zapcase…), no phone, no Pro/charger cases | ✅ |
+
+### Full 27-category audit (`scripts/audit_27_categories.py`, 60/60 GETs)
+
+Verdicts: **P1: 0, P2: 13, P3: 12, PASS(sample): 2** — vs previous build
+P1: 1, P2: 12, P3: 13, PASS: 1. Smartphones P1→P2 (power-bank pollution
+gone; remaining finding is raw snake_case spec keys), Furniture P3→PASS,
+Footwear PASS again (but see lipstick caveat above — heuristic miss),
+Appliances still P2 only because the ₹199 fan is under the script's ₹200
+floor. All 27 price-filter checks passed; invalid inputs 422/422; global
+probes match the manual results above. Remaining P2s are data-quality,
+not identity pollution: 10/10 empty specs in Books & Stationery, Cameras,
+Computer Accessories, Other, Other Electronics, Services & Plans, Sports
+& Fitness, Toys & Games (plus stub Automotive 1 / Baby Care 2 / Tools &
+Hardware 2), and `Other` 1,128 stored (889 strict) with `Gaming` still
+absent. Strict browsable totals are now well below stored counts
+(e.g. Clothing 4,351/7,158, Fashion Accessories 2,271/3,283, Laptops
+15,871/17,031) — quarantine + variant dedupe working query-time; stored
+data still uncleaned.
+
+### Chat verification (guest, fresh 64-hex `X-ShopSmart-Guest` per turn)
+
+- **"Hello"** → 200, 0 products, greeting `ui_plan` (text + quick
+  replies). ✅
+- **"Best Samsung phone under 20000 with good camera, not refurbished"**
+  → 200, `priorities: ["camera"]` in criteria + preferences, "Camera
+  priority" chip, `use_case: photography`; 5 distinct Samsung phones
+  ≤₹20,000 (Galaxy F41 ₹19,999, M34 5G ₹16,999, M32 Prime ₹14,859, M32
+  ₹14,490, M33 5G ₹19,499), **no colour-variant duplicates**,
+  `priority_evidence` recorded rear camera 64/64/64/64/50 MP,
+  `best_picks` present (best overall Galaxy F41 ₹19,999). Condition
+  honest everywhere: `condition: unknown`,
+  "Condition unknown — not verified new", best-pick unknowns state
+  excluding refurbished does not verify new. ✅ all three prior gaps
+  (camera capture, duplicates, condition honesty) fixed.
+- **"iPhone 15 case"** → 200, **50 matching, 5 products** (was 0). ⚠️
+  Ranking gap: #1–#3 are camera-lens/screen protectors (₹109) and
+  best-overall is a lens protector; real cases at #4 (ZedGear silicone
+  ₹119) and #5 (WOW IMAGINE back cover ₹129). Retrieval fixed, accessory
+  sub-type ranking not. 36 s latency.
+- **Hinglish "Mujhe 20000 ke andar achha camera wala Samsung phone
+  chahiye"** → 200, `language: hinglish`, Hinglish reply, same 5 phones,
+  camera priority + chip captured. ✅
+- **"HP nahi chahiye, laptop dikhao under 60000"** → 200, hinglish,
+  `exclude_brands: [HP]`, "Not HP" chip, 5 Asus/Acer laptops ≤₹60,000,
+  no HP, best overall ASUS Vivobook 15 i7 ₹59,990. ✅ (49 s latency.)
+
+### Remaining blockers
+
+1. **Performance/stability (new P1)** — 502 window on first laptop
+   search; 36–54 s laptop/accessory-chat responses. Profile the
+   query-time identity scan on Render's instance size (cache, index, or
+   precompute strict-browse rows); check Render logs for the
+   ~18:18–18:20 IST crash before promotion.
+2. **Accessory sub-type ranking** — "iPhone 15 case" chat leads with
+   lens/screen protectors; cases must outrank protectors for case
+   queries (search API already returns pure cases).
+3. **Residual browse pollution** — Lava A2 colour duplicate pair,
+   Lakme lip colour in Footwear; stored-data repair/re-migration still
+   the durable fix (manifest/checklist §3), incl. `Other` 1,128,
+   `Gaming` absent, empty-spec categories, stub categories.
+4. **Frontend preview (Vercel)** — still not browser-verified (protected
+   preview, no Vercel connection; protection not bypassed). CORS now
+   allows both known origins, so E2E should work once access exists;
+   new preview origins still need adding to `FRONTEND_ORIGINS`.
+5. **Retailer authorization** — unchanged: `retailer: null`,
+   `purchase_url: null`, price freshness unknown on live picks.
+6. Checklist items still not run: signed-in E2E, real-device,
+   Lighthouse, promptfoo/live Groq eval.
+
+---
+
+## Perf P1 + accessory ranking fix pass (2026-12-30, local only — not deployed)
+
+Local worktree only; no push/deploy/DB write. Re-verify live after the
+next staging deploy (steps at the end).
+
+### Root cause (profiled, synthetic 17k-laptop fixture)
+
+`scripts/perf_profile.py` builds an isolated catalog (17,000
+laptop-like rows + phones/footwear/iPhone accessories/filler = 25,325
+rows; live is 45,650, so live scans are proportionally larger) and
+times the failing paths. cProfile of `q=laptop` before the fix:
+`all_matches` fetched full payload+attributes+metadata JSON for all
+~15k matches and `record()` ran identity classification per row
+(`primary_identity`: ~836k regex searches, ~43% of the request), then
+relevance + variant dedupe over the full set. Search had **no cache**,
+facets/count/chat each repeated the full scan independently (iPhone
+case chat re-scanned the whole catalog ~5× via the accessory fallback),
+cache TTL was 45 s, concurrent identical requests were not coalesced,
+and every DB transaction opened a fresh Neon connection. Locally 5
+concurrent `q=laptop` took 27 s wall — on Render's shared CPU/512 MB
+that is the 502 window.
+
+### Fixes
+
+- **Light candidate pools** (`backend/master.py`): search/browse/
+  count/facets/recommend rank light columns (id/name/price/brand/
+  category/type/rating/review/discount + attributes only when scoring
+  needs them; dedupe spec keys via SQL JSON extraction). Full records
+  are hydrated only for the displayed page/shortlist. Scoring math and
+  pool statistics unchanged; totals/top results identical on the
+  fixture except the intended ranking/pollution fixes below.
+- **Shared, coalesced, bounded caches**: one light pool serves the
+  concurrent search+filters+price-range calls; per-key request
+  coalescing (identical concurrent requests wait for one computation);
+  sorted-page, strict-browse, facet, count and rank caches with longer
+  TTLs (600/180/300 s; catalog changes only on import/migration, which
+  clear caches); pool cache capped at 3 pools/60k rows; heavy-work
+  concurrency gate (default 2) so distinct heavy scans queue instead
+  of stampeding/OOMing. No more `deepcopy` of 17k browse rows.
+- **Identity fast paths** (`backend/identity.py`): clear device titles
+  with no accessory/plan trigger words resolve in a few regexes
+  instead of ~50 (any trigger word falls through to the full chain);
+  precompiled patterns; bounded LRU caches for accessory evidence,
+  variant keys, colours, CPU tier, accessory match, browse exclusion.
+- **Accessory fallback SQL prefilter**: device-token + kind-word LIKE
+  superset filter before exact `accessory_match` (was a full-catalog
+  Python scan per chat turn).
+- **Postgres connection pool** (`backend/catalog.py`, default 4,
+  `SHOPSMART_DB_POOL=0` disables) + single-connection facet
+  aggregation; evidence image probe cached 60 s (DB-keyed).
+- **Startup cache warm-up** (background thread, Postgres only unless
+  `SHOPSMART_WARM_CACHE=1`): facets + strict browse for the 3 largest
+  categories, sequential and heavy-gated, so the first user search
+  after a deploy does not pay the cold scan.
+- **Timing logs/metrics**: `shopsmart.perf` slow-op logs (operation +
+  row count only, no query text/secrets), slow-request log ≥2 s,
+  `/health` now includes cache entry/row counts, `/api/metrics` adds
+  `max_ms`.
+- **Accessory sub-type ranking**: primary sub-type by first accessory
+  noun ("Camera Lens Protector Case Cover" is a protector; "Case Cover
+  with Tempered Glass" is a case). Exact sub-type ranks first in chat
+  recommend, search relevance, accessory fallback and best picks
+  (best overall/value/`more`); best-pick constraints expose
+  `accessory_kind`. "iPhone 15 case" now leads with real back covers.
+- **Residuals**: variant dedupe treats a missing recorded spec as
+  compatible (not a conflict) while still splitting conflicting
+  RAM/storage — Lava A2 Dark Blue/Blue share one slot with variant
+  colours kept; makeup identity rule (lipstick/lip colour/nail
+  polish/kajal/…) quarantines Lakme lip colour from Footwear strict
+  browse (lipstick holders/organizers are not makeup).
+
+### Measured before/after (local synthetic, cold = caches cleared)
+
+| Path | Before cold | Before warm | After cold | After warm |
+|---|---|---|---|---|
+| search `q=laptop` | 6,394 ms | 3,472 ms | 1,557 ms | 3 ms |
+| strict browse Laptops | 3,847 ms | 92 ms | 1,137 ms | 3 ms |
+| facets `q=laptop` | 5,448 ms | 0 ms | 1,270 ms | 0 ms |
+| count `q=laptop` | 5,466 ms | 2,507 ms | 912 ms | 0 ms |
+| recommend laptops excl. HP ≤₹60k | 2,032 ms | 0 ms | 645 ms | 0 ms |
+| chat HP-exclusion laptop | 10,548 ms | 267 ms | 4,724 ms | 246 ms |
+| search `q=iPhone 15 case` | 407 ms | 371 ms | 84 ms | 2 ms |
+| chat "iPhone 15 case" | 2,322 ms | 794 ms | 705 ms | 51 ms |
+| 5 concurrent `q=laptop` (wall) | 27,476 ms cold / 22,352 ms warm | | 1,295 ms cold / 13 ms warm | |
+
+Targets met locally: warm p95 ≪2 s, cold <5 s, no timeout/error under
+5 concurrent searches. Totals and top results unchanged except:
+iPhone-case top is now a real back cover (was lens protector),
+Footwear strict total drops by the lip-colour row.
+
+Tests: backend 245 passed / 1 failed (pre-existing missing `numpy`) /
+1 skipped → **254 passed / same 1 failed / 1 skipped** (9 new in
+`tests/test_perf_ranking_2026_12_30.py`). Frontend 17 passed
+(unchanged).
+
+### Deploy + live re-verify steps
+
+1. Branch + PR from this worktree; merge to staging branch; let Render
+   deploy; confirm live commit + `/health` 200 with `cache` field.
+2. Wait ~1 min for cache warm-up; check Render logs for `cache_warm`
+   and any `slow_op`/`slow_request` lines; check memory graph.
+3. Probe (read-only): `q=laptop&limit=5` ×3 (first may be cold),
+   5 concurrent `q=laptop`, strict browse Laptops/Smartphones/
+   Footwear (Lava pair gone, no lip colour), `q=iPhone 15 case`,
+   chat "iPhone 15 case" (cases first, best pick is a case), chat
+   HP-exclusion laptop, Samsung/Hinglish/greeting sanity.
+4. Re-run `scripts/audit_27_categories.py`; confirm no 502s and
+   laptop-scale responses in low seconds.
+5. Still check Render logs/metrics for the original 18:18–18:20 IST
+   window (OOM vs restart) before promotion.
+
+### Remaining risks
+
+- Render free tier (512 MB/shared CPU) is still the ceiling: cold
+  distinct heavy queries queue behind the heavy gate (by design —
+  latency instead of 502/OOM); a larger instance is the durable fix
+  if audit/chat concurrency grows.
+- In-process caches are per-instance and TTL-bound (≤600 s): direct
+  DB edits outside import/migration can be stale up to the TTL, and
+  multiple instances would each warm separately.
+- Local numbers are SQLite on a fast CPU; Neon network latency is
+  mitigated by pooling/light rows but live timings must be confirmed
+  in step 3 above.

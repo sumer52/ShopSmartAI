@@ -1,13 +1,61 @@
 """Normalized, incremental shopping catalog. All recommendations resolve to stored IDs."""
-import copy, collections, hashlib, json, math, os, re, time, uuid, threading
+import copy, collections, hashlib, json, logging, math, os, re, time, uuid, threading
+from contextlib import contextmanager
 from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from backend.session_security import guard_epoch,SessionMissing
-from backend.catalog import ROOT, adapt, transaction, init
+from backend.catalog import ROOT, adapt, transaction, init, connect, _release
 from backend.taxonomy import classify,extract,slug,norm,UNIT,unit_for,quality_flags
 from backend.product_search import words, tokens, match_score
 VERSION='1.6'
+# --- Performance infrastructure (staging P1, 2026-12-30) -------------------
+# Laptop-scale queries used to fetch full payload records for every match
+# (15k+ rows), re-run identity classification per row, and repeat that
+# work independently for search + facets + count + chat with no
+# coalescing, so concurrent requests stampeded a 512MB instance into
+# 502s. The fixes: light-column candidate pools shared through a bounded
+# TTL cache, per-key request coalescing, a heavy-work concurrency gate,
+# longer cache TTLs (catalog changes only on import/migration, which
+# clear caches), and slow-operation timing logs (operation + row count
+# only, never query text or secrets).
+_perf=logging.getLogger('shopsmart.perf')
+def _ttl(env,default):
+ try:return max(5.0,float(os.getenv(env,default)))
+ except (TypeError,ValueError):return float(default)
+def _log_slow(op,start,rows=None):
+ ms=(time.monotonic()-start)*1000
+ if ms>=500:_perf.info('slow_op op=%s ms=%.0f rows=%s',op,ms,rows)
+_heavy_sem=threading.BoundedSemaphore(max(1,min(4,int(os.getenv('SHOPSMART_HEAVY_CONCURRENCY','2') or 2))))
+_heavy_local=threading.local()
+@contextmanager
+def _heavy_gate():
+ depth=getattr(_heavy_local,'depth',0)
+ if depth:
+  _heavy_local.depth=depth+1
+  try:yield
+  finally:_heavy_local.depth=depth
+  return
+ with _heavy_sem:
+  _heavy_local.depth=1
+  try:yield
+  finally:_heavy_local.depth=0
+def _stripes():return [threading.Lock() for _ in range(16)]
+def _cached(cache,lock,stripes,key,ttl,compute,max_entries,copy_fn=lambda v:v):
+ # Per-key coalescing: concurrent identical requests wait for the one
+ # computation instead of each scanning the catalog (stampede guard).
+ stripe=stripes[int(hashlib.sha256(repr(key).encode()).hexdigest()[:8],16)%len(stripes)]
+ with stripe:
+  with lock:
+   hit=cache.get(key)
+   if hit and time.monotonic()-hit[0]<ttl:return copy_fn(hit[1])
+  with _heavy_gate():result=compute()
+  with lock:
+   while len(cache)>=max_entries:cache.pop(next(iter(cache)))
+   cache[key]=(time.monotonic(),result)
+  return copy_fn(result)
+def _db_key():
+ return (os.getenv('SQLITE_FILE',''),hashlib.sha256(os.getenv('DATABASE_URL','').encode()).hexdigest())
 def now():return datetime.now(timezone.utc).isoformat()
 def j(v):return json.dumps(v,ensure_ascii=False,separators=(',',':'),allow_nan=False)
 def q(c,sql,args=()):return c.execute(adapt(sql),args)
@@ -271,37 +319,151 @@ def record(row):
  p['condition']=recorded_condition or 'unknown'
  p['condition_label']=({'new':'New (recorded)','refurbished':'Refurbished (recorded)','used':'Used (recorded)','open_box':'Open box (recorded)'}[recorded_condition] if recorded_condition else 'Condition unknown — not verified new')
  return p
-def _accessory_fallback(f,include_evidence=True):
- """Explicit accessory query with no strict match: search across stored
- categories by accessory identity + device compatibility (cases stored
- as Smartphones/Fashion Accessories/Other, cover/back-cover wording).
- Budget/brand/condition filters still apply; the device itself and
- charger cases never match a phone-case query. Returns [] honestly."""
- from backend.identity import parse_accessory_query,accessory_match
+# Light candidate rows: everything ranking/dedupe/facets need without
+# parsing payload+metadata JSON or classifying identity per row. Full
+# records are hydrated only for the displayed page/shortlist.
+_LIGHT_JOINS=' LEFT JOIN product_reviews r ON r.product_id=p.id LEFT JOIN product_offers o ON o.product_id=p.id'
+def _light_sql(with_attrs):
+ if with_attrs:attrs='pc.attributes_json'
+ elif os.getenv('DATABASE_URL'):
+  attrs=','.join("(pc.attributes_json::jsonb->'%s'->>'value')"%k for k in ('ram_gb','storage_gb','size','capacity_l'))
+ else:
+  attrs=','.join("json_extract(pc.attributes_json,'$.%s.value')"%k for k in ('ram_gb','storage_gb','size','capacity_l'))
+ return ('SELECT p.id,p.name,p.price,p.currency,c.name,pc.product_type,b.name,pc.fingerprint,'
+  'r.rating,r.review_count,o.discount,o.original_price,'+attrs+BASE+_LIGHT_JOINS)
+def _light_row(row,with_attrs):
+ pid,name,price,currency,cat,typ,brand,fingerprint,rating,reviews,discount,orig=row[:12]
+ out={'id':pid,'name':name,'price':price,'currency':currency,'category':cat,
+  'product_type':typ,'brand':brand,'fingerprint':fingerprint,'rating':rating,
+  'review_count':reviews,'discount':discount,'original_price':orig,'labels':[]}
+ if with_attrs:
+  try:attrs=json.loads(row[12]) if isinstance(row[12],str) else (row[12] or {})
+  except ValueError:attrs={}
+  out['attributes']=attrs
+  out['specs']={k:a['value']+((' '+a['unit']) if a.get('unit') else '') for k,a in attrs.items() if isinstance(a,dict) and a.get('value') is not None}
+ else:
+  # Minimal attributes: only the dedupe spec-signature keys.
+  out['attributes']={k:{'value':v} for k,v in zip(('ram_gb','storage_gb','size','capacity_l'),row[12:16]) if v not in (None,'')}
+  out['specs']={}
+ return out
+def _fetch_light(f,ids=None,with_attrs=False,extra=None,extra_args=()):
+ w,args=where(f)
+ if ids is not None:
+  if not ids:return []
+  w+=(' AND ' if w else ' WHERE ')+'p.id IN ('+','.join('?' for _ in ids)+')';args+=list(ids)
+ if extra:
+  w+=(' AND ' if w else ' WHERE ')+extra;args+=list(extra_args)
+ with transaction() as c:
+  rows=q(c,_light_sql(with_attrs)+w+' ORDER BY p.price,p.id',args).fetchall()
+ return [_light_row(r,with_attrs) for r in rows]
+_KIND_LIKE={'case':('case','cover','bumper','holster','pouch'),
+ 'screen_protector':('protector','guard','tempered'),
+ 'charger':('charger','charging','power bank','powerbank','adapter'),
+ 'cable':('cable','cord'),'strap':('strap','band'),
+ 'holder':('holder','stand','mount','bracket'),
+ 'sleeve':('sleeve','bag','backpack')}
+def _accessory_fallback_light(f,with_attrs=False):
+ """Compatible accessories across stored categories, SQL-prefiltered.
+
+ Previously this scanned every catalog row in Python (45k on live) and
+ chat repeated it ~5x per turn. The LIKE prefilter is a superset of
+ accessory_match (device tokens + kind words must appear in the title);
+ accessory_match still makes the exact decision per candidate."""
+ from backend.identity import parse_accessory_query,accessory_match,accessory_subtype_rank
  parsed=parse_accessory_query(f.get('q') or '')
  if not parsed:return []
- # Light-column scan only; full records fetched for matches by id.
  scope={k:v for k,v in f.items() if k not in ('category','subcategory','product_type','q','attributes','exclude_attributes','sort','priorities')}
- w,args=where(scope)
- with transaction() as c:
-  rows=q(c,'SELECT p.id,p.name,p.price,c.name,pc.product_type,b.name'+BASE+w+' ORDER BY p.price,p.id',args).fetchall()
+ kind_words=_KIND_LIKE.get(parsed['kind'],())
+ clauses=[];args=[]
+ if kind_words:
+  clauses.append('('+' OR '.join('lower(p.name) LIKE ?' for _ in kind_words)+')')
+  args+=['%'+w+'%' for w in kind_words]
+ device_tokens=tokens(parsed['device'])
+ if len(device_tokens)>1:
+  for t in device_tokens:
+   clauses.append('lower(p.name) LIKE ?');args.append('%'+t+'%')
+ rows=_fetch_light(scope,with_attrs=with_attrs,
+  extra=' AND '.join(clauses) if clauses else None,extra_args=args)
  matched=[]
- for pid,name,price,cat,typ,brand in rows:
-  if not accessory_match(name,parsed['kind'],parsed['device']):continue
-  # Stored accessory categories rank before polluted device-category rows.
-  tier=0 if 'accessor' in (cat or '').casefold() or 'accessor' in (typ or '').casefold() else 1
-  matched.append((tier,price,pid))
- matched.sort()
- if not matched:return []
+ for row in rows:
+  if not accessory_match(row['name'],parsed['kind'],parsed['device']):continue
+  # Exact accessory sub-type first (real cases above lens/screen
+  # protectors), then stored accessory categories before polluted
+  # device-category rows, then price.
+  tier=0 if 'accessor' in (row['category'] or '').casefold() or 'accessor' in (row['product_type'] or '').casefold() else 1
+  matched.append((accessory_subtype_rank(row['name'],parsed['kind']),tier,row['price'],row['id'],row))
+ matched.sort(key=lambda m:m[:4])
+ return [m[4] for m in matched]
+def _accessory_fallback(f,include_evidence=True):
+ """Explicit accessory query: compatible accessories stored under other
+ categories (cases as Smartphones/Fashion Accessories/Other). Budget/
+ brand/condition filters still apply; the device itself and charger
+ cases never match a phone-case query. Returns [] honestly."""
+ light=_accessory_fallback_light(f)
+ if not light:return []
  by_id={}
- for i in range(0,len(matched),500):
-  for p in all_matches({},[m[2] for m in matched[i:i+500]],include_evidence=False):by_id[p['id']]=p
- out=[by_id[m[2]] for m in matched if m[2] in by_id]
- # Re-apply condition exclusion on full records (title-based).
+ for i in range(0,len(light),500):
+  for p in all_matches({},[r['id'] for r in light[i:i+500]],include_evidence=False):by_id[p['id']]=p
+ out=[by_id[r['id']] for r in light if r['id'] in by_id]
  if f.get('exclude_condition'):
   out=[p for p in out if p.get('condition') not in ('refurbished','used','open_box')]
  from backend.evidence import attach_images
  return attach_images(out) if include_evidence else out
+def _light_matches_uncached(f,with_attrs=False):
+ rows=_fetch_light(f,with_attrs=with_attrs)
+ if f.get('q'):
+  ts=tokens(f['q']);rows=[p for p in rows if ts and match_score(ts,p) is not None]
+  if not rows and ts and all(not any(ch.isdigit() for ch in t) for t in ts) and any(len(t)>=5 for t in ts):
+   # Spelling fallback: light scan, exact matcher decides.
+   relaxed={k:v for k,v in f.items() if k!='q'}
+   matched=[p for p in _fetch_light(relaxed) if match_score(ts,p) is not None]
+   if with_attrs and matched:
+    by_id={p['id']:p for p in _fetch_light(relaxed,[p['id'] for p in matched],with_attrs=True)}
+    rows=[by_id[p['id']] for p in matched if p['id'] in by_id]
+   else:rows=matched
+   rows.sort(key=lambda p:(p['price'],p['id']))
+  from backend.identity import parse_accessory_query
+  if parse_accessory_query(f.get('q') or ''):
+   seen={p['id'] for p in rows}
+   rows=rows+[p for p in _accessory_fallback_light(f,with_attrs=with_attrs) if p['id'] not in seen]
+ return rows
+_pool_cache={};_pool_lock=threading.Lock();_pool_stripes=_stripes()
+def light_matches(f,with_attrs=False):
+ """Shared light candidate pool for search/browse/count/facets/chat.
+
+ One computation serves the concurrent search+filters+price-range
+ calls a page makes; identical concurrent requests coalesce. Bounded
+ (<=3 pools / <=60k rows) so it cannot OOM a small instance. Rows are
+ copies; nested attributes are shared read-only."""
+ start=time.monotonic()
+ scope={k:v for k,v in f.items() if k not in ('priorities','sort')}
+ key=(_db_key(),with_attrs,j(dict(sorted(scope.items()))))
+ def compute():
+  rows=_light_matches_uncached(scope,with_attrs=with_attrs)
+  with _pool_lock:
+   total=sum(len(v[1]) for v in _pool_cache.values())
+   while _pool_cache and (len(_pool_cache)>=3 or total+len(rows)>60000):
+    old=next(iter(_pool_cache));total-=len(_pool_cache.pop(old)[1])
+  _log_slow('light_pool',start,len(rows))
+  return rows
+ return _cached(_pool_cache,_pool_lock,_pool_stripes,key,
+  _ttl('SHOPSMART_POOL_TTL_S',180),compute,4,
+  copy_fn=lambda rows:[dict(r) for r in rows])
+_SCORE_KEYS=('score','score_breakdown','scoring_weights','adjusted_rating','rating_confidence','reason','labels','implausible_price','accessory_in_device_category','use_case_gate','priority_evidence','review_credibility_evidence')
+def _hydrate(light_rows):
+ """Full records for a displayed page/shortlist, in light-row order,
+ with variant + scoring fields computed on the pool merged in."""
+ if not light_rows:return []
+ by_id={p['id']:p for p in all_matches({},[r['id'] for r in light_rows])}
+ out=[]
+ for r in light_rows:
+  full=by_id.get(r['id'])
+  if full is None:continue
+  for k in ('variant_options','variant_count','variant_colours')+_SCORE_KEYS:
+   if r.get(k) not in (None,[],{}):full[k]=r[k]
+  full.setdefault('labels',r.get('labels') or [])
+  out.append(full)
+ return out
 def all_matches(f,ids=None,include_evidence=True):
  w,args=where(f)
  if ids is not None:
@@ -339,19 +501,19 @@ def all_matches(f,ids=None,include_evidence=True):
  from backend.evidence import attach_images
  return attach_images(out) if include_evidence else out
 _ACCESSORY_NAME_LIKE=('%mouse pad%','%mousepad%','%sticker%','%decal%','%charger case%','%charging case%','%case for%','%cover for%','%compatible for%','%compatible with%','%watch strap%','%arm bag%','%armband%','%screen protector%','%tempered glass%','%charging cable%','%laptop sleeve%','%laptop bag%','%cooling pad%')
-_browse_cache={};_browse_lock=threading.Lock()
+_browse_cache={};_browse_lock=threading.Lock();_browse_stripes=_stripes()
 def _strict_browse_rows(f,sort):
- # 45s cache like facets: identity scan of a 17k-row category is the
- # expensive part; catalog data changes only on import/migration.
- cachekey=(os.getenv('SQLITE_FILE',''),hashlib.sha256(os.getenv('DATABASE_URL','').encode()).hexdigest(),sort,j(dict(sorted((k,v) for k,v in f.items() if k!='priorities'))))
- with _browse_lock:
-  cached=_browse_cache.get(cachekey)
-  if cached and time.monotonic()-cached[0]<45:return copy.deepcopy(cached[1])
- result=_strict_browse_rows_uncached(f,sort)
- with _browse_lock:
-  if len(_browse_cache)>=64:_browse_cache.pop(next(iter(_browse_cache)))
-  _browse_cache[cachekey]=(time.monotonic(),copy.deepcopy(result))
- return result
+ # Coalesced TTL cache: identity scan of a 17k-row category is the
+ # expensive part; catalog data changes only on import/migration
+ # (which clear caches), so a long TTL is safe and avoids re-scanning
+ # every 45s under audit/chat load. Shallow list copy: row dicts are
+ # treated read-only by callers (page hydration copies fields out).
+ cachekey=(_db_key(),sort,j(dict(sorted((k,v) for k,v in f.items() if k!='priorities'))))
+ start=time.monotonic()
+ def compute():
+  rows=_strict_browse_rows_uncached(f,sort);_log_slow('strict_browse',start,len(rows));return rows
+ return _cached(_browse_cache,_browse_lock,_browse_stripes,cachekey,
+  _ttl('SHOPSMART_CACHE_TTL_S',600),compute,24,copy_fn=list)
 def _strict_browse_rows_uncached(f,sort):
  """Category-browse pool (light columns): stored-category pollution is
  quarantined query-time, colour variants collapse to one slot, and the
@@ -386,42 +548,42 @@ def _strict_browse_rows_uncached(f,sort):
    return (demoted,obsolete,band,p['price'],p['id'])
   light.sort(key=key)
  return light
+_sorted_cache={};_sorted_lock=threading.Lock();_sorted_stripes=_stripes()
 def paginated(f,page=1,limit=24):
- sort=f.get('sort','recommended')
- if f.get('q'):
+ sort=f.get('sort','recommended');start=time.monotonic()
+ if f.get('q') or sort not in ('recommended','price_asc'):
+  # Cache the sorted+deduped light pool: repeat/concurrent searches
+  # then only hydrate their page instead of re-sorting 17k rows.
+  cachekey=(_db_key(),j(dict(sorted(f.items()))))
+  rows=_cached(_sorted_cache,_sorted_lock,_sorted_stripes,cachekey,
+   _ttl('SHOPSMART_POOL_TTL_S',180),
+   lambda:_paginated_pool(f,sort),3,copy_fn=list)
+  _log_slow('paginated',start,len(rows))
+  return _hydrate(rows[(page-1)*limit:page*limit]),len(rows)
+ light=_strict_browse_rows(f,sort)
+ total=len(light);_log_slow('paginated_browse',start,total)
+ return _hydrate(light[(page-1)*limit:page*limit]),total
+def _paginated_pool(f,sort):
   from backend.v3 import sort_products
   from backend.product_search import relevance_key
-  from backend.identity import dedupe_variants
-  rows=list(dedup(all_matches(f)))
-  if sort=='recommended':
-   # Relevance/identity before price: q=laptop must not lead with a ₹78
-   # mouse pad and q=iPhone 13 must not lead with charger cases.
-   rows.sort(key=lambda p:relevance_key(tokens(f['q']),p,f['q']))
-   rows=dedupe_variants(rows)
-  else:
-   rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f),sort))))
-  return rows[(page-1)*limit:page*limit],len(rows)
- if sort not in ('recommended','price_asc'):
-  from backend.v3 import sort_products
   from backend.identity import browse_exclusion,dedupe_variants
-  rows=all_matches(f)
-  if f.get('category'):
-   rows=[p for p in rows if not browse_exclusion(p['name'],f['category'],p.get('product_type'))]
-  rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f),sort))))
-  return rows[(page-1)*limit:page*limit],len(rows)
- light=_strict_browse_rows(f,sort)
- total=len(light)
- page_rows=light[(page-1)*limit:page*limit]
- if not page_rows:return [],total
- by_id={p['id']:p for p in all_matches({},[r['id'] for r in page_rows])}
- out=[]
- for r in page_rows:
-  full=by_id.get(r['id'])
-  if full is None:continue
-  for k in ('variant_options','variant_count','variant_colours'):
-   if r.get(k):full[k]=r[k]
-  out.append(full)
- return out,total
+  # Light pool shared with facets/count; full records only for the page.
+  rows=light_matches(f,with_attrs=sort!='recommended')
+  if f.get('q'):
+   rows=list(dedup(rows))
+   if sort=='recommended':
+    # Relevance/identity before price: q=laptop must not lead with a
+    # mouse pad, q=iPhone 13 not with charger cases, and an accessory
+    # query ranks its exact sub-type (cases) above protectors.
+    rows.sort(key=lambda p:relevance_key(tokens(f['q']),p,f['q']))
+    rows=dedupe_variants(rows)
+   else:
+    rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f),sort))))
+  else:
+   if f.get('category'):
+    rows=[p for p in rows if not browse_exclusion(p['name'],f['category'],p.get('product_type'))]
+   rows=dedupe_variants(list(dedup(sort_products(scoring(rows,f),sort))))
+  return rows
 def get_product(pid):
  rows=all_matches({},[pid]);return rows[0] if rows else None
 def catalog_categories():
@@ -442,75 +604,116 @@ def clear_cache():
  with _facet_lock:_facet_cache.clear()
  with _rank_lock:_rank_cache.clear()
  with _browse_lock:_browse_cache.clear()
+ with _pool_lock:_pool_cache.clear()
+ with _sorted_lock:_sorted_cache.clear()
+ with _count_lock:_count_cache.clear()
+def cache_stats():
+ return {'pool_entries':len(_pool_cache),
+  'pool_rows':sum(len(v[1]) for v in _pool_cache.values()),
+  'browse_entries':len(_browse_cache),'facet_entries':len(_facet_cache),
+  'sorted_entries':len(_sorted_cache),
+  'rank_entries':len(_rank_cache)}
+_warm_started=[False]
+def warm_cache_async():
+ """Warm strict-browse/facet caches for the largest categories in a
+ background thread after deploy, so the first user search does not pay
+ the cold identity scan. Sequential + heavy-gated; failures are logged
+ and never block serving. Only for a real (Postgres) catalog unless
+ SHOPSMART_WARM_CACHE=1."""
+ if _warm_started[0]:return False
+ if not os.getenv('DATABASE_URL') and os.getenv('SHOPSMART_WARM_CACHE')!='1':return False
+ _warm_started[0]=True
+ def run():
+  time.sleep(2)
+  try:
+   cats=sorted(catalog_categories(),key=lambda c:-c['count'])[:3]
+   for cat in cats:
+    if cat['count']<1000:continue
+    start=time.monotonic()
+    facets({'category':cat['name'],'currency':'INR'})
+    _strict_browse_rows({'category':cat['name'],'currency':'INR'},'recommended')
+    _perf.info('cache_warm category=%s rows=%s ms=%.0f',cat['name'],cat['count'],(time.monotonic()-start)*1000)
+  except Exception:
+   _perf.exception('cache_warm failed')
+ threading.Thread(target=run,name='shopsmart-cache-warm',daemon=True).start()
+ return True
 def _sql_facets(f):
  w,args=where(f)
- def group(sql,join='',tail=''):
-  with transaction() as c:return q(c,sql+BASE+join+w+tail,args).fetchall()
- count=group('SELECT COUNT(DISTINCT pc.fingerprint)')[0][0]
- from backend.identity import normalize_brand as _nb
- brands=[{'value':v,'count':n} for v,n in group('SELECT b.name,COUNT(DISTINCT pc.fingerprint)',tail=' GROUP BY b.name ORDER BY COUNT(DISTINCT pc.fingerprint) DESC,b.name LIMIT 201') if v and _nb(v)]
- types=[{'value':v,'count':n} for v,n in group('SELECT pc.product_type,COUNT(DISTINCT pc.fingerprint)',tail=' GROUP BY pc.product_type ORDER BY COUNT(DISTINCT pc.fingerprint) DESC,pc.product_type LIMIT 200')]
- attrs=collections.defaultdict(list)
- for k,v,n,mn,mx in group('SELECT av.attribute_id,av.value,COUNT(DISTINCT pc.fingerprint),MIN(av.numeric_value),MAX(av.numeric_value)',join=' JOIN product_attribute_values av ON av.product_id=p.id',tail=' GROUP BY av.attribute_id,av.value ORDER BY av.attribute_id,COUNT(DISTINCT pc.fingerprint) DESC,av.value'):
-  attrs[k].append((v,n,mn,mx))
- fields=[]
- for k,rows in attrs.items():
-  numerics=[(mn,mx) for _,_,mn,mx in rows if mn is not None and mx is not None]
-  fields.append({'id':k,'name':k.replace('_',' ').title(),'unit':unit_for(k),'values':[{'value':v,'count':n} for v,n,_,_ in rows[:200]],'distinct_values':len(rows),'coverage':sum(n for _,n,_,_ in rows),'range':{'min':min(mn for mn,_ in numerics),'max':max(mx for _,mx in numerics)} if numerics else None})
- ratings=group('SELECT MIN(r.rating),MAX(r.rating)',join=' LEFT JOIN product_reviews r ON r.product_id=p.id')[0]
- prices={cur:{'min':mn,'max':mx} for cur,mn,mx in group('SELECT p.currency,MIN(p.price),MAX(p.price)',tail=' GROUP BY p.currency')}
+ # One pooled connection for every aggregation (was one fresh Neon
+ # connection per GROUP BY query).
+ con=connect()
+ try:
+  def group(sql,join='',tail=''):
+   return q(con,sql+BASE+join+w+tail,args).fetchall()
+  count=group('SELECT COUNT(DISTINCT pc.fingerprint)')[0][0]
+  from backend.identity import normalize_brand as _nb
+  brands=[{'value':v,'count':n} for v,n in group('SELECT b.name,COUNT(DISTINCT pc.fingerprint)',tail=' GROUP BY b.name ORDER BY COUNT(DISTINCT pc.fingerprint) DESC,b.name LIMIT 201') if v and _nb(v)]
+  types=[{'value':v,'count':n} for v,n in group('SELECT pc.product_type,COUNT(DISTINCT pc.fingerprint)',tail=' GROUP BY pc.product_type ORDER BY COUNT(DISTINCT pc.fingerprint) DESC,pc.product_type LIMIT 200')]
+  attrs=collections.defaultdict(list)
+  for k,v,n,mn,mx in group('SELECT av.attribute_id,av.value,COUNT(DISTINCT pc.fingerprint),MIN(av.numeric_value),MAX(av.numeric_value)',join=' JOIN product_attribute_values av ON av.product_id=p.id',tail=' GROUP BY av.attribute_id,av.value ORDER BY av.attribute_id,COUNT(DISTINCT pc.fingerprint) DESC,av.value'):
+   attrs[k].append((v,n,mn,mx))
+  fields=[]
+  for k,rows in attrs.items():
+   numerics=[(mn,mx) for _,_,mn,mx in rows if mn is not None and mx is not None]
+   fields.append({'id':k,'name':k.replace('_',' ').title(),'unit':unit_for(k),'values':[{'value':v,'count':n} for v,n,_,_ in rows[:200]],'distinct_values':len(rows),'coverage':sum(n for _,n,_,_ in rows),'range':{'min':min(mn for mn,_ in numerics),'max':max(mx for _,mx in numerics)} if numerics else None})
+  ratings=group('SELECT MIN(r.rating),MAX(r.rating)',join=' LEFT JOIN product_reviews r ON r.product_id=p.id')[0]
+  prices={cur:{'min':mn,'max':mx} for cur,mn,mx in group('SELECT p.currency,MIN(p.price),MAX(p.price)',tail=' GROUP BY p.currency')}
+ finally:
+  _release(con,True)
  stored_count=count
  if f.get('category'):
   try:count=len(_strict_browse_rows(f,'recommended'))
   except Exception:pass
  return {'count':count,'stored_count':stored_count,'brands':brands[:200],'product_types':types,'attributes':fields,'price_ranges':prices,'rating_range':{'min':ratings[0],'max':ratings[1]} if ratings[0] is not None else None}
+_facet_stripes=_stripes()
 def facets(f,ignore_budget=False):
  base=dict(f)
  if ignore_budget:
   base.pop('min_price',None);base.pop('max_price',None)
- cachekey=(os.getenv('SQLITE_FILE',''),hashlib.sha256(os.getenv('DATABASE_URL','').encode()).hexdigest(),os.getenv('SHOPSMART_LOCAL_RESEARCH_EVIDENCE',''),j(dict(sorted(base.items()))))
- with _facet_lock:
-  cached=_facet_cache.get(cachekey)
-  if cached and time.monotonic()-cached[0]<45:return cached[1]
- if not base.get('q'):
-  result=_sql_facets(base)
-  with _facet_lock:
-   if len(_facet_cache)>=96:_facet_cache.pop(next(iter(_facet_cache)))
-   _facet_cache[cachekey]=(time.monotonic(),result)
-  return result
- # SQL filters applied before aggregation. Exact model match uses the same matcher as recommendations.
+ cachekey=(_db_key(),os.getenv('SHOPSMART_LOCAL_RESEARCH_EVIDENCE',''),j(dict(sorted(base.items()))))
+ start=time.monotonic()
+ def compute():
+  result=_facets_uncached(base);_log_slow('facets',start,result.get('count'));return result
+ return _cached(_facet_cache,_facet_lock,_facet_stripes,cachekey,
+  _ttl('SHOPSMART_CACHE_TTL_S',600),compute,64)
+def _facets_uncached(base):
+ if not base.get('q'):return _sql_facets(base)
+ # SQL filters applied before aggregation over the shared light pool.
+ # Exact model match uses the same matcher as recommendations.
  from backend.identity import dedupe_variants as _dv
- ps=_dv(list(dedup(all_matches(base)))); brands=collections.Counter(); types=collections.Counter();attrs=collections.defaultdict(collections.Counter);ratings=[];nums=collections.defaultdict(list);currencies={}
+ ps=_dv(list(dedup(light_matches(base,with_attrs=True)))); brands=collections.Counter(); types=collections.Counter();attrs=collections.defaultdict(collections.Counter);ratings=[];nums=collections.defaultdict(list);currencies={}
  for p in ps:
   if p['brand']:brands[p['brand']]+=1
   types[p['product_type']]+=1
   for k,a in p['attributes'].items():
    attrs[k][a['value']]+=1
-   if a['number'] is not None:nums[k].append(a['number'])
+   if a.get('number') is not None:nums[k].append(a['number'])
   if p['rating'] is not None:ratings.append(p['rating'])
   rng=currencies.setdefault(p['currency'],[p['price'],p['price']]);rng[0]=min(rng[0],p['price']);rng[1]=max(rng[1],p['price'])
  def options(counter,limit=200):return [{'value':v,'count':n} for v,n in sorted(counter.items(),key=lambda x:(-x[1],norm(x[0])))[:limit]]
  from backend.identity import normalize_brand as _nb2
- result={'count':len(ps),'brands':[b for b in options(brands) if _nb2(b['value'])],'product_types':options(types),'attributes':[{'id':k,'name':k.replace('_',' ').title(),'unit':unit_for(k),'values':options(ctr),'distinct_values':len(ctr),'coverage':sum(ctr.values()),'range':{'min':min(nums[k]),'max':max(nums[k])} if nums[k] else None} for k,ctr in sorted(attrs.items())], 'price_ranges':{k:{'min':v[0],'max':v[1]} for k,v in currencies.items()},'rating_range':{'min':min(ratings),'max':max(ratings)} if ratings else None}
- with _facet_lock:
-  if len(_facet_cache)>=96:_facet_cache.pop(next(iter(_facet_cache)))
-  _facet_cache[cachekey]=(time.monotonic(),result)
- return result
+ return {'count':len(ps),'brands':[b for b in options(brands) if _nb2(b['value'])],'product_types':options(types),'attributes':[{'id':k,'name':k.replace('_',' ').title(),'unit':unit_for(k),'values':options(ctr),'distinct_values':len(ctr),'coverage':sum(ctr.values()),'range':{'min':min(nums[k]),'max':max(nums[k])} if nums[k] else None} for k,ctr in sorted(attrs.items())], 'price_ranges':{k:{'min':v[0],'max':v[1]} for k,v in currencies.items()},'rating_range':{'min':min(ratings),'max':max(ratings)} if ratings else None}
 def price_ranges(f):
  if f.get('q'):return facets(f)['price_ranges']
  w,args=where(f)
  with transaction() as c:rows=q(c,'SELECT p.currency,MIN(p.price),MAX(p.price)'+BASE+w+' GROUP BY p.currency',args).fetchall()
  return {currency:{'min':mn,'max':mx} for currency,mn,mx in rows}
+_count_cache={};_count_lock=threading.Lock();_count_stripes=_stripes()
 def count_matches(f):
  # Count independent product identities, not alternative same-name offers.
  # Category counts are the strict browsable count (quarantined stored
  # pollution and colour-variant duplicates excluded), matching
  # paginated() totals; /api/categories remains the stored count.
- from backend.identity import dedupe_variants
- if f.get('q'):return len(dedupe_variants(list(dedup(all_matches(f)))))
- if f.get('category'):return len(_strict_browse_rows(f,'recommended'))
- w,args=where(f)
- with transaction() as c:return q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,args).fetchone()[0]
+ # Coalesced TTL cache: price-range/slider calls repeat this per page.
+ key=(_db_key(),j(dict(sorted((k,v) for k,v in f.items() if k not in ('priorities','sort')))))
+ def compute():
+  from backend.identity import dedupe_variants
+  if f.get('q'):return len(dedupe_variants(list(dedup(light_matches(f)))))
+  if f.get('category'):return len(_strict_browse_rows(f,'recommended'))
+  w,args=where(f)
+  with transaction() as c:return q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,args).fetchone()[0]
+ return _cached(_count_cache,_count_lock,_count_stripes,key,
+  _ttl('SHOPSMART_POOL_TTL_S',180),compute,64)
 
 def dataset_statistics():
  with transaction() as c:
@@ -554,6 +757,7 @@ def feature_profile(ps,priorities):
   values=[v for product in ps if (v:=product.get('attributes',{}).get(k,{}).get('number')) is not None]
   if values:ranges[k]=(min(values),max(values))
  return p,{k:(w,*ranges[k]) for k,w in profile.items() if k in ranges}
+_PRIORITY_ATTR={'camera':('rear_camera_mp','rear camera','MP'),'photography':('rear_camera_mp','rear camera','MP'),'battery':('battery_mah','battery','mAh'),'display':('screen_inches','display','inch'),'performance':('ram_gb','RAM','GB'),'ram':('ram_gb','RAM','GB'),'storage':('storage_gb','storage','GB'),'charging':('charging_w','charging','W')}
 def scoring(ps,f,priorities=(),review_evidence=None):
  if not ps:return []
  # Rating confidence shrinks toward a neutral documented mean. Missing review counts
@@ -567,6 +771,9 @@ def scoring(ps,f,priorities=(),review_evidence=None):
  if any('rating' in i for i in priorities):weights={'match':.35,'rating':.40,'value':.15,'features':.10}
  profile,feature_ranges=feature_profile(ps,priorities)
  if profile and feature_ranges:weights={'match':.35,'rating':.15,'value':.20,'features':.30}
+ from backend.identity import budget_band_score,implausible_price,accessory_evidence,use_case_gate,DEVICE_CATEGORIES
+ priority_norms=[norm(x) for x in priorities]
+ cheap_priority=any('cheap' in i for i in priorities)
  # Value proxy: cost within eligible pool; don't compare mixed currencies.
  for p in ps:
   n=p['review_count'];rating=p['rating'];confidence=n/(n+50) if n is not None else .02
@@ -577,8 +784,7 @@ def scoring(ps,f,priorities=(),review_evidence=None):
    from backend.review_rank import rating_multiplier
    multiplier=rating_multiplier(review);rating_score*=multiplier
    p['review_credibility_evidence']={**review,'rating_weight_multiplier':round(multiplier,4),'note':'Potentially suspicious patterns reduce rating confidence, not proof of review fraud.'}
-  from backend.identity import budget_band_score,implausible_price,accessory_evidence,use_case_gate,DEVICE_CATEGORIES
-  if f.get('max_price') is not None and not any('cheap' in i for i in priorities):
+  if f.get('max_price') is not None and not cheap_priority:
    # Rank within the stated budget band, not cheapest-first: a ₹12k 4GB
    # Celeron must not beat capable machines for "coding under ₹60,000".
    affordability=budget_band_score(p['price'],f['max_price'])
@@ -589,9 +795,9 @@ def scoring(ps,f,priorities=(),review_evidence=None):
   # Explicit required attributes passed SQL mandatory filters; softer priority
   # signals only from recorded relevant data, not inferred use cases.
   hit=[]
-  for pr in priorities:
-   pr=norm(pr)
-   if pr and any(pr in norm(a['value']) for a in features.values()):hit.append(pr)
+  if priority_norms:
+   feature_values=[norm(a['value']) for a in features.values()]
+   hit=[pr for pr in priority_norms if pr and any(pr in v for v in feature_values)]
   feature_score=(.6*coverage+.4*len(hit)/len(priorities)) if priorities else coverage
   if feature_ranges:
    evidence_score=0
@@ -628,13 +834,12 @@ def scoring(ps,f,priorities=(),review_evidence=None):
   if p.get('accessory_in_device_category'):p['reason']+=' Title reads as an accessory, not the device itself.'
   # Stated-priority evidence, recorded values only (camera/battery/
   # display/performance captured from EN/Hinglish chat turns).
-  _priority_attr={'camera':('rear_camera_mp','rear camera','MP'),'photography':('rear_camera_mp','rear camera','MP'),'battery':('battery_mah','battery','mAh'),'display':('screen_inches','display','inch'),'performance':('ram_gb','RAM','GB'),'ram':('ram_gb','RAM','GB'),'storage':('storage_gb','storage','GB'),'charging':('charging_w','charging','W')}
   evidence={}
-  for pr in priorities:
-   spec=_priority_attr.get(norm(pr))
+  for pr in priority_norms:
+   spec=_PRIORITY_ATTR.get(pr)
    if not spec or spec[0] in evidence:continue
    value=features.get(spec[0],{}).get('number')
-   evidence[spec[0]]={'priority':norm(pr),'label':spec[1],'value':value,'unit':spec[2],'status':'recorded' if value is not None else 'unknown'}
+   evidence[spec[0]]={'priority':pr,'label':spec[1],'value':value,'unit':spec[2],'status':'recorded' if value is not None else 'unknown'}
    p['reason']+=f" {spec[1].title()} priority: "+(f"recorded {value:g} {spec[2]}." if value is not None else 'specification unknown (not recorded).')
   if evidence:p['priority_evidence']=evidence
   p['labels']=[]
@@ -644,7 +849,10 @@ def scoring(ps,f,priorities=(),review_evidence=None):
  ps.sort(key=lambda p:(tier.get((p.get('use_case_gate') or {}).get('status'),0),-p['score'],p['price'],p['id']))
  return ps
 def _rank_uncached(f,priorities=(),exclude=(),limit=5):
- all_=all_matches(f,include_evidence=False)
+ # Score the shared light pool; hydrate only the shortlist. Scoring
+ # math/pool statistics are unchanged (attributes/rating/review/price
+ # all come from the same stored tables as full records).
+ all_=light_matches(f,with_attrs=True)
  if f.get('category'):
   # Chat/recommend shortlists use the same strict identity guard as
   # category browse: stored pollution never takes a shortlist slot.
@@ -655,10 +863,18 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
  if len({p['currency'] for p in all_})>1:raise ValueError('Choose one currency before ranking.')
  from backend.v3 import sort_products
  from backend.review_rank import ranking_evidence
- from backend.identity import dedupe_variants
- ranked=dedupe_variants(list(dedup(sort_products(scoring(all_,f,priorities,ranking_evidence(f)),f.get('sort','recommended')))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
- top=remaining[:limit];count=len(ranked)
+ from backend.identity import dedupe_variants,parse_accessory_query,accessory_subtype_rank
+ scored=scoring(all_,f,priorities,ranking_evidence(f))
+ parsed=parse_accessory_query(f.get('q') or '')
+ if parsed and f.get('sort','recommended')=='recommended':
+  # Exact accessory sub-type above other sub-types, score order kept
+  # within each tier: "iPhone 15 case" leads with real cases, never
+  # lens/screen protectors that merely mention a case.
+  scored=sorted(scored,key=lambda p:accessory_subtype_rank(p['name'],parsed['kind']))
+ ranked=dedupe_variants(list(dedup(sort_products(scored,f.get('sort','recommended')))));remaining=[p for p in ranked if p['id'] not in set(exclude)]
+ top=_hydrate(remaining[:limit]);count=len(ranked)
  if top:
+  for p in top:p.setdefault('labels',[])
   top[0]['labels'].append('Highest documented match' if not exclude and f.get('sort','recommended')=='recommended' else 'First in selected ordering')
   min(top,key=lambda p:p['price'])['labels'].append('Lowest recorded price in this shortlist')
   rated=[p for p in top if p['rating'] is not None]
@@ -666,20 +882,15 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
   # Value is explicitly a proxy and label is conditional on actual rating evidence.
   if any(p['review_count'] is not None and p['review_count']>0 for p in rated):max(rated,key=lambda p:p['score_breakdown']['value'])['labels'].append('Best documented value proxy in this shortlist')
   if f.get('attributes') or f.get('brand'):top[0]['labels'].append('Matches required filters')
- from backend.evidence import attach_images
- return attach_images(top),count
+ return top,count
 
 def recommend(f,priorities=(),exclude=(),limit=5):
- key=hashlib.sha256(j([os.getenv('SQLITE_FILE',''),os.getenv('DATABASE_URL',''),os.getenv('SHOPSMART_LOCAL_RESEARCH_EVIDENCE',''),f,list(priorities),list(exclude),limit]).encode()).hexdigest()
- with _rank_stripes[int(key[:4],16)%len(_rank_stripes)]:
-  with _rank_lock:
-   old=_rank_cache.get(key)
-   if old and time.monotonic()-old[0]<25:return copy.deepcopy(old[1])
-  result=_rank_uncached(f,priorities,exclude,limit)
-  with _rank_lock:
-   if len(_rank_cache)>=96:_rank_cache.pop(next(iter(_rank_cache)))
-   _rank_cache[key]=(time.monotonic(),copy.deepcopy(result))
-  return result
+ key=hashlib.sha256(j([_db_key(),os.getenv('SHOPSMART_LOCAL_RESEARCH_EVIDENCE',''),f,list(priorities),list(exclude),limit]).encode()).hexdigest()
+ start=time.monotonic()
+ def compute():
+  result=_rank_uncached(f,priorities,exclude,limit);_log_slow('recommend',start,result[1]);return result
+ return _cached(_rank_cache,_rank_lock,_rank_stripes,key,
+  _ttl('SHOPSMART_RANK_TTL_S',300),compute,64,copy_fn=copy.deepcopy)
 
 def _format_inr(price,currency):
  from backend.identity import format_inr

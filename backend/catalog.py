@@ -1,5 +1,5 @@
 """Deterministic normalization and portable catalog persistence."""
-import csv, hashlib, io, json, os, re, sqlite3, zipfile
+import csv, hashlib, io, json, os, queue, re, sqlite3, threading, zipfile
 from pathlib import Path
 from contextlib import contextmanager
 ROOT=Path(__file__).resolve().parents[1]
@@ -43,13 +43,56 @@ def product(slug,license_,date,name,price,cat,brand='',specs=None,url='',source_
  specs={clean(k,60):clean(v,300) for k,v in (specs or {}).items() if clean(v)}
  pid=hashlib.sha256((slug+'|'+(source_id or name+'|'+str(price))).encode()).hexdigest()[:24]
  return dict(id=pid,name=name,category=cat,brand=clean(brand,100),price=price,currency=currency,specs=specs,source='https://www.kaggle.com/datasets/'+slug,license=license_,snapshot=date,product_url=clean(url,500) if str(url).startswith('https://') else '',rating=number(rating))
+# Tiny Postgres connection pool (perf P1): every transaction() used to
+# open a fresh Neon connection; a single chat turn opens dozens, and
+# connect latency dominated on the small Render instance. Pool is
+# bounded (default 4, SHOPSMART_DB_POOL=0 disables), connections are
+# rolled back before reuse and discarded on error. SQLite is unpooled.
+_pool=queue.Queue();_pool_lock=threading.Lock();_pool_size=[0];_pool_url=[None]
+def _pool_max():
+ try:return max(0,min(8,int(os.getenv('SHOPSMART_DB_POOL','4'))))
+ except ValueError:return 4
 def connect():
  url=os.getenv('DATABASE_URL','')
  if url:
   import psycopg
-  return psycopg.connect(url,connect_timeout=15)
+  if _pool_max():
+   with _pool_lock:
+    if _pool_url[0]!=url:
+     _pool_url[0]=url;_pool_size[0]=0
+     while not _pool.empty():
+      try:_pool.get_nowait().close()
+      except Exception:pass
+   try:
+    con=_pool.get_nowait()
+    if not con.closed:return con
+    with _pool_lock:_pool_size[0]=max(0,_pool_size[0]-1)
+   except queue.Empty:pass
+  con=psycopg.connect(url,connect_timeout=15)
+  if _pool_max():
+   with _pool_lock:_pool_size[0]+=1
+  return con
  db=Path(os.getenv('SQLITE_FILE',str(ROOT/'catalog'/'local.sqlite')))
  return sqlite3.connect(db,timeout=20)
+def _release(con,ok):
+ url=os.getenv('DATABASE_URL','')
+ if not url or not _pool_max():
+  con.close();return
+ if not ok or con.closed:
+  try:con.close()
+  except Exception:pass
+  with _pool_lock:_pool_size[0]=max(0,_pool_size[0]-1)
+  return
+ if _pool.qsize()>=_pool_max():
+  con.close()
+  with _pool_lock:_pool_size[0]=max(0,_pool_size[0]-1)
+  return
+ try:
+  con.rollback();_pool.put_nowait(con)
+ except Exception:
+  try:con.close()
+  except Exception:pass
+  with _pool_lock:_pool_size[0]=max(0,_pool_size[0]-1)
 def adapt(sql):
  # Translate only actual bind markers, not question marks inside SQL literals.
  if not os.getenv('DATABASE_URL'):return sql
@@ -61,10 +104,12 @@ def transaction():
   yield con
   con.commit()
  except BaseException:
-  con.rollback()
+  try:con.rollback()
+  except Exception:pass
+  _release(con,False)
   raise
- finally:
-  con.close()
+ else:
+  _release(con,True)
 def init():
  with transaction() as con:
   con.execute('CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, brand TEXT NOT NULL, price DOUBLE PRECISION NOT NULL, currency TEXT NOT NULL, payload TEXT NOT NULL, search_text TEXT NOT NULL)')
