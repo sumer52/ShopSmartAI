@@ -1346,3 +1346,218 @@ distinct chat on the free instance will still be seconds-scale when
 caches are genuinely cold (first deploy / >30 min idle / eviction);
 this pass removes the 3-minute prewarm expiry and the repeated
 per-pass work, it does not make a cold single worker fast.
+
+---
+
+## PR #12 live verification — cold-chat TTL cache (2026-12-30, ~22:59–23:10 IST)
+
+Verdict: **FAIL — NOT PROMOTION-READY. PR #12 (`a0bae3e`) deployed live
+but the staging instance entered a restart/crash loop within ~1 minute
+and never stabilised during this pass.** This is a regression vs PR #11
+(HP cold 8.88 s / warm 1.54 s, Dell distinct 6.19 s, audit 60/60
+complete): no laptop chat succeeded, the audit could not complete, and
+the >4-minute cache-TTL proof failed because caches kept resetting to
+zero / health returned 502. Read-only probes only: ~74 staging GETs
+(incl. health polls + 39 audit GETs), 8 guest chat POSTs, 3 CORS
+preflights (OPTIONS), plus Render API deploy polling. No
+push/deploy/DB write by this verification; production untouched.
+
+### Deploy timeline (Render API, `render.py deploys`)
+
+| Time (IST) | Observation |
+|---|---|
+| 22:59:03 | Merge commit `a0bae3e` ("Merge PR #12: cold chat TTL cache (staging)") created |
+| 22:59:05 | Deploy `dep-dcqjuoek1f9s7391gokg` created, trigger `new_commit` (auto-deploy), `build_in_progress` → `update_in_progress` |
+| 22:59:48 | Deploy `finishedAt`; status **`live`** (previous PR #11 `0d4d5d3` deactivated) |
+| 23:00:11 | First `GET /health` 200 in 1.86 s: `status ok`, Neon PostgreSQL, `catalog_count 45650`, `assistant_version 0.7.6`, groq/auth configured, web_search not configured, `v3_schema_ready`/`master_catalog_ready` true. New cache fields present incl. `derived_pool_entries 0, derived_pool_rows 0, cache_generation 0`; `pool_entries 1, pool_rows 17031, browse_entries 0, facet_entries 2, sorted_entries 0, rank_entries 0` (prewarm partial) |
+| ~23:00:26–23:00:42 | `q=laptop` 200 in **14.51 s**, then HP chat 502 and every following probe 502; health 502 at 23:00:42 |
+| 23:00:59 | Health 200 again with **all cache counts 0** — instance had restarted |
+| 23:01:08–23:01:40 | Prewarm repopulates: pool 1/17,031 → pool 2/32,744, browse 1, facet 2, sorted 1, rank 1 |
+| 23:01:56–23:02:12 | Health 502 again (no user load beyond health polls) |
+| 23:02:28 | Health 200, cache all 0 (second restart); repopulates to pool 2/32,744 by 23:03:01 (health itself 4.11 s) |
+| 23:03:20–23:04:07 | Health 502 (third crash) |
+| 23:04:29 | Health 200, pool 1/17,031, facet 2, derived 0/0; light probes run (below), Samsung chat 502 after 8.46 s, then all 502 |
+| 23:05:04–23:05:47 | Health 502; 23:06:07 health 200 cache all 0 (another restart) |
+| 23:06:12–23:07:21 | Audit attempt (below) — instance crashed mid-run, global probes all 502 |
+| 23:07:28, 23:08:24 | Health 502; 23:09:20 health 200 pool_entries 2; ~23:10 health 502 again |
+
+Render deploy status remained `live` for `a0bae3e` throughout — the
+deploy succeeded; the running instance is crash-looping (cause not
+visible from outside: check Render logs/metrics for OOM-kill vs worker
+timeout vs exception, ~23:00–23:10 IST; prewarm + identity-flag /
+derived-pool memory on the free instance is the prime suspect, as
+crashes also occurred with only health polls while prewarm ran).
+
+### Probe results (before = PR #11 live; after = PR #12 live)
+
+| Check | Before (PR #11) | After (PR #12) | Pass? |
+|---|---|---|---|
+| Health + cache fields | 200, pool 2/32,744 warm | 200 intermittently; new fields `derived_pool_entries/rows`, `cache_generation` present, but `derived_pool_rows` **0 in every observation** (no chat ever succeeded to populate it) and counts repeatedly reset to 0 on restarts | ❌ |
+| Search `q=laptop&limit=5` | 0.29 s first / 0.12 s warm, total 14,801 | **14.51 s**, total 14,801, same real-laptop top-5 (Yoga Slim 7 ₹109,990, Primebook 2 Neo ₹14,990, Vivobook 14 ₹47,990, Acer Nitro V 15 ₹68,990, Vivobook 15 ₹33,990) — then instance crashed | ❌ |
+| Chat HP-exclusion cold distinct | **8.88 s** correct | **502** after 6.06 s (first attempt); 502 again 0.38 s in second window | ❌ |
+| Chat HP warm repeat | **1.54 s** | **502** 0.60 s (instance already down) | ❌ |
+| Chat Dell distinct | **6.19 s** correct | **502** 0.47 s | ❌ |
+| Chat Samsung camera ≤₹20k | 3.09 s correct | **502** 0.73 s (down), and **502 after 8.46 s** in second window (crash during request) | ❌ |
+| Search `q=iPhone 15 case&limit=10` | 0.24 s, total 42 pure cases | 502 first window; second window **200 in 5.60 s, total 42**, top-5 all real back-cover cases (TheGiftKart/EGOTUDE/Spigen ₹269–₹989), no protector/phone | ⚠️ correct, slow |
+| Chat "iPhone 15 case" | 1.31 s, cases top-5 | **502** both windows (0.69 s / 0.37 s) | ❌ |
+| Browse Smartphones (Lava) | 0.20 s, total 1,281, Lava A2 one slot | 502 first window; second window **200 in 4.31 s, total 1,281**: Lava A3 ₹1,099, **Lava A2 ₹1,132 one slot, `variant_colours [Dark Blue, Blue]`, `variant_count 2`**, Lava A3 Torch ₹1,209, Nokia 105 Plus ₹1,299 | ⚠️ correct, slow |
+| CORS | Prod+preview 200 exact ACAO, evil 400 | Identical at 23:04:36: preflight **200 + exact `Access-Control-Allow-Origin`** for `https://shopsmartai-app.vercel.app` and preview origin (allow-headers incl. `X-ShopSmart-Guest`), evil origin **400** no ACAO; full security header set present | ✅ |
+
+### Cache TTL proof (>4 min post-live, beyond old 180 s pool TTL)
+
+**Failed.** Live at 22:59:48 IST; from 23:03:48 (>4 min post-live)
+onward health was 502 or showed freshly-reset/repopulating caches
+(23:04:29 pool 1, 23:06:07 all zero, 23:09:20 pool 2, ~23:10 502).
+No cache population survived a 4-minute window, so the 1800 s TTL
+cannot be confirmed live — the instance does not stay up long enough.
+`derived_pool_rows` was never observed above 0.
+
+### Full 27-category audit (`scripts/audit_27_categories.py`, cap 60)
+
+Attempted 23:06:12 IST against a just-restarted instance: **39/60
+calls used, run invalidated by the crash loop**. Categories call OK
+(27 live, `Gaming` missing / `Other` extra as before); first 6
+category searches succeeded with unchanged verdicts (Appliances P2,
+Automotive P2, Baby Care P2, Beauty & Personal Care P3, Books &
+Stationery P2, Cameras P2), the remaining 21 categories and all 6
+price-filter checks were UNTESTED (502), and all 5 global probes
+(`q=laptop`, `q=iPhone 13`, Smartphones ≤₹10k, both invalid-input
+checks) returned **502**. No category verdict can be updated from
+this run; re-run after stability is restored.
+
+### Remaining blockers
+
+1. **P1 crash loop (new, PR #12 regression)** — staging restarts
+   every ~1–2 minutes from ~23:00 IST, including under health polls
+   alone while startup prewarm runs; laptop search 14.51 s, all
+   laptop/phone chats 502. Check Render logs/metrics (OOM vs timeout
+   vs exception) immediately; consider rollback to PR #11 `0d4d5d3`
+   or a hotfix reducing prewarm scope / identity-flag and
+   derived-pool memory on the free instance. No rollback/deploy was
+   performed by this verification.
+2. **TTL/derived-pool benefit unverified live** — derived pool never
+   populated, TTL proof impossible until the instance stays up
+   >4 min; then re-probe HP cold/warm, Dell distinct, `q=laptop`,
+   Samsung, case chat, and health cache at +4–10 min.
+3. **Audit incomplete** — re-run full 60-call audit after the fix.
+4. Pre-existing, unchanged: frontend preview browser E2E, catalog
+   repair/re-migration (`Other` 1,128, `Gaming` absent, empty-spec/
+   stub categories), retailer authorization, signed-in E2E /
+   real-device / Lighthouse / promptfoo eval.
+
+---
+
+## P1 hotfix — env mitigation verified live + memory-bound code defaults (2026-12-30, ~23:11–23:19 IST)
+
+**Env mitigation (main agent, before this pass):** Render env set via API
+`SHOPSMART_WARM_CACHE=0` + `SHOPSMART_DERIVED_POOL_MAX_ROWS=0`, deploy
+`dep-dcqk496c6qcc73aiek4g` triggered; health 200 with cache empty after.
+This pass only probed staging read-only (health/search GETs + 4 guest
+chat POSTs) and edited the local worktree — **no push/deploy/DB/env
+change**; hotfix edits are left for the main PR.
+
+### Stability now (warm off + derived off)
+
+No 502s and no restart in the window; cache counts were identical at
+23:13 and 23:19 IST (`cache_generation 0` throughout, derived 0/0 —
+consistent with the env mitigation), i.e. the crash loop is stopped
+while prewarm/derived stay off. Correctness is intact; cold latency
+is the price (first request pays pool build + identity flags):
+
+| Probe (IST) | Result |
+|---|---|
+| Health ×3, 23:12 | 200, 0.45–0.70 s, `catalog_count 45650`, cache all 0 (no prewarm) |
+| Search `q=laptop&limit=5` cold | 200, **15.81 s**, total 14,801, same real-laptop top-5 as PR #12 probe |
+| Chat HP-exclusion ≤₹60k | 200, **21.71 s**, 5 Asus/Acer laptops ≤₹59,990, no HP |
+| Chat Dell-exclusion ≤₹45k | 200, 6.42 s, 5 laptops ≤₹42,990, no Dell |
+| Chat Samsung camera ≤₹20k | 200, 4.79 s, 5 Samsung phones ≤₹19,999 (F41 first) |
+| Chat "iPhone 15 case" | 200, 14.03 s, 5 real back-cover cases ₹119–₹149, no protector/phone |
+| Health after each + tail polls to 23:19 | 200 every time (0.43–0.85 s); pool peaked 2 entries/32,744 rows after HP chat, later evicted to 3/150 by smaller scopes; derived stayed 0/0 |
+| Search `q=laptop` repeat 23:19 | 200, 0.57 s (sorted cache), total 14,801 |
+
+### Root cause (memory, synthetic profile)
+
+One annotated 17,031-row with-attrs pool, measured locally
+(RSS + tracemalloc, realistic ~140-char titles, 8 attributes/row):
+row data ≈2.9 KB/row (+48.9 MB) and annotation retained ≈5.1 KB/row
+(+87.8 MB RSS / 86.2 MB traced). Annotation breakdown: title-keyed
+classifier lru caches dominate — `_token_set` frozensets 21.1 MB +
+retained token strings 16.3 MB (two token sets per row),
+`_primary_identity_cached` tuples ~7.2 MB + lru key tuples, variant
+and near-variant strings 3.6 MB each (equal-but-distinct objects),
+flags tuples 3.7 MB — plus `_attr_items` 10.5 MB and `_spec_sig`
+~3.4 MB. All identity/search lru caches were `maxsize=65536`, so pool
+building retained classifier state for essentially every title.
+Prewarm then retained **two** such pools (Laptops 17,031 + q=laptop
+15,713 fresh objects; synthetic RSS 186 MB → 314 MB) plus a sorted
+entry (~+19 MB), browse entries (~+4 MB each, cap was 24), recommend
+transients, and — once chats ran — a derived LRU up to 6 entries/30k
+row-dict copies (~+14 MB; copies are cheap, they pin nested
+attributes/flags) and per-request 17k-row copy-outs, with heavy-work
+concurrency 2 letting prewarm and a user request peak together.
+Base-pool bound was ≤3 entries/≤60k rows, so nothing stopped this
+short of the 512 MB ceiling; the 1800 s TTL kept it all resident
+(the 180 s TTL had masked it by expiring prewarm). Derived-pool rows
+were never observed live, so derived memory is a contributor, not
+the trigger; the trigger is prewarm × annotated pools × classifier
+caches.
+
+### Hotfix code defaults (local worktree, not deployed)
+
+TTLs unchanged (pool/browse/facet/count 1800 s, rank 900 s). All
+bounds env-tunable; the live env mitigation values remain valid.
+
+- **Classifier/search lru caps**: identity caches 65536 → 4096
+  (`SHOPSMART_IDENTITY_CACHE_MAXSIZE`), token-set cache → 1024
+  (quarter of it, max 4096), product-search title cache 65536 → 4096
+  (`SHOPSMART_SEARCH_CACHE_MAXSIZE`), `equivalent` 32768 → 8192.
+  Precomputed row flags are what later passes reuse; lru only covers
+  duplicate titles/within-row sharing.
+- **Compact flags**: near key shares the variant-key string object
+  when equal; exclusion reasons interned; empty/shared protector
+  frozensets; accessory sub-type already lazy for non-accessory rows
+  (kept). Retained `_attr_items` dropped (facet pass builds items
+  transiently); light rows no longer duplicate attribute values into
+  a `specs` dict (displayed rows are hydrated full records).
+- **Pool caps**: base pool ≤2 entries / ≤20,000 rows **total**
+  (`SHOPSMART_POOL_MAX_ENTRIES`/`_MAX_ROWS`, was ≤3/≤60k); a single
+  scope larger than the row cap is served uncached. Derived LRU
+  default ≤2 entries / ≤12,000 rows (was 6/30k; 0 still disables).
+  Browse ≤6 entries (was 24), sorted ≤2 (was 3), facet ≤32 (was 64),
+  each env-tunable; oversize browse/sorted lists served uncached.
+- **Prewarm**: default steps reduced to largest-category facets +
+  browse (one pool), sequential, budget 90 s → 45 s
+  (`SHOPSMART_WARM_BUDGET_S`), RSS guard before each step
+  (`SHOPSMART_WARM_MAX_RSS_MB`, default 340, 0 disables).
+  `SHOPSMART_WARM_FULL=1` restores facets-type/q=laptop pool+search/
+  recommend/next-two-browses for a larger instance.
+- **Heavy-work concurrency** default 2 → 1
+  (`SHOPSMART_HEAVY_CONCURRENCY`): queue instead of doubling the
+  transient 17k-row footprint on the free instance.
+
+Synthetic re-profile with the hotfix: annotation retained
+86.2 MB → 17.7 MB per 17k pool (~1.0 KB/row); the full
+two-pools + 30k derived copies + browse + sorted + copy-out sequence
+peaks at RSS 212 MB (was 359 MB) even before the pool caps, which
+additionally prevent two large pools coexisting by default.
+`scripts/perf_profile.py` counts unchanged (HP 5,677, Dell 3,245,
+`q=laptop` 17,000; prewarm steps `facets:Laptops, browse:Laptops`,
+pool 1/17,000); trade-off: first `q=laptop` search after prewarm is
+cold again locally (~2.3 s synthetic) since its pool is no longer
+prewarmed by default.
+
+Tests: backend **311 passed / 1 failed** (baseline 302/1; +9 new in
+`tests/test_memory_bounds_p1_2026_12_30.py` — defaults/env, cache
+caps, compact flags, oversize-pool-uncached, entry caps, warm-off +
+derived-off chat/search correctness, prewarm one-pool + RSS guard;
+the failure is the pre-existing `test_v32` semantic-index test
+needing optional numpy), frontend **18/18**.
+
+**Not yet verified live.** After the hotfix PR deploys to staging,
+re-probe with the env mitigation still on first (health, `q=laptop`,
+HP/Dell/Samsung/case chats), then — only with approval — remove
+`SHOPSMART_WARM_CACHE=0` / `SHOPSMART_DERIVED_POOL_MAX_ROWS=0` and
+watch health cache + Render memory through prewarm and >10 min
+(pool must stay ≤20k rows, derived ≤12k, no restarts), then re-run
+the 27-category audit. Until then staging stays stable-but-cold
+under the env mitigation, and promotion remains blocked.

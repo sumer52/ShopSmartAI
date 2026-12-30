@@ -6,8 +6,32 @@ Pure functions over recorded catalog fields only. Nothing here invents a
 spec, price or review: unknown evidence stays unknown and is labelled so.
 Adapted from the 2026-12-30 audit fix-kit where V4 had no equivalent.
 """
+import os
 import re
+import sys
 from functools import lru_cache
+
+# Classifier-cache bound (staging P1, 2026-12-30): these caches are keyed
+# by full product title, and pool building now runs the classifiers once
+# per pool row, so a 65536-entry cache retains a token frozenset /
+# identity tuple / variant string for essentially every title it has
+# seen (~5.1KB/row measured on a synthetic 17k-row pool, ~86MB, on top
+# of the pool rows themselves). Precomputed row flags (row_identity_flags)
+# are what later passes reuse; the lru caches only need to cover
+# duplicate titles and within-row sharing, so they are capped small.
+# SHOPSMART_IDENTITY_CACHE_MAXSIZE raises/lowers the cap on bigger
+# instances (0 disables caching); the token-set cache (a ~2.2KB
+# frozenset per title) is capped at a quarter of it, max 4096.
+def _identity_cache_maxsize():
+    try:
+        return max(0, min(65536, int(os.getenv(
+            'SHOPSMART_IDENTITY_CACHE_MAXSIZE', '4096'))))
+    except (TypeError, ValueError):
+        return 4096
+
+
+_IDENTITY_CACHE_MAXSIZE = _identity_cache_maxsize()
+_TOKEN_CACHE_MAXSIZE = max(0, min(4096, _IDENTITY_CACHE_MAXSIZE // 4))
 
 DEVICE_CATEGORIES = {'Smartphones', 'Laptops', 'Tablets', 'Televisions',
                      'Smartwatches', 'Cameras', 'Headphones'}
@@ -49,7 +73,7 @@ def _lead(name):
     return re.split(r'[|;]', str(name or ''), maxsplit=1)[0][:160]
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_TOKEN_CACHE_MAXSIZE)
 def _token_set(text):
     """Word tokens plus naive singulars, for trigger-word fast paths.
     primary_identity and accessory_evidence tokenize the same lead
@@ -68,7 +92,7 @@ _ACCESSORY_TRIGGER_WORDS = frozenset('''
     '''.split())
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_IDENTITY_CACHE_MAXSIZE)
 def _accessory_evidence_cached(name, category, product_type):
     return tuple(_accessory_evidence_uncached(name, category, product_type))
 
@@ -187,7 +211,7 @@ def _text(product):
                     + [str(v) for v in original.values()]).casefold()
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_IDENTITY_CACHE_MAXSIZE)
 def _cpu_tier_text(t):
     return _cpu_tier_uncached(t)
 
@@ -323,7 +347,7 @@ def extract_colour(name, product=None):
     return _colour_from_name(str(name or ''))
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_IDENTITY_CACHE_MAXSIZE)
 def _colour_from_name(name):
     m = _COLOUR_RE.search(name.casefold())
     return m.group(0).title() if m else None
@@ -343,7 +367,7 @@ _VARIANT_STOPWORDS = frozenset(
     'and with for the a an of in on by &'.split())
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_IDENTITY_CACHE_MAXSIZE)
 def variant_key(name):
     """Colour-variant identity: same product in another colour is one
     shortlist slot. Size, gender, storage and model tokens are kept."""
@@ -378,7 +402,7 @@ _GENERIC_DESCRIPTOR_WORDS = frozenset('''
     '''.split())
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_IDENTITY_CACHE_MAXSIZE)
 def _near_key_from_variant(vkey):
     tokens = [w for w in vkey.split()
               if w not in _GENERIC_DESCRIPTOR_WORDS]
@@ -1080,7 +1104,7 @@ def primary_identity(name, category=None, product_type=None):
 _COMPATIBLE_PAIRS = set()
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_IDENTITY_CACHE_MAXSIZE)
 def _primary_identity_cached(name, category, product_type):
     ident = primary_identity(name, category, product_type)
     return tuple(sorted(ident.items())) if ident else None
@@ -1290,7 +1314,7 @@ def _subtype_matches(lead):
     return sorted(matches)
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_IDENTITY_CACHE_MAXSIZE)
 def accessory_subtype(name):
     """Primary accessory sub-type of the title, or None.
 
@@ -1314,7 +1338,7 @@ def accessory_subtype(name):
     return matches[0][2]
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_IDENTITY_CACHE_MAXSIZE)
 def protector_subtypes(name):
     """Protector sub-kinds named in the lead title, as a frozenset.
 
@@ -1417,7 +1441,7 @@ def accessory_mismatch_label(name, kind):
             f'exact {wanted} match is recorded')
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_IDENTITY_CACHE_MAXSIZE)
 def accessory_match(name, kind, device):
     """True when the title is that accessory for that device.
 
@@ -1491,7 +1515,7 @@ def _exclusion_from_ident(ident, requested_category, product_type,
     return None
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=_IDENTITY_CACHE_MAXSIZE)
 def browse_exclusion(name, requested_category, product_type=None):
     """Reason a record is quarantined from strict browse of
     ``requested_category``, or None. Stored-category pollution (power
@@ -1513,6 +1537,16 @@ def browse_exclusion(name, requested_category, product_type=None):
 # identical to eager computation; accessory-evidence rows (the ones
 # accessory queries actually rank/filter) carry the exact kind.
 _SUBTYPE_PENDING = object()
+_EMPTY_PROTECTORS = frozenset()
+# Protector sub-kind combinations are few; share one frozenset object
+# per combination instead of allocating one per accessory pool row.
+_PROTECTOR_SETS = {}
+
+
+def _shared_protectors(kinds):
+    if not kinds:
+        return _EMPTY_PROTECTORS
+    return _PROTECTOR_SETS.setdefault(kinds, kinds)
 
 
 def row_identity_flags(name, category, product_type=None):
@@ -1547,18 +1581,25 @@ def row_identity_flags(name, category, product_type=None):
     else:
         accessory_typed = accessory_plain
     vkey = variant_key(name)
+    near = _near_key_from_variant(vkey)
+    if near == vkey:
+        # Most titles have no generic descriptor to strip, so the near
+        # key is an equal-but-distinct ~200B string; share the object.
+        near = vkey
     if accessory_plain or accessory_typed:
         subtype = accessory_subtype(name)
-        protectors = protector_subtypes(name)
+        protectors = _shared_protectors(protector_subtypes(name))
     else:
-        subtype, protectors = _SUBTYPE_PENDING, frozenset()
+        subtype, protectors = _SUBTYPE_PENDING, _EMPTY_PROTECTORS
+    exclusion = _exclusion_from_ident(ident, category, product_type,
+                                      accessory_plain)
     return (ident['candidate_category'] if ident else None,
             ident['candidate_type'] if ident else None,
             bool(ident and ident['uncertain']),
-            _exclusion_from_ident(ident, category, product_type,
-                                  accessory_plain),
-            accessory_plain, accessory_typed, vkey,
-            _near_key_from_variant(vkey), subtype, protectors)
+            # Few distinct reasons; intern so pool rows share one copy.
+            sys.intern(exclusion) if exclusion else None,
+            accessory_plain, accessory_typed, vkey, near,
+            subtype, protectors)
 
 
 def browse_exclusion_for_row(row, requested_category):
