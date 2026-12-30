@@ -3,10 +3,10 @@ import {readFileSync} from 'node:fs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const css=read('style.css'),html=read('index.html'),app=read('app.js'),ui=read('shopping-ui.js');
 
-/* Dark premium black + muted antique gold theme (toned down 2026-12-30:
-   user found the first gold over-highlighted). Tokens are parsed from the
-   first :root block so this test fails if the palette drifts below WCAG AA
-   or back to saturated/bright gold. */
+/* Light ivory + muted antique gold theme (user chose light 2026-12-31,
+   replacing dark premium black; borderless quiet layout retained). Tokens
+   are parsed from the first :root block so this test fails if the palette
+   drifts below WCAG AA, back to dark surfaces, or to saturated gold. */
 const root=css.slice(css.indexOf(':root'),css.indexOf('}',css.indexOf(':root')));
 const tokens={};
 for(const m of root.matchAll(/--([\w-]+):(#[0-9a-fA-F]{6})\b/g))tokens[m[1]]=m[2].toLowerCase();
@@ -16,18 +16,23 @@ const lum=hex=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
 const ratio=(a,b)=>{const[x,y]=[lum(tokens[a]),lum(tokens[b])].sort((p,q)=>q-p);
  return (x+0.05)/(y+0.05)};
 
-test('black + gold tokens defined once, dark is the only scheme',()=>{
+test('ivory + gold tokens defined once, light is the only scheme',()=>{
  for(const t of ['bg','rail','surface','raised','raised-hover','line','line-strong','text','muted',
   'accent','accent-dark','primary','primary-hover','price','gold','green','warn',
   'selected-bg','bubble-bg','different-bg','toast-bg','photo-bg','img-bg','composer-bg'])
   assert.ok(tokens[t],t+' token');
- assert.equal(tokens.bg,'#0b0a08');assert.equal(tokens.accent,'#c0a87e');
- assert.equal(tokens.primary,'#b89b6a');assert.equal(tokens.price,'#c2a878');
- assert.equal(tokens['selected-bg'],'#282219');
- assert.ok(css.includes('color-scheme:dark'));
- assert.ok(!css.includes('prefers-color-scheme'),'no light mode exists; do not half-add one');
- assert.ok(html.includes('<meta name="theme-color" content="#0b0a08">'),'theme-color matches --bg');
- assert.ok(html.includes('<meta name="color-scheme" content="dark">'));
+ assert.equal(tokens.bg,'#faf7f0');assert.equal(tokens.surface,'#ffffff');
+ assert.equal(tokens.text,'#171410');assert.equal(tokens.accent,'#6e5a38');
+ assert.equal(tokens.primary,'#cbb995');assert.equal(tokens.price,'#655231');
+ assert.equal(tokens['selected-bg'],'#efe3c8');
+ /* Every surface token is genuinely light (relative luminance > 0.7). */
+ for(const t of ['bg','rail','surface','raised','raised-hover','selected-bg','bubble-bg',
+  'different-bg','toast-bg','photo-bg','img-bg','composer-bg'])
+  assert.ok(lum(tokens[t])>0.7,t+' is a light surface');
+ assert.ok(css.includes('color-scheme:light'));
+ assert.ok(!css.includes('prefers-color-scheme'),'no dark mode exists; do not half-add one');
+ assert.ok(html.includes('<meta name="theme-color" content="#faf7f0">'),'theme-color matches --bg');
+ assert.ok(html.includes('<meta name="color-scheme" content="light">'));
 });
 
 const sat=hex=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
@@ -66,19 +71,26 @@ test('text, accent, price, badges and buttons meet WCAG AA (>=4.5:1)',()=>{
   assert.ok(ratio('line',bg)<1.5&&ratio('line-strong',bg)<1.9,`border tokens stay subtle on ${bg}`);
 });
 
-test('no legacy teal/botanical palette left in CSS, HTML, 404 or logo',()=>{
+test('no legacy teal or dark-black palette left in CSS, HTML, 404, logo or brand script',()=>{
  const legacy=['#101816','#141d1a','#1c2723','#293832','#9ad4b4','#a4d8b5','#15958a','#5eead4',
-  '#0f766e','#183f3b','#304d39','#314638','#263d30','#6c8577','#f59e0b','#fbbf24'];
- const sources={css,html,'404':read('public/404.html'),logo:read('public/shopsmart.svg')};
+  '#0f766e','#183f3b','#304d39','#314638','#263d30','#6c8577','#f59e0b','#fbbf24',
+  '#0b0a08','#12100c','#181510','#23201a','#2b261d','#f5efe3','#cbc0aa','#c0a87e','#b89b6a',
+  '#c6ab7c','#c2a878','#a98d5c','#a9c79b','#eea26b','#282219','#241f18','#211d16','#cdb691'];
+ const sources={css,html,'404':read('public/404.html'),logo:read('public/shopsmart.svg'),
+  brand:read('scripts/brand.mjs')};
  for(const[name,src]of Object.entries(sources))
   for(const hex of legacy)assert.ok(!src.toLowerCase().includes(hex),`${name} still has ${hex}`);
- assert.ok(sources['404'].includes('#c0a87e'),'404 link uses muted accent');
- assert.ok(sources.logo.includes('#c9a24b'),'logo bag keeps brand deep gold (mark only, UI gold is muted)');
+ assert.ok(sources['404'].includes('background:#faf7f0;color:#171410'),'404 is ivory with black text');
+ assert.ok(sources['404'].includes('#6e5a38'),'404 link uses muted accent');
+ assert.ok(sources['404'].includes('<meta name="theme-color" content="#faf7f0">'),'404 theme-color is ivory');
+ assert.ok(sources['404'].includes('<meta name="color-scheme" content="light">'),'404 color-scheme is light');
+ assert.ok(sources.logo.includes('#9c7a38'),'logo bag deepened so the mark reads on ivory');
+ assert.ok(sources.brand.includes("theme_color:'#faf7f0',background:'#faf7f0'"),'favicon generation uses ivory');
 });
 
 test('components use theme tokens, not hardcoded colours',()=>{
  for(const rule of ['.toast{','.comparison td.different{background:var(--different-bg)}',
-  '.skeleton span{background:var(--raised)','button[aria-pressed=true]{color:var(--accent);background:var(--selected-bg)',
+  '.skeleton span{background:var(--raised-hover)','button[aria-pressed=true]{color:var(--accent);background:var(--selected-bg)',
   '.rec-label{border-color:transparent','::selection{background:var(--selected-bg)'])
   assert.ok(css.includes(rule),rule);
  /* app.js carries no colours; shopping-ui.js only semantic product-colour swatches. */
@@ -110,13 +122,16 @@ test('borderless surfaces with soft warm lighting, states stay clear',()=>{
  assert.ok(css.includes('outline:2px solid var(--focus-color)'),'focus-visible ring');
  /* Lighting: faint warm ambient/hero glow, hover light, composer glow;
     low-alpha muted gold only, still + reduced-motion safe. */
- for(const rule of ['.ambient-light{','radial-gradient(ellipse 62% 46% at 50% 0%,#a98d5c17',
-  '.hero::before{','#c0a87e14','0 0 28px #a98d5c0f','0 0 32px #a98d5c12',
+ for(const rule of ['.ambient-light{','radial-gradient(ellipse 62% 46% at 50% 0%,#b9975f17',
+  '.hero::before{','#b9975f14','0 0 28px #b9975f0f','0 0 32px #b9975f12',
   '@media(prefers-reduced-motion:reduce){.ambient-light{animation:none}',
   'html[data-motion-profile="reduced"] .ambient-light'])
   assert.ok(layer.includes(rule),rule);
- for(const hex of ['#a98d5c17','#c0a87e14','#a98d5c0f','#a98d5c12'])
+ for(const hex of ['#b9975f17','#b9975f14','#b9975f0f','#b9975f12'])
   assert.ok(parseInt(hex.slice(7),16)<=0x20,hex+' glow stays faint');
+ /* Shadows are soft warm brown, never heavy black on the light canvas. */
+ assert.ok(!css.includes('#000'),'no black shadow/scrim hex left in style.css');
+ assert.ok(layer.includes('box-shadow:0 1px 2px #6b5a3a24,0 12px 32px #6b5a3a17'),'card shadow is soft warm');
 });
 
 test('composer + hero form have no borders or solid focus outline',()=>{
@@ -148,9 +163,9 @@ test('composer + hero form have no borders or solid focus outline',()=>{
   assert.ok(!layer.includes(banned),'no '+banned+' in composer override');
  /* Focus = blurred warm glow on the well; keyboard buttons get a soft
     glow + fill shift; Send/hero action keep their gold fill, borderless. */
- assert.ok(layer.includes('box-shadow:0 18px 48px #00000066,0 0 42px #a98d5c2e'),'focus-within soft glow');
+ assert.ok(layer.includes('box-shadow:0 18px 48px #6b5a3a2e,0 0 42px #b9975f2e'),'focus-within soft warm shadow + glow');
  assert.ok(layer.includes('#composer button:focus-visible,#heroForm button:focus-visible{outline:none'),'button focus-visible has no outline');
- assert.ok(layer.includes('box-shadow:0 0 18px #c0a87e59'),'button focus-visible soft glow');
+ assert.ok(layer.includes('box-shadow:0 0 18px #97835e73'),'button focus-visible soft glow');
  assert.ok(layer.includes('#composer .input-tools button:focus-visible{background:var(--raised-hover)'),'icon button focus fill shift');
  assert.ok(layer.includes('#composer #send,#composer #stop,#heroForm #startShopping{background:var(--primary)'),'send keeps fill');
  /* Forced-colors keeps a system-colour indicator (glows are stripped). */

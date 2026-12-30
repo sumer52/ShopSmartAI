@@ -1,54 +1,56 @@
 # ShopSmart AI — design system
 
-**Design direction:** an editorial shopping desk in dark premium black +
-muted antique gold (theme chosen 2026-12-30, replacing the
-warm-ink/botanical palette; gold toned down later the same day after the
-user found the first champagne gold over-highlighted). Deep warm-black
-surfaces, one desaturated champagne accent, warm off-white text, and —
-per the user's later "border remove" + "lighting" notes the same day —
-no visible borders: cards, chips, inputs, sidebar, compare table,
-dialogs and buttons separate by surface contrast, spacing and soft
-shadow, lit by a faint warm ambient glow (top/hero), gentle card hover
-light and a quiet composer glow. Solid colours only apart from that
-low-alpha lighting wash; no neon or decorative gradients. Gold is
-an accent, not a highlight: it never outlines selected/compare/wishlist
-states (tinted fill + accent text + weight + check label instead) and
-the primary button is a soft antique fill. It
-uses actual catalog photography rather than generated product images. Dark
-is the only scheme (`color-scheme: dark`); there is no light mode — every
-colour flows through the tokens below, so a future warm-ivory light theme
-only redefines the first `:root` block in `style.css`.
+**Design direction:** an editorial shopping desk in light ivory +
+muted antique gold (user chose light 2026-12-31, replacing the dark
+premium black theme chosen 2026-12-30; the borderless quiet layout and
+faint warm lighting from that day are retained). Ivory canvas, white
+surfaces, soft warm-grey raised tones, near-black text, one desaturated
+bronze-gold accent, and no visible borders: cards, chips, inputs,
+sidebar, compare table, dialogs and buttons separate by surface
+contrast, spacing and soft warm shadow, lit by a very subtle warm
+ambient glow (top/hero), gentle card hover light and a quiet composer
+glow. Solid colours only apart from that low-alpha lighting wash; no
+neon or decorative gradients. Gold is an accent, not a highlight: it
+never outlines selected/compare/wishlist states (tinted fill + accent
+text + weight + check label instead) and the primary button is a soft
+antique fill with a near-black label. It uses actual catalog
+photography rather than generated product images. Light is the only
+scheme (`color-scheme: light`, `theme-color #FAF7F0`); there is no dark
+mode — every colour flows through the tokens below.
 
 ## Visual tokens
 
 | Role | Token |
 |---|---|
-| Canvas (deep warm black) | `--bg #0B0A08` |
-| Navigation rail | `--rail #12100C` |
-| Product / dialog surface | `--surface #181510` |
-| Elevated interaction / hover | `--raised #23201A` / `--raised-hover #2B261D` |
-| Borders (removed; near-surface tints only) | `--line #211D16`, `--line-strong #2E2920`; components set `border-color:transparent` and rely on elevation |
-| Main text (warm off-white) | `--text #F5EFE3` |
-| Secondary text | `--muted #CBC0AA` |
-| Accent / links / focus (muted champagne) | `--accent #C0A87E`, focus `--focus-color #CDB691` |
-| Primary action (soft antique fill) | `--primary #B89B6A` (hover `#C6AB7C`) with `--accent-dark #1A1408` label |
-| Historical price | `--price #C2A878`; antique gold `--gold #A98D5C` (step rules, active markers) |
-| Semantic | `--green #A9C79B` (matched), `--warn #EEA26B` (unknown/warning) |
-| States | `--selected-bg`/`--different-bg #282219` (near-surface tint, no ring), `--bubble-bg #241F18`, `--toast-bg #211D16` |
+| Canvas (light ivory) | `--bg #FAF7F0` |
+| Navigation rail (soft warm grey) | `--rail #F3EEE2` |
+| Product / dialog / composer surface | `--surface` / `--composer-bg #FFFFFF`, toast `--toast-bg #FFFDF8` |
+| Elevated interaction / hover | `--raised #F2ECDF` / `--raised-hover #E9DFC9` (skeleton uses raised-hover) |
+| Borders (removed; near-surface tints only) | `--line #E7DECB`, `--line-strong #D9CBAE`; components set `border-color:transparent` and rely on elevation |
+| Main text (near-black) | `--text #171410` |
+| Secondary text | `--muted #554D3F` |
+| Accent / links / focus (muted bronze-gold) | `--accent #6E5A38`, focus `--focus-color #6E5A38` |
+| Primary action (soft antique fill) | `--primary #CBB995` (hover deepens to `#BFA87F`) with `--accent-dark #1A1408` label |
+| Historical price | `--price #655231`; antique gold `--gold #97835E` (step rules, active markers) |
+| Semantic | `--green #3C5F3A` (matched), `--warn #8A4F24` (unknown/warning) |
+| States | `--selected-bg`/`--different-bg #EFE3C8` (warm tint, no ring), `--bubble-bg #F0E7D3`, `--photo-bg #F4EFE4`, `--img-bg #FFFFFF` |
+| Shadow / scrim / backdrop | soft warm brown `#6B5A3A` at 9–18% alpha (never black); scrim `#453D3066`, dialog backdrop `#453D30A6` |
 
-Contrast (WCAG, computed; asserted in `tests/theme.test.mjs`, which also
-caps gold HSL saturation ≤40% — the over-highlighted golds were 53–66% —
-so bright gold cannot creep back): text 13.1–17.3:1, muted 8.3–11.0:1,
-muted accent 6.5–8.6:1, price 6.6–8.6:1, green 8.1:1+, warn 7.2:1+ across
-all surfaces; primary-button label 6.9:1 (hover 8.3:1); focus ring
-7.7–10.1:1 on every surface (non-text AA is 3:1) — the 2px focus ring
-and the composer/hero focus ring stay fully visible without borders,
-inputs read as raised/inset wells, and compare/spec rows separate by
-zebra tint (different-cell tint wins). Border tokens are asserted
-near-surface (<1.5–1.9:1 vs surfaces) so outlines cannot creep back.
-All text pairs ≥ AA.
+Contrast (WCAG, computed across bg/rail/surface/raised/raised-hover/
+selected/bubble/toast/composer/photo; asserted in
+`tests/theme.test.mjs`, which also caps gold HSL saturation ≤40% and
+asserts every surface token is light, luminance >0.7): text
+13.9–18.4:1, muted 6.3–8.3:1, accent/focus 5.0–6.6:1, price
+5.7–7.5:1, green 5.5–7.3:1, warn 4.9–6.5:1; primary-button label
+9.5:1 (hover 8.0:1); focus ring ≥5.0:1 on every surface (non-text AA
+is 3:1) — the 2px focus ring stays fully visible without borders,
+composer/hero focus is a blurred warm glow, inputs read as raised/
+inset wells, and compare/spec rows separate by warm zebra tint
+(different-cell tint wins). Border tokens are asserted near-surface
+(<1.5–1.9:1 vs surfaces) so outlines cannot creep back. All text
+pairs ≥ AA.
 
-- Keep the ShopSmart monogram shape; the bag keeps the brand deep gold `#C9A24B` (mark only; UI gold tokens are the muted palette above) with an off-white sparkle, favicons regenerated via `npm run brand` on `#0B0A08`. Nunito Sans Variable is the UI face, with native Georgia as the editorial welcome heading. No extra fonts or remote font dependency.
+- Keep the ShopSmart monogram shape; the bag gold deepened to `#9C7A38` (3.7:1 on ivory, 4.0:1 on white; mark only, UI gold tokens are the muted palette above) with a near-white `#FFFDF7` sparkle. `scripts/brand.mjs` generates favicons on ivory `#FAF7F0`; run `npm run brand` to refresh the PNG/ICO favicons after this theme change. Nunito Sans Variable is the UI face, with native Georgia as the editorial welcome heading. No extra fonts or remote font dependency.
 - Use 7–13px radii, no visible borders (surface contrast + soft shadow + spacing), 44px primary/touch controls, and restrained opaque panels. Lighting is CSS-only and faint: warm ambient/hero glow, hover light on cards/tiles/prompts, composer glow at rest and on focus; it stops under reduced-motion, balanced/reduced motion profiles and the quiet-motion toggle. Prices, quantities and budget controls use tabular numbers.
 - Desktop: collapsible left rail, fluid central conversation and collapsible right shopping brief. Tablet: right drawer. Small mobile: both drawers, native conversation scrolling, sticky composer. All account, catalog, detail, saved, recent, data-source, image, voice, size and review surfaces use the same native dialog.
 - Welcome features three curated search queries for products with approved image evidence. Render only real API-returned records, historical prices and source attribution. If the active catalog has no eligible photos, omit the section entirely.
