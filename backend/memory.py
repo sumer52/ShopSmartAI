@@ -13,7 +13,7 @@ def workspace(user):
  with transaction() as c:
   epoch=ensure_epoch(c,user)
   row=c.execute(adapt('SELECT payload,updated_at FROM workspaces WHERE user_id=?'),(user,)).fetchone()
- return {'data':json.loads(row[0]),'updated_at':row[1],'epoch':epoch} if row else {'data':{'sessions':[],'saved':[],'profile':{},'recent':[]},'updated_at':None,'epoch':epoch}
+ return {'data':json.loads(row[0]),'updated_at':row[1],'epoch':epoch} if row else {'data':{'sessions':[],'saved':[],'profile':{},'recent':[],'watches':[]},'updated_at':None,'epoch':epoch}
 def save_workspace(user,payload,epoch=None):
  raw=json.dumps(payload,ensure_ascii=False,separators=(',',':'))
  if len(raw.encode())>400_000:raise HTTPException(413,'Workspace is too large. Remove some saved chats.')

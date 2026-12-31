@@ -11,6 +11,7 @@ from pydantic import BaseModel,ConfigDict,Field,model_validator
 from backend import master,visual
 from backend.evidence_policy import access
 from backend.review_intelligence import analyze
+from backend.chatbot_experience import annotate_review_payload,image_confidence
 
 MODEL='rgb-grid-hist-v1'
 MAX_IMAGES=10000
@@ -221,10 +222,10 @@ def search_image(encoded,mime,criteria=None):
   for pid,score in batch:
    p=eligible.get(pid)
    if not p or p['fingerprint'] in seen:continue
-   p['visual_similarity']=round(score,3);matches.append(p);seen.add(p['fingerprint'])
+   p['visual_similarity']=round(score,3);p['visual_confidence']=image_confidence(score,model);matches.append(p);seen.add(p['fingerprint'])
    if len(matches)==5:break
   if len(matches)==5:break
- return {'status':'available','products':matches,'model':model,'message':('Visual resemblance using CLIP image embeddings; shared or similar photographs do not confirm an exact SKU. Historical catalog prices.' if scores is not None else 'Visual resemblance based on recorded images (colour and layout, not product identification). Historical catalog prices.') if matches else 'No visually similar indexed products match your filters.'}
+ return {'status':'available','products':matches,'model':model,'confidence':image_confidence(matches[0]['visual_similarity'],model,(matches[0]['visual_similarity']-matches[1]['visual_similarity']) if len(matches)>1 else None) if matches else image_confidence(None,model),'message':('Visual resemblance using CLIP image embeddings; shared or similar photographs do not confirm an exact SKU. Historical catalog prices.' if scores is not None else 'Visual resemblance based on recorded images (colour and layout, not product identification). Historical catalog prices.') if matches else 'No visually similar indexed products match your filters.'}
 
 # Extractive evidence: distinct reviews, not generated sentiment or fabricated quotes.
 def reviews(pid):
@@ -248,8 +249,8 @@ def reviews(pid):
  from backend.review_rank import read_summary
  precomputed=read_summary(pid)
  if not rows and not bundles and precomputed and precomputed.get('analyzed_reviews',0):
-  return {**base,'status':'available','summary':None,'intelligence':precomputed,'imported_review_count':precomputed['analyzed_reviews'],'analyzed_review_count':precomputed['analyzed_reviews'],'message':'Summary of authorized individual review evidence. Cue patterns are not proof of authenticity; original contract-restricted text is not redistributed.'}
- if not rows and not bundles:return {**base,'status':'blocked','summary':None,'intelligence':analyze([]),'message':'Genuine review text is not present for this product in the permitted catalogue. Recorded rating and review count (if present) are historical catalog fields, not a review summary.'}
+  return annotate_review_payload({**base,'status':'available','summary':None,'intelligence':precomputed,'imported_review_count':precomputed['analyzed_reviews'],'analyzed_review_count':precomputed['analyzed_reviews'],'message':'Summary of authorized individual review evidence. Cue patterns are not proof of authenticity; original contract-restricted text is not redistributed.'})
+ if not rows and not bundles:return annotate_review_payload({**base,'status':'blocked','summary':None,'intelligence':analyze([]),'message':'Genuine review text is not present for this product in the permitted catalogue. Recorded rating and review count (if present) are historical catalog fields, not a review summary.'})
  groups={'fit':r'\b(?:fit|size|sizing|tight|loose)\b','battery':r'\b(?:battery|charging|charge)\b','build quality':r'\b(?:build|durability|material|quality)\b','comfort':r'\b(?:comfort|comfortable|uncomfortable)\b','delivery':r'\b(?:delivery|packaging|shipping)\b','performance':r'\b(?:performance|speed|slow|fast|lag)\b','value':r'\b(?:price|value|expensive|cheap)\b','display':r'\b(?:display|screen|picture)\b','sound':r'\b(?:sound|audio|volume)\b'}
  themes=[]
  for label,pattern in groups.items():
@@ -274,7 +275,7 @@ def reviews(pid):
   hits=[(t,u) for t,u,_ in bundles if re.search(pattern,t,re.I)]
   if hits:aggregate_themes.append({'theme':label,'source_bundle_mentions':len(hits),'examples':[{'excerpt':t[:180],'source_url':u} for t,u in hits[:1]]})
  aggregate={'source_bundle_count':len(bundles),'themes':aggregate_themes,'note':'Source concatenates reviews without reliable text boundaries. Bundle mentions are not counts of individual reviews; no sentiment prevalence can be established.'} if bundles else None
- return {**base,'status':'available','intelligence':precomputed or {k:v for k,v in analyze(individuals).items() if k!='audit'},'aggregate_review_evidence':aggregate,'imported_review_count':n,'analyzed_review_count':len(rows),'summary':themes,'statements':statements,'sample':[{'excerpt':t[:180],'source_url':u} for t,u in rows[:3]],'message':('Imported source includes concatenated review content; individual review boundaries are unknown. ' if bundles else '')+'Themes and excerpts from imported review evidence; mentions are not verified sentiment or representative of all customers.'+(' Limited individual review evidence.' if len(rows)<5 else '')}
+ return annotate_review_payload({**base,'status':'available','intelligence':precomputed or {k:v for k,v in analyze(individuals).items() if k!='audit'},'aggregate_review_evidence':aggregate,'imported_review_count':n,'analyzed_review_count':len(rows),'summary':themes,'statements':statements,'sample':[{'excerpt':t[:180],'source_url':u} for t,u in rows[:3]],'message':('Imported source includes concatenated review content; individual review boundaries are unknown. ' if bundles else '')+'Themes and excerpts from imported review evidence; mentions are not verified sentiment or representative of all customers.'+(' Limited individual review evidence.' if len(rows)<5 else '')})
 
 def compatibility(a,b):
  if ready():
