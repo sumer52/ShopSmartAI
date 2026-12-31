@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from backend.session_security import guard_epoch,SessionMissing
-from backend.catalog import ROOT, adapt, transaction, init, connect, _release, register_cache_invalidator
+from backend.catalog import ROOT, adapt, transaction, init, connect, _release, register_cache_invalidator, clear_stats_cache
 from backend.taxonomy import classify,extract,slug,norm,UNIT,unit_for,quality_flags
 from backend.product_search import words, tokens, match_score
 VERSION='1.6'
@@ -152,7 +152,7 @@ def ready():
  key=_db_key()
  if _ready_cache.get(key):return True
  try:
-  with transaction() as c:ok=bool(q(c,'SELECT version FROM master_schema_version WHERE version=?',(VERSION,)).fetchone())
+  with transaction(readonly=True) as c:ok=bool(q(c,'SELECT version FROM master_schema_version WHERE version=?',(VERSION,)).fetchone())
  except Exception:return False
  if ok:_ready_cache[key]=True
  return ok
@@ -425,7 +425,7 @@ def _fetch_light(f,ids=None,with_attrs=False,extra=None,extra_args=()):
   w+=(' AND ' if w else ' WHERE ')+'p.id IN ('+','.join('?' for _ in ids)+')';args+=list(ids)
  if extra:
   w+=(' AND ' if w else ' WHERE ')+extra;args+=list(extra_args)
- with transaction() as c:
+ with transaction(readonly=True) as c:
   rows=q(c,_light_sql(with_attrs)+w+' ORDER BY p.price,p.id',args).fetchall()
  return [_light_row(r,with_attrs) for r in rows]
 _KIND_LIKE={'case':('case','cover','bumper','holster','pouch'),
@@ -575,21 +575,27 @@ _pool_cache={};_pool_lock=threading.Lock();_pool_stripes=_stripes()
 _SIMPLE_POOL_FILTERS=('brand','brands','exclude_brands','min_price','max_price','product_type')
 _derived_cache=collections.OrderedDict();_derived_lock=threading.Lock();_derived_stripes=_stripes()
 def _derived_limits():
- # Default <=2 entries/<=12k rows (was 6/30k): derived row dicts are
- # cheap copies, but they pin the base pool's nested attributes/flags
- # alive after base eviction, so the bound counts against the same
- # 512MB budget. 0 disables (the live P1 env mitigation).
- return (_env_int('SHOPSMART_DERIVED_POOL_MAX_ENTRIES',2,0,32),
+ # Default <=4 entries/<=12k rows: derived row dicts are cheap
+ # copies, but they pin the base pool's nested attributes/flags
+ # alive after base eviction, so the row bound counts against the
+ # same 512MB budget. Entry count was raised 2->4 (2026-12-31):
+ # rows, not entries, bound memory, and 2 entries meant a small
+ # scope evicted a large derived pool. 0 disables (P1 mitigation).
+ return (_env_int('SHOPSMART_DERIVED_POOL_MAX_ENTRIES',4,0,32),
   _env_int('SHOPSMART_DERIVED_POOL_MAX_ROWS',12000,0,120000))
 def _pool_limits():
- # Base-pool bound: <=2 entries and <=20k rows TOTAL across entries
- # (was <=3/<=60k, which two annotated prewarm pools filled to
- # 32,744 rows and crash-looped the free instance). One largest-
- # category pool (17,031 live) fits; a second large pool evicts it
- # instead of coexisting. A single scope larger than the row cap is
- # served uncached rather than retained. 0 entries/rows disables
- # pool caching entirely.
- return (_env_int('SHOPSMART_POOL_MAX_ENTRIES',2,0,16),
+ # Base-pool bound: <=6 entries and <=20k rows TOTAL across entries
+ # (row cap unchanged from the P1 hotfix: two annotated pools
+ # totalling 32,744 rows crash-looped the free instance). Entry
+ # count was raised 2->6 on 2026-12-31 after live evidence that
+ # small searches evicted the 17,031-row prewarmed Laptops pool
+ # under the 2-entry cap (pool collapsed to 2 entries/96 rows, next
+ # laptop chat paid 26.8s). Rows bound memory; entries only bound
+ # bookkeeping. One largest-category pool (17,031) plus small
+ # scopes fits; a second large pool still evicts instead of
+ # coexisting. A single scope larger than the row cap is served
+ # uncached. 0 entries/rows disables pool caching entirely.
+ return (_env_int('SHOPSMART_POOL_MAX_ENTRIES',6,0,16),
   _env_int('SHOPSMART_POOL_MAX_ROWS',20000,0,120000))
 def _pool_key(scope,with_attrs):
  return (_db_key(),with_attrs,j(scope))
@@ -717,8 +723,12 @@ def light_matches(f,with_attrs=False):
   if max_entries and len(rows)<=max_rows:
    with _pool_lock:
     total=sum(len(v[1]) for v in _pool_cache.values())
+    # Evict smallest pools first: a small new scope must not evict
+    # the large prewarmed category pool when dropping another small
+    # scope frees enough room (live 2026-12-31 pool thrash).
     while _pool_cache and (len(_pool_cache)>=max_entries or total+len(rows)>max_rows):
-     old=next(iter(_pool_cache));total-=len(_pool_cache.pop(old)[1])
+     old=min(_pool_cache,key=lambda k:len(_pool_cache[k][1]))
+     total-=len(_pool_cache.pop(old)[1])
   _log_slow('light_pool',start,len(rows))
   return rows
  return _cached(_pool_cache,_pool_lock,_pool_stripes,key,
@@ -745,7 +755,7 @@ def all_matches(f,ids=None,include_evidence=True):
  if ids is not None:
   if not ids:return []
   w+=(' AND ' if w else ' WHERE ')+'p.id IN ('+','.join('?' for _ in ids)+')';args+=list(ids)
- with transaction() as c:
+ with transaction(readonly=True) as c:
   rows=q(c,SELECT+BASE+w+' ORDER BY p.price,p.id',args).fetchall()
  out=[record(r) for r in rows]
  if f.get('q'):
@@ -757,7 +767,7 @@ def all_matches(f,ids=None,include_evidence=True):
     if not ids:return []
     condition+=(' AND ' if condition else ' WHERE ')+'p.id IN ('+','.join('?' for _ in ids)+')';params+=list(ids)
    matched=[]
-   with transaction() as c:
+   with transaction(readonly=True) as c:
     cursor=q(c,'SELECT p.id,p.name,b.name'+BASE+condition,params)
     while batch:=cursor.fetchmany(512):
      for pid,name,brand in batch:
@@ -822,7 +832,7 @@ def _strict_browse_rows_uncached(f,sort):
    for r in derived]
  else:
   w,args=where(f)
-  with transaction() as c:
+  with transaction(readonly=True) as c:
    rows=q(c,'SELECT p.id,p.name,p.price,p.currency,c.name,pc.product_type,b.name,pc.fingerprint'+BASE+w+' ORDER BY p.price,p.id',args).fetchall()
  return _strict_browse_tail(rows,f,sort)
 def _strict_browse_tail(rows,f,sort):
@@ -920,7 +930,7 @@ def catalog_categories():
  # large share of the ~1.5s live warm-repeat chat). Catalog changes
  # only on import/migration, which clear caches. Copies out.
  def compute():
-  with transaction() as c:
+  with transaction(readonly=True) as c:
    rows=q(c,'SELECT c.id,c.name,d.name,COUNT(pc.product_id) FROM categories c JOIN departments d ON d.id=c.department_id JOIN product_classifications pc ON pc.category_id=c.id GROUP BY c.id,c.name,d.name ORDER BY c.name').fetchall()
   return [{'id':r[0],'name':r[1],'department':r[2],'count':r[3]} for r in rows]
  return _cached(_categories_cache,_categories_lock,_categories_stripes,
@@ -928,7 +938,7 @@ def catalog_categories():
   copy_fn=lambda rows:[dict(r) for r in rows])
 def subcategories(category):
  def compute():
-  with transaction() as c:
+  with transaction(readonly=True) as c:
    rows=q(c,'SELECT sc.id,sc.name,pc.product_type,COUNT(*) FROM subcategories sc JOIN categories c ON c.id=sc.category_id JOIN product_classifications pc ON pc.subcategory_id=sc.id WHERE c.id=? OR lower(c.name)=? GROUP BY sc.id,sc.name,pc.product_type ORDER BY sc.name',(ident(category),norm(category))).fetchall()
   return [{'id':r[0],'name':r[1],'product_type':r[2],'count':r[3]} for r in rows]
  return _cached(_subcategories_cache,_subcategories_lock,
@@ -982,7 +992,7 @@ def clear_cache():
  with _count_lock:_count_cache.clear()
  with _categories_lock:_categories_cache.clear()
  with _subcategories_lock:_subcategories_cache.clear()
- _ready_cache.clear()
+ _ready_cache.clear();clear_stats_cache();_dataset_stats_cache.clear()
 register_cache_invalidator(clear_cache)
 def cache_stats():
  return {'pool_entries':len(_pool_cache),
@@ -1014,11 +1024,19 @@ def _warm_cache_now(cats=None):
  crash-looped the free 512MB instance within a minute (staging P1,
  2026-12-30; mitigated live with SHOPSMART_WARM_CACHE=0).
 
- Default prewarm is therefore ONE pool only:
+ Default prewarm is therefore bounded by the pool row cap:
   1. largest category facets (populates the shared with-attrs base
      pool + strict-browse count that chat/search/recommend reuse;
      distinct budget/brand scopes derive from it in Python),
-  2. largest category strict browse (derives from that pool).
+  2. largest category facets with product_type == category (the
+     exact scope chat validation/slider use; derives from the same
+     pool, only the small facet result is retained),
+  3. largest category strict browse (derives from that pool),
+  4. facets for the largest other category whose pool fits in the
+     remaining row-cap budget alongside the first (live: Smartphones
+     1,408 next to Laptops 17,031 = 18,439 <= 20,000), so the second
+     most common chat category is not cold either. A category that
+     would evict the first pool is never prewarmed by default.
  SHOPSMART_WARM_FULL=1 restores the extra steps (facets-type,
  q=laptop pool/search, recommend, next-two browses) for a larger
  instance; the pool row cap still bounds retained rows there.
@@ -1056,15 +1074,22 @@ def _warm_cache_now(cats=None):
   top=big[0]
   step('facets:'+top['name'],
    lambda:facets({'category':top['name'],'currency':'INR'}))
-  if full:
-   # Chat criteria commonly carry product_type == category; that
-   # facet scope is distinct in the cache even though it derives
-   # from the same pool.
-   step('facets-type:'+top['name'],
-    lambda:facets({'category':top['name'],'product_type':top['name'],
-     'currency':'INR'}))
+  # Chat criteria commonly carry product_type == category; that
+  # facet scope is distinct in the cache even though it derives
+  # from the same pool.
+  step('facets-type:'+top['name'],
+   lambda:facets({'category':top['name'],'product_type':top['name'],
+    'currency':'INR'}))
   step('browse:'+top['name'],
    lambda:_strict_browse_rows({'category':top['name'],'currency':'INR'},'recommended'))
+  _max_entries,_max_rows=_pool_limits()
+  if _max_entries>=2 and _max_rows:
+   second=next((c for c in big[1:]
+    if top['count']+c['count']<=_max_rows),None)
+   if second:
+    step('facets:'+second['name'],
+     lambda second=second:facets(
+      {'category':second['name'],'currency':'INR'}))
  if full:
   laptops=next((c for c in big if c['name']=='Laptops'),None)
   if laptops:
@@ -1234,7 +1259,7 @@ def _facets_uncached(base):
 def price_ranges(f):
  if f.get('q'):return facets(f)['price_ranges']
  w,args=where(f)
- with transaction() as c:rows=q(c,'SELECT p.currency,MIN(p.price),MAX(p.price)'+BASE+w+' GROUP BY p.currency',args).fetchall()
+ with transaction(readonly=True) as c:rows=q(c,'SELECT p.currency,MIN(p.price),MAX(p.price)'+BASE+w+' GROUP BY p.currency',args).fetchall()
  return {currency:{'min':mn,'max':mx} for currency,mn,mx in rows}
 _count_cache={};_count_lock=threading.Lock();_count_stripes=_stripes()
 def count_matches(f):
@@ -1249,12 +1274,22 @@ def count_matches(f):
   if f.get('q'):return dedupe_variant_count(list(dedup(light_matches(f))))
   if f.get('category'):return len(_strict_browse_rows(f,'recommended'))
   w,args=where(f)
-  with transaction() as c:return q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,args).fetchone()[0]
+  with transaction(readonly=True) as c:return q(c,'SELECT COUNT(DISTINCT pc.fingerprint)'+BASE+w,args).fetchone()[0]
  return _cached(_count_cache,_count_lock,_count_stripes,key,
   _count_ttl(),compute,64)
 
+_dataset_stats_cache={}
 def dataset_statistics():
- with transaction() as c:
+ # TTL-cached (about-modal endpoint; was ~6 queries x N datasets +
+ # evidence counts on every call). Catalog-static like categories.
+ _key=_db_key();_hit=_dataset_stats_cache.get(_key)
+ if _hit and time.monotonic()-_hit[0]<_cache_ttl():
+  return copy.deepcopy(_hit[1])
+ result=_dataset_statistics_uncached()
+ _dataset_stats_cache[_key]=(time.monotonic(),result)
+ return copy.deepcopy(result)
+def _dataset_statistics_uncached():
+ with transaction(readonly=True) as c:
   ds=q(c,'SELECT id,source_url,author,dataset_name,license,snapshot,original_files,imported_at,quality_status,metadata_notes FROM datasets ORDER BY id').fetchall()
   result=[]
   for row in ds:
@@ -1486,7 +1521,7 @@ def comparison(ids):
 
 def session_get(sid,owner):
  if not sid:return None
- with transaction() as c:
+ with transaction(readonly=True) as c:
   r=q(c,'SELECT owner_id,preferences FROM chat_sessions WHERE id=?',(sid,)).fetchone()
  if r is None:return None
  if r[0]!=owner:raise PermissionError('Session belongs to another account')

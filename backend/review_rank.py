@@ -91,32 +91,46 @@ def ingest(records,*,authorization_confirmed=False):
             master.q(c,'INSERT INTO retailer_reviews_v45 VALUES (?,?,?,?,?,?,?,?,?,?,?)',(x.retailer,x.external_id,x.external_review_id,*actual,master.now()))
             accepted+=1;ids.add(x.canonical_product_id)
         for pid in sorted(ids):summarize(c,pid)
-    master.clear_cache()
+    master.clear_cache();clear_evidence_cache()
     return {'accepted':accepted,'duplicates':duplicates,'rejected':rejected,'summaries_updated':len(ids)}
 
 def refresh(pid):
     with master.transaction() as c:
         if not ready(c):raise RuntimeError('Apply the V4.5 owner migration first')
         result=summarize(c,pid)
-    master.clear_cache()
+    master.clear_cache();clear_evidence_cache()
     return result
 
 def read_summary(pid):
     import json
-    with master.transaction() as c:
+    with master.transaction(readonly=True) as c:
         if not ready(c):return None
         r=master.q(c,'SELECT summary_json,updated_at FROM review_rank_summary_v45 WHERE product_id=?',(pid,)).fetchone()
     if not r:return None
     result=json.loads(r[0]);result.pop('audit',None)
     return {**result,'updated_at':r[1]}
 
+_evidence_cache={}
+def clear_evidence_cache():
+    _evidence_cache.clear()
 def ranking_evidence(f):
+    # TTL-cached per scope (900s, matching the rank cache): recommend
+    # called this join on every cold rank even with zero authorized
+    # reviews stored. ingest()/refresh() clear it with clear_cache().
     if local_research():return {}
-    with master.transaction() as c:
+    import time as _time
+    key=(master._db_key(),master.j(master._canonical_scope(
+        {k:v for k,v in (f or {}).items() if k not in ('priorities','sort')})))
+    hit=_evidence_cache.get(key)
+    if hit and _time.monotonic()-hit[0]<900:return dict(hit[1])
+    with master.transaction(readonly=True) as c:
         if not ready(c):return {}
         w,args=master.where(f)
         rows=master.q(c,'SELECT r.product_id,r.analyzed_count,r.suspicious_count,r.method'+master.BASE+' JOIN review_rank_summary_v45 r ON r.product_id=p.id'+w,args).fetchall()
-    return {pid:{'analyzed':n,'suspicious':s,'method':method} for pid,n,s,method in rows if n>=MIN_SAMPLE and 0<=s<=n and method==review_intelligence.VERSION}
+    result={pid:{'analyzed':n,'suspicious':s,'method':method} for pid,n,s,method in rows if n>=MIN_SAMPLE and 0<=s<=n and method==review_intelligence.VERSION}
+    if len(_evidence_cache)>=64:_evidence_cache.clear()
+    _evidence_cache[key]=(_time.monotonic(),result)
+    return dict(result)
 
 def rating_multiplier(evidence):
     if not evidence or evidence['analyzed']<MIN_SAMPLE:return 1.0
@@ -126,7 +140,7 @@ def rating_multiplier(evidence):
 
 def status():
     """Aggregated counts only: no review IDs, content or contracts."""
-    with master.transaction() as c:
+    with master.transaction(readonly=True) as c:
         if not ready(c):return {'status':'not configured','products_with_summaries':0,'reviews_analyzed':0}
         n,total=master.q(c,'SELECT COUNT(*),COALESCE(SUM(analyzed_count),0) FROM review_rank_summary_v45').fetchone()
         return {'status':'available' if total else 'no authorized product-matched reviews','products_with_summaries':int(n),'reviews_analyzed':int(total),'method':review_intelligence.VERSION}

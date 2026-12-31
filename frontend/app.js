@@ -1,7 +1,10 @@
-import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,pushRecent,isNearBottom,priceKindLabel,differingRows,canAddCompare,MAX_COMPARE,validateUpload,IMAGE_UPLOAD,messageWindow,MESSAGE_WINDOW,nextStatusSteps,suggestedFollowups,parseCatalogParams,catalogParamsQuery,comparisonMarkdown,enqueueToast,easedCount,restoreList,shouldViewTransition,isBackdropClick,snapBudgetValue,sheetDragDecision} from './shopping-ui.js';
+import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,pushRecent,isNearBottom,priceKindLabel,differingRows,canAddCompare,MAX_COMPARE,validateUpload,IMAGE_UPLOAD,messageWindow,MESSAGE_WINDOW,nextStatusSteps,suggestedFollowups,parseCatalogParams,catalogParamsQuery,comparisonMarkdown,enqueueToast,easedCount,restoreList,shouldViewTransition,isBackdropClick,snapBudgetValue,sheetDragDecision,categoryImage} from './shopping-ui.js';
 import {icon,hydrateIcons} from './icons.js';
 import {sanitizeMemory,memoryForChat,memorySummary,deleteMemoryField,WHY_NOT_REASONS,applyFeedback,retailerStatusRows,reviewEvidenceLabel,voiceConfidence,imageConfidence,sanitizeWatches,addWatch,removeWatch,evaluateWatches,isCacheFresh} from './chatbot-experience.js';
-let animate=null;import('motion/mini').then(m=>{animate=m.animate}).catch(()=>{});
+let animate=null;
+// Motion is decoration: load it at idle, not on the critical path.
+const loadMotion=()=>import('motion/mini').then(m=>{animate=m.animate}).catch(()=>{});
+if('requestIdleCallback' in window)requestIdleCallback(loadMotion,{timeout:2500});else setTimeout(loadMotion,800);
 import '@fontsource-variable/nunito-sans';
 const $=id=>document.getElementById(id);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -158,7 +161,7 @@ async function loadAccount(){
  if(!authClient)return false;
  const {data}=await authClient.getSession();
  if(!data?.user?.emailVerified)return false;
- user=data.user;workspaceEpoch=null;syncGeneration++;
+ user=data.user;try{localStorage.setItem('ssWasSignedIn','true')}catch{}workspaceEpoch=null;syncGeneration++;
  try{
   const remote=await api('/api/workspace');const d=remote.data;workspaceEpoch=remote.epoch;if(!/^[0-9a-f]{32}$/.test(workspaceEpoch||''))throw Error('Cloud workspace protocol unavailable.');
   sessions=Array.isArray(d.sessions)?d.sessions:[];saved=Array.isArray(d.saved)?d.saved:[];profile=d.profile||{};recentlyViewed=Array.isArray(d.recent)?d.recent:[];watches=sanitizeWatches(d.watches||[]);
@@ -167,7 +170,7 @@ async function loadAccount(){
 }
 async function signOut(){
  clearTimeout(syncTimer);syncGeneration++;await syncQueue.catch(()=>{});
- const result=await authClient.signOut();if(result?.error)throw Error('Sign out not confirmed. Please try again.');user=null;workspaceEpoch=null;sessions=read('ssSessions',[]);saved=read('ssSaved',[]);profile=read('ssProfile',{});recentlyViewed=read('ssRecent',[]);watches=sanitizeWatches(read('ssWatches',[]));active=null;selected=[];
+ const result=await authClient.signOut();if(result?.error)throw Error('Sign out not confirmed. Please try again.');try{localStorage.removeItem('ssWasSignedIn')}catch{}user=null;workspaceEpoch=null;sessions=read('ssSessions',[]);saved=read('ssSaved',[]);profile=read('ssProfile',{});recentlyViewed=read('ssRecent',[]);watches=sanitizeWatches(read('ssWatches',[]));active=null;selected=[];
  $('accountName').textContent='Guest workspace';$('syncStatus').textContent='Saved on this device';$('modal').close();newChat();
 }
 function confirmErase(){
@@ -197,7 +200,7 @@ async function performErase(button){
 function account(mode='signin',email='',notice=''){
  if(busy)return;
  if(user){const content=[el('p','',user.email),el('p','subtle','Your conversations, preferences and saved products are stored in your private cloud workspace.')];if(notice){const warning=el('p','subtle',notice);warning.setAttribute('role','alert');content.push(warning)}content.push(btn('Save to cloud now',()=>store(),'action'),btn('Delete cloud shopping data',confirmErase,'choice'),btn('Sign out',()=>signOut().catch(()=>account('signin','','Sign out not confirmed. Please try again.')),'action'));modal('Your account',content);return}
- if(!authClient){modal('Account unavailable',[el('p','subtle','The account service is still connecting. Guest catalog chat remains available.')]);return}
+ if(!authClient){modal('Account',[el('p','subtle','Connecting to the account service… Guest catalog chat remains available meanwhile.')]);initAuth(true).then(()=>{if(authClient)account()});return}
  const form=el('form','auth-form'),msg=el('p','subtle',notice);
  const field=(name,label,type,value='')=>{const l=el('label','',label),i=el('input');i.name=name;i.type=type;i.required=true;i.value=value;if(type==='password'){i.minLength=10;i.autocomplete=mode==='signin'?'current-password':'new-password'}if(name==='otp'){i.inputMode='numeric';i.autocomplete='one-time-code';i.maxLength=8}l.append(i);form.append(l);return i};
  if(mode==='signup')field('name','Name','text');
@@ -224,7 +227,14 @@ function account(mode='signin',email='',notice=''){
 }
 $('account').onclick=()=>account();
 $('lang').value=read('ssLanguage','auto');$('lang').onchange=()=>localStorage.setItem('ssLanguage',JSON.stringify($('lang').value));
-async function initAuth(){try{const c=await api('/api/config');if(!c.auth_url)return;const {createAuthClient}=await import('@neon/auth');authClient=createAuthClient(c.auth_url);await loadAccount()}catch(e){$('syncStatus').textContent='Guest mode • account not connected'}}
+let authInitStarted=false;
+async function initAuth(force=false){
+ // Guests who never signed in skip the ~160KB Neon Auth chunk
+ // entirely; returning signed-in users (flag set at sign-in) and
+ // an explicit sign-in click load it.
+ if(authInitStarted)return;if(!force&&!read('ssWasSignedIn',false))return;
+ authInitStarted=true;
+ try{const c=await api('/api/config');if(!c.auth_url)return;const {createAuthClient}=await import('@neon/auth');authClient=createAuthClient(c.auth_url);await loadAccount()}catch(e){$('syncStatus').textContent='Guest mode • account not connected'}}
 function memoryPrefs(){const m=memoryForChat(profile);if(!Object.keys(m).length)return{};return{budget:m.budget||null,budget_answered:!!m.budget,brand:m.brand||'',size:m.size||'',use_case:m.useCase||'',priorities:m.priorities||[],excluded_brands:m.excludedBrands||[],memory:sanitizeMemory(profile)}}
 function newChat(){if(busy)return;active={id:crypto.randomUUID(),title:'New chat',messages:[],preferences:memoryPrefs()};selected=[];$('input').value='';$('inputStatus').textContent='Type, speak, or search by image';render();closeDrawers();if(matchMedia('(pointer:fine)').matches)$('input').focus()}
 function addSession(){if(!sessions.some(s=>s.id===active.id))sessions.unshift(active);store()}
@@ -436,7 +446,7 @@ function reviewInsights(d){
 }
 function purchasePanel(info,isLatest){
  const panel=el('section','purchase-panel');panel.append(el('h3','','Purchase selection'),el('strong','',info.name),el('p','price',money(info.price,info.currency)),el('p','subtle','Historical recorded price • '+(info.snapshot||'Date unknown')+' • '+(info.retailer||'Retailer not recorded')),el('p','subtle',info.note));
- if(info.image){panel.prepend(shoppingUI.productImage({image:info.image,name:info.name,images:[info.image]},true))}
+ panel.prepend(shoppingUI.productImage({image:info.image,name:info.name,images:info.image?[info.image]:[],category:info.category},true))
  const actions=el('div','chips');
  if(info.status==='selected'&&isLatest){const confirm=btn('Confirm selection',()=>send('Confirm selection',{type:'purchase_confirm'}),'action'),cancel=btn('Cancel',()=>send('Cancel selection',{type:'purchase_cancel'}),'choice');confirm.disabled=cancel.disabled=busy;actions.append(confirm,cancel)}
  if(info.status==='confirmed'&&info.url){try{const u=new URL(info.url);if(u.protocol==='https:'&&!u.username&&!u.password&&['flipkart.com','www.flipkart.com','amazon.in','www.amazon.in'].includes(u.hostname)){const a=el('a','action',info.retailer==='Flipkart'?'View on Flipkart':'Open product page');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}}catch{}}
@@ -900,7 +910,8 @@ function renderHomeCategories(){
  if(!categories.length){grid.replaceChildren(el('p','subtle','Categories are unavailable right now.'));return}
  grid.replaceChildren(...categories.map(c=>{
   const b=btn('',()=>browseCatalog(c.name),'category-tile');
-  b.append(el('strong','',c.name),el('span','subtle',Number(c.count).toLocaleString('en-IN')+(Number(c.count)===1?' product':' products')));
+  const img=el('img','category-tile-img');img.alt=c.name+' category image';img.width=112;img.height=112;img.loading='lazy';img.decoding='async';img.onerror=()=>img.remove();img.src=categoryImage(c.name);
+  b.append(img,el('strong','',c.name),el('span','subtle',Number(c.count).toLocaleString('en-IN')+(Number(c.count)===1?' product':' products')));
   b.setAttribute('aria-label','Browse '+c.name+', '+Number(c.count).toLocaleString('en-IN')+' products');
   return b;
  }));
@@ -913,11 +924,25 @@ $('homeRecentClear').onclick=()=>{const cleared=recentlyViewed;recentlyViewed=[]
 $('settingsPrivacy').onclick=()=>modal('Privacy',[el('p','subtle','Guest conversations, saved products and preferences stay in this browser’s local storage. If you sign in, your workspace syncs to a private cloud copy you can delete from your account dialog at any time.'),el('p','subtle','Image search sends the photo you choose to the ShopSmart backend for matching; it is not stored. Voice input uses your browser’s speech service, or — only when you press Transcribe — the configured transcription provider. Review recognized text before sending.'),el('p','subtle','Catalog records come from documented public datasets. Prices are historical snapshots, not live offers, and missing details are shown as unknown rather than guessed.')]);
 $('settingsSupport').onclick=()=>modal('Support',[el('p','subtle','Something look wrong? Try a new chat, check the catalog status in the header, or browse the catalog directly — it works without an account.'),el('p','subtle','For data questions, open “Catalog & data sources” to see each dataset, its licence and snapshot date. Product details always link back to their source record.'),btn('Browse the catalog',()=>browseCatalog(),'action'),btn('Catalog & data sources',()=>$('about').click(),'choice')]);
 
-newChat();updateDrawers();initAuth();loadRetailerStatus();const deepLink=new URLSearchParams(location.search);if(deepLink.get('q'))$('input').value=deepLink.get('q').slice(0,2000);let catalogMetaLoaded=false;
+newChat();updateDrawers();
+// Cold-start waterfall (2026-12-31): on a spun-down free backend the
+// first requests queue behind wake-up + prewarm on one worker.
+// Health+categories (loadCatalogMeta below) are the critical path --
+// they wake the server and fill the homepage. Auth config (which
+// then lazy-loads the ~150KB Neon Auth chunk) and retailer status
+// (hidden brief panel) are deferred to idle / after catalog meta,
+// so they no longer compete with first paint data. Both are
+// idempotent and still run on every load.
+let deferredStarted=false;
+function startDeferred(){if(deferredStarted)return;deferredStarted=true;initAuth();loadRetailerStatus()}
+if('requestIdleCallback' in window)requestIdleCallback(startDeferred,{timeout:3000});else setTimeout(startDeferred,1500);const deepLink=new URLSearchParams(location.search);if(deepLink.get('q'))$('input').value=deepLink.get('q').slice(0,2000);let catalogMetaLoaded=false;
 try{const cachedMeta=read('ssCatalogMeta',null);if(cachedMeta&&isCacheFresh(cachedMeta,Date.now(),86400000)&&Array.isArray(cachedMeta.categories)){categories=cachedMeta.categories;$('catalogInfo').textContent=cachedMeta.catalogInfo||'';$('cats').replaceChildren(...categories.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')))}}catch{}
 function loadCatalogMeta(){
  const healthTimer=setTimeout(()=>{if($('status').textContent==='Connecting…')$('status').textContent='Waking up the catalog server…'},4000);
  $('homeCats').setAttribute('aria-busy','true');$('homeCats').replaceChildren();setTimeout(()=>{if($('homeCats').getAttribute('aria-busy')==='true')$('homeCats').replaceChildren(...Array.from({length:8},()=>{const d=el('div','category-tile skeleton-tile');d.setAttribute('aria-hidden','true');return d}))},350);
- return Promise.all([api('/health'),api('/api/categories')]).then(([h,c])=>{clearTimeout(healthTimer);catalogMetaLoaded=true;semanticConfigured=h.semantic_index_configured===true||h.semantic_concept_search_configured===true;archiveConfigured=h.historical_archive_search_configured===true;$('status').textContent=h.groq_configured?'Catalog connected':'Catalog mode';$('status').classList.remove('offline');$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database;$('heroCatalogNote').textContent=h.catalog_count.toLocaleString('en-IN')+' documented products across '+c.length+' categories. Prices are recorded snapshots — confirm with the seller.';c.sort((a,b)=>b.count-a.count);categories=c;try{localStorage.setItem('ssCatalogMeta',JSON.stringify({cachedAt:Date.now(),categories:c,catalogInfo:$('catalogInfo').textContent}))}catch{} const preset=parseCatalogParams(location.search);if(preset.category&&!c.some(x=>x.name===preset.category))delete preset.category;if(Object.keys(preset).length)browseCatalog('',preset);$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')));renderHomeCategories();}).catch(()=>{clearTimeout(healthTimer);$('status').textContent='Backend unavailable — tap New chat or reload to retry';$('status').classList.add('offline');$('heroCatalogNote').textContent='The catalog server is not responding yet. You can still type a question, or retry.';$('homeCatsNote').textContent='Could not load categories.';const retry=btn('Retry loading categories',()=>loadCatalogMeta(),'choice');$('homeCats').removeAttribute('aria-busy');$('homeCats').replaceChildren(retry);});
+ // Categories render as soon as they arrive; health (status +
+ // capability flags) no longer gates them on a cold backend.
+ const healthPromise=api('/health').then(h=>{clearTimeout(healthTimer);semanticConfigured=h.semantic_index_configured===true||h.semantic_concept_search_configured===true;archiveConfigured=h.historical_archive_search_configured===true;$('status').textContent=h.groq_configured?'Catalog connected':'Catalog mode';$('status').classList.remove('offline');if(categories.length){$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+categories.length+' categories • '+h.database;$('heroCatalogNote').textContent=h.catalog_count.toLocaleString('en-IN')+' documented products across '+categories.length+' categories. Prices are recorded snapshots — confirm with the seller.'}return h}).catch(()=>{clearTimeout(healthTimer);if(!catalogMetaLoaded){$('status').textContent='Backend unavailable — tap New chat or reload to retry';$('status').classList.add('offline')}return null});
+ return api('/api/categories').then(c=>{startDeferred();catalogMetaLoaded=true;c.sort((a,b)=>b.count-a.count);categories=c;const total=c.reduce((n,x)=>n+(Number(x.count)||0),0);$('catalogInfo').textContent=total.toLocaleString('en-IN')+' products • '+c.length+' categories';$('heroCatalogNote').textContent=total.toLocaleString('en-IN')+' documented products across '+c.length+' categories. Prices are recorded snapshots — confirm with the seller.';try{localStorage.setItem('ssCatalogMeta',JSON.stringify({cachedAt:Date.now(),categories:c,catalogInfo:$('catalogInfo').textContent}))}catch{} const preset=parseCatalogParams(location.search);if(preset.category&&!c.some(x=>x.name===preset.category))delete preset.category;if(Object.keys(preset).length)browseCatalog('',preset);$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')));renderHomeCategories();healthPromise.then(h=>{if(h){$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database}});}).catch(()=>{startDeferred();$('heroCatalogNote').textContent='The catalog server is not responding yet. You can still type a question, or retry.';$('homeCatsNote').textContent='Could not load categories.';const retry=btn('Retry loading categories',()=>loadCatalogMeta(),'choice');$('homeCats').removeAttribute('aria-busy');$('homeCats').replaceChildren(retry);});
 }
 loadCatalogMeta();

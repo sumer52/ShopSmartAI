@@ -162,10 +162,18 @@ def bundles(categories,budget,currency='INR',required=None):
   if len(out)==3:break
  return out
 
+_schema_ready_cache={}
 def schema_ready():
+ # Positive result cached per DB (health/chat call this per request;
+ # schema version only appears via owner migration + restart/clear).
+ # False is never cached, mirroring master.ready().
+ key=master._db_key()
+ if _schema_ready_cache.get(key):return True
  try:
-  with master.transaction() as c:return bool(master.q(c,'SELECT version FROM v3_schema_version WHERE version=?',('1',)).fetchone())
+  with master.transaction(readonly=True) as c:ok=bool(master.q(c,'SELECT version FROM v3_schema_version WHERE version=?',('1',)).fetchone())
  except Exception:return False
+ if ok:_schema_ready_cache[key]=True
+ return ok
 def ensure_schema():
  with master.transaction() as c:
   for sql in Path(__file__).with_name('v3_schema.sql').read_text().split(';'):

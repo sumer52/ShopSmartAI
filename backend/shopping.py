@@ -131,7 +131,12 @@ def refinement(f,facet):
  # Prefer practical, high-signal controls. Return only documented values.
  priorities=['colour','size','gender','material','pattern','ram_gb','storage_gb','screen_inches','resolution','display_type','battery_mah','network','connection_type','processor','pack_size','capacity_l','watch_type','size_system','skin_type','net_weight_g','quantity_ml']
  available=sorted(facet['attributes'],key=lambda a:(priorities.index(a['id']) if a['id'] in priorities else 100,-a['coverage']))
- return {'brands':facet['brands'],'attributes':available[:18],'product_types':facet['product_types'],'criteria':f}
+ # Payload trim (2026-12-31): the refine panel renders at most 100
+ # brands (multi-select slice) and 24 chips per attribute; sending
+ # 200 brands + 200 values x 18 attributes was most of the 38KB chat
+ # body. Caps keep every rendered option plus headroom for selects.
+ trimmed=[{**a,'values':a['values'][:60]} for a in available[:18]]
+ return {'brands':facet['brands'][:100],'attributes':trimmed,'product_types':facet['product_types'][:50],'criteria':f}
 
 # A catalog brand can share a word with a product type, colour or feature.
 # Require explicit brand wording for ambiguous one-word brand labels.
@@ -245,14 +250,29 @@ def _guardrail(result):
  catalog facts (name/price/category/brand) override response copies."""
  criteria=_base(result.get('preferences') or {})
  removed=0
+ # Batch-fetch every displayed record once (was one get_product
+ # query + record classification + attach_images per product, x2
+ # for products+comparison -- ~10 round-trips per chat turn).
+ _ids=[]
+ for _group in (result.get('products'),
+                (result.get('comparison') or {}).get('products')):
+  for _p in _group or []:
+   if isinstance(_p,dict) and _p.get('id') is not None \
+      and _p['id'] not in _ids:_ids.append(_p['id'])
+ _records={}
+ if _ids:
+  try:_records={r['id']:r for r in master.all_matches({},_ids)}
+  except Exception:_records={}
  def clean(products,check_criteria):
   nonlocal removed
   kept=[]
   for product in products or []:
    if not isinstance(product,dict) or product.get('id') is None:
     removed+=1;continue
-   try:record=master.get_product(product['id'])
-   except Exception:record=None
+   record=_records.get(product['id'])
+   if record is None and product['id'] not in _ids:
+    try:record=master.get_product(product['id'])
+    except Exception:record=None
    if record is None:
     removed+=1;continue
    if check_criteria:

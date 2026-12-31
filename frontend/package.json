@@ -4,11 +4,14 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "decode-category-images": "node scripts/decode-category-images.mjs",
+    "predev": "node scripts/decode-category-images.mjs",
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/decode-category-images.mjs && vite build",
     "preview": "vite preview",
     "brand": "node scripts/brand.mjs",
-    "check": "node --check app.js && node --check shopping-ui.js && node --check icons.js && node --check vite.config.js",
+    "check": "node --check app.js && node --check shopping-ui.js && node --check icons.js && node --check vite.config.js && node --check scripts/decode-category-images.mjs",
+    "pretest": "node scripts/decode-category-images.mjs",
     "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {

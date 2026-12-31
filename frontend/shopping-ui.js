@@ -1,4 +1,43 @@
 /** Data-bound shopping controls. No sample product or price is synthesized. */
+/* Illustrative category artwork for all 27 catalog categories. Shown ONLY
+   when a product has no recorded photo or every recorded photo fails to
+   load, and on category tiles. It is never presented as the product. */
+export const CATEGORY_IMAGES={
+ 'Appliances':'/category-images/appliances.webp',
+ 'Automotive':'/category-images/automotive.webp',
+ 'Baby Care':'/category-images/baby-care.webp',
+ 'Beauty & Personal Care':'/category-images/beauty-personal-care.webp',
+ 'Books & Stationery':'/category-images/books-stationery.webp',
+ 'Cameras':'/category-images/cameras.webp',
+ 'Clothing':'/category-images/clothing.webp',
+ 'Computer Accessories':'/category-images/computer-accessories.webp',
+ 'Fashion Accessories':'/category-images/fashion-accessories.webp',
+ 'Footwear':'/category-images/footwear.webp',
+ 'Furniture':'/category-images/furniture.webp',
+ 'Groceries':'/category-images/groceries.webp',
+ 'Headphones':'/category-images/headphones.webp',
+ 'Home & Kitchen':'/category-images/home-kitchen.webp',
+ 'Laptops':'/category-images/laptops.webp',
+ 'Other':'/category-images/other.webp',
+ 'Other Electronics':'/category-images/other-electronics.webp',
+ 'Pet Supplies':'/category-images/pet-supplies.webp',
+ 'Services & Plans':'/category-images/services-plans.webp',
+ 'Smartphones':'/category-images/smartphones.webp',
+ 'Smartwatches':'/category-images/smartwatches.webp',
+ 'Sports & Fitness':'/category-images/sports-fitness.webp',
+ 'Tablets':'/category-images/tablets.webp',
+ 'Televisions':'/category-images/televisions.webp',
+ 'Tools & Hardware':'/category-images/tools-hardware.webp',
+ 'Toys & Games':'/category-images/toys-games.webp',
+ 'Watches':'/category-images/watches.webp'
+};
+export const GENERIC_CATEGORY_IMAGE='/category-images/generic-shopping-bag.webp';
+const CATEGORY_ALIASES={'unclassified':'Other','gaming':'Other Electronics','computers':'Computer Accessories','mobiles & accessories':'Computer Accessories','beauty and personal care':'Beauty & Personal Care','home decor & festive needs':'Home & Kitchen','home furnishing':'Home & Kitchen','kitchen & dining':'Home & Kitchen','household supplies':'Home & Kitchen','food & nutrition':'Groceries','cameras & accessories':'Cameras','bags, wallets & belts':'Fashion Accessories','sunglasses':'Fashion Accessories','eyewear':'Fashion Accessories','jewellery':'Fashion Accessories','toys & school supplies':'Toys & Games','pens & stationery':'Books & Stationery','ebooks':'Books & Stationery','home improvement':'Tools & Hardware','health & personal care appliances':'Beauty & Personal Care','home entertainment':'Other Electronics','automation & robotics':'Other Electronics','wearable smart devices':'Smartwatches'};
+export function categoryImage(category){
+ if(typeof category!=='string')return GENERIC_CATEGORY_IMAGE;
+ const name=category.trim();
+ return CATEGORY_IMAGES[name]||CATEGORY_IMAGES[CATEGORY_ALIASES[name.toLowerCase()]]||GENERIC_CATEGORY_IMAGE;
+}
 export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advancedTools,apiBase}) {
  const detailsCache=new Map();
  const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motionProfile==='reduced';
@@ -17,21 +56,33 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
  const displayBrand=v=>{if(!v)return v;const t=String(v).trim().replace(/[-_]+$/,'').replace(/\s+/g,' ');return /^(hp|lg|mi|tv)$/i.test(t)?t.toUpperCase():t};
  const safeURL=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
  const imageURL=value=>typeof value==='string'&&/^\/api\/v3\/images\/[a-f0-9]{64}$/.test(value)?apiBase+value:safeURL(value);
+ /* Labeled illustrative artwork, used only when no real product photo is
+    recorded or every recorded photo fails to load. Never the product. */
+ function categoryFallback(p,small=false){
+  const cat=typeof p?.category==='string'&&p.category.trim()?p.category.trim():'Shopping';
+  const wrap=el('div','category-fallback');
+  const img=el('img','category-fallback-img');img.alt=cat+' category image (illustrative, not this product)';img.width=320;img.height=220;img.loading='lazy';img.decoding='async';
+  img.onerror=()=>wrap.replaceChildren(icon('bag'),el('span','','Image not recorded'));
+  img.src=categoryImage(cat);
+  wrap.append(img,el('span','category-fallback-label',small?'Category image':'Category image \u00b7 illustrative \u2014 not this product'));
+  return wrap;
+ }
  function productImage(p,small=false){
   const box=el('div',small?'product-photo small-photo':'product-photo');
   const urls=[...new Set([p.image,...(p.images||[])].map(imageURL).filter(Boolean))];
+  let failed=0,nav=null;
   if(urls.length){
    const rail=el('div','image-carousel');rail.setAttribute('aria-label','Product photographs of '+(p.name||'product'));rail.setAttribute('role','region');rail.setAttribute('aria-roledescription','carousel');
    const tiles=[];
    for(const url of (small?urls.slice(0,1):urls)){
-    const img=el('img');img.src=url;img.alt=p.name;img.width=320;img.height=220;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
-    if(small){img.onerror=()=>img.replaceWith(el('span','subtle','Image unavailable'));rail.append(img);continue}
+    const img=el('img');img.alt=p.name;img.width=320;img.height=220;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+    if(small){img.onerror=()=>img.replaceWith(categoryFallback(p,true));img.src=url;rail.append(img);continue}
     const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=p.name;full.referrerPolicy='no-referrer';full.onerror=()=>full.replaceWith(el('p','subtle','Image unavailable'));const viewport=el('div','zoom-viewport');viewport.append(full);const zoom=btn('Zoom in',()=>{const enabled=viewport.classList.toggle('zoomed');zoom.textContent=enabled?'Zoom out':'Zoom in';zoom.setAttribute('aria-pressed',String(enabled))},'choice');zoom.setAttribute('aria-pressed','false');const back=btn('Back to details',()=>{const cached=detailsCache.get(p.id)||p;sharedPhoto(full,()=>modal(cached.name||p.name,[details(cached)],'',{sharedPhoto:true}))},'text-button');sharedPhoto(img,()=>modal(p.name,[viewport,zoom,back],'',{sharedPhoto:true}),'.expanded-product')},'image-tile');
-    expand.setAttribute('aria-label','Expand product image '+(tiles.length+1));img.onerror=()=>{expand.disabled=true;img.replaceWith(el('span','subtle','Image unavailable'))};expand.append(img);rail.append(expand);tiles.push(expand)
+    expand.setAttribute('aria-label','Expand product image '+(tiles.length+1));img.onerror=()=>{expand.disabled=true;expand.hidden=true;failed++;if(failed>=tiles.length){rail.replaceWith(categoryFallback(p));if(nav)nav.remove()}};img.src=url;expand.append(img);rail.append(expand);tiles.push(expand)
    }
    box.append(rail);
    if(tiles.length>1){
-    let index=0;const nav=el('div','carousel-navigation'),label=el('span','subtle');label.setAttribute('aria-live','polite');
+    let index=0;nav=el('div','carousel-navigation');const label=el('span','subtle');label.setAttribute('aria-live','polite');
     const move=delta=>{index=Math.max(0,Math.min(tiles.length-1,index+delta));rail.scrollTo({left:tiles[index].offsetLeft-tiles[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});update()};
     const prev=btn('Previous',()=>move(-1),'mini'),next=btn('Next',()=>move(1),'mini');prev.setAttribute('aria-label','Previous photograph');next.setAttribute('aria-label','Next photograph');rail.tabIndex=0;rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();move(1)}else if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}else if(e.key==='Home'){e.preventDefault();index=0;move(0)}else if(e.key==='End'){e.preventDefault();index=tiles.length-1;move(0)}});
     const update=()=>{label.textContent=(index+1)+' / '+tiles.length;prev.disabled=index===0;next.disabled=index===tiles.length-1};
@@ -39,7 +90,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
     let frame=0;rail.addEventListener('scroll',()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;const left=rail.getBoundingClientRect().left;let nearest=0,dist=Infinity;tiles.forEach((tile,i)=>{const d=Math.abs(tile.getBoundingClientRect().left-left);if(d<dist){dist=d;nearest=i}});index=nearest;update()})},{passive:true});
    }
   }
-  else box.append(icon('bag'),el('span','','Image not recorded'));
+  else box.append(categoryFallback(p,small));
   if(!small&&p.image_evidence?.length){const sources=el('details','image-sources');sources.append(el('summary','','Photo credits & sources'),el('p','subtle','Source listing photographs may be shared across variants or markets. Confirm exact colour, pack and size with the seller.'));for(const [i,item] of p.image_evidence.entries()){const url=safeURL(item.source_url);if(!url)continue;const a=el('a','source','Photo '+(i+1)+' · '+item.author+' · '+item.license);a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}if(p.image_evidence.some(i=>i.license==='CC BY 4.0')){const license=el('a','source','CC BY 4.0 licence terms');license.href='https://creativecommons.org/licenses/by/4.0/';license.target='_blank';license.rel='noopener noreferrer';sources.append(license)}box.append(sources)}
   return box;
  }
