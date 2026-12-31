@@ -3,6 +3,7 @@ import re, base64, binascii, struct, uuid
 from pathlib import Path
 from backend import master
 from backend.taxonomy import norm
+from backend.product_title import display_name as _display_name
 from typing import Literal
 
 MODES=('auto','quick','guided','compare','advisor')
@@ -114,7 +115,7 @@ def tradeoffs(ps):
   if p['id']==base['id']:continue
   common=set(base['specs'])&set(p['specs'])
   diffs=[{'attribute':k,'cheaper':base['specs'][k],'other':p['specs'][k]} for k in sorted(common) if base['specs'][k]!=p['specs'][k]][:16]
-  rows.append({'cheaper':base['name'],'other':p['name'],'currency':p['currency'],'price_difference':round(p['price']-base['price'],2),'differences':diffs,'note':'Differences are recorded values; higher price does not establish better performance.'})
+  rows.append({'cheaper':_display_name(base),'other':_display_name(p),'currency':p['currency'],'price_difference':round(p['price']-base['price'],2),'differences':diffs,'note':'Differences are recorded values; higher price does not establish better performance.'})
  return rows
 
 def bundles(categories,budget,currency='INR',required=None):

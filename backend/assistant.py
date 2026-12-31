@@ -9,6 +9,7 @@ from backend.engine import clean_p,local_extract,normalize,rank,metrics
 from backend.retrieval import retrieve
 from backend.llm import AssistantModel
 from backend.research import research,scrub_query
+from backend.product_title import display_name as _display_name
 
 COPY={
 'en':{
@@ -196,7 +197,7 @@ def describe_catalog(rows,p,copy,ai,intent,query,message):
  best=rows[0]
  if intent=='followup' and re.search(r'\b(?:cheapest|lowest price|least expensive|cheaper)\b',message,re.I):
   best=min(rows,key=lambda r:r['price'])
-  return copy['cheapest'].format(name=best['name'],price=price_text(best))+'\n\n'+copy['historic']
+  return copy['cheapest'].format(name=_display_name(best),price=price_text(best))+'\n\n'+copy['historic']
  evidence=FEATURE_KEYS.get(best.get('category'),list(best.get('specs',{})))
  requested_priority=set(p.get('priorities',[]))
  if 'gaming' in requested_priority and best.get('category')=='Laptops':evidence=['gpu_name','ram_gb','storage_gb','cpu_name']
@@ -217,7 +218,7 @@ def describe_catalog(rows,p,copy,ai,intent,query,message):
    else:keys=[k for k in FEATURE_KEYS.get(best.get('category'),list(best.get('specs',{}))) if k in best.get('specs',{})][:4]
  intro=copy['exact'] if intent=='specific' else copy['recent'] if intent=='followup' else copy['recommend']
  known=bool(best.get('matched')) or intent=='specific'
- detail=(copy['top'] if known else copy['example']).format(name=best['name'],price=price_text(best))
+ detail=(copy['top'] if known else copy['example']).format(name=_display_name(best),price=price_text(best))
  fields='; '.join(k.replace('_',' ')+': '+str(best['specs'][k]) for k in keys if k in best.get('specs',{}))
  if fields:detail+='\n'+copy['evidence']+': '+fields+'.'
  if best.get('unknown') or (p.get('priorities') and not best.get('matched')):detail+='\n'+copy['unverified']
@@ -368,7 +369,7 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
     best=[r for r in known if metrics(r)[metric]==maximum]
     spec='RAM' if metric=='ram_gb' else 'storage'
     text={'en':'Highest recorded {spec} among these options: {value:g} GB.','hi':'इन विकल्पों में सबसे अधिक दर्ज {spec}: {value:g} GB।','te':'ఈ ఎంపికల్లో అత్యధిక నమోదైన {spec}: {value:g} GB.'}[lang].format(spec=spec,value=maximum)
-    text+='\n'+', '.join(r['name'] for r in best)+'.'
+    text+='\n'+', '.join(_display_name(r) for r in best)+'.'
     if len(known)<len(rows):text+='\n'+copy['unverified']
     return result(text+'\n\n'+copy['historic'],kind='catalog',products=best,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
    return result(copy['unverified'],kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
