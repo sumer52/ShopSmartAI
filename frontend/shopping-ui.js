@@ -1,5 +1,18 @@
 /** Data-bound shopping controls. No sample product or price is synthesized. */
 export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advancedTools,apiBase}) {
+ const detailsCache=new Map();
+ const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motionProfile==='reduced';
+ /* Shared-element photo morph where View Transitions exist; otherwise the
+    update runs instantly and the caller restores scroll/focus on close. */
+ function sharedPhoto(sourceImg,update,targetSelector){
+  if(!sourceImg?.isConnected||typeof document.startViewTransition!=='function'||reducedMotion()||document.hidden){update();return}
+  sourceImg.style.viewTransitionName='product-photo';
+  try{
+   const transition=document.startViewTransition(()=>{update();const target=document.querySelector('#modalContent '+(targetSelector||'.product-photo img'));if(target)target.style.viewTransitionName='product-photo'});
+   const cleanup=()=>{sourceImg.style.viewTransitionName='';document.querySelectorAll('#modalContent img').forEach(i=>i.style.viewTransitionName='')};
+   transition.finished.then(cleanup,cleanup);
+  }catch{sourceImg.style.viewTransitionName='';update()}
+ }
  const query=(f)=>{const qs=new URLSearchParams();Object.entries(f||{}).forEach(([k,v])=>{if(v!==null&&v!==undefined&&v!=='')qs.set(k,typeof v==='object'?JSON.stringify(v):String(v))});return qs};
  const displayBrand=v=>{if(!v)return v;const t=String(v).trim().replace(/[-_]+$/,'').replace(/\s+/g,' ');return /^(hp|lg|mi|tv)$/i.test(t)?t.toUpperCase():t};
  const safeURL=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
@@ -13,7 +26,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
    for(const url of (small?urls.slice(0,1):urls)){
     const img=el('img');img.src=url;img.alt=p.name;img.width=320;img.height=220;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
     if(small){img.onerror=()=>img.replaceWith(el('span','subtle','Image unavailable'));rail.append(img);continue}
-    const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=p.name;full.referrerPolicy='no-referrer';full.onerror=()=>full.replaceWith(el('p','subtle','Image unavailable'));const viewport=el('div','zoom-viewport');viewport.append(full);const zoom=btn('Zoom in',()=>{const enabled=viewport.classList.toggle('zoomed');zoom.textContent=enabled?'Zoom out':'Zoom in';zoom.setAttribute('aria-pressed',String(enabled))},'choice');zoom.setAttribute('aria-pressed','false');modal(p.name,[viewport,zoom,btn('Back to details',()=>openDetails(p),'text-button')])},'image-tile');
+    const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=p.name;full.referrerPolicy='no-referrer';full.onerror=()=>full.replaceWith(el('p','subtle','Image unavailable'));const viewport=el('div','zoom-viewport');viewport.append(full);const zoom=btn('Zoom in',()=>{const enabled=viewport.classList.toggle('zoomed');zoom.textContent=enabled?'Zoom out':'Zoom in';zoom.setAttribute('aria-pressed',String(enabled))},'choice');zoom.setAttribute('aria-pressed','false');const back=btn('Back to details',()=>{const cached=detailsCache.get(p.id)||p;sharedPhoto(full,()=>modal(cached.name||p.name,[details(cached)],'',{sharedPhoto:true}))},'text-button');sharedPhoto(img,()=>modal(p.name,[viewport,zoom,back],'',{sharedPhoto:true}),'.expanded-product')},'image-tile');
     expand.setAttribute('aria-label','Expand product image '+(tiles.length+1));img.onerror=()=>{expand.disabled=true;img.replaceWith(el('span','subtle','Image unavailable'))};expand.append(img);rail.append(expand);tiles.push(expand)
    }
    box.append(rail);
@@ -41,7 +54,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   const extremes=el('div','range-extremes');extremes.append(el('span','',fmt(lo)),el('span','',fmt(hi)));
   const fields=el('div','budget-fields');
   const numberFields=[0,1].map(i=>{const l=el('label','',i===0?'Minimum price':'Maximum price'),n=el('input');n.type='number';n.min=0;n.max=10000000;n.step='.01';n.inputMode='decimal';n.disabled=disabled;n.value=String(values[i]);l.append(n);fields.append(l);return n});
-  const status=el('p','subtle budget-status','Recorded dataset prices, not live offers.');
+  const status=el('p','subtle budget-status','Recorded dataset prices, not live offers. Dragging snaps to round amounts; type an exact price below if you need one.');
   const actions=el('div','budget-actions');
   const apply=btn('Apply budget',()=>{if(valid())send('Apply '+fmt(values[0])+' – '+fmt(values[1]),{type:'budget',min_price:values[0],max_price:values[1]})},'action');
   const reset=btn('Reset',()=>{values=[lo,hi];sync(true);schedule()},'choice');actions.append(reset,apply);
@@ -51,19 +64,29 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
    handles.forEach((n,i)=>n.value=String(Math.max(lo,Math.min(hi,values[i]))));
    const span=hi-lo||1,left= Math.max(0,Math.min(100,(values[0]-lo)/span*100)),right= Math.max(0,Math.min(100,(values[1]-lo)/span*100));
    selected.style.left=left+'%';selected.style.width=Math.max(0,right-left)+'%';
-   summary.textContent=fmt(values[0])+' – '+fmt(values[1]);apply.disabled=disabled||!valid();
+   summary.textContent=fmt(values[0])+' – '+fmt(values[1]);apply.disabled=disabled||!valid();handles.forEach((n,i)=>n.setAttribute('aria-valuetext',fmt(values[i])));
    if(!valid())count.textContent='Enter a valid range';
+  }
+  let shownCount=Number(data.count??0),countFrame=0;
+  function setCount(to){
+   cancelAnimationFrame(countFrame);
+   const renderCount=n=>{count.textContent=n.toLocaleString('en-IN')+(n===1?' match':' matches')};
+   if(!Number.isFinite(to)){count.textContent='Count unavailable – retry';return}
+   if(shownCount===to||matchMedia('(prefers-reduced-motion: reduce)').matches){shownCount=to;renderCount(to);return}
+   const from=shownCount,start=performance.now();
+   const step=now=>{const p=(now-start)/260;shownCount=easedCount(from,to,p);renderCount(shownCount);if(p<1)countFrame=requestAnimationFrame(step);else shownCount=to};
+   countFrame=requestAnimationFrame(step);
   }
   async function loadCount(){
    if(!valid()||disabled)return;
-   const id=++seq;count.textContent='Checking matches…';
-   try{const data2=await api('/api/products/price-range?'+query({...data.criteria,currency,min_price:values[0],max_price:values[1]}));if(id===seq&&box.isConnected)count.textContent=Number(data2.count).toLocaleString('en-IN')+(data2.count===1?' match':' matches')}
+   const id=++seq;
+   try{const data2=await api('/api/products/price-range?'+query({...data.criteria,currency,min_price:values[0],max_price:values[1]}));if(id===seq&&box.isConnected)setCount(Number(data2.count))}
    catch{if(id===seq&&box.isConnected)count.textContent='Count unavailable – retry'}
   }
   function schedule(){clearTimeout(timer);seq++;if(valid())timer=setTimeout(loadCount,200)}
-  handles.forEach((n,i)=>n.oninput=()=>{values[i]=Number(n.value);if(i===0&&values[0]>values[1])values[1]=values[0];if(i===1&&values[1]<values[0])values[0]=values[1];sync(true);schedule()});
+  handles.forEach((n,i)=>n.oninput=()=>{const snapped=snapBudgetValue(Number(n.value),lo,hi);const changed=snapped!==values[i];values[i]=snapped;if(i===0&&values[0]>values[1])values[1]=values[0];if(i===1&&values[1]<values[0])values[0]=values[1];if(changed&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate?.(6);sync(true);schedule()});
   numberFields.forEach((n,i)=>n.oninput=()=>{values[i]=Number(n.value);sync();schedule()});
-  count.textContent=Number(data.count??0).toLocaleString('en-IN')+(data.count===1?' match':' matches');sync(true);reset.disabled=disabled;
+  setCount(shownCount);sync(true);reset.disabled=disabled;
   box.append(summary,rail,extremes,fields,status,actions);return box;
  }
  function refinements(data,disabled=false){
@@ -103,7 +126,15 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   for(const [url,text] of [[p.source_url||p.source,'Open Kaggle dataset']]){const href=safeURL(url);if(href){const a=el('a','source',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';wrap.append(a)}}
   return wrap;
  }
- async function openDetails(p){onView?.(p);try{const full=await api('/api/products/'+encodeURIComponent(p.id));modal(full.name,[details({...full,score:p.score,score_breakdown:p.score_breakdown,scoring_weights:p.scoring_weights})])}catch(e){modal(p.name,[el('p','subtle','Could not load additional details. '+e.message),details(p)])}}
+ async function openDetails(p,sourceImg,opener){
+  onView?.(p);
+  const content=document.querySelector('#content'),scrollTop=content?.scrollTop,returnFocus=opener||document.activeElement;
+  let full;
+  try{const fetched=await api('/api/products/'+encodeURIComponent(p.id));full={...fetched,score:p.score,score_breakdown:p.score_breakdown,scoring_weights:p.scoring_weights};detailsCache.set(p.id,full)}
+  catch(e){full=null;var loadError=e}
+  const show=()=>modal(full?full.name:p.name,full?[details(full)]:[el('p','subtle','Could not load additional details. '+loadError.message),details(p)],'',{sharedPhoto:true,returnFocus,scrollTop});
+  sharedPhoto(sourceImg,show);
+ }
  return {budgetSlider,refinements,productImage,openDetails,query};
 }
 
@@ -240,6 +271,17 @@ export function parseMarkdown(text){
  flush();return blocks;
 }
 /* Wishlist / recently-viewed list logic (pure). */
+export function snapBudgetValue(value,min,max){
+ const lo=Number(min),hi=Number(max),v=Number(value);
+ if(!Number.isFinite(v))return lo;
+ if(v<=lo)return lo;if(v>=hi)return hi;
+ const span=hi-lo,step=span<=2000?50:span<=10000?100:span<=50000?500:span<=200000?1000:5000;
+ return Math.max(lo,Math.min(hi,Math.round(v/step)*step));
+}
+export function sheetDragDecision({offset=0,velocity=0,expanded=false}={}){
+ if(expanded)return offset>110||(offset>28&&velocity>0.55)?'collapse':'stay';
+ return offset<-50||(offset<-18&&velocity<-0.55)?'expand':'stay';
+}
 export const toggleSaved=(list,p)=>list.some(x=>x.id===p.id)?list.filter(x=>x.id!==p.id):[p,...list].slice(0,100);
 export const pushRecent=(list,p,cap=100)=>[p,...list.filter(x=>x.id!==p.id)].slice(0,cap);
 /* Auto-scroll only when the reader is already near the bottom. */

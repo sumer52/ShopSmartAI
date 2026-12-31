@@ -1,4 +1,4 @@
-import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,pushRecent,isNearBottom,popularQueries,priceKindLabel,differingRows,canAddCompare,MAX_COMPARE,validateUpload,IMAGE_UPLOAD,messageWindow,MESSAGE_WINDOW,nextStatusSteps,suggestedFollowups,parseCatalogParams,catalogParamsQuery,comparisonMarkdown,enqueueToast,easedCount,restoreList,shouldViewTransition,isBackdropClick} from './shopping-ui.js';
+import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,pushRecent,isNearBottom,priceKindLabel,differingRows,canAddCompare,MAX_COMPARE,validateUpload,IMAGE_UPLOAD,messageWindow,MESSAGE_WINDOW,nextStatusSteps,suggestedFollowups,parseCatalogParams,catalogParamsQuery,comparisonMarkdown,enqueueToast,easedCount,restoreList,shouldViewTransition,isBackdropClick,snapBudgetValue,sheetDragDecision} from './shopping-ui.js';
 import {icon,hydrateIcons} from './icons.js';
 let animate=null;import('motion/mini').then(m=>{animate=m.animate}).catch(()=>{});
 import '@fontsource-variable/nunito-sans';
@@ -21,12 +21,11 @@ const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=
 const btn=(txt,fn,cls)=>{const a=el('button',cls,txt);a.type='button';a.onclick=fn;return a};
 const API_BASE=(import.meta.env?.VITE_API_BASE||'').replace(/\/$/,'');
 let authClient=null,user=null,syncTimer=null,syncQueue=Promise.resolve(),syncGeneration=0;
-let accountNotice='',categories=[],activeRequest=null,semanticConfigured=false,archiveConfigured=false;
+let accountNotice='',categories=[],activeRequest=null,sheetExpanded=false,semanticConfigured=false,archiveConfigured=false;
 hydrateIcons();
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const pointerPreference=matchMedia('(hover: hover) and (pointer: fine)');
 const constrained=()=>Boolean(navigator.connection?.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2));
-let pauseAmbient=read('ssPauseAmbient',false)===true;
 const profiles=['auto','high','balanced','reduced'];
 let requestedProfile=read('ssMotionProfile','auto');
 if(!profiles.includes(requestedProfile))requestedProfile='auto';
@@ -36,14 +35,10 @@ function syncAmbient(){
  // Touch and non-hover devices never receive full decorative effects, even with a manual preference.
  motionProfile=fixed||requestedProfile==='reduced'?'reduced':requestedProfile==='balanced'||!pointerPreference.matches?'balanced':'high';
  document.documentElement.dataset.motionProfile=motionProfile;
- document.documentElement.classList.toggle('quiet-motion',pauseAmbient||motionProfile!=='high'||document.hidden||!document.querySelector('main').classList.contains('welcome-mode'));
- $('motionProfile').value=requestedProfile;
- $('motionToggle').setAttribute('aria-pressed',String(pauseAmbient||motionProfile!=='high'));
- $('motionLabel').textContent=motionProfile!=='high'?'Background motion disabled':pauseAmbient?'Resume background motion':'Pause background motion';
- $('motionToggle').hidden=motionProfile!=='high';
+ document.documentElement.classList.toggle('quiet-motion',motionProfile!=='high'||document.hidden||!document.querySelector('main').classList.contains('welcome-mode'));
+ $('motionToggle').setAttribute('aria-pressed',String(motionProfile==='reduced'));
 }
-$('motionProfile').onchange=()=>{requestedProfile=$('motionProfile').value;try{localStorage.setItem('ssMotionProfile',JSON.stringify(requestedProfile))}catch{}syncAmbient()};
-$('motionToggle').onclick=()=>{pauseAmbient=!pauseAmbient;try{localStorage.setItem('ssPauseAmbient',JSON.stringify(pauseAmbient))}catch{}syncAmbient()};
+$('motionToggle').onclick=()=>{requestedProfile=requestedProfile==='reduced'?'auto':'reduced';try{localStorage.setItem('ssMotionProfile',JSON.stringify(requestedProfile))}catch{}syncAmbient()};
 motionPreference.addEventListener('change',syncAmbient);pointerPreference.addEventListener('change',syncAmbient);navigator.connection?.addEventListener?.('change',syncAmbient);document.addEventListener('visibilitychange',syncAmbient);syncAmbient();
 function enter(node){if(node&&animate&&motionProfile!=='reduced'&&!document.hidden)animate(node,{opacity:[0,1],transform:['translateY(5px)','translateY(0)']},{duration:motionProfile==='high'?.2:.14,ease:'easeOut'})}
 enter(document.querySelector('.welcome-art'));
@@ -55,25 +50,24 @@ function transitionView(update){
 }
 /* Numbers move smoothly to their exact value (tabular-nums in CSS);
    reduced motion and unchanged values settle instantly. */
-let countFrame=0;
 function animateCount(node,to){
  const from=Number(node.dataset.value??node.textContent)||0;
  node.dataset.value=String(to);
- cancelAnimationFrame(countFrame);
+ cancelAnimationFrame(node._countFrame||0);
  if(from===to||motionProfile==='reduced'||motionPreference.matches){node.textContent=String(to);return}
  const start=performance.now();
- const step=now=>{const p=(now-start)/300;node.textContent=String(easedCount(from,to,p));if(p<1)countFrame=requestAnimationFrame(step)};
- countFrame=requestAnimationFrame(step);
+ const step=now=>{const p=(now-start)/300;node.textContent=String(easedCount(from,to,p));if(p<1)node._countFrame=requestAnimationFrame(step)};
+ node._countFrame=requestAnimationFrame(step);
 }
 let toastTimer,toastQueue=[];
-function feedback(text,action){const texts=enqueueToast(toastQueue.map(x=>x.text),text);toastQueue=texts.map(t=>t===text?{text:t,action}:toastQueue.find(x=>x.text===t)||{text:t});showToast()}
+function feedback(text,action,iconName){const texts=enqueueToast(toastQueue.map(x=>x.text),text);toastQueue=texts.map(t=>t===text?{text:t,action,icon:iconName}:toastQueue.find(x=>x.text===t)||{text:t});showToast()}
 function showToast(){
  const toast=$('toast');clearTimeout(toastTimer);
  if(!toastQueue.length){toast.hidden=true;return}
  const current=toastQueue[0];
  const label=el('span','toast-text',current.text);
  const dismiss=btn('',()=>{toastQueue.shift();showToast()},'toast-dismiss');dismiss.append(icon('x'));dismiss.setAttribute('aria-label','Dismiss notification');
- const nodes=[label];
+ const nodes=current.icon?[icon(current.icon),label]:[label];
  if(current.action){const undo=btn(current.action.label||'Undo',()=>{toastQueue.shift();current.action.fn();showToast()},'toast-undo');nodes.push(undo)}
  nodes.push(dismiss);
  toast.replaceChildren(...nodes);toast.hidden=false;
@@ -81,16 +75,57 @@ function showToast(){
  toast.onmouseenter=()=>clearTimeout(toastTimer);toast.onmouseleave=arm;
  toast.onfocusin=()=>clearTimeout(toastTimer);toast.onfocusout=arm;arm();
 }
+async function withButtonProgress(button,task,{busyLabel='Working…',doneLabel='Done'}={}){
+ if(!button)return task();
+ const original=[...button.childNodes];
+ button.disabled=true;button.setAttribute('aria-busy','true');button.classList.add('is-progress');
+ button.replaceChildren(el('span','button-spinner'),document.createTextNode(busyLabel));
+ try{
+  const result=await task();
+  button.classList.remove('is-progress');button.classList.add('is-done');
+  button.replaceChildren(icon('check'),document.createTextNode(doneLabel));
+  await new Promise(r=>setTimeout(r,motionProfile==='reduced'||motionPreference.matches?0:520));
+  return result;
+ }finally{
+  button.classList.remove('is-progress','is-done');button.disabled=false;button.removeAttribute('aria-busy');
+  button.replaceChildren(...original);
+ }
+}
+/* Hold-to-confirm for destructive actions, with a plain-button
+   keyboard/switch alternative beside it (never hold-only). */
+function makeHoldButton(label,onComplete,cls=''){
+ const button=el('button','hold-button '+cls);button.type='button';
+ const fill=el('span','hold-fill'),text=el('span','hold-label',label);
+ button.append(fill,text);
+ let frame=0,start=0,holding=false;
+ const reset=()=>{holding=false;cancelAnimationFrame(frame);button.style.setProperty('--hold-progress','0');button.classList.remove('is-holding')};
+ const tick=now=>{if(!holding)return;const p=Math.min(1,(now-start)/700);button.style.setProperty('--hold-progress',String(p));if(p>=1){reset();onComplete()}else frame=requestAnimationFrame(tick)};
+ const begin=e=>{if(holding||button.disabled)return;e.preventDefault();holding=true;start=performance.now();button.classList.add('is-holding');frame=requestAnimationFrame(tick)};
+ button.addEventListener('pointerdown',begin);
+ for(const ev of ['pointerup','pointerleave','pointercancel'])button.addEventListener(ev,reset);
+ button.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat)begin(e)});
+ button.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')reset()});
+ button.addEventListener('click',e=>e.preventDefault());
+ return button;
+}
 const workspaceData=()=>({sessions:sessions.slice(0,30).map(s=>({...s,messages:s.messages.slice(-40)})),saved:saved.slice(0,100),recent:recentlyViewed.slice(0,100),profile});
+let storeWaiters=[];
 const store=()=>{
- if(!user){localStorage.setItem('ssSessions',JSON.stringify(sessions.slice(0,30)));localStorage.setItem('ssSaved',JSON.stringify(saved));localStorage.setItem('ssProfile',JSON.stringify(profile));localStorage.setItem('ssRecent',JSON.stringify(recentlyViewed));return}
+ if(!user){
+  try{localStorage.setItem('ssSessions',JSON.stringify(sessions.slice(0,30)));localStorage.setItem('ssSaved',JSON.stringify(saved));localStorage.setItem('ssProfile',JSON.stringify(profile));localStorage.setItem('ssRecent',JSON.stringify(recentlyViewed));return Promise.resolve()}
+  catch(e){const p=Promise.reject(e);p.catch(()=>{});return p}
+ }
  clearTimeout(syncTimer);const generation=syncGeneration;
  $('syncStatus').textContent='Saving to cloud…';
- syncTimer=setTimeout(()=>{const payload=workspaceData();syncQueue=syncQueue.catch(()=>{}).then(async()=>{
-   if(generation!==syncGeneration||!user)return;
+ const promise=new Promise((resolve,reject)=>storeWaiters.push({resolve,reject}));
+ promise.catch(()=>{}); // fire-and-forget callers stay quiet; awaiters still see failure
+ syncTimer=setTimeout(()=>{const payload=workspaceData(),waiters=storeWaiters;storeWaiters=[];syncQueue=syncQueue.catch(()=>{}).then(async()=>{
+   if(generation!==syncGeneration||!user){waiters.forEach(w=>w.resolve());return}
    await api('/api/workspace',payload,'PUT');
    if(generation===syncGeneration)$('syncStatus').textContent='Cloud memory synced';
- }).catch(e=>{if(generation===syncGeneration)$('syncStatus').textContent=e.message||'Cloud sync failed — reload before retrying'})},200)
+   waiters.forEach(w=>w.resolve());
+ }).catch(e=>{if(generation===syncGeneration)$('syncStatus').textContent=e.message||'Cloud sync failed — reload before retrying';waiters.forEach(w=>w.reject(e))})},200);
+ return promise;
 };
 async function api(path,body,method,signal){
  const headers={};if(body!==undefined)headers['Content-Type']='application/json';
@@ -101,14 +136,21 @@ async function api(path,body,method,signal){
  const data=await r.json().catch(()=>({}));
  if(!r.ok){const e=Error(typeof data.detail==='string'?data.detail:'Request failed ('+r.status+')');e.status=r.status;throw e}return data;
 }
-let streamSteps=[],streamStartedAt=0;
+let streamSteps=[],streamStartedAt=0,skeletonVisible=false,skeletonTimer=null,progressTimer=null;
+function progressMetaText(){const elapsed=streamStartedAt?Math.max(0,Math.round((Date.now()-streamStartedAt)/1000)):0;return elapsed+'s elapsed · status updates come from the server, text arrives when ready'}
+function startProgress(){
+ skeletonVisible=false;clearTimeout(skeletonTimer);clearInterval(progressTimer);
+ skeletonTimer=setTimeout(()=>{skeletonVisible=true;const loading=document.querySelector('.shopping-loading');if(loading&&busy&&!loading.querySelector('.skeleton')){const skeleton=el('div','skeleton');skeleton.setAttribute('aria-hidden','true');skeleton.append(el('span'),el('span'),el('span'));loading.append(skeleton)}},450);
+ progressTimer=setInterval(()=>{const meta=document.querySelector('.status-meta');if(meta)meta.textContent=progressMetaText()},1000);
+}
+function stopProgress(){clearTimeout(skeletonTimer);clearInterval(progressTimer);skeletonVisible=false}
 async function streamChat(body,signal){streamSteps=[];streamStartedAt=Date.now();
  const headers={'Content-Type':'application/json'};
  if(user&&authClient){const {data,error}=await authClient.token();if(error||!data?.token)throw Error('Sign in again to refresh your session');headers.Authorization='Bearer '+data.token;if(workspaceEpoch)headers['X-ShopSmart-Workspace-Epoch']=workspaceEpoch}else headers['X-ShopSmart-Guest']=guestCapability;
  const r=await fetch(API_BASE+'/api/chat/stream',{method:'POST',headers,body:JSON.stringify(body),signal});
  if(!r.ok){const d=await r.json().catch(()=>({}));const e=Error(typeof d.detail==='string'?d.detail:'Chat request failed ('+r.status+')');e.status=r.status;throw e}
  const reader=r.body.getReader(),decoder=new TextDecoder();let buffer='',final;
- try{while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let boundary;while((boundary=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,boundary);buffer=buffer.slice(boundary+1);if(!line.trim())continue;const event=JSON.parse(line);if(event.type==='status'){streamSteps=nextStatusSteps(streamSteps,event.message);$('inputStatus').textContent=event.message;const l=document.querySelector('.loading-label');if(l)l.textContent=event.message;const list=document.querySelector('.status-steps');if(list)list.replaceChildren(...streamSteps.map(step=>el('li','',step)))}if(event.type==='error'){const e=Error(event.message||'Chat request failed');e.status=event.status;throw e}if(event.type==='final')final=event.data}}}finally{reader.releaseLock()}
+ try{while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let boundary;while((boundary=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,boundary);buffer=buffer.slice(boundary+1);if(!line.trim())continue;const event=JSON.parse(line);if(event.type==='status'){streamSteps=nextStatusSteps(streamSteps,event.message);const l=document.querySelector('.loading-label');if(l)l.textContent=event.message;const list=document.querySelector('.status-steps');if(list)list.replaceChildren(...streamSteps.map(step=>el('li','',step)))}if(event.type==='error'){const e=Error(event.message||'Chat request failed');e.status=event.status;throw e}if(event.type==='final')final=event.data}}}finally{reader.releaseLock()}
  if(!final)throw Error('Response interrupted. Try again.');return final;
 }
 async function loadAccount(){
@@ -127,22 +169,33 @@ async function signOut(){
  const result=await authClient.signOut();if(result?.error)throw Error('Sign out not confirmed. Please try again.');user=null;workspaceEpoch=null;sessions=read('ssSessions',[]);saved=read('ssSaved',[]);profile=read('ssProfile',{});recentlyViewed=read('ssRecent',[]);active=null;selected=[];
  $('accountName').textContent='Guest workspace';$('syncStatus').textContent='Saved on this device';$('modal').close();newChat();
 }
-async function eraseShoppingData(){
- if(busy||!user||!confirm('Permanently delete your cloud shopping conversations, saved products, recent history and preferences? Your sign-in account and abuse-prevention counters will remain.'))return;
+function confirmErase(){
+ if(busy||!user)return;
+ const note=el('p','subtle','Permanently delete your cloud shopping conversations, saved products, recent history and preferences? Your sign-in account and abuse-prevention counters will remain. This cannot be undone.');
+ const status=el('p','subtle');status.setAttribute('role','status');
+ const hold=makeHoldButton('Hold to delete cloud data',()=>performErase(hold),'danger');
+ const alt=btn('Delete now (keyboard alternative)',()=>performErase(alt),'text-button');
+ const cancel=btn('Keep my data',()=>account(),'choice');
+ modal('Delete cloud shopping data',[note,hold,alt,cancel,status]);
+}
+async function performErase(button){
+ if(busy||!user)return;
  const owner=user.id;busy=true;clearTimeout(syncTimer);syncGeneration++;render(false);
  try{
-  await syncQueue.catch(()=>{});
-  const result=await api('/api/workspace/erase',{confirmation:'ERASE_SHOPPING_DATA'});
-  if(!result.deleted||user?.id!==owner||!/^[0-9a-f]{32}$/.test(result.epoch||''))throw Error('Deletion not confirmed');
-  workspaceEpoch=result.epoch;
+  await withButtonProgress(button,async()=>{
+   await syncQueue.catch(()=>{});
+   const result=await api('/api/workspace/erase',{confirmation:'ERASE_SHOPPING_DATA'});
+   if(!result.deleted||user?.id!==owner||!/^[0-9a-f]{32}$/.test(result.epoch||''))throw Error('Deletion not confirmed');
+   workspaceEpoch=result.epoch;
+  },{busyLabel:'Deleting…',doneLabel:'Deleted'});
   sessions=[];saved=[];profile={};recentlyViewed=[];selected=[];active=null;
   $('modal').close();$('syncStatus').textContent='Cloud shopping data deleted';
- }catch(e){$('syncStatus').textContent='Deletion not confirmed: '+e.message}
+ }catch(e){$('syncStatus').textContent='Deletion not confirmed: '+e.message;feedback('Deletion not confirmed: '+e.message)}
  finally{busy=false;if(!active)newChat();else render(false)}
 }
 function account(mode='signin',email='',notice=''){
  if(busy)return;
- if(user){const content=[el('p','',user.email),el('p','subtle','Your conversations, preferences and saved products are stored in your private cloud workspace.')];if(notice){const warning=el('p','subtle',notice);warning.setAttribute('role','alert');content.push(warning)}content.push(btn('Save to cloud now',()=>store(),'action'),btn('Delete cloud shopping data',eraseShoppingData,'choice'),btn('Sign out',()=>signOut().catch(()=>account('signin','','Sign out not confirmed. Please try again.')),'action'));modal('Your account',content);return}
+ if(user){const content=[el('p','',user.email),el('p','subtle','Your conversations, preferences and saved products are stored in your private cloud workspace.')];if(notice){const warning=el('p','subtle',notice);warning.setAttribute('role','alert');content.push(warning)}content.push(btn('Save to cloud now',()=>store(),'action'),btn('Delete cloud shopping data',confirmErase,'choice'),btn('Sign out',()=>signOut().catch(()=>account('signin','','Sign out not confirmed. Please try again.')),'action'));modal('Your account',content);return}
  if(!authClient){modal('Account unavailable',[el('p','subtle','The account service is still connecting. Guest catalog chat remains available.')]);return}
  const form=el('form','auth-form'),msg=el('p','subtle',notice);
  const field=(name,label,type,value='')=>{const l=el('label','',label),i=el('input');i.name=name;i.type=type;i.required=true;i.value=value;if(type==='password'){i.minLength=10;i.autocomplete=mode==='signin'?'current-password':'new-password'}if(name==='otp'){i.inputMode='numeric';i.autocomplete='one-time-code';i.maxLength=8}l.append(i);form.append(l);return i};
@@ -173,39 +226,153 @@ $('lang').value=read('ssLanguage','auto');$('lang').onchange=()=>localStorage.se
 async function initAuth(){try{const c=await api('/api/config');if(!c.auth_url)return;const {createAuthClient}=await import('@neon/auth');authClient=createAuthClient(c.auth_url);await loadAccount()}catch(e){$('syncStatus').textContent='Guest mode • account not connected'}}
 function newChat(){if(busy)return;active={id:crypto.randomUUID(),title:'New chat',messages:[],preferences:profile.consent===true?{...profile}:{}};selected=[];$('input').value='';$('inputStatus').textContent='Type, speak, or search by image';render();closeDrawers();if(matchMedia('(pointer:fine)').matches)$('input').focus()}
 function addSession(){if(!sessions.some(s=>s.id===active.id))sessions.unshift(active);store()}
-function manageChat(s){
- const name=el('input');name.value=s.title;name.maxLength=70;name.setAttribute('aria-label','Chat name');
- const note=el('p','subtle');const rename=btn('Rename chat',()=>{const title=name.value.trim();if(!title){note.textContent='Enter a chat name.';return}s.title=title;store();$('modal').close();render(false)},'action');
- const remove=btn('Delete chat',async()=>{if(!confirm('Delete this conversation?'))return;remove.disabled=true;try{if(s.serverSession)await api('/api/chat/sessions/'+s.serverSession,undefined,'DELETE');sessions=sessions.filter(x=>x.id!==s.id);$('modal').close();if(active===s)newChat();store();render(false)}catch(e){note.textContent=e.message;remove.disabled=false}},'choice');
- modal('Manage chat',[name,rename,remove,note])
+const pendingDeletes=new Map();
+async function deleteChatWithUndo(s){
+ if(pendingDeletes.has(s.id))return;
+ const index=sessions.findIndex(x=>x.id===s.id),wasActive=active===s,ownerId=user?.id||'guest',selectedBefore=selected;
+ $('modal').close();
+ const row=document.querySelector('[data-session-id="'+String(s.id).replace(/["\\]/g,'')+'"]');
+ if(row&&motionProfile!=='reduced'&&!motionPreference.matches){row.classList.add('row-leaving');await new Promise(r=>setTimeout(r,200))}
+ sessions=sessions.filter(x=>x.id!==s.id);
+ if(wasActive){active=sessions[0]||null;selected=[]}
+ store();
+ if(!active)newChat();else render(false);
+ announce('Conversation deleted. Undo is available for a few seconds.');
+ const restore=()=>{
+  if(!sessions.some(x=>x.id===s.id))sessions.splice(Math.min(index,sessions.length),0,s);
+  if(wasActive){active=s;selected=selectedBefore}
+  store();render(false);
+ };
+ const timer=setTimeout(async()=>{
+  pendingDeletes.delete(s.id);
+  if(!s.serverSession)return;
+  if((user?.id||'guest')!==ownerId)return; // workspace changed; never delete under another account
+  try{
+   await api('/api/chat/sessions/'+s.serverSession,undefined,'DELETE');
+   feedback('Conversation permanently deleted',null,'check');
+  }catch(e){
+   restore();
+   feedback('Server delete failed — conversation restored. '+e.message);
+  }
+ },7000);
+ pendingDeletes.set(s.id,timer);
+ feedback('Conversation deleted',{label:'Undo',fn:()=>{clearTimeout(timer);pendingDeletes.delete(s.id);restore();announce('Conversation restored')}});
 }
-function history(){const q=$('historySearch').value.toLowerCase();const visible=sessions.filter(s=>s.title.toLowerCase().includes(q));if(!visible.length){$('history').replaceChildren(el('p','subtle history-empty',sessions.length?'No chats match your search.':'No conversations yet. Start one above.'));return}$('history').replaceChildren(...visible.map(s=>{const row=el('div','history-row');const open=btn(s.title,()=>{if(busy)return;active=s;selected=[];transitionView(()=>render());closeDrawers()},'history-item '+(active===s?'active':''));if(active===s)open.setAttribute('aria-current','true');const menu=btn('⋯',()=>{if(!busy)manageChat(s)},'history-menu');menu.setAttribute('aria-label','Manage chat '+s.title);row.append(open,menu);return row}))}
+function manageChat(s,opts={}){
+ const name=el('input');name.value=s.title;name.maxLength=70;name.setAttribute('aria-label','Chat name');
+ const note=el('p','subtle');note.setAttribute('role','status');
+ const rename=btn('Rename chat',async()=>{
+  const title=name.value.trim();if(!title){note.textContent='Enter a chat name.';return}
+  s.title=title;
+  try{await withButtonProgress(rename,()=>store(),{busyLabel:'Saving…',doneLabel:'Renamed'});$('modal').close();render(false)}
+  catch(e){note.textContent='Could not save the new name. '+e.message}
+ },'action');
+ const deleteZone=el('section','delete-zone');
+ const hold=makeHoldButton('Hold to delete conversation',()=>deleteChatWithUndo(s),'danger');
+ const alt=btn('Delete now (keyboard alternative)',()=>deleteChatWithUndo(s),'text-button');
+ deleteZone.append(
+  el('h3','','Delete this conversation'),
+  el('p','subtle',s.serverSession?'It disappears now and is permanently deleted from the server after a short undo window.':'It disappears now; you can undo for a few seconds.'),
+  hold,alt);
+ modal('Manage chat',[name,rename,deleteZone,note]);
+ if(opts.focusDelete)hold.focus();
+}
+document.addEventListener('keydown',e=>{
+ const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')||document.activeElement?.isContentEditable;
+ if(e.altKey&&e.key==='Delete'&&active&&!busy&&!typing&&!$('modal').open){e.preventDefault();manageChat(active,{focusDelete:true})}
+});
+function history(){const q=$('historySearch').value.toLowerCase();const visible=sessions.filter(s=>s.title.toLowerCase().includes(q));if(!visible.length){$('history').replaceChildren(el('p','subtle history-empty',sessions.length?'No chats match your search.':'No conversations yet. Start one above.'));return}$('history').replaceChildren(...visible.map(s=>{const row=el('div','history-row');row.dataset.sessionId=s.id;const open=btn(s.title,()=>{if(busy)return;active=s;selected=[];transitionView(()=>render());closeDrawers()},'history-item '+(active===s?'active':''));if(active===s)open.setAttribute('aria-current','true');const menu=btn('',()=>{if(!busy)manageChat(s)},'history-menu');menu.append(icon('ellipsis'));menu.setAttribute('aria-label','Manage chat '+s.title);row.append(open,menu);return row}))}
 
 const shoppingUI=createShoppingUI({el,btn,api,money,send,modal,icon,onView:p=>{recentlyViewed=pushRecent(recentlyViewed,p);store()},advancedTools,apiBase:API_BASE});
-function card(p){
- const a=el('article','product min-w-0');a.dataset.productId=p.id;a.append(shoppingUI.productImage(p),el('small','subtle',[p.category,p.product_type&&p.product_type!==p.category?p.product_type:null].filter(Boolean).join(' / ')),el('h3','',p.name));
- if(p.brand||p.model)a.append(el('div','subtle',[displayBrand(p.brand),p.model].filter(Boolean).join(' · ')));
- if(p.labels?.length){const labels=el('div','recommendation-labels');p.labels.forEach(x=>labels.append(el('span','rec-label',x)));a.append(labels)}
- const price=el('div','price-row');price.append(el('strong','price',money(p.price,p.currency)));if(p.original_price!=null&&p.original_price>p.price)price.append(el('s','subtle',money(p.original_price,p.currency)));if(p.discount!=null)price.append(el('span','rec-label',p.discount+'% off'));a.append(price,el('div','subtle',priceKindLabel(p)+' • '+(p.snapshot||'Date unknown')));
- a.append(el('div','rating-line',p.rating!=null?'★ '+p.rating+'/5 · '+(p.review_count!=null?p.review_count+' reviews':'Review count not recorded'):'Rating not recorded'));
- const specs=Object.entries(p.specs||{}).filter(([,v])=>v).slice(0,5);
- if(specs.length)a.append(el('div','spec',specs.map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' • ')));
+const saveSeq=new Map();
+function syncCardStates(productId){
+ const selector=productId===undefined?'[data-card-action]':'[data-card-action][data-product-id="'+String(productId).replace(/["\\]/g,'')+'"]';
+ document.querySelectorAll(selector).forEach(button=>{
+  const id=button.dataset.productId,name=button.dataset.productName||'product';
+  if(button.dataset.cardAction==='save'){
+   const isSaved=saved.some(x=>String(x.id)===id);
+   button.classList.toggle('is-saved',isSaved);button.setAttribute('aria-pressed',String(isSaved));
+   button.setAttribute('aria-label',(isSaved?'Remove ':'Save ')+name+(isSaved?' from':' to')+' your shortlist');button.title=isSaved?'Saved — tap to remove':'Save to shortlist';
+   const label=button.querySelector('.sr-only');if(label)label.textContent=isSaved?'Saved':'Save';
+  }else if(button.dataset.cardAction==='compare'){
+   const isSelected=selected.some(x=>String(x.id)===id);
+   button.classList.toggle('is-selected',isSelected);button.classList.toggle('selected',isSelected);
+   button.setAttribute('aria-pressed',String(isSelected));button.disabled=!isSelected&&selected.length>=MAX_COMPARE;
+   button.setAttribute('aria-label',(isSelected?'Remove ':'Add ')+name+(isSelected?' from':' to')+' comparison');button.title=isSelected?'In comparison — tap to remove':'Add to comparison';
+   const label=button.querySelector('.sr-only');if(label)label.textContent=isSelected?'Selected for comparison':'Compare';
+  }
+ });
+}
+function popButton(button,cls){if(!button||motionProfile==='reduced'||motionPreference.matches)return;button.classList.remove(cls);void button.offsetWidth;button.classList.add(cls);button.addEventListener('animationend',()=>button.classList.remove(cls),{once:true})}
+async function toggleSave(p,button){
+ const previous=saved,wasSaved=saved.some(x=>x.id===p.id),seq=(saveSeq.get(p.id)||0)+1;
+ saveSeq.set(p.id,seq);
+ saved=toggleSaved(saved,p);syncCardStates(p.id);announce(wasSaved?'Removed '+p.name+' from your shortlist':'Saved '+p.name+' to your shortlist');
+ if(!wasSaved)popButton(button,'heart-pop');
+ const leavingCard=wasSaved&&modalMode==='saved'?button?.closest('.product'):null;
+ if(leavingCard){leavingCard.classList.add('card-leaving');setTimeout(()=>{leavingCard.remove();if(modalMode==='saved'&&!document.querySelector('#modalContent .product'))showSaved()},motionProfile==='reduced'?0:190)}
+ try{await store()}
+ catch(e){
+  if(saveSeq.get(p.id)!==seq)return; // a newer tap already decided the state
+  saved=previous;syncCardStates(p.id);
+  if(modalMode==='saved')showSaved();
+  feedback('Could not '+(wasSaved?'remove':'save')+' that product — change reverted. '+(e.message||''));
+ }
+}
+function toggleCompare(p,button){
+ const wasSelected=selected.some(x=>x.id===p.id);
+ if(wasSelected)selected=selected.filter(x=>x.id!==p.id);
+ else if(canAddCompare(selected,p))selected.push(p);
+ else{feedback('Compare holds up to '+MAX_COMPARE+' products. Remove one first.');return}
+ syncCardStates();syncCompareUI();announce(wasSelected?'Removed '+p.name+' from comparison':'Added '+p.name+' to comparison');
+ if(!wasSelected)popButton(button,'compare-pop');
+}
+function syncCompareUI(){
+ const prevShortIds=syncCompareUI.prevShortIds||new Set();
+ $('shortlist').replaceChildren(...(selected.length?selected.map(p=>{const r=el('div','short',p.name);if(!prevShortIds.has(p.id))r.classList.add('list-enter');const remove=btn('',()=>{selected=selected.filter(x=>x.id!==p.id);syncCardStates();syncCompareUI();feedback('Removed from comparison',{label:'Undo',fn:()=>{selected=restoreList(selected,[p],MAX_COMPARE);syncCardStates();syncCompareUI()}})});remove.append(icon('x'));remove.setAttribute('aria-label','Remove '+p.name+' from comparison');r.append(remove);return r}):[el('span','subtle','Select products to compare.'),btn('Browse the catalog',()=>browseCatalog(),'choice')]));
+ syncCompareUI.prevShortIds=new Set(selected.map(p=>p.id));
+ animateCount($('count'),selected.length);
+ $('compare').disabled=busy||selected.length<2;$('compare').setAttribute('aria-busy',String(Boolean(busy&&compareBusy)));$('compare').textContent=busy&&compareBusy?'Comparing…':'Compare selected';
+ if(typeof syncCompareTray==='function')syncCompareTray();
+}
+function card(p,enterIndex){
+ const a=el('article','product min-w-0');a.dataset.productId=p.id;
+ if(enterIndex!==undefined&&enterIndex!==null){a.classList.add('card-enter');a.style.setProperty('--enter-delay',Math.min(enterIndex,4)*30+'ms')}
+ a.append(shoppingUI.productImage(p),el('small','subtle card-category',[p.category,p.product_type&&p.product_type!==p.category?p.product_type:null].filter(Boolean).join(' / ')),el('h3','card-name',p.name));
+ if(p.brand||p.model)a.append(el('div','subtle card-brand',[displayBrand(p.brand),p.model].filter(Boolean).join(' · ')));
+ if(p.labels?.length){const labels=el('div','recommendation-labels');p.labels.slice(0,2).forEach(x=>labels.append(el('span','rec-label',x)));a.append(labels)}
+ const price=el('div','price-row');price.append(el('strong','price',money(p.price,p.currency)));if(p.original_price!=null&&p.original_price>p.price)price.append(el('s','subtle',money(p.original_price,p.currency)));if(p.discount!=null)price.append(el('span','rec-label',p.discount+'% off'));a.append(price,el('div','subtle card-snapshot',priceKindLabel(p)+' • '+(p.snapshot||'Date unknown')));
+ const rating=el('div','rating-line');const star=icon('star');star.classList.add('rating-star');rating.append(star,document.createTextNode(p.rating!=null?p.rating+'/5 · '+(p.review_count!=null?p.review_count+' reviews':'Review count not recorded'):'Rating not recorded'));a.append(rating);
  if(p.reason)a.append(el('p','reason',p.reason));
+ /* Evidence collapses behind one disclosure so the card scans as
+    photo → name → price → one reason → rating. Nothing is dropped. */
+ const evidence=[];
+ const specs=Object.entries(p.specs||{}).filter(([,v])=>v).slice(0,5);
+ if(specs.length)evidence.push(el('div','spec',specs.map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' • ')));
  const pros=[...(p.pros||[]),...(p.advantages||[])].filter(Boolean).slice(0,3),cons=[...(p.cons||[]),...(p.limitations||[])].filter(Boolean).slice(0,3);
- if(pros.length||cons.length){const pc=el('div','pros-cons');if(pros.length){const ul=el('ul','pros');pros.forEach(x=>ul.append(el('li','',typeof x==='string'?x:x.fact||String(x))));pc.append(el('strong','','Documented strengths'),ul)}if(cons.length){const ul=el('ul','cons');cons.forEach(x=>ul.append(el('li','',typeof x==='string'?x:x.fact||String(x))));pc.append(el('strong','','Limitations'),ul)}a.append(pc)}if(p.score!=null)a.append(el('span','subtle','Match score '+p.score+'/100'));
- if(p.variant_colours?.length>1)a.append(el('div','subtle','Colour variants: '+p.variant_colours.join(', ')));
- if(p.condition_label)a.append(el('div','subtle',p.condition_label));
- if(p.matched?.length)a.append(el('div','matched','Recorded match: '+p.matched.join(', ')));
- if(p.unknown?.length)a.append(el('div','unknown','Not established: '+p.unknown.join(', ')));
- function sourceLink(url,label,host){try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||host&&u.hostname!==host)return;const link=el('a','source',label);link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';a.append(link)}catch{}}
- sourceLink(p.source,'View Kaggle source','www.kaggle.com');
-
+ if(pros.length||cons.length){const pc=el('div','pros-cons');if(pros.length){const ul=el('ul','pros');pros.forEach(x=>ul.append(el('li','',typeof x==='string'?x:x.fact||String(x))));pc.append(el('strong','','Documented strengths'),ul)}if(cons.length){const ul=el('ul','cons');cons.forEach(x=>ul.append(el('li','',typeof x==='string'?x:x.fact||String(x))));pc.append(el('strong','','Limitations'),ul)}evidence.push(pc)}
+ if(p.score!=null)evidence.push(el('span','subtle','Match score '+p.score+'/100'));
+ if(p.variant_colours?.length>1)evidence.push(el('div','subtle','Colour variants: '+p.variant_colours.join(', ')));
+ if(p.condition_label)evidence.push(el('div','subtle',p.condition_label));
+ if(p.matched?.length)evidence.push(el('div','matched','Recorded match: '+p.matched.join(', ')));
+ if(p.unknown?.length)evidence.push(el('div','unknown','Not established: '+p.unknown.join(', ')));
+ try{const u=new URL(p.source);if(u.protocol==='https:'&&!u.username&&!u.password&&u.hostname==='www.kaggle.com'){const link=el('a','source','View Kaggle source');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';evidence.push(link)}}catch{}
+ if(evidence.length){const details=el('details','card-evidence');details.append(el('summary','','Why this / evidence'),...evidence);a.append(details)}
  const actions=el('div','product-actions');
- const saveButton=btn('',()=>{saved=toggleSaved(saved,p);store();updateActions();feedback(saved.some(x=>x.id===p.id)?'Saved to your shortlist':'Removed from shortlist');render(false);if(modalMode==='saved')showSaved()});
- const compareButton=btn('',()=>{if(selected.some(x=>x.id===p.id))selected=selected.filter(x=>x.id!==p.id);else if(canAddCompare(selected,p))selected.push(p);else feedback('Compare holds up to '+MAX_COMPARE+' products. Remove one first.');updateActions();feedback(selected.some(x=>x.id===p.id)?'Added to comparison':'Removed from comparison');render(false);if(modalMode==='saved')showSaved()});
+ const saveButton=btn('',()=>toggleSave(p,saveButton),'icon-toggle heart-toggle');
+ const compareButton=btn('',()=>toggleCompare(p,compareButton),'icon-toggle compare-toggle');
  saveButton.dataset.cardAction='save';compareButton.dataset.cardAction='compare';
- function updateActions(){const isSaved=saved.some(x=>x.id===p.id),isSelected=selected.some(x=>x.id===p.id);saveButton.replaceChildren(icon(isSaved?'check':'heart'),document.createTextNode(isSaved?'Saved':'Save'));saveButton.setAttribute('aria-pressed',String(isSaved));compareButton.replaceChildren(icon(isSelected?'check':'compare'),document.createTextNode(isSelected?'Selected':'Compare'));compareButton.setAttribute('aria-pressed',String(isSelected));compareButton.disabled=!isSelected&&selected.length>=MAX_COMPARE;compareButton.classList.toggle('selected',isSelected)}
- updateActions();actions.append(btn('View details',()=>shoppingUI.openDetails(p)),saveButton,compareButton,btn('Select to buy',()=>{if($('modal').open)$('modal').close();send('Select '+p.name,{type:'purchase_select',product_id:p.id})}));a.append(actions);return a
+ saveButton.dataset.productId=p.id;compareButton.dataset.productId=p.id;
+ saveButton.dataset.productName=p.name;compareButton.dataset.productName=p.name;
+ saveButton.append(icon('heart'),el('span','sr-only','Save'));
+ compareButton.append(icon('compare'),el('span','sr-only','Compare'));
+ const detailsButton=btn('View details',null,'text-button card-details');detailsButton.onclick=()=>shoppingUI.openDetails(p,a.querySelector('.product-photo img'),detailsButton);
+ const selectButton=btn('Select to buy',()=>{if($('modal').open)$('modal').close();send('Select '+p.name,{type:'purchase_select',product_id:p.id})},'action card-primary');
+ actions.append(selectButton,detailsButton,el('span','actions-spacer'),saveButton,compareButton);
+ a.append(actions);
+ /* State sync after insertion so this card matches every other copy. */
+ queueMicrotask(()=>syncCardStates(p.id));
+ return a
 }
 function reviewInsights(d){
  const box=el('details','review-insights');box.append(el('summary','','Review insights'),el('p','subtle',d.message||''));
@@ -254,7 +421,7 @@ function renderComponent(comp,m,index,isLatest){
  switch(comp.type){
   case 'text':return el('p','reply-text',comp.content);
   case 'markdown':return markdownNode(comp.content);
-  case 'product_cards':{const g=el('div','results');comp.products.forEach(p=>g.append(card(p)));return g}
+  case 'product_cards':{const g=el('div','results');comp.products.forEach((p,i)=>g.append(card(p,isLatest?i:null)));return g}
   case 'budget_slider':return shoppingUI.budgetSlider(comp.data,busy);
   case 'category_selector':return chipGroup(comp.options,'Choose a category');
   case 'filter_chips':return comp.refinements?shoppingUI.refinements(comp.refinements,busy):chipGroup(comp.options,'Filter results');
@@ -307,7 +474,7 @@ function renderAssistant(m,index){
    const choiceOptions=isLatest&&!clarOptions.length?normalizeOptions(m.choices,6):[];
    if(choiceOptions.length)r.append(chipGroup(choiceOptions,'Suggested replies'));
    if(!greeting&&m.budget_slider&&isLatest)r.append(shoppingUI.budgetSlider(m.budget_slider,busy));
-   if(!greeting&&m.products?.length){const g=el('div','results');m.products.forEach(p=>g.append(card(p)));r.append(g)}
+   if(!greeting&&m.products?.length){const g=el('div','results');m.products.forEach((p,i)=>g.append(card(p,isLatest?i:null)));r.append(g)}
    if(m.bundles?.length)r.append(bundleList(m.bundles));
    if(!greeting&&m.comparison?.products?.length>=2)r.append(showTable(m.comparison));
    if(m.purchase)r.append(purchasePanel(m.purchase,isLatest));
@@ -339,16 +506,16 @@ function render(scroll=true){
  const messageKey=(active?.id||'')+':'+(active?.messages.length||0);
  if(lastRenderedMessageKey!==messageKey){enter(list.lastElementChild);lastRenderedMessageKey=messageKey}
  if(focusIndex>=0)list.querySelectorAll('[data-card-action]')[focusIndex]?.focus({preventScroll:true});
- if(busy){const loading=el('div','shopping-loading');loading.setAttribute('role','status');const label=el('span','loading-label',streamSteps[streamSteps.length-1]||'ShopSmart is thinking…');const steps=el('ol','status-steps');steps.setAttribute('aria-label','Progress so far');steps.replaceChildren(...streamSteps.map(step=>el('li','',step)));const elapsed=streamStartedAt?Math.max(0,Math.round((Date.now()-streamStartedAt)/1000)):0;const meta=el('span','subtle status-meta',elapsed>=3?elapsed+'s elapsed · status updates come from the server, text arrives when ready':'Status updates come from the server; the answer arrives when ready.');const skeleton=el('div','skeleton');skeleton.setAttribute('aria-hidden','true');skeleton.append(el('span'),el('span'),el('span'));loading.append(label,steps,meta,skeleton);list.append(loading)}
+ if(busy){const loading=el('div','shopping-loading');loading.setAttribute('role','status');const label=el('span','loading-label',streamSteps[streamSteps.length-1]||(compareBusy?'Comparing your shortlist…':'ShopSmart is thinking…'));loading.append(label);if(streamSteps.length>1){const steps=el('ol','status-steps');steps.setAttribute('aria-label','Progress so far');steps.replaceChildren(...streamSteps.map(step=>el('li','',step)));loading.append(steps)}loading.append(el('span','subtle status-meta',progressMetaText()));if(skeletonVisible){const skeleton=el('div','skeleton');skeleton.setAttribute('aria-hidden','true');skeleton.append(el('span'),el('span'),el('span'));loading.append(skeleton)}list.append(loading)}
  const p=active?.preferences||profile;
  const lines=Object.entries({Category:p.category,Budget:p.budget?money(p.budget):p.budget_answered?'No limit':null,Use:p.use_case,Priorities:p.priorities?.join(', '),Brand:p.criteria?.brands?.length?p.criteria.brands.join(', '):p.brand,Product:p.product_type,Recipient:p.recipient,Occasion:p.occasion}).filter(([,v])=>v);
  $('prefList').replaceChildren(...(lines.length?lines.map(([k,v])=>{const l=el('div','pref-line');l.append(el('span','',k),el('strong','',v));return l}):[el('p','subtle','Your requirements will appear as we talk.')]));
- const prevShortIds=render.prevShortIds||new Set();
- $('shortlist').replaceChildren(...(selected.length?selected.map(p=>{const r=el('div','short',p.name);if(!prevShortIds.has(p.id))r.classList.add('list-enter');const remove=btn('',()=>{selected=selected.filter(x=>x.id!==p.id);render(false);feedback('Removed from comparison',{label:'Undo',fn:()=>{selected=restoreList(selected,[p],MAX_COMPARE);render(false)}})});remove.append(icon('x'));remove.setAttribute('aria-label','Remove '+p.name+' from comparison');r.append(remove);return r}):[el('span','subtle','Select products to compare.'),btn('Browse the catalog',()=>browseCatalog(),'choice')]));
- render.prevShortIds=new Set(selected.map(p=>p.id));
- animateCount($('count'),selected.length);
- $('compare').disabled=busy||selected.length<2;$('compare').setAttribute('aria-busy',String(Boolean(busy&&compareBusy)));$('compare').textContent=busy&&compareBusy?'Comparing…':'Compare selected';
- $('send').disabled=busy;$('send').setAttribute('aria-busy',String(busy));$('send').classList.toggle('is-busy',busy);$('stop').hidden=!activeRequest;
+ syncCompareUI();
+ const canStop=busy&&Boolean(activeRequest),sendButton=$('send'),sendState=canStop?'stop':busy?'busy':'send';
+ sendButton.disabled=busy&&!canStop;sendButton.setAttribute('aria-busy',String(busy));
+ sendButton.classList.toggle('is-busy',busy);sendButton.classList.toggle('is-stop',canStop);
+ sendButton.setAttribute('aria-label',canStop?'Stop generating':busy?'Working':'Send message');
+ if(sendButton.dataset.state!==sendState){sendButton.dataset.state=sendState;sendButton.querySelector('.send-label').textContent=canStop?'Stop':busy?'Working':'Send';sendButton.querySelector('.send-icon').replaceChildren(icon(canStop?'stop':'arrow'));popButton(sendButton,'send-morph')}
  $('messages').setAttribute('aria-busy',String(busy));$('content').setAttribute('aria-busy',String(busy));
  // Composer stays editable while generating (ChatGPT-style); only Send waits.
  if(scroll&&(forceScroll||stickToBottom||empty))requestAnimationFrame(()=>{const c=$('content');c.scrollTop=empty?0:c.scrollHeight;stickToBottom=true;$('jumpLatest').hidden=true});
@@ -364,15 +531,23 @@ function editMessage(index){
  const input=el('textarea');input.value=active.messages[index].text;input.maxLength=2000;input.setAttribute('aria-label','Edit message');
  modal('Edit message',[input,btn('Send edited message',()=>{const text=input.value.trim();if(!text)return;$('modal').close();replay(index,text)},'action')])
 }
-async function send(t,action){if(busy||!t.trim())return;if(!active)newChat();t=t.trim();const history=active.messages.slice(-10).map(m=>({role:m.role,text:String(m.text||'').slice(0,900)}));const recent=active.messages.slice().reverse().find(m=>m.role==='assistant'&&m.products?.length)?.products?.map(p=>p.id)||[];if(!active.messages.length)active.title=t.slice(0,70);active.messages.push({role:'user',text:t,before:structuredClone(active.preferences||{}),action:action||null});$('input').value='';autogrow();busy=true;forceScroll=true;stickToBottom=true;activeRequest=new AbortController();addSession();render();const wakeTimer=setTimeout(()=>{if(busy)$('inputStatus').textContent='Waking up the catalog server — first response can take a while…'},6000);try{const d=await streamChat({message:t,preferences:active.preferences,language:$('lang').value,shopping_mode:$('shopMode').value,history,recent_product_ids:recent.slice(0,12),session_id:active.serverSession||undefined,action:action||undefined},activeRequest.signal);active.serverSession=d.session_id||active.serverSession;active.preferences=d.preferences;active.messages.push({role:'assistant',...d});announce(d.text||'Response ready');}catch(err){active.messages.push(err.status===401?{role:'assistant',authRequired:true,text:'Sign in to chat with ShopSmart AI. Your message is saved in this conversation — sign in, then send it again. You can also browse the catalog without an account.'}:{role:'assistant',stopped:err.name==='AbortError',error:err.name!=='AbortError',text:err.name==='AbortError'?'Response stopped.':'Could not complete your request. Check your backend connection and try again. '+err.message});}finally{clearTimeout(wakeTimer);activeRequest=null;busy=false;forceScroll=stickToBottom;$('inputStatus').textContent='Type, speak, or search by image';store();render();if(matchMedia('(pointer:fine)').matches)$('input').focus()}}
-let modalMode='',compareBusy=false;
-function modal(title,children,mode=''){modalMode=mode;closeDrawers();const heading=el('h2','',title);heading.id='modalHeading';$('modalContent').replaceChildren(heading,...children);if(!$('modal').open)$('modal').showModal()}
-function showSaved(){const g=el('div','results');saved.forEach(p=>g.append(card(p)));const actions=el('div','chips');if(saved.length)actions.append(btn('Clear shortlist',()=>{const cleared=saved;saved=[];store();showSaved();render(false);feedback('Shortlist cleared',{label:'Undo',fn:()=>{saved=restoreList(saved,cleared);store();render(false);if(modalMode==='saved')showSaved()}})},'choice'),btn('Compare selected',()=>{if(selected.length>=2){$('modal').close();$('compare').click()}else feedback('Select at least two products using Compare.')},'choice'));modal('Saved products',[actions,saved.length?g:el('p','subtle','Nothing saved yet. Save recommended products to revisit them here.'),...(saved.length?[]:[btn('Browse the catalog',()=>browseCatalog(),'action')])],'saved')}
-function showRecent(){const g=el('div','results');recentlyViewed.forEach(p=>g.append(card(p)));modal('Recently viewed',[recentlyViewed.length?btn('Clear history',()=>{const cleared=recentlyViewed;recentlyViewed=[];store();showRecent();feedback('Recently viewed cleared',{label:'Undo',fn:()=>{recentlyViewed=restoreList(recentlyViewed,cleared);homeRecentSignature='';store();render(false);if(modalMode==='recent')showRecent()}})},'choice'):el('p','subtle','Nothing here yet. Open product details to add items here.'),...(recentlyViewed.length?[g]:[btn('Browse the catalog',()=>browseCatalog(),'action')])],'recent')}
-$('footerRecent').onclick=showRecent;$('homeSaved').onclick=showSaved;
+async function send(t,action){if(busy||!t.trim())return;if(!active)newChat();t=t.trim();const history=active.messages.slice(-10).map(m=>({role:m.role,text:String(m.text||'').slice(0,900)}));const recent=active.messages.slice().reverse().find(m=>m.role==='assistant'&&m.products?.length)?.products?.map(p=>p.id)||[];if(!active.messages.length)active.title=t.slice(0,70);active.messages.push({role:'user',text:t,before:structuredClone(active.preferences||{}),action:action||null});$('input').value='';autogrow();busy=true;forceScroll=true;stickToBottom=true;activeRequest=new AbortController();addSession();$('inputStatus').textContent='';startProgress();render();const wakeTimer=setTimeout(()=>{if(busy){const l=document.querySelector('.loading-label');if(l)l.textContent='Waking up the catalog server — first response can take a while…'}},6000);try{const d=await streamChat({message:t,preferences:active.preferences,language:$('lang').value,shopping_mode:$('shopMode').value,history,recent_product_ids:recent.slice(0,12),session_id:active.serverSession||undefined,action:action||undefined},activeRequest.signal);active.serverSession=d.session_id||active.serverSession;active.preferences=d.preferences;active.messages.push({role:'assistant',...d});announce(d.text||'Response ready');}catch(err){active.messages.push(err.status===401?{role:'assistant',authRequired:true,text:'Sign in to chat with ShopSmart AI. Your message is saved in this conversation — sign in, then send it again. You can also browse the catalog without an account.'}:{role:'assistant',stopped:err.name==='AbortError',error:err.name!=='AbortError',text:err.name==='AbortError'?'Response stopped.':'Could not complete your request. Check your backend connection and try again. '+err.message});}finally{clearTimeout(wakeTimer);stopProgress();activeRequest=null;busy=false;forceScroll=stickToBottom;$('inputStatus').textContent='Type, speak, or search by image';store();render();if(matchMedia('(pointer:fine)').matches)$('input').focus()}}
+let modalMode='',compareBusy=false,modalReturn=null;
+function modal(title,children,mode='',opts={}){
+ modalMode=mode;closeDrawers();
+ if(opts.returnFocus||opts.scrollTop!==undefined)modalReturn={focus:opts.returnFocus,scrollTop:opts.scrollTop};
+ $('modal').dataset.sharedPhoto=opts.sharedPhoto?'true':'false';
+ const heading=el('h2','',title);heading.id='modalHeading';$('modalContent').replaceChildren(heading,...children);
+ if(!$('modal').open)$('modal').showModal();
+}
+function showSaved(){const g=el('div','results');saved.forEach((p,i)=>g.append(card(p,i)));const actions=el('div','chips');if(saved.length)actions.append(btn('Clear shortlist',()=>{const cleared=saved;saved=[];store();showSaved();render(false);feedback('Shortlist cleared',{label:'Undo',fn:()=>{saved=restoreList(saved,cleared);store();render(false);if(modalMode==='saved')showSaved()}})},'choice'),btn('Compare selected',()=>{if(selected.length>=2){$('modal').close();$('compare').click()}else feedback('Select at least two products using Compare.')},'choice'));modal('Saved products',[actions,saved.length?g:el('p','subtle','Nothing saved yet. Save recommended products to revisit them here.'),...(saved.length?[]:[btn('Browse the catalog',()=>browseCatalog(),'action')])],'saved')}
+function showRecent(){const g=el('div','results');recentlyViewed.forEach((p,i)=>g.append(card(p,i)));modal('Recently viewed',[recentlyViewed.length?btn('Clear history',()=>{const cleared=recentlyViewed;recentlyViewed=[];store();showRecent();feedback('Recently viewed cleared',{label:'Undo',fn:()=>{recentlyViewed=restoreList(recentlyViewed,cleared);homeRecentSignature='';store();render(false);if(modalMode==='recent')showRecent()}})},'choice'):el('p','subtle','Nothing here yet. Open product details to add items here.'),...(recentlyViewed.length?[g]:[btn('Browse the catalog',()=>browseCatalog(),'action')])],'recent')}
+$('settingsRecent').onclick=showRecent;$('homeSaved').onclick=showSaved;
 function tradeoffList(rows){const section=el('section','advanced-panel');section.append(el('h3','','Recorded price and feature trade-offs'));for(const r of rows){const row=el('article','tradeoff');row.append(el('strong','',r.other),el('p','subtle',money(r.price_difference,r.currency)+' more than '+r.cheaper));for(const d of r.differences.slice(0,6))row.append(el('p','',d.attribute.replaceAll('_',' ')+': '+d.cheaper+' → '+d.other));row.append(el('small','subtle',r.note));section.append(row)}return section}
 function bundleList(bundles){const section=el('section','advanced-panel');section.append(el('h3','','Combined budget options'));for(const b of bundles){const box=el('article','bundle-option');box.append(el('strong','price',money(b.total,b.currency)+' total'),el('p','subtle',money(b.remaining,b.currency)+' remaining · '+b.compatibility));for(const p of b.products){const row=el('div','bundle-row');row.append(el('span','',p.category+' · '+p.name),el('strong','',money(p.price,p.currency)),btn('Details',()=>shoppingUI.openDetails(p),'choice'));box.append(row)}section.append(box)}return section}
-function bundleDialog(p=null){const form=el('form','bundle-form'),group=el('fieldset','filter-chips');group.append(el('legend','','Select two to five product categories'));const defaults=p?({Smartphones:['Smartphones','Smartwatches','Headphones'],Laptops:['Laptops','Computer Accessories'],Clothing:['Clothing','Footwear','Fashion Accessories']}[p.category]||[p.category]):[];for(const c of categories){const label=el('label','bundle-category'),check=el('input');check.type='checkbox';check.value=c.name;check.checked=defaults.includes(c.name);if(p&&c.name===p.category)check.disabled=true;label.append(check,document.createTextNode(c.name));group.append(label)}const label=el('label','','Combined maximum budget (₹)'),budget=el('input');budget.type='number';budget.required=true;budget.min=1;budget.max=1e7;budget.value=active?.preferences?.budget||'';label.append(budget);const status=el('p','subtle','Actual catalog combinations; technical compatibility is not guaranteed.');status.setAttribute('role','status');const results=el('div');const go=el('button','action','Find bundles');go.type='submit';form.append(group,label,go,status,results);form.onsubmit=async e=>{e.preventDefault();const cats=[...group.querySelectorAll('input:checked')].map(x=>x.value);if(cats.length<2||cats.length>5){status.textContent='Choose two to five categories.';return}go.disabled=true;go.setAttribute('aria-busy','true');status.textContent='Finding matching combinations…';results.replaceChildren();try{const d=await api('/api/v3/bundles',{categories:cats,budget:Number(budget.value),product_id:p?.id,session_id:active?.serverSession});status.textContent=d.bundles.length?d.message:'No complete bundle fits that budget.';if(d.bundles.length)results.append(bundleList(d.bundles))}catch(err){status.textContent=err.message}finally{go.disabled=false;go.removeAttribute('aria-busy')}};modal('Build a bundle',[form])}
+function bundleDialog(p=null){const form=el('form','bundle-form'),group=el('fieldset','filter-chips');group.append(el('legend','','Select two to five product categories'));const defaults=p?({Smartphones:['Smartphones','Smartwatches','Headphones'],Laptops:['Laptops','Computer Accessories'],Clothing:['Clothing','Footwear','Fashion Accessories']}[p.category]||[p.category]):[];for(const c of categories){const label=el('label','bundle-category'),check=el('input');check.type='checkbox';check.value=c.name;check.checked=defaults.includes(c.name);if(p&&c.name===p.category)check.disabled=true;label.append(check,document.createTextNode(c.name));group.append(label)}const label=el('label','','Combined maximum budget (₹)'),budget=el('input');budget.type='number';budget.required=true;budget.min=1;budget.max=1e7;budget.value=active?.preferences?.budget||'';label.append(budget);const status=el('p','subtle','Actual catalog combinations; technical compatibility is not guaranteed.');status.setAttribute('role','status');const results=el('div');const go=el('button','action','Find bundles');go.type='submit';form.append(group,label,go,status,results);form.onsubmit=async e=>{e.preventDefault();const cats=[...group.querySelectorAll('input:checked')].map(x=>x.value);if(cats.length<2||cats.length>5){status.textContent='Choose two to five categories.';return}status.textContent='Finding matching combinations…';results.replaceChildren();
+ try{await withButtonProgress(go,async()=>{const d=await api('/api/v3/bundles',{categories:cats,budget:Number(budget.value),product_id:p?.id,session_id:active?.serverSession});status.textContent=d.bundles.length?d.message:'No complete bundle fits that budget.';if(d.bundles.length)results.append(bundleList(d.bundles))},{busyLabel:'Finding bundles…',doneLabel:'Bundles ready'})}
+ catch(err){status.textContent=err.message}};modal('Build a bundle',[form])}
 function advancedTools(p){const section=el('section','advanced-panel');section.append(el('h3','','Shopping tools'));const tools=el('div','chips'),result=el('div','tool-result');result.setAttribute('aria-live','polite');const call=(label,fn,render)=>tools.append(btn(label,async()=>{result.replaceChildren(el('p','subtle','Checking catalog evidence…'));try{const d=await fn();result.replaceChildren(...render(d))}catch(e){result.replaceChildren(el('p','unknown',e.message))}},'choice'));
  const related=(label,kind)=>call(label,()=>api('/api/v3/related',{product_id:p.id,criteria:active?.preferences?.criteria||{},kind}),d=>{const g=el('div','results');d.products.forEach(a=>g.append(card(a)));return [d.products.length?g:el('p','subtle','No documented alternatives meet these requirements.')]});
  related('Similar products','similar');related('Cheaper alternatives','cheaper');related('Higher-rated alternatives','higher_rated');
@@ -467,11 +642,12 @@ function voiceFileDialog(){
 $('voice').onclick=()=>{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;const status=$('inputStatus');if(!Speech||browserVoiceFailed){voiceFileDialog();return}const lang={en:'en-IN',hi:'hi-IN',te:'te-IN',hinglish:'hi-IN',auto:'en-IN'}[$('lang').value];const speech=new Speech();speech.lang=lang;speech.interimResults=false;speech.maxAlternatives=1;$('voice').disabled=true;status.textContent='Listening… Your browser’s speech service may process audio.';speech.onresult=e=>{$('input').value=e.results[0][0].transcript;status.textContent='Review the recognized text, then press Send.';$('input').focus()};speech.onerror=()=>{browserVoiceFailed=true;status.textContent='Voice recognition failed or permission was denied. Select the microphone again for recording or file upload.'};speech.onend=()=>{$('voice').disabled=false};try{speech.start()}catch{browserVoiceFailed=true;status.textContent='Voice recognition unavailable. Select the microphone again for recording or file upload.';$('voice').disabled=false}};
 
 function edit(){const p=active?.preferences||profile;const form=el('form');const fields=[['budget','Maximum budget (₹)',p.budget||''],['brand','Preferred brand',p.brand||''],['use_case','Main use',p.use_case||''],['priorities','Priorities (comma separated)',(p.priorities||[]).join(', ')]];for(const [key,label,value] of fields){const l=el('label','subtle',label),i=el('input');i.name=key;i.value=value;if(key==='budget'){i.type='number';i.min='1';i.max='9999999'}l.append(i);form.append(l)}const consentLabel=el('label','consent-line'),consent=el('input');consent.type='checkbox';consent.name='consent';consent.checked=profile.consent===true;consentLabel.append(consent,document.createTextNode('Remember these preferences in new chats'));form.append(consentLabel);const save=el('button','action','Save preferences');save.type='submit';form.append(save);form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const v=Object.fromEntries(new FormData(form));if(v.budget&&(!Number.isFinite(Number(v.budget))||Number(v.budget)<1||Number(v.budget)>9999999))return;const n={...p,budget:v.budget?Number(v.budget):null,budget_answered:!!v.budget,brand:v.brand,use_case:v.use_case,priorities:v.priorities.split(',').map(x=>x.trim()).filter(Boolean)};profile={consent:v.consent==='on',budget:n.budget,brand:n.brand,use_case:n.use_case,priorities:n.priorities,budget_answered:n.budget_answered}; if(active){active.preferences={...active.preferences,...n,criteria:{...(active.preferences.criteria||{}),max_price:n.budget,brand:n.brand||null},budget_confirmed:n.budget_answered};active.serverSession=undefined;}store();$('modal').close();render()};const savedLines=Object.entries({Category:p.category,Product:p.product_type,Recipient:p.recipient,Occasion:p.occasion}).filter(([,v])=>v).map(([k,v])=>el('p','subtle',k+': '+v+' (from this conversation; Clear removes it)'));modal('My preferences',[...savedLines,form,btn('Clear preferences',()=>{const prevProfile=profile,prevPrefs=active?structuredClone(active.preferences||{}):null;profile={};if(active){active.preferences={};active.serverSession=undefined}store();$('modal').close();render(false);feedback('Preferences cleared',{label:'Undo',fn:()=>{profile=prevProfile;if(active&&prevPrefs)active.preferences=prevPrefs;store();render(false)}})},'choice')])}
-$('new').onclick=()=>transitionView(newChat);$('historySearch').oninput=history;$('edit').onclick=edit;$('closeModal').onclick=()=>$('modal').close();$('about').onclick=async()=>{modal('Catalog & data sources',[el('p','subtle','Loading source audit…')],'sources');try{const d=await api('/api/datasets/statistics');if(modalMode!=='sources'||!$('modal').open)return;const rows=el('div','dataset-list');for(const x of d.datasets){const row=el('article','dataset-item');const a=el('span','source',x.dataset);try{const u=new URL(x.source_url);if(u.protocol==='https:'&&!u.username&&!u.password){const link=el('a','source',x.dataset);link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';a.replaceChildren(link)}}catch{}row.append(a,el('p','',x.total_products.toLocaleString('en-IN')+' records · '+x.unique_brands+' documented brands'),el('p','subtle','License: '+(x.license||'Not recorded')+' · '+(x.snapshot||'Date unknown')),el('p','subtle',x.quality_status));rows.append(row)}modal('Catalog & data sources',[el('p','',d.total_products.toLocaleString('en-IN')+' records · '+d.unique_brands+' brands · '+d.category_count+' categories'),el('p','subtle','Historical Kaggle snapshots, not verified live prices or stock. Missing images, reviews and features remain unknown.'),rows],'sources')}catch(e){if(modalMode==='sources'&&$('modal').open)modal('Catalog & data sources',[el('p','subtle',e.message)],'sources')}};
+$('new').onclick=()=>transitionView(newChat);$('historySearch').oninput=history;$('edit').onclick=edit;$('closeModal').onclick=()=>$('modal').close();$('about').onclick=async()=>{modal('Catalog & data sources',[el('p','subtle','Loading source audit…')],'sources');try{const d=await api('/api/datasets/statistics');if(modalMode!=='sources'||!$('modal').open)return;const rows=el('div','dataset-list');for(const x of d.datasets){const row=el('article','dataset-item');const a=el('span','source',x.dataset);try{const u=new URL(x.source_url);if(u.protocol==='https:'&&!u.username&&!u.password){const link=el('a','source',x.dataset);link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';a.replaceChildren(link)}}catch{}row.append(a,el('p','',x.total_products.toLocaleString('en-IN')+' records · '+x.unique_brands+' documented brands'),el('p','subtle','License: '+(x.license||'Not recorded')+' · '+(x.snapshot||'Date unknown')),el('p','subtle',x.quality_status));rows.append(row)}modal('Catalog & data sources',[el('p','',d.total_products.toLocaleString('en-IN')+' records · '+d.unique_brands+' brands · '+d.category_count+' categories'),el('p','subtle','How it works: describe the product and budget, answer one clarifying question at a time, then compare documented evidence with source and snapshot date on every card.'),el('p','subtle','Historical Kaggle snapshots, not verified live prices or stock. Missing images, reviews and features remain unknown — never filled in. Guest chats stay on this device; signed-in workspaces sync privately and can be deleted from your account.'),rows],'sources')}catch(e){if(modalMode==='sources'&&$('modal').open)modal('Catalog & data sources',[el('p','subtle',e.message)],'sources')}};
 
 function autogrow(){const i=$('input');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,145)+'px';const n=i.value.length;$('charCount').textContent=n>1600?n+' / 2000':''}
 $('input').addEventListener('input',autogrow);
-$('stop').onclick=()=>activeRequest?.abort();$('composer').onsubmit=e=>{e.preventDefault();send($('input').value)};$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($('input').value)}};document.querySelectorAll('.promptgrid button').forEach(b=>b.onclick=()=>send(b.dataset.prompt||b.textContent));/* Layout: first load is a quiet icon rail with the shopping brief hidden.
+$('composer').onsubmit=e=>{e.preventDefault();if(busy&&activeRequest){activeRequest.abort();return}send($('input').value)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&busy&&activeRequest&&!$('modal').open)activeRequest.abort()});$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($('input').value)}};document.querySelectorAll('.promptgrid button').forEach(b=>b.onclick=()=>send(b.dataset.prompt||b.textContent));/* Layout: first load is a quiet icon rail with the shopping brief hidden.
    Only an explicit user toggle is persisted (ssRailExpanded/ssBriefOpen);
    mobile/tablet drawers always start closed regardless of that preference. */
 const appEl=document.querySelector('.app');
@@ -493,7 +669,7 @@ function setBriefOpen(open,persist=true){
 }
 function updateDrawers(){
  const rail=$('rail').classList.contains('open'),context=$('context').classList.contains('open');
- $('shopping').inert=rail||context; $('rail').inert=context; $('context').inert=rail;
+ $('shopping').inert=rail||context||sheetExpanded; $('rail').inert=context; $('context').inert=rail;
  $('scrim').hidden=!rail&&!context;$('openRail').setAttribute('aria-expanded',String(rail));
  const visible=briefVisible();
  $('contextToggle').setAttribute('aria-expanded',String(visible));
@@ -519,7 +695,12 @@ document.addEventListener('keydown',e=>{
  closeDrawers();if(wasOpen)drawerOpener?.focus();
 });
 matchMedia('(max-width:1150px)').addEventListener('change',closeDrawers);matchMedia('(max-width:720px)').addEventListener('change',closeDrawers);
-$('modal').addEventListener('close',()=>{modalMode=''});
+$('modal').addEventListener('close',()=>{
+ modalMode='';$('modal').dataset.sharedPhoto='false';
+ /* Fallback continuity when no View Transition ran: put scroll and
+    focus back exactly where the photo was opened from. */
+ if(modalReturn){const{focus,scrollTop}=modalReturn;modalReturn=null;const content=$('content');if(scrollTop!==undefined&&Math.abs(content.scrollTop-scrollTop)>1)content.scrollTop=scrollTop;if(focus?.isConnected)focus.focus({preventScroll:true})}
+});
 /* Menus/dialogs close on outside click as well as Esc and the close
    button; clicks inside the dialog box never close it. */
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&isBackdropClick($('modal').getBoundingClientRect(),e.clientX,e.clientY))$('modal').close()});
@@ -529,7 +710,7 @@ function browseCatalog(initialCategory='',preset=null){
  const category=el('select');category.name='category';category.append(new Option('All categories',''),...categories.map(c=>new Option(c.name,c.name)));category.value=initialCategory||preset?.category||'';
  const budget=el('input');budget.type='number';budget.name='budget';budget.min=1;budget.max=9999999;budget.placeholder='No limit';if(preset?.budget)budget.value=preset.budget;
  const brand=el('input');brand.type='text';brand.name='brand';brand.maxLength=100;brand.placeholder='Any brand';brand.autocomplete='off';if(preset?.brand)brand.value=preset.brand;
- const rating=el('select');rating.name='min_rating';rating.append(new Option('Any rating',''),new Option('3★ and above','3'),new Option('4★ and above','4'),new Option('4.5★ and above','4.5'));if(preset?.min_rating)rating.value=preset.min_rating;
+ const rating=el('select');rating.name='min_rating';rating.append(new Option('Any rating',''),new Option('3 stars and above','3'),new Option('4 stars and above','4'),new Option('4.5 stars and above','4.5'));if(preset?.min_rating)rating.value=preset.min_rating;
  const sort=el('select');sort.name='sort';sort.append(new Option('Recommended','recommended'),new Option('Price: low to high','price_asc'),new Option('Price: high to low','price_desc'),new Option('Highest rated','rating'),new Option('Most reviewed','reviews'));if(preset?.sort)sort.value=preset.sort;
  for(const [name,field] of [['Product name',query],['Category',category],['Maximum price (₹)',budget],['Brand',brand],['Minimum rating',rating],['Sort by',sort]]){const label=el('label','',name);field.setAttribute('aria-label',name);label.append(field);form.append(label)}
  const method=el('select');method.setAttribute('aria-label','Search method');method.append(new Option('Exact product name','exact'));if(semanticConfigured)method.append(new Option('Meaning-based description','semantic'));if(archiveConfigured)method.append(new Option('Historical Flipkart archive','archive'));
@@ -537,17 +718,111 @@ function browseCatalog(initialCategory='',preset=null){
  const submit=el('button','action','Search catalog');submit.type='submit';form.append(submit);
  let sequence=0,searchAbort=null,debounceTimer=null;
  const syncFilterUrl=()=>{try{const qs=catalogParamsQuery({cq:query.value,category:category.value,brand:brand.value,budget:budget.value,min_rating:rating.value,sort:sort.value});history.replaceState(null,'',location.pathname+(qs?'?'+qs:''))}catch{}};
- async function search(){syncFilterUrl();if(budget.value.trim()&&(!Number.isFinite(Number(budget.value))||Number(budget.value)<1||Number(budget.value)>9999999)){status.textContent='Enter a maximum price between ₹1 and ₹99,99,999, or leave it blank.';budget.focus();return}const id=++sequence;searchAbort?.abort();searchAbort=new AbortController();submit.disabled=true;submit.setAttribute('aria-busy','true');submit.textContent='Searching…';status.textContent='Searching catalog…';grid.setAttribute('aria-busy','true');grid.replaceChildren(el('div','results skeleton-results',undefined));grid.firstChild.setAttribute('aria-hidden','true');for(let i=0;i<4;i++){const t=el('div','product skeleton-card');t.append(el('span','skeleton-photo'),el('span','skeleton-line'),el('span','skeleton-line short-line'));grid.firstChild.append(t)}const params=new URLSearchParams();for(const [k,v] of new FormData(form))if(v.trim())params.set(k,v.trim());
+ async function search(){syncFilterUrl();if(budget.value.trim()&&(!Number.isFinite(Number(budget.value))||Number(budget.value)<1||Number(budget.value)>9999999)){status.textContent='Enter a maximum price between ₹1 and ₹99,99,999, or leave it blank.';budget.focus();return}const id=++sequence;searchAbort?.abort();searchAbort=new AbortController();submit.disabled=true;submit.setAttribute('aria-busy','true');submit.replaceChildren(el('span','button-spinner'),document.createTextNode('Searching…'));status.textContent='Searching catalog…';grid.setAttribute('aria-busy','true');grid.replaceChildren();const skeletonTimer=setTimeout(()=>{if(id!==sequence||modalMode!=='catalog')return;const wrap=el('div','results skeleton-results');wrap.setAttribute('aria-hidden','true');for(let i=0;i<4;i++){const t=el('div','product skeleton-card');t.append(el('span','skeleton-photo'),el('span','skeleton-line'),el('span','skeleton-line short-line'));wrap.append(t)}grid.replaceChildren(wrap)},350);const params=new URLSearchParams();for(const [k,v] of new FormData(form))if(v.trim())params.set(k,v.trim());
   try{if(params.has('budget')){params.set('max_price',params.get('budget'));params.delete('budget')}const byMeaning=method.value==='semantic',byArchive=method.value==='archive';const criteria={category:category.value,currency:'INR'};if(params.has('max_price'))criteria.max_price=Number(params.get('max_price'));const found=byArchive?await api('/api/v3/archive-search?'+params,undefined,undefined,searchAbort.signal):byMeaning?await api('/api/v3/semantic-search',{query:query.value.trim(),criteria,limit:20},undefined,searchAbort.signal):await api('/api/products/search?'+params,undefined,undefined,searchAbort.signal);const rows=found.items;if(id!==sequence||modalMode!=='catalog')return;status.textContent=byArchive?found.total+' archived variants • showing '+rows.length+' • historical facts, not live offers':byMeaning?(found.message||'Meaning-based search')+' • '+rows.length+' results':rows.length?found.total+' matching records • showing '+rows.length+' • historical prices':'No documented matches. Try another name, category or budget.';const results=el('div','results');for(const p of rows){if(!byArchive){results.append(card(p));continue}const row=el('article','dataset-item');row.append(el('h3','',p.name),el('p','',p.historical_price==null?'Historical price not recorded':money(p.historical_price,p.currency)+' • historical dataset price'));const specs=[p.colour,p.ram&&'RAM: '+p.ram,p.storage&&'Storage: '+p.storage].filter(Boolean);if(specs.length)row.append(el('p','subtle',specs.join(' · ')));row.append(el('p','subtle','Dataset published '+p.published_on+' • Current stock and price unavailable'));for(const [label,link,host] of [['Dataset source',p.source,'www.kaggle.com'],['Recorded product page (unverified)',p.recorded_product_url,'www.flipkart.com']]){if(!link)continue;try{const u=new URL(link);if(u.protocol==='https:'&&!u.username&&!u.password&&(u.hostname===host||u.hostname===host.replace('www.',''))){const a=el('a','source',label);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';row.append(a)}}catch{}}results.append(row)}grid.replaceChildren(results)}
   catch(e){if(e.name==='AbortError')return;if(id===sequence)status.textContent='Could not search the catalog. '+e.message}
-  finally{if(id===sequence){submit.disabled=false;submit.removeAttribute('aria-busy');submit.textContent='Search catalog';grid.removeAttribute('aria-busy')}}
+  finally{clearTimeout(skeletonTimer);if(id===sequence){submit.disabled=false;submit.removeAttribute('aria-busy');submit.textContent='Search catalog';grid.removeAttribute('aria-busy')}}
  }
  const clearFilters=btn('Clear filters',()=>{query.value='';brand.value='';budget.value='';rating.value='';sort.value='recommended';if(method.value==='exact')category.value='';syncFilterUrl();grid.replaceChildren();status.textContent='Filters cleared. Search the catalog or pick a category.'},'choice');
  for(const field of [category,rating,sort])field.addEventListener('change',()=>{if(modalMode==='catalog'&&method.value==='exact'){clearTimeout(debounceTimer);debounceTimer=setTimeout(search,350)}});
  const compareNow=btn('Compare selected products',()=>{if(selected.length>=2){$('modal').close();$('compare').click()}else status.textContent='Select at least two products using Compare.'},'action');form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())search()};modal('Find products',[form,status,clearFilters,compareNow,grid],'catalog');if(initialCategory||preset)search();
 }
 $('catalog').onclick=()=>browseCatalog();$('browseWelcome').onclick=()=>browseCatalog();
-$('compare').onclick=async()=>{if(busy||selected.length<2)return;if(!active)newChat();busy=true;compareBusy=true;render();try{const d=await api('/api/compare',{ids:selected.map(p=>p.id),session_id:active.serverSession||undefined});active.messages.push({role:'assistant',text:'Here is the comparison using recorded catalog specifications.',comparison:d,ui_plan:{response_type:'comparison',components:[{type:'text'},{type:'comparison_table'}]}});addSession();}catch(e){active.messages.push(e.status===401?{role:'assistant',authRequired:true,text:'Sign in to compare products. Your shortlist is kept — sign in, then compare again.'}:{role:'assistant',text:'Comparison failed. '+e.message})}finally{busy=false;compareBusy=false;store();render();closeDrawers()}};
+async function runCompare(sourceButton){
+ if(busy||selected.length<2)return;
+ if(!active)newChat();
+ busy=true;compareBusy=true;streamSteps=[];streamStartedAt=Date.now();startProgress();render();closeDrawers();
+ try{
+  const d=await api('/api/compare',{ids:selected.map(p=>p.id),session_id:active.serverSession||undefined});
+  active.messages.push({role:'assistant',text:'Here is the comparison using recorded catalog specifications.',comparison:d,ui_plan:{response_type:'comparison',components:[{type:'text'},{type:'comparison_table'}]}});
+  addSession();
+  /* Check only after the server confirms, then reveal the table. */
+  if(sourceButton?.isConnected){sourceButton.replaceChildren(icon('check'),document.createTextNode('Compared'));sourceButton.classList.add('is-done');await new Promise(r=>setTimeout(r,motionProfile==='reduced'||motionPreference.matches?0:520));sourceButton.classList.remove('is-done')}
+  collapseCompareSheet();stickToBottom=true;forceScroll=true;
+ }catch(e){
+  active.messages.push(e.status===401?{role:'assistant',authRequired:true,text:'Sign in to compare products. Your shortlist is kept — sign in, then compare again.'}:{role:'assistant',text:'Comparison failed. '+e.message});
+ }finally{stopProgress();busy=false;compareBusy=false;store();render()}
+}
+$('compare').onclick=()=>runCompare($('compare'));
+/* Bottom compare tray/sheet: selection is visible on every width, not
+   only in the (often hidden) brief. Expanding recedes the app stack;
+   drag is velocity-aware and Back/Esc collapse the sheet. */
+let suppressPop=false;
+function syncCompareTray(){
+ const tray=$('compareTray');if(!tray)return;
+ const wasHidden=tray.hidden;
+ tray.hidden=!selected.length;
+ if(!selected.length){if(sheetExpanded)collapseCompareSheet();return}
+ if(wasHidden&&motionProfile!=='reduced'&&!motionPreference.matches){tray.classList.remove('tray-in');void tray.offsetWidth;tray.classList.add('tray-in')}
+ const thumbs=$('compareThumbs');
+ thumbs.replaceChildren(...selected.map(p=>{
+  const thumb=btn('',()=>toggleCompare(p,thumb),'compare-thumb');
+  thumb.setAttribute('aria-label','Remove '+p.name+' from comparison');thumb.title='Remove '+p.name;
+  const badge=el('span','thumb-remove');badge.append(icon('x'));thumb.append(shoppingUI.productImage(p,true),badge);
+  return thumb;
+ }));
+ animateCount($('compareTrayCount'),selected.length);
+ $('compareTrayHint').textContent=selected.length<2?'Add one more to compare':selected.length>=MAX_COMPARE?'Shortlist full':'Ready when you are';
+ const cta=$('compareTrayCta');
+ cta.disabled=busy||selected.length<2;cta.setAttribute('aria-busy',String(Boolean(busy&&compareBusy)));
+ if(!cta.classList.contains('is-done'))cta.textContent=busy&&compareBusy?'Comparing…':'Compare';
+ $('compareSheetList').replaceChildren(...selected.map(p=>{
+  const row=el('div','compare-sheet-row');
+  const remove=btn('',()=>toggleCompare(p,remove),'icon-button');remove.append(icon('x'));remove.setAttribute('aria-label','Remove '+p.name+' from comparison');
+  row.append(shoppingUI.productImage(p,true),el('span','compare-sheet-name',p.name),el('strong','price',money(p.price,p.currency)),remove);
+  return row;
+ }));
+}
+function expandCompareSheet(){
+ if(sheetExpanded||!selected.length)return;
+ sheetExpanded=true;
+ $('compareTray').classList.add('expanded');$('compareSheetBody').hidden=false;
+ $('compareSheetHandle').setAttribute('aria-expanded','true');$('compareSheetHandle').setAttribute('aria-label','Collapse comparison shortlist');
+ document.body.classList.add('sheet-open');updateDrawers();
+ try{history.pushState({compareSheet:true},'')}catch{}
+}
+function collapseCompareSheet(viaBack=false){
+ if(!sheetExpanded)return;
+ sheetExpanded=false;
+ $('compareTray').classList.remove('expanded');$('compareSheetBody').hidden=true;
+ $('compareSheetHandle').setAttribute('aria-expanded','false');$('compareSheetHandle').setAttribute('aria-label','Expand comparison shortlist');
+ document.body.classList.remove('sheet-open');updateDrawers();
+ if(!viaBack&&history.state?.compareSheet){suppressPop=true;try{history.back()}catch{suppressPop=false}}
+}
+window.addEventListener('popstate',()=>{if(suppressPop){suppressPop=false;return}if(sheetExpanded)collapseCompareSheet(true)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetExpanded&&!$('modal').open)collapseCompareSheet()});
+$('compareTrayCta').onclick=()=>runCompare($('compareTrayCta'));
+$('compareClear').onclick=()=>{const cleared=selected;selected=[];syncCardStates();syncCompareUI();feedback('Comparison cleared',{label:'Undo',fn:()=>{selected=restoreList(selected,cleared,MAX_COMPARE);syncCardStates();syncCompareUI()}})};
+{
+ const handle=$('compareSheetHandle'),sheet=$('compareSheet');
+ let drag=null,suppressClick=false;
+ handle.onclick=()=>{if(suppressClick){suppressClick=false;return}sheetExpanded?collapseCompareSheet():expandCompareSheet()};
+ handle.onpointerdown=e=>{
+  drag={startY:e.clientY,lastY:e.clientY,lastT:performance.now(),velocity:0,offset:0};
+  handle.setPointerCapture?.(e.pointerId);sheet.classList.add('dragging');
+ };
+ handle.onpointermove=e=>{
+  if(!drag)return;
+  const now=performance.now(),dt=Math.max(1,now-drag.lastT);
+  drag.velocity=drag.velocity*.7+((e.clientY-drag.lastY)/dt)*.3;
+  drag.lastY=e.clientY;drag.lastT=now;drag.offset=e.clientY-drag.startY;
+  const visual=sheetExpanded?Math.max(0,drag.offset):Math.min(0,Math.max(-72,drag.offset));
+  sheet.style.transform='translateY('+visual+'px)';
+ };
+ const endDrag=()=>{
+  if(!drag)return;
+  const decision=sheetDragDecision({offset:drag.offset,velocity:drag.velocity,expanded:sheetExpanded});
+  suppressClick=Math.abs(drag.offset)>6;drag=null;
+  sheet.classList.remove('dragging');sheet.style.transform='';
+  if(decision==='collapse')collapseCompareSheet();else if(decision==='expand')expandCompareSheet();
+  /* 'stay' springs back through the sheet transform transition. */
+ };
+ handle.onpointerup=endDrag;handle.onpointercancel=endDrag;
+ const bottom=$('bottom');
+ const setBottomHeight=()=>document.documentElement.style.setProperty('--bottom-h',bottom.offsetHeight+'px');
+ if(window.ResizeObserver)new ResizeObserver(setBottomHeight).observe(bottom);
+ setBottomHeight();
+}
 
 /* ---- Homepage (welcome) wiring: real API data only ---- */
 let homeRecentSignature='';
@@ -569,25 +844,19 @@ function renderHomeCategories(){
   b.setAttribute('aria-label','Browse '+c.name+', '+Number(c.count).toLocaleString('en-IN')+' products');
   return b;
  }));
- $('homeCatsNote').textContent=categories.length+' categories in the catalog. Counts are live from the API.';
- const queries=popularQueries(categories);
- $('popularSection').hidden=!queries.length;
- $('popularQueries').replaceChildren(...queries.map(q=>btn(q.label,()=>send(q.value),'choice')));
+ $('homeCatsNote').textContent=categories.length+' categories · counts from the catalog API.';
 }
-function syncLangChips(){document.querySelectorAll('.lang-chip').forEach(chip=>chip.setAttribute('aria-pressed',String(chip.dataset.lang===$('lang').value)))}
-document.querySelectorAll('.lang-chip').forEach(chip=>chip.onclick=()=>{$('lang').value=chip.dataset.lang;localStorage.setItem('ssLanguage',JSON.stringify(chip.dataset.lang));syncLangChips();feedback('Chat language: '+chip.textContent.trim())});
-$('lang').addEventListener('change',syncLangChips);syncLangChips();
 $('heroForm').onsubmit=e=>{e.preventDefault();const text=$('heroInput').value.trim();if(text){$('heroInput').value='';send(text)}else $('input').focus()};
-$('heroSignIn').onclick=()=>account();$('footerSignIn').onclick=()=>account();
-$('homePreferences').onclick=edit;$('footerSources').onclick=()=>$('about').click();
+$('heroSignIn').onclick=()=>account();
+$('settingsPreferences').onclick=edit;
 $('homeRecentClear').onclick=()=>{const cleared=recentlyViewed;recentlyViewed=[];homeRecentSignature='';store();renderHomeRecent();feedback('Recently viewed cleared',{label:'Undo',fn:()=>{recentlyViewed=restoreList(recentlyViewed,cleared);homeRecentSignature='';store();render(false)}})};
-$('footerPrivacy').onclick=()=>modal('Privacy',[el('p','subtle','Guest conversations, saved products and preferences stay in this browser’s local storage. If you sign in, your workspace syncs to a private cloud copy you can delete from your account dialog at any time.'),el('p','subtle','Image search sends the photo you choose to the ShopSmart backend for matching; it is not stored. Voice input uses your browser’s speech service, or — only when you press Transcribe — the configured transcription provider. Review recognized text before sending.'),el('p','subtle','Catalog records come from documented public datasets. Prices are historical snapshots, not live offers, and missing details are shown as unknown rather than guessed.')]);
-$('footerSupport').onclick=()=>modal('Support',[el('p','subtle','Something look wrong? Try a new chat, check the catalog status in the header, or browse the catalog directly — it works without an account.'),el('p','subtle','For data questions, open “Catalog & data sources” to see each dataset, its licence and snapshot date. Product details always link back to their source record.'),btn('Browse the catalog',()=>browseCatalog(),'action'),btn('Catalog & data sources',()=>$('about').click(),'choice')]);
+$('settingsPrivacy').onclick=()=>modal('Privacy',[el('p','subtle','Guest conversations, saved products and preferences stay in this browser’s local storage. If you sign in, your workspace syncs to a private cloud copy you can delete from your account dialog at any time.'),el('p','subtle','Image search sends the photo you choose to the ShopSmart backend for matching; it is not stored. Voice input uses your browser’s speech service, or — only when you press Transcribe — the configured transcription provider. Review recognized text before sending.'),el('p','subtle','Catalog records come from documented public datasets. Prices are historical snapshots, not live offers, and missing details are shown as unknown rather than guessed.')]);
+$('settingsSupport').onclick=()=>modal('Support',[el('p','subtle','Something look wrong? Try a new chat, check the catalog status in the header, or browse the catalog directly — it works without an account.'),el('p','subtle','For data questions, open “Catalog & data sources” to see each dataset, its licence and snapshot date. Product details always link back to their source record.'),btn('Browse the catalog',()=>browseCatalog(),'action'),btn('Catalog & data sources',()=>$('about').click(),'choice')]);
 
 newChat();updateDrawers();initAuth();const deepLink=new URLSearchParams(location.search);if(deepLink.get('q'))$('input').value=deepLink.get('q').slice(0,2000);let catalogMetaLoaded=false;
 function loadCatalogMeta(){
  const healthTimer=setTimeout(()=>{if($('status').textContent==='Connecting…')$('status').textContent='Waking up the catalog server…'},4000);
- $('homeCats').setAttribute('aria-busy','true');$('homeCats').replaceChildren(...Array.from({length:8},()=>{const d=el('div','category-tile skeleton-tile');d.setAttribute('aria-hidden','true');return d}));
+ $('homeCats').setAttribute('aria-busy','true');$('homeCats').replaceChildren();setTimeout(()=>{if($('homeCats').getAttribute('aria-busy')==='true')$('homeCats').replaceChildren(...Array.from({length:8},()=>{const d=el('div','category-tile skeleton-tile');d.setAttribute('aria-hidden','true');return d}))},350);
  return Promise.all([api('/health'),api('/api/categories')]).then(([h,c])=>{clearTimeout(healthTimer);catalogMetaLoaded=true;semanticConfigured=h.semantic_index_configured===true||h.semantic_concept_search_configured===true;archiveConfigured=h.historical_archive_search_configured===true;$('status').textContent=h.groq_configured?'Catalog connected':'Catalog mode';$('status').classList.remove('offline');$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database;$('heroCatalogNote').textContent=h.catalog_count.toLocaleString('en-IN')+' documented products across '+c.length+' categories. Prices are recorded snapshots — confirm with the seller.';c.sort((a,b)=>b.count-a.count);categories=c;const preset=parseCatalogParams(location.search);if(preset.category&&!c.some(x=>x.name===preset.category))delete preset.category;if(Object.keys(preset).length)browseCatalog('',preset);$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')));renderHomeCategories();}).catch(()=>{clearTimeout(healthTimer);$('status').textContent='Backend unavailable — tap New chat or reload to retry';$('status').classList.add('offline');$('heroCatalogNote').textContent='The catalog server is not responding yet. You can still type a question, or retry.';$('homeCatsNote').textContent='Could not load categories.';const retry=btn('Retry loading categories',()=>loadCatalogMeta(),'choice');$('homeCats').removeAttribute('aria-busy');$('homeCats').replaceChildren(retry);});
 }
 loadCatalogMeta();
