@@ -992,3 +992,12 @@ select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=
 summary{min-height:44px}
 a.source{display:inline-flex;align-items:center;min-height:44px}
 html[data-motion-profile="reduced"] *,html[data-motion-profile="reduced"] *::before,html[data-motion-profile="reduced"] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+/* Chatbot experience: memory, feedback, retailer honesty, alerts */
+.feedback-actions{display:flex;gap:6px;align-items:center;margin-top:8px}
+.feedback-toggle{min-width:40px;min-height:40px}
+.memory-row,.watch-row,.retailer-row{align-items:center}
+.memory-delete{color:var(--accent);font-size:13px;padding:6px}
+.experience-note,.experience-flags{margin-top:8px}
+.personal-reason,.confidence-label{margin-top:4px}
+.why-not{margin-top:10px}

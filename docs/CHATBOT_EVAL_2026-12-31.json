@@ -1,0 +1,74 @@
+{
+  "backend_available": true,
+  "by_area": {
+    "clarification": {
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 100,
+      "total": 100
+    },
+    "feedback": {
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 100,
+      "total": 100
+    },
+    "memory": {
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 100,
+      "total": 100
+    },
+    "personal_ranking": {
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 100,
+      "total": 100
+    },
+    "proactive_alerts": {
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 100,
+      "total": 100
+    },
+    "retailer_honesty": {
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 100,
+      "total": 100
+    },
+    "review_evidence": {
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 100,
+      "total": 100
+    },
+    "safety_no_fake": {
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 100,
+      "total": 100
+    },
+    "streaming_cache_honesty": {
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 100,
+      "total": 100
+    },
+    "voice_image_confidence": {
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 100,
+      "total": 100
+    }
+  },
+  "failed": 0,
+  "failures": [],
+  "notes": [
+    "streaming_cache_honesty checked via: backend status + labelled scenario-expectation logic",
+    "failure list capped at 50"
+  ],
+  "pass_rate": 1.0,
+  "passed": 1000,
+  "total": 1000
+}

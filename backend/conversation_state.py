@@ -205,20 +205,26 @@ def apply_turn(state, classification, message):
     return new
 
 def next_clarification(state):
-    """One material question, or None when enough is known / already asked."""
+    """One highest-value material question, or None.
+
+    Delegates to backend.chatbot_experience.next_clarification: category,
+    then budget, then size (sized categories), use-case, brand — skipping
+    every known or already-asked field so a question is never repeated.
+    """
+    from backend.chatbot_experience import next_clarification as _next
     state = state if isinstance(state, dict) else {}
-    asked = set(state.get('asked_questions') or [])
-    if not state.get('category'):
-        if 'category' in asked:
-            return None
-        return {'field': 'category',
-                'question': 'What product are you looking for?'}
-    if state.get('budget_max') is None and state.get('budget_min') is None:
-        if 'budget' in asked:
-            return None
-        return {'field': 'budget',
-                'question': f"What is your preferred budget for {state['category']}?"}
-    return None
+    mandatory = state.get('mandatory') or {}
+    optional = state.get('optional') or {}
+    return _next({
+        'category': state.get('category'),
+        'budget_min': state.get('budget_min'),
+        'budget_max': state.get('budget_max'),
+        'preferred_brands': state.get('preferred_brands'),
+        'excluded_brands': state.get('excluded_brands'),
+        'size': mandatory.get('size') or optional.get('size'),
+        'use_case': state.get('usage'),
+        'asked_questions': state.get('asked_questions') or [],
+    })
 
 def resolve_references(state, classification):
     """Product ids referenced by this turn, from displayed_products only."""
