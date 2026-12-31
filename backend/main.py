@@ -6,6 +6,7 @@ from collections import defaultdict,deque
 from dotenv import load_dotenv
 from fastapi import FastAPI,HTTPException,Request,Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse,JSONResponse,StreamingResponse
 from pydantic import BaseModel,Field
@@ -74,6 +75,22 @@ async def lifespan(app):
 app=FastAPI(title='ShopSmart AI',version='0.7.0',lifespan=lifespan)
 origins=frontend_origins()
 logger.info('CORS allowed origins (allow_credentials=False): %s',', '.join(origins))
+# Chat/search JSON is 10-40KB of repetitive keys; gzip cuts it ~5x
+# on the India->Oregon leg. minimum_size keeps tiny health/config
+# responses uncompressed; compresslevel 6 is Starlette's default and
+# cheap next to the ranking pass that produced the body. Streaming
+# chat (NDJSON) is excluded by content-type handling in practice:
+# GZipMiddleware buffers only when the client sends Accept-Encoding
+# and the response is not already encoded -- status events are small
+# The NDJSON chat stream is excluded: gzip buffering would delay the
+# small status-first events that exist to show progress during a
+# cold ranking pass.
+class _GZipExceptStream(GZipMiddleware):
+ async def __call__(self,scope,receive,send):
+  if scope.get('path')=='/api/chat/stream':
+   await self.app(scope,receive,send);return
+  await super().__call__(scope,receive,send)
+app.add_middleware(_GZipExceptStream,minimum_size=1024)
 app.add_middleware(BodyLimit)
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','DELETE','OPTIONS'],allow_headers=['Authorization','Content-Type',GUEST_HEADER,EPOCH_HEADER],allow_credentials=False)
 @app.exception_handler(StaleWorkspace)
@@ -123,9 +140,11 @@ async def security_and_cache_headers(request,call_next):
  response.headers.setdefault('Strict-Transport-Security','max-age=31536000; includeSubDomains')
  if request.url.path.startswith('/api/') or request.url.path=='/health':
   response.headers.setdefault('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'")
- if request.method=='GET' and request.url.path in ('/api/categories','/api/datasets','/api/datasets/statistics','/api/config','/api/experience/status','/api/experience/retailers'):
-  # Slow-changing catalog metadata: brief shared caching softens cold starts
-  # without serving stale prices (search/chat are never cached).
+ if request.method=='GET' and (request.url.path in ('/api/categories','/api/datasets','/api/datasets/statistics','/api/config','/api/experience/status','/api/experience/retailers','/api/products','/api/products/search','/api/products/filters','/api/products/price-range','/api/brands') or request.url.path.startswith('/api/categories/')):
+  # Slow-changing catalog data (static historical archive, prices
+  # labelled unverified): brief shared caching softens cold starts
+  # and repeat searches. Chat/workspace/compare are never cached
+  # (no-store below); a catalog import is visible within max-age.
   response.headers.setdefault('Cache-Control','public, max-age=60, stale-while-revalidate=300')
  elif request.url.path.startswith(('/api/chat','/api/workspace','/api/compare','/api/experience/')):
   response.headers.setdefault('Cache-Control','no-store')

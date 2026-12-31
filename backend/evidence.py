@@ -81,10 +81,15 @@ class Manifest(BaseModel):
  compatibility:list[CompatibilitySource]=Field(default_factory=list,max_length=10000)
  size_charts:list[SizeSource]=Field(default_factory=list,max_length=1000)
 
+_ready_cache={}
 def ready():
+ key=master._db_key()
+ if _ready_cache.get(key):return True
  try:
-  with master.transaction() as c:return bool(master.q(c,'SELECT version FROM v3_schema_version WHERE version=?',('2',)).fetchone())
+  with master.transaction(readonly=True) as c:ok=bool(master.q(c,'SELECT version FROM v3_schema_version WHERE version=?',('2',)).fetchone())
  except Exception:return False
+ if ok:_ready_cache[key]=True
+ return ok
 
 def counts():
  if not ready():return {'images':0,'image_links':0,'reviews':0,'review_bundles':0,'compatibility':0,'size_charts':0}
