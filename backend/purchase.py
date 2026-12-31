@@ -1,5 +1,6 @@
 """Explicit purchase selection; never place orders or infer current prices."""
 import re
+from backend.product_title import parse_product_title
 from urllib.parse import urlsplit
 
 RETAILERS={'www.flipkart.com':'Flipkart','flipkart.com':'Flipkart','www.amazon.in':'Amazon India','amazon.in':'Amazon India','www.croma.com':'Croma','www.reliancedigital.in':'Reliance Digital','www.vijaysales.com':'Vijay Sales'}
@@ -19,4 +20,5 @@ def retailer_link(url):
 
 def select(product,confirmed=False):
     link=retailer_link(product.get('product_url'))
-    return {'status':'confirmed' if confirmed and link else 'selected' if link else 'link_unavailable','product_id':product['id'],'name':product['name'],'price':product['price'],'currency':product['currency'],'price_kind':'historical_dataset','snapshot':product.get('snapshot'),'variant':product.get('variants') or None,'image':product.get('image'),'retailer':link[0] if link else None,'url':link[1] if confirmed and link else None,'note':'Historical listed price. Retailer determines current price, stock, delivery charges, seller and order confirmation. No order has been placed.'}
+    title=parse_product_title(product.get('name'),model=product.get('model'))
+    return {'display_title':product.get('display_title') or title['display_title'],'raw_title':product.get('raw_title') or product.get('name'),'title_specs':product.get('title_specs') or title['title_specs'],'model_code':product.get('model_code') or title['model_code'],'status':'confirmed' if confirmed and link else 'selected' if link else 'link_unavailable','product_id':product['id'],'name':product['name'],'price':product['price'],'currency':product['currency'],'price_kind':'historical_dataset','snapshot':product.get('snapshot'),'variant':product.get('variants') or None,'image':product.get('image'),'retailer':link[0] if link else None,'url':link[1] if confirmed and link else None,'note':'Historical listed price. Retailer determines current price, stock, delivery charges, seller and order confirmation. No order has been placed.'}

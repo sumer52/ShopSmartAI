@@ -14,6 +14,7 @@
  *   live offers. No fake notifications are ever produced.
  * - Inputs are never mutated; ranked/annotated products are copies.
  */
+import { parseProductTitle } from './shopping-ui.js';
 
 // ---------------------------------------------------------------------------
 // Small shared utilities
@@ -76,7 +77,7 @@ const productBrandOf = (product) => (isObject(product) ? cleanString(product.bra
 const productPriceOf = (product) =>
   isObject(product) ? cleanPositiveNumber(product.price ?? product.current_price ?? product.sale_price) : null;
 const productTitleOf = (product) =>
-  (isObject(product) && cleanString(product.title ?? product.name, 120)) || 'that product';
+  (isObject(product) && cleanString(product.display_title ?? parseProductTitle(product.title ?? product.name).displayTitle, 120)) || 'that product';
 
 function productText(product) {
   if (!isObject(product)) return '';
@@ -1245,7 +1246,7 @@ export function sanitizeWatches(raw) {
     watches.push({
       id: cleanString(entry.watchId, 160) ?? `watch:${resolvedProductId}:${kind}`,
       productId: resolvedProductId,
-      title: cleanString(entry.title ?? entry.name, 120),
+      title: cleanString(entry.display_title ?? parseProductTitle(entry.title ?? entry.name).displayTitle, 120),
       brand: cleanString(entry.brand, 60),
       kind,
       targetPrice: cleanPositiveNumber(entry.targetPrice ?? entry.target_price),

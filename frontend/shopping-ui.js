@@ -38,6 +38,160 @@ export function categoryImage(category){
  const name=category.trim();
  return CATEGORY_IMAGES[name]||CATEGORY_IMAGES[CATEGORY_ALIASES[name.toLowerCase()]]||GENERIC_CATEGORY_IMAGE;
 }
+/* ---- Readable product titles (mirror of backend/product_title.py) ----
+   Catalog titles are often one unreadable spec blob. Derive a short
+   display title, spec chips and a separate model code from the raw
+   listing title without inventing specs; the raw title is preserved
+   for the details/source view. Backend records already carry
+   display_title/title_specs/model_code/raw_title; this parser covers
+   saved/recent items stored before those fields existed and any
+   payload that only has a raw name. Keep behaviour in sync with the
+   backend parser. */
+const TITLE_ACTION_PREFIX=/^(?:select|buy|purchase|order)\s+(?=\S)/i;
+const TITLE_GENERATION=/^\d+(?:st|nd|rd|th)\s*gen(?:eration)?$/i;
+const TITLE_PROCESSOR=/\b(?:intel\s+core|core\s+i[3579]\b|core\s+ultra|amd\s+ryzen|ryzen\s+[3579]\b|snapdragon|dimensity|helio|exynos|apple\s+m\d|celeron|pentium|athlon)\b/i;
+const TITLE_SPEC_HINT=/\b(?:ram|ssd|hdd|storage|rom|gb|tb|mb|inch|hz|fhd|qhd|uhd|wuxga|oled|amoled|ips|windows|keyboard|backlit|battery|wh|whr|kg|graphics|gpu|igpu|display|touchscreen|warranty|pack\s+of|bluetooth|wi-?fi|usb|hdmi|mah|mp|camera|processor|refresh)\b|\d\s*"|\d\s*(?:gb|tb|hz|wh|kg|mah|mp)\b/i;
+const TITLE_COLOUR=/^(?:quiet\s+|midnight\s+|space\s+|rose\s+|sky\s+|ocean\s+|forest\s+)?(?:black|white|blue|red|green|grey|gray|silver|gold|pink|purple|brown|beige|yellow|orange|teal|violet|cream|charcoal|graphite|ivory|maroon|navy|olive)$/i;
+const TITLE_NOT_MODEL=/^(?:rtx|gtx|ddr\d?|usb|hdmi|wifi|wi-fi|i[3579]-|m\d|a\d{2}\b)/i;
+function cleanTitleSegment(segment){
+ let s=String(segment||'').replace(/\s+/g,' ').replace(/^[\s,;/|·\-–—]+|[\s,;/|·\-–—]+$/g,'');
+ s=s.replace(/\(\s+/g,'(').replace(/\s+\)/g,')');
+ s=s.replace(/(\d(?:\.\d+)?)\s*kg\b/gi,'$1 kg').replace(/(\d(?:\.\d+)?)\s*whr\b/gi,'$1 Wh');
+ s=s.replace(/(\d)\s*year\b/gi,'$1 Year').replace(/(\d)\s+"/g,'$1"');
+ return s.trim();
+}
+function isModelCode(token){
+ const t=String(token||'').trim();
+ if(t.length<6||!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(t)||TITLE_NOT_MODEL.test(t))return false;
+ const letters=(t.match(/[A-Z]/g)||[]).length,digits=(t.match(/\d/g)||[]).length;
+ return letters>=2&&digits>=2;
+}
+function splitTitleTop(text,separators){
+ const parts=[];let depth=0,start=0;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(ch==='('||ch==='[')depth++;
+  else if(ch===')'||ch===']')depth=Math.max(0,depth-1);
+  else if(depth===0&&separators.includes(ch)){
+   // Thousands separator (1,000) only; "15,13th Gen" still splits.
+   if(ch===','&&i>0&&/\d/.test(text[i-1])&&/^\d{3}(?!\d)/.test(text.slice(i+1)))continue;
+   parts.push(text.slice(start,i));start=i+1;
+  }
+ }
+ parts.push(text.slice(start));
+ return parts.map(x=>x.trim()).filter(Boolean);
+}
+function titlePieces(text){
+ const out=[];let depth=0,start=0,groupStart=null;
+ const pushText=chunk=>{for(const seg of splitTitleTop(chunk,',|'))for(const s of seg.split(/\s+[-–—]\s+/))if(s.trim())out.push(['text',s])};
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(ch==='('||ch==='['){if(depth===0)groupStart=i;depth++}
+  else if(ch===')'||ch===']'){
+   depth--;
+   if(depth===0&&groupStart!==null){pushText(text.slice(start,groupStart));out.push(['group',text.slice(groupStart+1,i)]);start=i+1;groupStart=null}
+   else if(depth<0)depth=0;
+  }
+ }
+ pushText(text.slice(start));
+ return out;
+}
+function titleSpecParts(segment){
+ if(!segment.includes('/'))return[segment];
+ const parts=splitTitleTop(segment,'/');
+ return parts.length>1&&parts.every(p=>TITLE_SPEC_HINT.test(p)||/\d/.test(p))?parts:[segment];
+}
+function mergeDisplayFragments(specs){
+ const kind=s=>/^\d+(?:\.\d+)?\s*(?:"|inch(?:es)?)$/i.test(s)?'size':/^(?:fhd|hd|qhd|uhd|wuxga|2k|2\.8k|4k|oled|amoled|ips|retina)$/i.test(s)?'res':/^\d+\s*hz$/i.test(s)?'hz':null;
+ const kinds=specs.map(kind);
+ if(new Set(kinds.filter(Boolean)).size<2)return specs;
+ const size=specs[kinds.indexOf('size')],hz=specs[kinds.indexOf('hz')];
+ const merged=[size,...specs.filter((s,i)=>kinds[i]==='res'),hz].filter(Boolean).join(' ');
+ const out=[];let placed=false;
+ specs.forEach((s,i)=>{if(kinds[i]){if(!placed){out.push(merged);placed=true}}else out.push(s)});
+ return out;
+}
+export function parseProductTitle(raw,model=null){
+ const rawTitle=String(raw||'').replace(/\s+/g,' ').trim();
+ let text=rawTitle.replace(TITLE_ACTION_PREFIX,'').trim();
+ const modelFallback=isModelCode(model)?String(model).trim():null;
+ if(!text)return{displayTitle:'',rawTitle,titleSpecs:[],modelCode:null};
+ let modelCode=null,m;
+ if((m=text.match(/\)\s*([A-Z0-9]+(?:-[A-Z0-9]+)*)\s*$/))&&isModelCode(m[1])){modelCode=m[1];text=text.slice(0,m.index+1).trim()}
+ if(!modelCode&&(m=text.match(/\(\s*([A-Z0-9]+(?:-[A-Z0-9]+)*)\s*\)\s*$/))&&isModelCode(m[1])&&text.slice(0,m.index).trim().length>=8){modelCode=m[1];text=text.slice(0,m.index).trim()}
+ if(!modelCode&&(m=text.match(/[\s,]([A-Z0-9]+(?:-[A-Z0-9]+)*)\s*$/))&&isModelCode(m[1])&&text.slice(0,m.index).trim().length>=8&&!/\bcore\s*$/i.test(text.slice(0,m.index))){modelCode=m[1];text=text.slice(0,m.index).replace(/[\s,]+$/,'')}
+ const pieces=titlePieces(text);
+ const groupParts=pieces.filter(([k])=>k==='group').map(([,seg])=>splitTitleTop(seg,'/,').length);
+ if(text.length<=72&&pieces.length<=2&&groupParts.every(n=>n<=1))
+  return{displayTitle:cleanTitleSegment(text),rawTitle,titleSpecs:[],modelCode:modelCode||modelFallback};
+ let base='',processor=null;const descriptors=[],specs=[];
+ for(const[kind,segment]of pieces){
+  if(kind==='group'){
+   const parts=splitTitleTop(segment,'/,').map(cleanTitleSegment).filter(Boolean);
+   if(parts.length===1&&parts[0].length<=32&&!TITLE_SPEC_HINT.test(parts[0])&&!TITLE_COLOUR.test(parts[0])&&(TITLE_GENERATION.test(parts[0])||base)){descriptors.push(parts[0]);continue}
+   for(const part of parts)specs.push(...titleSpecParts(part));
+   continue;
+  }
+  const seg=cleanTitleSegment(segment);
+  if(!seg)continue;
+  if(!base){
+   const pm=seg.match(TITLE_PROCESSOR);
+   if(pm&&pm.index>=10&&seg.length>60){base=seg.slice(0,pm.index).replace(/[\s,\-]+$/,'');processor=seg.slice(pm.index)}
+   else base=seg;
+   continue;
+  }
+  if(TITLE_GENERATION.test(seg))descriptors.push(seg);
+  else if(!processor&&TITLE_PROCESSOR.test(seg)&&seg.length<=48)processor=seg;
+  else specs.push(...titleSpecParts(seg));
+ }
+ if(base.length>84){const cut=base.lastIndexOf(' ',84);if(cut>=24){specs.unshift(base.slice(cut+1));base=base.slice(0,cut)}}
+ if(processor&&processor.length>48){specs.unshift(processor);processor=null}
+ let display=base;
+ for(const d of descriptors)if(!display.toLowerCase().includes(d.toLowerCase()))display+=' ('+d+')';
+ if(processor&&!display.toLowerCase().includes(processor.toLowerCase())){
+  if(display.length+processor.length+3<=96)display+=' — '+processor;else specs.unshift(processor);
+ }
+ const cleaned=[],seen=new Set();
+ for(const rawSpec of specs){
+  const spec=cleanTitleSegment(rawSpec);
+  if(!spec)continue;
+  if(spec.length>64){
+   let chunk='';
+   for(const w of spec.split(' ')){
+    if(chunk&&chunk.length+w.length+1>56){cleaned.push(chunk);chunk=w}
+    else chunk=(chunk+' '+w).trim();
+   }
+   if(chunk)cleaned.push(chunk);
+   continue;
+  }
+  const key=spec.toLowerCase();
+  if(seen.has(key)||key===display.toLowerCase()||(modelCode&&key===modelCode.toLowerCase()))continue;
+  seen.add(key);cleaned.push(spec);
+ }
+ return{displayTitle:display||cleanTitleSegment(text),rawTitle,
+  titleSpecs:mergeDisplayFragments(cleaned).slice(0,14),modelCode:modelCode||modelFallback};
+}
+/** Display fields for a product: backend fields win, raw name parsed
+    as fallback (saved/recent/legacy payloads). */
+export function productDisplay(p){
+ const raw=p?.raw_title||p?.name||p?.title||'';
+ if(p?.display_title)return{title:p.display_title,specs:Array.isArray(p.title_specs)?p.title_specs:[],modelCode:p.model_code||null,rawTitle:raw};
+ const parsed=parseProductTitle(raw,p?.model_is_compatibility?null:p?.model);
+ return{title:parsed.displayTitle||raw,specs:parsed.titleSpecs,modelCode:parsed.modelCode,rawTitle:raw};
+}
+/** Old stored "Select <raw spec blob>" chat messages render readably;
+    the stored text itself is untouched (edit/replay keep the original). */
+export function cleanSelectMessage(text){
+ const t=String(text||'');
+ if(!/^select\s+/i.test(t))return t;
+ const parsed=parseProductTitle(t);
+ if(!parsed.titleSpecs.length&&!parsed.modelCode&&parsed.displayTitle.length>72)return t;
+ if(parsed.displayTitle===t.replace(/^select\s+/i,'').trim())return t;
+ const lines=['Select '+parsed.displayTitle];
+ if(parsed.titleSpecs.length)lines.push(parsed.titleSpecs.join(' · '));
+ if(parsed.modelCode)lines.push('Model: '+parsed.modelCode);
+ return lines.join('\n');
+}
 export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advancedTools,apiBase}) {
  const detailsCache=new Map();
  const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motionProfile==='reduced';
@@ -72,12 +226,12 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   const urls=[...new Set([p.image,...(p.images||[])].map(imageURL).filter(Boolean))];
   let failed=0,nav=null;
   if(urls.length){
-   const rail=el('div','image-carousel');rail.setAttribute('aria-label','Product photographs of '+(p.name||'product'));rail.setAttribute('role','region');rail.setAttribute('aria-roledescription','carousel');
+   const rail=el('div','image-carousel');rail.setAttribute('aria-label','Product photographs of '+(productDisplay(p).title||'product'));rail.setAttribute('role','region');rail.setAttribute('aria-roledescription','carousel');
    const tiles=[];
    for(const url of (small?urls.slice(0,1):urls)){
-    const img=el('img');img.alt=p.name;img.width=320;img.height=220;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+    const img=el('img');img.alt=productDisplay(p).title;img.width=320;img.height=220;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
     if(small){img.onerror=()=>img.replaceWith(categoryFallback(p,true));img.src=url;rail.append(img);continue}
-    const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=p.name;full.referrerPolicy='no-referrer';full.onerror=()=>full.replaceWith(el('p','subtle','Image unavailable'));const viewport=el('div','zoom-viewport');viewport.append(full);const zoom=btn('Zoom in',()=>{const enabled=viewport.classList.toggle('zoomed');zoom.textContent=enabled?'Zoom out':'Zoom in';zoom.setAttribute('aria-pressed',String(enabled))},'choice');zoom.setAttribute('aria-pressed','false');const back=btn('Back to details',()=>{const cached=detailsCache.get(p.id)||p;sharedPhoto(full,()=>modal(cached.name||p.name,[details(cached)],'',{sharedPhoto:true}))},'text-button');sharedPhoto(img,()=>modal(p.name,[viewport,zoom,back],'',{sharedPhoto:true}),'.expanded-product')},'image-tile');
+    const expand=btn('',()=>{const full=el('img','expanded-product');full.src=url;full.alt=productDisplay(p).title;full.referrerPolicy='no-referrer';full.onerror=()=>full.replaceWith(el('p','subtle','Image unavailable'));const viewport=el('div','zoom-viewport');viewport.append(full);const zoom=btn('Zoom in',()=>{const enabled=viewport.classList.toggle('zoomed');zoom.textContent=enabled?'Zoom out':'Zoom in';zoom.setAttribute('aria-pressed',String(enabled))},'choice');zoom.setAttribute('aria-pressed','false');const back=btn('Back to details',()=>{const cached=detailsCache.get(p.id)||p;sharedPhoto(full,()=>modal(productDisplay(cached).title||productDisplay(p).title,[details(cached)],'',{sharedPhoto:true}))},'text-button');sharedPhoto(img,()=>modal(productDisplay(p).title,[viewport,zoom,back],'',{sharedPhoto:true}),'.expanded-product')},'image-tile');
     expand.setAttribute('aria-label','Expand product image '+(tiles.length+1));img.onerror=()=>{expand.disabled=true;expand.hidden=true;failed++;if(failed>=tiles.length){rail.replaceWith(categoryFallback(p));if(nav)nav.remove()}};img.src=url;expand.append(img);rail.append(expand);tiles.push(expand)
    }
    box.append(rail);
@@ -166,14 +320,20 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   const actions=el('div','budget-actions'),apply=btn('Apply filters',sendFilters,'action'),clear=btn('Clear filters',()=>send('Clear filters',{type:'reset_filters'}),'choice');apply.disabled=clear.disabled=disabled;actions.append(clear,apply);section.append(form,actions);return section;
  }
  function details(p){
+  const disp=productDisplay(p);
   const wrap=el('div','detail-body');wrap.append(productImage(p),el('p','price',money(p.price,p.currency)),el('p','subtle',p.price_note||'Historical product record'));
+  if(disp.specs.length){const chips=el('div','title-specs');disp.specs.forEach(spec=>chips.append(el('span','spec-chip',spec)));wrap.append(chips)}
+  if(disp.modelCode)wrap.append(el('p','subtle model-code','Model: '+disp.modelCode));
   const fields=el('dl','detail-fields');
   const append=(key,value)=>{fields.append(el('dt','',key),el('dd','',value===null||value===undefined||value===''?'Not recorded':String(value)))};
   for(const [k,v] of [['Brand',displayBrand(p.brand)],['Brand evidence',p.brand_evidence],['Manufacturer',p.manufacturer],['Model',p.model],['Department',p.department],['Category',p.category],['Subcategory',p.subcategory],['Product type',p.product_type],['Rating',p.rating],['Review count',p.review_count],['Original price',p.original_price],['Discount',p.discount===null||p.discount===undefined?null:p.discount+'%'],['Condition',p.condition_label||(p.condition&&p.condition!=='unknown'?p.condition:'Condition unknown — not verified new')],['Colour variants',p.variant_colours?.length?p.variant_colours.join(', '):null],['Seller',p.seller],['Availability (historical)',p.availability],['Warranty',p.warranty],['Snapshot',p.snapshot],['Last updated',p.last_updated],['Dataset',p.dataset],['Description',p.description]])append(k,v);
   for(const [k,a] of Object.entries(p.attributes||{}))append(k.replaceAll('_',' '),a.value+(a.unit?' '+a.unit:'')+' — '+a.evidence+(a.raw!==a.value?' (source: '+a.raw+')':''));
   if(p.data_quality_flags?.length)wrap.append(el('p','unknown',p.data_quality_flags.join('; ')));
   if(p.score!=null){append('Recommendation score',p.score+' / 100 (relative to this shortlist)');for(const [k,v] of Object.entries(p.score_breakdown||{}))append(k+' evidence score',v+' / 100');append('Ranking weights',Object.entries(p.scoring_weights||{}).map(([k,v])=>k+' '+Math.round(v*100)+'%').join(', '));}
-  wrap.append(fields);if(advancedTools)wrap.append(advancedTools(p));
+  wrap.append(fields);
+  // Raw listing title preserved verbatim for source verification.
+  if(disp.rawTitle&&disp.rawTitle!==disp.title){const rawBox=el('details','raw-title');rawBox.append(el('summary','','Source listing title'),el('p','subtle',disp.rawTitle));wrap.append(rawBox)}
+  if(advancedTools)wrap.append(advancedTools(p));
   for(const [url,text] of [[p.source_url||p.source,'Open Kaggle dataset']]){const href=safeURL(url);if(href){const a=el('a','source',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';wrap.append(a)}}
   return wrap;
  }
@@ -183,7 +343,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   let full;
   try{const fetched=await api('/api/products/'+encodeURIComponent(p.id));full={...fetched,score:p.score,score_breakdown:p.score_breakdown,scoring_weights:p.scoring_weights};detailsCache.set(p.id,full)}
   catch(e){full=null;var loadError=e}
-  const show=()=>modal(full?full.name:p.name,full?[details(full)]:[el('p','subtle','Could not load additional details. '+loadError.message),details(p)],'',{sharedPhoto:true,returnFocus,scrollTop});
+  const show=()=>modal(productDisplay(full||p).title,full?[details(full)]:[el('p','subtle','Could not load additional details. '+loadError.message),details(p)],'',{sharedPhoto:true,returnFocus,scrollTop});
   sharedPhoto(sourceImg,show);
  }
  return {budgetSlider,refinements,productImage,openDetails,query};
@@ -419,7 +579,7 @@ export function comparisonMarkdown(data,shown,diffOnly=false){
  if(idx.length<2)return'';
  const esc=v=>String(v??'Not recorded').replaceAll('|','\\|').replaceAll('\n',' ');
  const differs=differingRows(data.rows,idx);
- const lines=['| Specification | '+idx.map(i=>esc(data.products[i].name)).join(' | ')+' |','|---|'+idx.map(()=>'---').join('|')+'|'];
+ const lines=['| Specification | '+idx.map(i=>esc(productDisplay(data.products[i]).title)).join(' | ')+' |','|---|'+idx.map(()=>'---').join('|')+'|'];
  (data.rows||[]).forEach((row,ri)=>{if(diffOnly&&!differs[ri])return;lines.push('| '+esc(row.label)+' | '+idx.map(i=>esc(row.values?.[i])).join(' | ')+' |')});
  return lines.join('\n');
 }

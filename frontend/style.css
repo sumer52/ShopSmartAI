@@ -1012,3 +1012,16 @@ html[data-motion-profile="reduced"] *,html[data-motion-profile="reduced"] *::bef
 .category-tile{grid-template-columns:56px minmax(0,1fr);column-gap:12px;align-items:center}
 .category-tile-img{grid-row:1/span 2;width:56px;height:56px;object-fit:cover;border-radius:8px}
 .category-tile strong,.category-tile .subtle{grid-column:2}
+/* Readable product titles: short display title + spec chips + small
+   model code instead of one raw spec blob (cards/chat/compare/details). */
+.title-specs{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.spec-chip{display:inline-block;font-size:12px;font-weight:650;color:var(--muted);background:var(--photo-bg);border-radius:999px;padding:2px 8px;line-height:1.45;overflow-wrap:anywhere}
+.spec-chip.spec-more{color:var(--accent)}
+.title-specs .model-code,.model-code{font-size:12px;color:var(--muted);align-self:center;overflow-wrap:anywhere}
+.comparison-name{overflow-wrap:anywhere}
+.comparison .title-specs{justify-content:flex-start}
+.message.user .user-text{white-space:pre-line;overflow-wrap:anywhere}
+.raw-title{margin-top:10px}
+.raw-title summary{min-height:36px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:700;font-size:13px}
+.raw-title-line{overflow-wrap:anywhere}
+.detail-body .title-specs{margin:8px 0}

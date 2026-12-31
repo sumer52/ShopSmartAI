@@ -2,6 +2,7 @@
 import os
 from backend import master
 from backend.purchase import retailer_link
+from backend.product_title import annotate_product as _annotate_title
 
 NOTE='Historical facts from a third-party dataset. Publication date is not a verified price-observation date. Not a live offer, availability claim, or active recommendation.'
 
@@ -37,5 +38,5 @@ def search(category,query='',brand=None,max_price=None,limit=20,offset=0):
   item=dict(zip(fields,row));url=retailer_link(item['recorded_product_url'])
   item['recorded_product_url']=url[1] if url and url[0]=='Flipkart' else None
   item.update(price_kind='historical_dataset',retailer='Flipkart (source-reported)',availability=None)
-  items.append(item)
+  items.append(_annotate_title(item))
  return {'items':items,'total':total,'limit':limit,'offset':offset,'status':'historical facts only','note':NOTE}

@@ -386,7 +386,11 @@ def record(row):
  elif not recorded_condition and re.search(r'\bopen[ -]box\b',p['name'],re.I):recorded_condition='open_box'
  p['condition']=recorded_condition or 'unknown'
  p['condition_label']=({'new':'New (recorded)','refurbished':'Refurbished (recorded)','used':'Used (recorded)','open_box':'Open box (recorded)'}[recorded_condition] if recorded_condition else 'Condition unknown — not verified new')
- return p
+ # Readable display title/spec chips/model code for cards, chat,
+ # compare, details and catalog; raw_title preserves the stored
+ # listing title and name is never rewritten (search/identity).
+ from backend.product_title import annotate_product as _annotate_title
+ return _annotate_title(p)
 # Light candidate rows: everything ranking/dedupe/facets need without
 # parsing payload+metadata JSON or classifying identity per row. Full
 # records are hydrated only for the displayed page/shortlist.

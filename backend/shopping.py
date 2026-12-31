@@ -7,6 +7,7 @@ from backend.assistant import chat as legacy_chat
 from backend.product_search import tokens
 from backend import advisor,purchase,evidence,intent as intent_mod
 from backend import conversation_state,ui_plan
+from backend.product_title import display_name as _display_name
 
 CATEGORY_ALIASES={'phone':'Smartphones','phones':'Smartphones','mobile':'Smartphones','mobiles':'Smartphones','smartphone':'Smartphones','smartphones':'Smartphones','laptop':'Laptops','laptops':'Laptops','computer':'Laptops','computers':'Laptops','tv':'Televisions','tvs':'Televisions','television':'Televisions','televisions':'Televisions','headphone':'Headphones','headphones':'Headphones','earphone':'Headphones','earphones':'Headphones','earbuds':'Headphones','shoes':'Footwear','shoe':'Footwear','footwear':'Footwear','clothes':'Clothing','clothing':'Clothing','fashion':'Clothing','accessories':'Fashion Accessories','watches':'Watches','watch':'Watches','smartwatch':'Smartwatches','smartwatches':'Smartwatches','home appliances':'Appliances','appliance':'Appliances','appliances':'Appliances','beauty':'Beauty & Personal Care','skincare':'Beauty & Personal Care','grocery':'Groceries','groceries':'Groceries','furniture':'Furniture','tablets':'Tablets','tablet':'Tablets','camera':'Cameras','cameras':'Cameras','sports':'Sports & Fitness','toys':'Toys & Games','books':'Books & Stationery','stationery':'Books & Stationery','electronics':'Other Electronics'}
 def boundary(phrase):return r'(?<!\w)'+re.escape(phrase)+r'(?!\w)'
@@ -466,7 +467,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   if not pr:return finish(_respond('Which product would you like to select? Choose one from a catalog result.',p,intent='purchase_selection'))
   info=purchase.select(pr);p.pop('pending_purchase',None)
   if info['status']=='selected':p['pending_purchase']=pr['id']
-  return finish(_respond('Selected '+pr['name']+'. Confirm to reveal its recorded retailer page.' if info['status']=='selected' else 'Selected '+pr['name']+', but no valid retailer product page is recorded.',p,purchase=info,intent='purchase_selection'))
+  return finish(_respond('Selected '+_display_name(pr)+'. Confirm to reveal its recorded retailer page.' if info['status']=='selected' else 'Selected '+_display_name(pr)+', but no valid retailer product page is recorded.',p,purchase=info,intent='purchase_selection'))
  # Review and price questions use the last server-owned shortlist, never generated evidence.
  if not action and re.search(r'\b(?:reviews?|review reliability|fake reviews?)\b',t) and not re.search(r'\b(?:show|find|recommend|most reviewed)\b',t):
   ids=p.get('last_ids',[]) if stored is not None else []
@@ -474,7 +475,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   i=next((n for word,n in [('first',0),('second',1),('third',2),('fourth',3),('fifth',4)] if re.search(boundary(word),t)),0)
   if i>=len(ids):return finish(_respond('That product is not in the latest shortlist.',p,intent='review_analysis'))
   pr=master.get_product(ids[i]);insights=evidence.reviews(ids[i])
-  return finish(_respond(pr['name']+': '+insights['message'],p,review_insights=insights,intent='review_analysis'))
+  return finish(_respond(_display_name(pr)+': '+insights['message'],p,review_insights=insights,intent='review_analysis'))
  if not action and re.search(r'\b(?:research online|web search|live price|latest price|current price)\b',t):
   d=legacy_chat(original_message,p,language=language if language!='hinglish' else 'en',history=history,recent_ids=recent_ids,reserve_ai=reserve_ai,reserve_web=reserve_web)
   # Keep the server-owned conversation criteria across informational web research.
@@ -486,7 +487,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
    if p.get('use_case'):rationale+='Your intended use is '+p['use_case']+'. '
    from backend.identity import format_inr as _inr
    rationale+='Recorded price: '+_inr(pr['price'],pr['currency'])+' (historical dataset price). Current price, stock and long-term performance are not verified.'
-   return finish(_respond(pr['name']+'. '+rationale,p,intent='recommendation_explanation'))
+   return finish(_respond(_display_name(pr)+'. '+rationale,p,intent='recommendation_explanation'))
  if not action and f.get('category') and re.search(r'\b(?:remove|clear|forget|no|any)\s+(?:the\s+)?(?:budget|price limit)\b|\bno budget limit\b',t):
   f.pop('min_price',None);f.pop('max_price',None);p['budget_confirmed']=True
   ack[0]='Budget limit removed. ';message='show options';t=message
@@ -561,7 +562,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   if resolved:
    pr=master.get_product(resolved[0]);p['selected_product']=pr['id']
    from backend.identity import format_inr as _inr3
-   return finish(_respond(f"Here is {pr['name']}. Recorded price: {_inr3(pr['price'],pr['currency'])} (historical dataset price; current price and stock are not verified).",p,[pr]))
+   return finish(_respond(f"Here is {_display_name(pr)}. Recorded price: {_inr3(pr['price'],pr['currency'])} (historical dataset price; current price and stock are not verified).",p,[pr]))
   return finish(_respond(f"That reference is not in the latest shortlist of {len(prev_ids)} product(s). Choose a product number from the results above.",p,choices=[f'Product {i+1}' for i in range(min(4,len(prev_ids)))],_clarification={'field':'product','question':'Which product from the shortlist do you mean?'}))
  _new_cat_search=bool(classification['category'] and f.get('category') and norm(classification['category'])!=norm(f['category']) and 'compare' not in t and not any(r['kind']=='both' for r in classification['references']))
  if not action and prev_ids and not _new_cat_search and (t.startswith('compare') or classification['primary']=='comparison' or re.search(r'\b(?:which|better|highest|lowest)\b',t)):
@@ -583,7 +584,7 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
     if v is not None:values.append((v,a))
    if not values:return finish(_respond('That specification is not recorded in this shortlist. I can’t reliably compare it.',p))
    chosen=(min if metric=='price' else max)(values,key=lambda x:x[0])
-   return finish(_respond(f"{chosen[1]['name']} has the {'lowest' if metric=='price' else 'highest'} documented {metric.replace('_',' ')} among the products with that value recorded. Missing values were not compared.",p,[chosen[1]]))
+   return finish(_respond(f"{_display_name(chosen[1])} has the {'lowest' if metric=='price' else 'highest'} documented {metric.replace('_',' ')} among the products with that value recorded. Missing values were not compared.",p,[chosen[1]]))
  cat,typ,query=target(message) if not action else (None,None,None)
  more=bool(re.search(r'\b(?:show (?:five )?more|more options|five more|next five|more products)\b',t))
  switch=bool(cat and (not f.get('category') or norm(cat)!=norm(f['category']) or (typ and norm(typ)!=norm(f.get('product_type','')) and not t.startswith(('show only','only')) ) or (query and query!=f.get('q'))))
@@ -750,9 +751,9 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
  comp=master.comparison(p['last_ids']) if len(top)>1 else None
  cheapest=min(top,key=lambda x:x['price']);rated=[x for x in top if x['rating'] is not None]
  from backend.identity import format_inr as _inr2
- conclusion=f"First in the selected ordering: {top[0]['name']}. Lowest recorded price: {cheapest['name']} ({_inr2(cheapest['price'],cheapest['currency'])}, historical dataset price)."
+ conclusion=f"First in the selected ordering: {_display_name(top[0])}. Lowest recorded price: {_display_name(cheapest)} ({_inr2(cheapest['price'],cheapest['currency'])}, historical dataset price)."
  if rated:
-  best=max(rated,key=lambda x:x['rating']);conclusion+=f" Highest recorded rating: {best['name']} ({best['rating']}/5)."
+  best=max(rated,key=lambda x:x['rating']);conclusion+=f" Highest recorded rating: {_display_name(best)} ({best['rating']}/5)."
   if best['review_count'] is None:conclusion+=' Review count is unavailable; rating reliability is limited.'
  else:conclusion+=' Ratings are not recorded, so a highest-rated recommendation cannot be established.'
  if not any(a['review_count'] is not None and a['review_count']>0 for a in top):conclusion+=' Without review counts, a reliable value-for-money winner cannot be established.'

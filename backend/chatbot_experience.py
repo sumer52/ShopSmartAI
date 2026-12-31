@@ -19,6 +19,8 @@ import copy
 import re
 import time
 
+from backend.product_title import parse_product_title as _parse_title
+
 # --------------------------------------------------------------------------
 # 1. Cross-session memory (budget / brand / size / use-case), consent-gated
 # --------------------------------------------------------------------------
@@ -729,7 +731,7 @@ def sanitize_watches(raw):
             "price_drop", "back_in_stock", "any") else "any"
         watches.append({
             "product_id": product_id,
-            "name": _clean_text(item.get("name"), 160),
+            "name": _clean_text(item.get("display_title") or _parse_title(item.get("name"))["display_title"], 160),
             "kind": kind,
             "target_price": _clean_budget(item.get("target_price")),
             "baseline_price": _clean_budget(item.get("baseline_price")),
