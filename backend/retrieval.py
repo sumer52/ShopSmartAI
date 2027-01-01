@@ -81,7 +81,7 @@ def exact_name(query,category=None,budget=None,limit=30):
   where.append('lower(name) LIKE ?');args.append('%'+token+'%')
  sql='SELECT payload FROM products WHERE '+' AND '.join(where)+' ORDER BY price ASC,id ASC'
  result=[]
- with transaction() as c:
+ with transaction(readonly=True) as c:
   cursor=c.execute(adapt(sql),args)
   while batch:=cursor.fetchmany(200):
    for row in batch:
@@ -103,7 +103,7 @@ def lexical(category,budget,terms,limit=240):
  else:
   where.append('('+' OR '.join('search_text LIKE ?' for _ in words)+')');args+=['%'+w+'%' for w in words]
   sql='SELECT payload FROM products WHERE '+' AND '.join(where)+' ORDER BY price ASC LIMIT ?';args.append(limit)
- with transaction() as c:rows=c.execute(adapt(sql),args).fetchall()
+ with transaction(readonly=True) as c:rows=c.execute(adapt(sql),args).fetchall()
  return [json.loads(r[0]) for r in rows]
 def numeric(field):
  if os.getenv('DATABASE_URL'):
@@ -128,7 +128,7 @@ def structured(category,budget,p,limit=300):
  # Prefer non-empty specification records without treating missing evidence as poor performance.
  order='('+ ' + '.join(score)+') DESC,' if score else ''
  sql='SELECT payload FROM products WHERE '+' AND '.join(where)+' ORDER BY '+order+'price ASC LIMIT ?'
- with transaction() as c:rows=c.execute(adapt(sql),args+[limit]).fetchall()
+ with transaction(readonly=True) as c:rows=c.execute(adapt(sql),args+[limit]).fetchall()
  return [json.loads(r[0]) for r in rows]
 def retrieve(p,product_query='',recent_ids=(),browse=False,exclude_ids=()):
  cat=p.get('category');budget=p.get('budget');pool=[]

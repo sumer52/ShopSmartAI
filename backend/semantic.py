@@ -71,7 +71,7 @@ def search(query,criteria,limit=5):
     query_vector/=norm
     # SQL enforces all mandatory constraints, then only eligible IDs enter vector ranking.
     w,args=master.where(criteria)
-    with master.transaction() as c:
+    with master.transaction(readonly=True) as c:
         allowed={str(r[0]) for r in master.q(c,'SELECT p.id'+master.BASE+w,args).fetchall()}
     positions=np.flatnonzero(np.isin(index['ids'],list(allowed)))
     if not len(positions):return {'status':'available','model':MODEL,'items':[],'total':0,'message':'No products match your mandatory filters.'}

@@ -170,7 +170,7 @@ def attach_images(products):
   return products
  if not ready():
   _attach_probe.update(at=now,has_images=False,db=db);return products
- with master.transaction() as c:
+ with master.transaction(readonly=True) as c:
   if not master.q(c,'SELECT 1 FROM evidence_images LIMIT 1').fetchone() and not master.q(c,'SELECT 1 FROM evidence_image_links LIMIT 1').fetchone():
    _attach_probe.update(at=now,has_images=False,db=db);return products
   _attach_probe.update(at=now,has_images=True,db=db)
@@ -194,7 +194,7 @@ def attach_images(products):
 
 def get_image(image_id):
  if not ready():return None
- with master.transaction() as c:
+ with master.transaction(readonly=True) as c:
   row=master.q(c,'SELECT mime,image_base64,license FROM evidence_images WHERE id=?',(image_id,)).fetchone()
  return (row[0],base64.b64decode(row[1])) if row and access(row[2]) else None
 
@@ -205,7 +205,7 @@ def search_image(encoded,mime,criteria=None):
  _,vec=image_data(raw,mime)
  if not ready():rows=[]
  else:
-  with master.transaction() as c:rows=master.q(c,'SELECT id,product_id,descriptor,license,sha256 FROM evidence_images LIMIT ?',(MAX_IMAGES+1,)).fetchall()
+  with master.transaction(readonly=True) as c:rows=master.q(c,'SELECT id,product_id,descriptor,license,sha256 FROM evidence_images LIMIT ?',(MAX_IMAGES+1,)).fetchall()
  rows=[r for r in rows if access(r[3])]
  if not rows:return {'status':'blocked','products':[],'message':'I cannot match this photo yet. Describe the item in words instead.'}
  if len(rows)>MAX_IMAGES:raise ValueError('Visual index exceeds supported capacity')
@@ -239,7 +239,7 @@ def reviews(pid):
  base={'rating':p['rating'],'review_count':p['review_count']}
  rows=[];bundles=[];individuals=[]
  if ready():
-  with master.transaction() as c:
+  with master.transaction(readonly=True) as c:
    allowed=[lic for lic, in master.q(c,'SELECT DISTINCT license FROM evidence_reviews WHERE product_id=?',(pid,)).fetchall() if access(lic)]
    if allowed:
     pred='product_id=? AND license IN ('+','.join('?' for _ in allowed)+')';params=[pid,*allowed]
@@ -284,7 +284,7 @@ def reviews(pid):
 
 def compatibility(a,b):
  if ready():
-  with master.transaction() as c:
+  with master.transaction(readonly=True) as c:
    row=master.q(c,'SELECT status,evidence,source_url,author,license FROM evidence_compatibility WHERE product_id=? AND accessory_id=?',tuple(sorted([a,b]))).fetchone()
   if row and access(row[4]):return {'status':row[0],'message':row[1],'source_url':row[2],'author':row[3],'license':row[4],'note':'Check your exact model before you buy.'}
  # Narrow source-title evidence: exact Apple iPhone model and explicit case-for claim.
@@ -308,7 +308,7 @@ def size_assistance(pid,measurements=None):
  base={'recorded_size':p['specs'].get('size'),'size_system':p['specs'].get('size_system')}
  row=None
  if ready():
-  with master.transaction() as c:row=master.q(c,'SELECT chart,source_url,author,license FROM evidence_size_charts WHERE product_id=?',(pid,)).fetchone()
+  with master.transaction(readonly=True) as c:row=master.q(c,'SELECT chart,source_url,author,license FROM evidence_size_charts WHERE product_id=?',(pid,)).fetchone()
  if not row or not access(row[3],factual_chart=True):return {**base,'status':'unknown','message':'I have no size chart for this product. So I cannot suggest a size.'}
  chart=json.loads(row[0]);keys=list(chart['rows'][0]['ranges'])
  base.update({'scope':chart.get('scope','product_specific'),'chart':chart,'source_url':row[1],'author':row[2],'license':row[3],'required_measurements':keys})

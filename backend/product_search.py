@@ -146,7 +146,7 @@ def search_catalog(query='', category=None, budget=None, limit=40, *, exact=Fals
         values = params + list(args)
         if cap:
             sql += ' LIMIT ?'; values.append(cap)
-        with transaction() as con:
+        with transaction(readonly=True) as con:
             cursor = con.execute(adapt(sql), values)
             while batch := cursor.fetchmany(512):
                 for pid, name, brand, cat, price, currency, rating, specs in batch:
@@ -193,7 +193,7 @@ def search_catalog(query='', category=None, budget=None, limit=40, *, exact=Fals
         return result
     # Hydrate only the returned page with full stored records.
     ids = [r['id'] for r in result]
-    with transaction() as con:
+    with transaction(readonly=True) as con:
         rows = con.execute(
             adapt('SELECT id,payload FROM products WHERE id IN ('
                   + ','.join('?' for _ in ids) + ')'), ids).fetchall()

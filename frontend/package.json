@@ -10,7 +10,7 @@
     "build": "node scripts/decode-category-images.mjs && vite build",
     "preview": "vite preview",
     "brand": "node scripts/brand.mjs",
-    "check": "node --check app.js && node --check shopping-ui.js && node --check icons.js && node --check vite.config.js && node --check scripts/decode-category-images.mjs",
+    "check": "node --check app.js && node --check shopping-ui.js && node --check chatbot-experience.js && node --check icons.js && node --check vite.config.js && node --check scripts/decode-category-images.mjs && node --check scripts/brand.mjs",
     "pretest": "node scripts/decode-category-images.mjs",
     "test": "node --test \"tests/*.test.mjs\""
   },

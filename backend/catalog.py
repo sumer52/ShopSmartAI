@@ -70,6 +70,14 @@ def product(slug,license_,date,name,price,cat,brand='',specs=None,url='',source_
 # on Neon -pooler endpoints (PgBouncer transaction mode cannot hold
 # them); direct endpoints keep psycopg's default auto-prepare.
 _pool=queue.Queue();_pool_lock=threading.Lock();_pool_size=[0];_pool_url=[None]
+_checkout_sem=[None];_checkout_max=[0];_checked_out=set()
+class PoolExhausted(RuntimeError):pass
+def _semaphore():
+ m=_pool_max()
+ with _pool_lock:
+  if _checkout_sem[0] is None or _checkout_max[0]!=m:
+   _checkout_sem[0]=threading.BoundedSemaphore(m);_checkout_max[0]=m
+  return _checkout_sem[0]
 def _pool_max():
  try:return max(0,min(8,int(os.getenv('SHOPSMART_DB_POOL','4'))))
  except ValueError:return 4
@@ -79,7 +87,10 @@ def _pool_idle_s():
 def _pg_connect(url):
  import psycopg
  from urllib.parse import urlparse
- kwargs=dict(connect_timeout=15,autocommit=True,
+ def _ms(name,default):
+  try:return max(0,min(120000,int(os.getenv(name,str(default)))))
+  except ValueError:return default
+ kwargs=dict(connect_timeout=15,autocommit=True,options=f"-c statement_timeout={_ms('SHOPSMART_STATEMENT_TIMEOUT_MS',20000)} -c lock_timeout={_ms('SHOPSMART_LOCK_TIMEOUT_MS',3000)}",
   keepalives=1,keepalives_idle=30,keepalives_interval=10,keepalives_count=3)
  if '-pooler' in (urlparse(url).hostname or ''):
   kwargs['prepare_threshold']=None
@@ -91,6 +102,23 @@ def _discard(con):
 def connect():
  url=os.getenv('DATABASE_URL','')
  if url:
+  sem=_semaphore() if _pool_max() else None
+  if sem is not None:
+   try:wait=max(0.0,min(30.0,float(os.getenv('SHOPSMART_POOL_WAIT_S','5'))))
+   except ValueError:wait=5.0
+   if not sem.acquire(timeout=wait):raise PoolExhausted('Database connection pool exhausted')
+  try:
+   con=_connect_pg(url)
+  except BaseException:
+   if sem is not None:sem.release()
+   raise
+  if sem is not None:
+   with _pool_lock:_checked_out.add(id(con))
+  return con
+ db=Path(os.getenv('SQLITE_FILE',str(ROOT/'catalog'/'local.sqlite')))
+ return sqlite3.connect(db,timeout=20)
+def _connect_pg(url):
+ if True:
   if _pool_max():
    with _pool_lock:
     if _pool_url[0]!=url:
@@ -112,9 +140,15 @@ def connect():
   if _pool_max():
    with _pool_lock:_pool_size[0]+=1
   return con
- db=Path(os.getenv('SQLITE_FILE',str(ROOT/'catalog'/'local.sqlite')))
- return sqlite3.connect(db,timeout=20)
 def _release(con,ok):
+ with _pool_lock:
+  checked=id(con) in _checked_out;_checked_out.discard(id(con))
+ try:_release_inner(con,ok)
+ finally:
+  if checked and _checkout_sem[0] is not None:
+   try:_checkout_sem[0].release()
+   except ValueError:pass
+def _release_inner(con,ok):
  url=os.getenv('DATABASE_URL','')
  if not url or not _pool_max():
   con.close();return

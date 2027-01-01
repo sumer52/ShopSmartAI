@@ -171,7 +171,7 @@ def update_attributes(text,f,fac):
   # Only accept explicit brand wording or a brand-like standalone value.
   if 'brand ' in t:f['brand']=m[1]
   elif m[1] not in ('running','sports','formal','casual','more','moreoptions'):
-   with master.transaction() as c:
+   with master.transaction(readonly=True) as c:
     known=master.q(c,'SELECT name FROM brands WHERE id=?',(master.ident(m[1]),)).fetchone()
    if known:f['brand']=known[0]
    elif t.endswith(' products'):f['brand']=m[1]

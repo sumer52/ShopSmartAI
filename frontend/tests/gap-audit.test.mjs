@@ -97,7 +97,7 @@ test('mobile widths + reduced motion + overflow guards in CSS',()=>{
  for(const w of [320,360,390,580,600,720,768,1150])assert.match(css,new RegExp(`max-width:${w}px`),`breakpoint ${w}`);
  assert.match(css,/overflow-x:clip/);
  assert.match(css,/minmax\(0,1fr\)|minmax\(0,/);
- assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation-duration:\.01ms!important;transition-duration:\.01ms!important;scroll-behavior:auto!important\}\}/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\s*\*,\*::before,\*::after\{animation-duration:\.01ms!important;transition-duration:\.01ms!important;scroll-behavior:auto!important\}\s*\}/);
  assert.match(css,/\.dropzone\.dragging/);assert.match(css,/\.toast\{display:flex/);
  // touch targets: icon buttons / choices keep >=44px somewhere in sheet
  assert.match(css,/min-height:44px|min-width:44px|44px/);

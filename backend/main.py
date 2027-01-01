@@ -9,10 +9,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse,JSONResponse,StreamingResponse
-from pydantic import BaseModel,Field
+from pydantic import BaseModel,Field,model_validator
 from typing import Literal
-from backend.catalog import ROOT,init,stats,find,load_file,transaction
-from backend.assistant import chat
+from backend.catalog import ROOT,init,stats,load_file,transaction
 from backend import master
 from backend.master_api import router as master_router, ShoppingAction, validated
 from backend.shopping import shopping_chat
@@ -20,7 +19,6 @@ from backend import v3,semantic
 from backend.security import BodyLimit
 from backend import monitoring
 from backend.v3_api import router as v3_router
-from backend.product_search import search_catalog
 from backend.auth import optional_user,require_user
 from backend.session_security import owner_for,epoch_for,StaleWorkspace,SessionMissing,GUEST_HEADER,EPOCH_HEADER
 from backend.memory import init_memory,workspace,save_workspace,quota,web_quota,erase_workspace
@@ -34,7 +32,8 @@ logger=logging.getLogger('shopsmart.cors')
 # (2026-12-30 staging: preflight from shopsmartai-app.vercel.app -> 400).
 # FRONTEND_ORIGINS adds further origins (e.g. a rotated Vercel preview).
 # No wildcard is ever used; credentials stay disabled.
-KNOWN_FRONTEND_ORIGINS=['https://shopsmartai-app.vercel.app','https://shopsmartai-9bjr6qpen-sumer7.vercel.app','http://localhost:5173','http://127.0.0.1:5173']
+KNOWN_FRONTEND_ORIGINS=['https://shopsmartai-app.vercel.app']
+DEV_FRONTEND_ORIGINS=['https://shopsmartai-9bjr6qpen-sumer7.vercel.app','http://localhost:5173','http://127.0.0.1:5173']
 def parse_frontend_origins(raw):
  """Parse FRONTEND_ORIGINS robustly: comma/semicolon/space separated,
  optional quotes, trailing slash/path stripped, scheme+host lowercased,
@@ -54,7 +53,8 @@ def parse_frontend_origins(raw):
  return out
 def frontend_origins(raw=None):
  configured=parse_frontend_origins(os.getenv('FRONTEND_ORIGINS','') if raw is None else raw)
- return list(dict.fromkeys(configured+KNOWN_FRONTEND_ORIGINS))
+ extra=DEV_FRONTEND_ORIGINS if os.getenv('SHOPSMART_ALLOW_DEV_ORIGINS')=='1' else []
+ return list(dict.fromkeys(configured+KNOWN_FRONTEND_ORIGINS+extra))
 @asynccontextmanager
 async def lifespan(app):
  logger.info('Startup CORS allowed origins: %s',', '.join(origins))
@@ -106,8 +106,17 @@ class ChatRequest(BaseModel):
  recent_product_ids:list[str]=Field(default_factory=list,max_length=12)
  session_id:str|None=Field(default=None,pattern=r'^[0-9a-fA-F-]{36}$')
  action:ShoppingAction|None=None
+ @model_validator(mode='after')
+ def _bounded_payloads(self):
+  for name,value in (('preferences',self.preferences),('history',self.history)):
+   if len(json.dumps(value,ensure_ascii=False,default=str).encode())>16384:raise ValueError(name+' too large')
+  return self
 class CompareRequest(BaseModel):
  ids:list[str]=Field(min_length=2,max_length=5)
+ @model_validator(mode='after')
+ def _bounded_ids(self):
+  if any(not 1<=len(i)<=150 for i in self.ids):raise ValueError('id too long')
+  return self
  session_id:str|None=Field(default=None,pattern=r'^[0-9a-fA-F-]{36}$')
 class EraseWorkspaceRequest(BaseModel):
  confirmation:Literal['ERASE_SHOPPING_DATA']
@@ -119,12 +128,16 @@ class WorkspaceRequest(BaseModel):
  watches:list[dict]=Field(default_factory=list,max_length=50)
 # Guests get a capped shared AI/search allowance. Bound anonymous request rates.
 _guest=defaultdict(deque);_lock=threading.Lock()
-def guest_limit(request):
- ip=request.client.host if request.client else 'unknown';now=time.monotonic()
+def guest_limit(request,limit=20):
+ # Key by guest device credential when present: behind Render every
+ # visitor otherwise shares one proxy IP bucket and locks each other out.
+ guest=request.headers.get(GUEST_HEADER,'')
+ ip=('guest:'+guest[:64]) if guest else (request.client.host if request.client else 'unknown')
+ now=time.monotonic()
  with _lock:
   q=_guest[ip]
   while q and now-q[0]>60:q.popleft()
-  if len(q)>=20:raise HTTPException(429,'Please wait a minute before sending another request')
+  if len(q)>=limit:raise HTTPException(429,'Please wait a minute before sending another request')
   q.append(now)
   if len(_guest)>10000:
    for k in [k for k,v in _guest.items() if not v or now-v[-1]>60]:_guest.pop(k,None)
@@ -140,13 +153,13 @@ async def security_and_cache_headers(request,call_next):
  response.headers.setdefault('Strict-Transport-Security','max-age=31536000; includeSubDomains')
  if request.url.path.startswith('/api/') or request.url.path=='/health':
   response.headers.setdefault('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'")
- if request.method=='GET' and (request.url.path in ('/api/categories','/api/datasets','/api/datasets/statistics','/api/config','/api/experience/status','/api/experience/retailers','/api/products','/api/products/search','/api/products/filters','/api/products/price-range','/api/brands') or request.url.path.startswith('/api/categories/')):
+ if response.status_code==200 and request.method=='GET' and (request.url.path in ('/api/categories','/api/datasets','/api/datasets/statistics','/api/config','/api/experience/status','/api/experience/retailers','/api/products','/api/products/search','/api/products/filters','/api/products/price-range','/api/brands','/api/v3/capabilities','/api/v3/archive-status') or request.url.path.startswith(('/api/categories/','/api/products/'))):
   # Slow-changing catalog data (static historical archive, prices
   # labelled unverified): brief shared caching softens cold starts
   # and repeat searches. Chat/workspace/compare are never cached
   # (no-store below); a catalog import is visible within max-age.
   response.headers.setdefault('Cache-Control','public, max-age=60, stale-while-revalidate=300')
- elif request.url.path.startswith(('/api/chat','/api/workspace','/api/compare','/api/experience/')):
+ elif request.url.path.startswith('/api/'):
   response.headers.setdefault('Cache-Control','no-store')
  return response
 @app.middleware('http')
@@ -155,16 +168,17 @@ async def v3_request_guard(request,call_next):
   try:length=int(request.headers.get('content-length','0'))
   except ValueError:return JSONResponse(status_code=400,content={'detail':'Invalid content length'})
   if length>2_850_000:return JSONResponse(status_code=413,content={'detail':'Image request is too large'})
- if request.url.path.startswith('/api/v3/') and request.method=='POST':
-  try:guest_limit(request)
-  except HTTPException as e:return JSONResponse(status_code=e.status_code,content={'detail':e.detail})
+ if request.method=='POST' and (request.url.path.startswith('/api/v3/') or request.url.path in ('/api/recommendations','/api/compare') or request.url.path.startswith('/api/experience/')):
+  try:guest_limit(request,limit=60 if not request.url.path.startswith('/api/v3/') else 20)
+  except HTTPException as e:return JSONResponse(status_code=e.status_code,content={'detail':e.detail},headers={'Retry-After':'60','Cache-Control':'no-store'})
  start=time.monotonic()
  try:
   response=await call_next(request);elapsed=time.monotonic()-start;monitoring.observe(request.url.path,elapsed,response.status_code)
   if elapsed>=2:logging.getLogger('shopsmart.perf').info('slow_request path=%s status=%s ms=%.0f',request.url.path,response.status_code,elapsed*1000)
   return response
  except Exception:
-  monitoring.observe(request.url.path,time.monotonic()-start,503);return JSONResponse(status_code=503,content={'detail':'Shopping service temporarily unavailable'})
+  logging.getLogger('shopsmart.errors').exception('unhandled path=%s method=%s',request.url.path,request.method)
+  monitoring.observe(request.url.path,time.monotonic()-start,503);return JSONResponse(status_code=503,content={'detail':'Shopping service temporarily unavailable'},headers={'Cache-Control':'no-store'})
 @app.get('/api/metrics')
 def metrics(request:Request):return monitoring.report(request)
 @app.get('/health')
