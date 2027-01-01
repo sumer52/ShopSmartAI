@@ -1,0 +1,14 @@
+{
+  "name": "ShopSmart AI",
+  "short_name": "ShopSmart",
+  "description": "Budget-first product search and comparison from documented catalog records.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf7f0",
+  "theme_color": "#faf7f0",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png", "purpose": "any" }
+  ]
+}

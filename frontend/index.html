@@ -13,12 +13,16 @@
 <meta property="og:title" content="ShopSmart AI — Budget-first shopping from documented records">
 <meta property="og:description" content="Find and compare products using your budget, requirements and documented catalog records.">
 <meta property="og:url" content="https://shopsmartai-app.vercel.app/">
-<meta property="og:image" content="https://shopsmartai-app.vercel.app/shopsmart.svg">
+<meta property="og:image" content="https://shopsmartai-app.vercel.app/apple-touch-icon.png">
+<meta property="og:image:alt" content="ShopSmart AI logo">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="ShopSmart AI — Budget-first shopping from documented records">
 <meta name="twitter:description" content="Find and compare products using your budget, requirements and documented catalog records.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ShopSmart AI","url":"https://shopsmartai-app.vercel.app/","applicationCategory":"ShoppingApplication","operatingSystem":"Web"}</script>
 <link rel="icon" type="image/svg+xml" href="./shopsmart.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<link rel="alternate icon" href="./favicon.ico">
+<link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>ShopSmart AI — Budget-first shopping from documented records</title>
 <link rel="stylesheet" href="./style.css">
@@ -50,7 +54,7 @@
  </div>
 </aside>
 <button class="scrim" id="scrim" aria-label="Close navigation or preferences" hidden></button>
-<main id="shopping">
+<main id="shopping" tabindex="-1">
  <header><button id="toggleRailDesktop" class="desktop-only icon-button" aria-label="Expand navigation" aria-controls="rail" aria-expanded="false" data-icon="menu"></button><button id="openRail" class="mobile icon-button" aria-label="Open navigation" aria-controls="rail" aria-expanded="false" data-icon="menu"></button><span class="header-title"><span class="desktop-heading">Shopping assistant</span><span class="mobile-heading">ShopSmart<span class="brand-ai"> AI</span></span></span><span class="status tabular-nums" id="status" role="status">Connecting…</span><button id="contextToggle" class="icon-button" aria-label="Show shopping brief" title="Shopping brief" aria-controls="context" aria-expanded="false" data-icon="sliders"></button></header>
  <section id="content" class="content" aria-label="Conversation">
   <div id="welcome" class="welcome">
@@ -100,7 +104,7 @@
  <section class="panel"><div class="panel-title">Assistant memory <button id="editMemory">Edit</button></div><div id="memoryList" class="subtle">Memory is off unless you opt in.</div></section>
  <section class="panel"><div class="panel-title">Price &amp; stock alerts</div><div id="watchList" class="subtle">No watches yet.</div></section>
  <section class="panel"><div class="panel-title">Retailer connections</div><div id="retailerList" class="subtle">Checking retailer status…</div></section>
- <section class="panel"><div class="panel-title">Compare products <span id="count" aria-label="Products selected for comparison">0</span></div><div id="shortlist" class="subtle">Select products to compare.</div><button id="compare" class="action" disabled>Compare selected</button></section>
+ <section class="panel"><div class="panel-title">Compare products <span id="count" aria-label="Products selected for comparison">0</span></div><div id="shortlist" class="subtle">Select products to compare.</div><button id="compare" class="action" disabled aria-describedby="compareHint">Compare selected</button><p id="compareHint" class="subtle">Select at least two products to compare.</p></section>
  <div class="rail-label">Catalog categories</div><div id="cats" class="chips"></div><small id="catalogInfo"></small>
 </aside>
 </div>
