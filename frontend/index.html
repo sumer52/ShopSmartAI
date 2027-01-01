@@ -13,8 +13,12 @@
 <meta property="og:title" content="ShopSmart AI — Budget-first shopping from documented records">
 <meta property="og:description" content="Find and compare products using your budget, requirements and documented catalog records.">
 <meta property="og:url" content="https://shopsmartai-app.vercel.app/">
-<meta property="og:image" content="https://shopsmartai-app.vercel.app/shopsmart.svg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://shopsmartai-app.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ShopSmart AI — Budget-first shopping, documented catalog records">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shopsmartai-app.vercel.app/og-image.png">
 <meta name="twitter:title" content="ShopSmart AI — Budget-first shopping from documented records">
 <meta name="twitter:description" content="Find and compare products using your budget, requirements and documented catalog records.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ShopSmart AI","url":"https://shopsmartai-app.vercel.app/","applicationCategory":"ShoppingApplication","operatingSystem":"Web"}</script>
@@ -51,19 +55,15 @@
 </aside>
 <button class="scrim" id="scrim" aria-label="Close navigation or preferences" hidden></button>
 <main id="shopping">
- <header><button id="toggleRailDesktop" class="desktop-only icon-button" aria-label="Expand navigation" aria-controls="rail" aria-expanded="false" data-icon="menu"></button><button id="openRail" class="mobile icon-button" aria-label="Open navigation" aria-controls="rail" aria-expanded="false" data-icon="menu"></button><span class="header-title"><span class="desktop-heading">Shopping assistant</span><span class="mobile-heading">ShopSmart<span class="brand-ai"> AI</span></span></span><span class="status tabular-nums" id="status" role="status">Connecting…</span><button id="contextToggle" class="icon-button" aria-label="Show shopping brief" title="Shopping brief" aria-controls="context" aria-expanded="false" data-icon="sliders"></button></header>
+ <header><button id="toggleRailDesktop" class="desktop-only icon-button" aria-label="Expand navigation" aria-controls="rail" aria-expanded="false" data-icon="menu"></button><button id="openRail" class="mobile icon-button" aria-label="Open navigation" aria-controls="rail" aria-expanded="false" data-icon="menu"></button><span class="header-title"><span class="desktop-heading">ShopSmart<span class="brand-ai"> AI</span></span><span class="mobile-heading">ShopSmart<span class="brand-ai"> AI</span></span></span><span class="status tabular-nums" id="status" role="status">Connecting…</span><button id="contextToggle" class="icon-button" aria-label="Show shopping brief" title="Shopping brief" aria-controls="context" aria-expanded="false" data-icon="sliders"></button></header>
  <section id="content" class="content" aria-label="Conversation">
   <div id="welcome" class="welcome">
    <section class="hero" aria-labelledby="heroHeading">
     <div class="welcome-art" aria-hidden="true"><img src="./shopsmart.svg" width="48" height="48" alt=""></div>
     <h1 id="heroHeading">Budget first.<br>Evidence on every card.</h1>
     <p class="hero-lede">Tell me the product, your budget, and what matters most. I compare documented catalog records and label anything not recorded as unknown.</p>
-    <form id="heroForm" class="hero-form">
-     <label class="sr-only" for="heroInput">Describe what you want to buy</label>
-     <input id="heroInput" type="text" maxlength="2000" autocomplete="off" enterkeyhint="send" placeholder="e.g. Samsung phone with AMOLED under ₹25,000">
-     <button id="startShopping" class="action" type="submit">Start shopping</button>
-    </form>
-    <p class="hero-note" id="heroCatalogNote" role="status">Connecting to the catalog…</p>
+    <div id="welcomeComposerSlot"></div>
+    <div class="catalog-status-line"><p class="hero-note" id="heroCatalogNote" role="status">Connecting to the catalog…</p><button id="catalogRetry" type="button" class="text-button" hidden>Retry connection</button></div>
     <div id="prompts" class="suggestions"><h2>What are you shopping for?</h2><div class="promptgrid">
      <button data-prompt="Find a laptop for coding under ₹60,000."><span class="prompt-icon" data-icon="laptop"></span><span class="prompt-copy"><strong>Coding laptop</strong><small>Under ₹60,000</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
      <button data-prompt="Find a smartphone with a good camera."><span class="prompt-icon" data-icon="phone"></span><span class="prompt-copy"><strong>Camera phone</strong><small>Prioritize photography</small></span><span class="prompt-arrow" aria-hidden="true" data-icon="forward"></span></button>
@@ -80,7 +80,7 @@
    </section>
 
    <section class="home-section" aria-labelledby="homeCatsHeading">
-    <div class="home-section-head"><h2 id="homeCatsHeading">Shop by category</h2><p id="homeCatsNote" class="subtle">Loading live catalog counts…</p></div>
+    <div class="home-section-head"><h2 id="homeCatsHeading">Shop by category</h2><p id="homeCatsNote" class="subtle">Checking catalog availability…</p></div>
     <div id="homeCats" class="category-grid" aria-live="polite" aria-busy="true"></div>
    </section>
 
@@ -92,7 +92,7 @@
   </div>
   <div id="messages" role="log" aria-label="Chat messages" aria-busy="false"></div><div id="announcer" class="sr-only" aria-live="polite"></div><button id="jumpLatest" class="jump-latest" type="button" hidden>Jump to latest</button>
  </section>
- <div id="bottom" class="bottom"><form id="composer"><label class="sr-only" for="input">Shopping question</label><textarea id="input" name="message" rows="2" maxlength="2000" required autocomplete="off" placeholder="What are you shopping for?" aria-label="Shopping question" aria-describedby="inputStatus" enterkeyhint="send"></textarea><div class="composebar"><div class="input-tools"><button id="imageSearch" type="button" class="icon-button" aria-label="Search using an image" data-icon="image"></button><button id="voice" type="button" class="icon-button" aria-label="Voice input" data-icon="mic"></button><span id="inputStatus" role="status" class="subtle">Type, speak, or search by image</span><span id="charCount" class="char-count" aria-hidden="true"></span></div><button id="send" type="submit" aria-label="Send message"><span class="send-label">Send</span><span class="send-icon" data-icon="arrow"></span></button></div></form><p class="notice" id="notice">Catalog prices are historical. Check the seller for current price and availability.</p></div>
+ <div id="bottom" class="bottom"><form id="composer"><label class="sr-only" for="input">Shopping question</label><textarea id="input" name="message" rows="2" maxlength="2000" required autocomplete="off" placeholder="e.g. Samsung phone with AMOLED under ₹25,000" aria-label="Shopping question" aria-describedby="inputStatus" enterkeyhint="send"></textarea><div class="composebar"><div class="input-tools"><button id="imageSearch" type="button" class="icon-button" aria-label="Search using an image" data-icon="image"></button><button id="voice" type="button" class="icon-button" aria-label="Voice input" data-icon="mic"></button><span id="inputStatus" role="status" class="subtle">Type, speak, or search by image</span><span id="charCount" class="char-count" aria-hidden="true"></span></div><button id="send" type="submit" aria-label="Send message"><span class="send-label">Send</span><span class="send-icon" data-icon="arrow"></span></button></div></form><p class="notice" id="notice">Catalog prices are historical. Check the seller for current price and availability.</p></div>
 </main>
 <aside id="context" class="context" aria-label="Shopping brief">
  <div class="context-title"><strong>Your shopping brief</strong><button id="closeContext" class="icon-button" aria-label="Hide shopping brief" data-icon="x"></button></div>

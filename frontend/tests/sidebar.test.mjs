@@ -15,14 +15,14 @@ test('first load: icon rail collapsed and shopping brief hidden, toggles collaps
 });
 
 test('rail has only chat essentials; Saved/Recently/Preferences removed but reachable elsewhere',()=>{
- for(const gone of ['Saved products','Recently viewed','My preferences','id="saved"','id="recent"','id="pref"'])
+ for(const gone of ['id="saved"','id="recent"','id="pref"'])
   assert.ok(!rail.includes(gone),gone+' not in rail');
  for(const id of ['new','catalog','conversationsIcon','history','historySearch','settingsToggle'])
   assert.ok(rail.includes('id="'+id+'"'),id+' in rail');
  // Functionality preserved outside the sidebar, no dead buttons:
  assert.ok(html.includes('id="homeSaved"')&&app.includes("$('homeSaved').onclick=showSaved"),'saved on homepage');
- assert.ok(html.includes('id="homeRecentSection"')&&html.includes('id="footerRecent"')&&app.includes("$('footerRecent').onclick=showRecent"),'recently viewed homepage + footer');
- assert.ok(html.includes('id="homePreferences"')&&app.includes("$('homePreferences').onclick=edit"),'preferences on homepage');
+ assert.ok(html.includes('id="homeRecentSection"')&&html.includes('id="settingsRecent"')&&app.includes("$('settingsRecent').onclick=showRecent"),'recently viewed homepage + settings');
+ assert.ok(html.includes('id="settingsPreferences"')&&app.includes("$('settingsPreferences').onclick=edit"),'preferences in settings');
  assert.ok(html.includes('id="edit"')&&app.includes("$('edit').onclick=edit"),'preferences edit inside brief');
  for(const dead of ["$('saved')","$('recent')","$('pref')"])assert.ok(!app.includes(dead),dead+' handler removed');
 });
@@ -31,7 +31,7 @@ test('motion quality, pause and guest workspace live in collapsed settings menu'
  assert.match(html,/id="settingsToggle"[^>]*aria-controls="settingsMenu"[^>]*aria-expanded="false"/);
  assert.ok(html.includes('id="settingsMenu" class="settings-menu" hidden'),'settings collapsed by default');
  const menu=html.slice(html.indexOf('id="settingsMenu"'),html.indexOf('</aside>'));
- for(const id of ['about','motionProfile','motionToggle','account','accountName','syncStatus'])
+ for(const id of ['about','motionToggle','account','accountName','syncStatus'])
   assert.ok(menu.includes('id="'+id+'"'),id+' inside settings menu');
  assert.ok(app.includes('setSettingsOpen')&&app.includes("e.key!=='Escape'"),'settings toggle + Escape close');
 });

@@ -52,8 +52,8 @@ test('popular queries come only from real, non-empty categories',()=>{
  assert.deepEqual(popularQueries(undefined),[]);
 });
 test('price label never claims live without explicit flag',()=>{
- assert.match(priceKindLabel({}),/Recorded dataset/);
- assert.match(priceKindLabel({price_kind:'historical_dataset'}),/Recorded dataset/);
+ assert.match(priceKindLabel({}),/historical/i);
+ assert.match(priceKindLabel({price_kind:'historical_dataset'}),/historical/i);
  assert.match(priceKindLabel({price_kind:'live'}),/Live price/);
 });
 test('comparison differences ignore Not recorded; compare capped at 4',()=>{

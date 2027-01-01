@@ -104,17 +104,17 @@ test('borderless surfaces with soft warm lighting, states stay clear',()=>{
  const layer=css.slice(css.indexOf('Borderless + soft lighting'));
  assert.ok(layer.length>500,'borderless/lighting layer present');
  /* Cards, chips, inputs, sidebar, compare, dialogs, buttons: no outline. */
- for(const rule of ['.rail,.context,header,.mode-strip','border-color:transparent',
+ for(const rule of ['.rail,.context,header,.foot','border-color:transparent',
   '.product,.promptgrid button,.category-tile,.budget-panel','dialog{border-color:transparent',
   '.chip,.choice,.nav-item,.foot .guest,.search-wrap','dialog input,dialog select,.budget-fields input',
-  '.bottom form,.hero-form{border-color:transparent','box-shadow:inset 0 2px 5px'])
+  '.bottom form{border-color:transparent','box-shadow:inset 0 2px 5px'])
   assert.ok(layer.includes(rule),rule);
  /* Separation without lines: zebra rows, different-cell tint still wins. */
  assert.ok(layer.includes('.comparison tbody tr:nth-child(even) td'));
  assert.ok(layer.indexOf('.comparison td.different')>layer.indexOf('nth-child(even)'),'different tint after zebra');
  /* Selected/compare/wishlist/chosen: tint + accent + weight, no border. */
  for(const rule of ['.product-actions .selected{color:var(--accent);background:var(--selected-bg);border-color:transparent',
-  '.filter-chip.chosen,.lang-chip[aria-pressed="true"]{border-color:transparent',
+  '.filter-chip.chosen{border-color:transparent',
   '.history-item.active{border-left-color:transparent'])
   assert.ok(layer.includes(rule),rule);
  /* Focus stays visible: 2px ring on general controls; composer/hero wells
@@ -124,7 +124,7 @@ test('borderless surfaces with soft warm lighting, states stay clear',()=>{
     low-alpha muted gold only, still + reduced-motion safe. */
  for(const rule of ['.ambient-light{','radial-gradient(ellipse 62% 46% at 50% 0%,#b9975f17',
   '.hero::before{','#b9975f14','0 0 28px #b9975f0f','0 0 32px #b9975f12',
-  '@media(prefers-reduced-motion:reduce){.ambient-light{animation:none}',
+  '@media(prefers-reduced-motion:reduce){\n .ambient-light{animation:none}',
   'html[data-motion-profile="reduced"] .ambient-light'])
   assert.ok(layer.includes(rule),rule);
  for(const hex of ['#b9975f17','#b9975f14','#b9975f0f','#b9975f12'])
@@ -134,40 +134,13 @@ test('borderless surfaces with soft warm lighting, states stay clear',()=>{
  assert.ok(layer.includes('box-shadow:0 1px 2px #6b5a3a24,0 12px 32px #6b5a3a17'),'card shadow is soft warm');
 });
 
-test('composer + hero form have no borders or solid focus outline',()=>{
- /* Screenshot regression: transparent borders + a solid focus ring still
-    read as gold borders. The final override layer must come after every
-    competing rule and remove border width, not just its colour. */
- const at=css.indexOf('Composer borderless override');
- assert.ok(at>0,'composer override layer present');
- for(const competing of ['.bottom form:focus-within{border-color:var(--accent)',
-   '#composer:focus-within{border-color:var(--accent)',
-   'textarea:focus-visible,summary:focus-visible{outline:2px solid var(--focus-color)',
-   '.input-tools .icon-button{border-color:var(--line-strong)!important}',
-   '.hero-form:focus-within{border-color:var(--accent)'])
-  assert.ok(at>css.lastIndexOf(competing),'override after '+competing);
- const layer=css.slice(css.lastIndexOf('/*',at),css.indexOf('@media(forced-colors:active)',at))
-  .replace(/\/\*[\s\S]*?\*\//g,'');
- /* Outer containers, textarea/input and every button: border removed. */
- for(const rule of ['#composer,#heroForm{border:0;border-color:transparent',
-   '#composer:focus-within,#heroForm:focus-within{border:0;border-color:transparent',
-   '#composer #input,#heroForm #heroInput{border:0;border-color:transparent;outline:none;box-shadow:none',
-   '#composer #input:focus-visible','#heroForm #heroInput:focus-visible',
-   '#composer .composebar button,#heroForm .action{border:0!important;border-color:transparent!important}'])
-  assert.ok(layer.includes(rule),rule);
- for(const id of ['composer','input','imageSearch','voice','send','stop','heroForm','heroInput','startShopping'])
-  assert.ok(html.includes(`id="${id}"`),id+' in index.html');
- /* No solid gold outline anywhere in the layer: no focus ring spread,
-    no outline stroke, no accent border, no 1px border. */
- for(const banned of ['0 0 0 2px','outline:2px solid','border-color:var(--accent)','border:1px'])
-  assert.ok(!layer.includes(banned),'no '+banned+' in composer override');
- /* Focus = blurred warm glow on the well; keyboard buttons get a soft
-    glow + fill shift; Send/hero action keep their gold fill, borderless. */
- assert.ok(layer.includes('box-shadow:0 18px 48px #6b5a3a2e,0 0 42px #b9975f2e'),'focus-within soft warm shadow + glow');
- assert.ok(layer.includes('#composer button:focus-visible,#heroForm button:focus-visible{outline:none'),'button focus-visible has no outline');
- assert.ok(layer.includes('box-shadow:0 0 18px #97835e73'),'button focus-visible soft glow');
- assert.ok(layer.includes('#composer .input-tools button:focus-visible{background:var(--raised-hover)'),'icon button focus fill shift');
- assert.ok(layer.includes('#composer #send,#composer #stop,#heroForm #startShopping{background:var(--primary)'),'send keeps fill');
- /* Forced-colors keeps a system-colour indicator (glows are stripped). */
- assert.ok(css.slice(at).includes('@media(forced-colors:active)'),'forced-colors fallback');
+test('one borderless composer retains a visible keyboard focus indicator',()=>{
+ for(const id of ['composer','input','imageSearch','voice','send','welcomeComposerSlot'])
+  assert.equal((html.match(new RegExp(`id="${id}"`,'g'))||[]).length,1,id);
+ for(const id of ['heroForm','heroInput','startShopping'])assert.ok(!html.includes(`id="${id}"`));
+ assert.match(css,/#composer\{border:0;border-color:transparent/);
+ assert.match(css,/#composer #send\{background:var\(--primary\)/);
+ assert.match(css,/#composer:has\(#input:focus-visible\)\{outline:2px solid var\(--focus-color\)/);
+ assert.match(css,/#composer button:focus-visible\{outline:2px solid var\(--focus-color\)/);
+ assert.match(css,/@media\(forced-colors:active\)/);
 });
