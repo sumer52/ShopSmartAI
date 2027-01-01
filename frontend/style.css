@@ -1052,3 +1052,21 @@ html[data-motion-profile="reduced"] *,html[data-motion-profile="reduced"] *::bef
 .gen-field select,.gen-field input[type=number],.gen-field input[type=text]{display:block;width:100%;margin-top:5px;padding:9px 12px;border:0;border-radius:8px;background:var(--photo-bg);color:var(--text)}
 .gen-check{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:6px 10px;border-radius:999px;background:var(--photo-bg)}
 .gen-pros-cons ul{margin:6px 0 12px;padding-left:20px}
+
+/* MAKE_MY_APP_LOOK_GOOD pass: tap targets, touch zoom, placeholders,
+   loading layout shift. Appended last so these win over earlier sizes. */
+.chip,.choice,.filter-chip,.panel-title button,.carousel-navigation button,
+.message.user .choice,.message-actions .choice,.table-sort,.raw-title summary,
+.refine-panel summary{min-height:44px}
+.short button{min-width:44px;min-height:44px}
+.gallery-thumb{min-width:44px;min-height:44px}
+.consent-line{min-height:44px}
+.consent-line input{width:24px;height:24px}
+::placeholder{color:var(--muted);opacity:1}
+.category-grid[aria-busy="true"]{min-height:168px}
+@media(pointer:coarse){
+ /* 16px stops iOS Safari auto-zooming the page on field focus. */
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+ select,textarea,.search-wrap input{font-size:16px}
+}
+@media(max-width:480px){.status{max-width:132px}}

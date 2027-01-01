@@ -201,8 +201,8 @@ function account(mode='signin',email='',notice=''){
  if(busy)return;
  if(user){const content=[el('p','',user.email),el('p','subtle','Your conversations, preferences and saved products are stored in your private cloud workspace.')];if(notice){const warning=el('p','subtle',notice);warning.setAttribute('role','alert');content.push(warning)}content.push(btn('Save to cloud now',()=>store(),'action'),btn('Delete cloud shopping data',confirmErase,'choice'),btn('Sign out',()=>signOut().catch(()=>account('signin','','Sign out not confirmed. Please try again.')),'action'));modal('Your account',content);return}
  if(!authClient){modal('Account',[el('p','subtle','Connecting to the account service… Guest catalog chat remains available meanwhile.')]);initAuth(true).then(()=>{if(authClient)account()});return}
- const form=el('form','auth-form'),msg=el('p','subtle',notice);
- const field=(name,label,type,value='')=>{const l=el('label','',label),i=el('input');i.name=name;i.type=type;i.required=true;i.value=value;if(type==='password'){i.minLength=10;i.autocomplete=mode==='signin'?'current-password':'new-password'}if(name==='otp'){i.inputMode='numeric';i.autocomplete='one-time-code';i.maxLength=8}l.append(i);form.append(l);return i};
+ const form=el('form','auth-form'),msg=el('p','subtle',notice);msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');
+ const field=(name,label,type,value='')=>{const l=el('label','',label),i=el('input');i.name=name;i.type=type;i.required=true;i.value=value;if(name==='email')i.autocomplete='email';if(name==='name')i.autocomplete='name';if(type==='password'){i.minLength=10;i.autocomplete=mode==='signin'?'current-password':'new-password';if(mode!=='signin'){const hint=el('small','subtle','At least 10 characters.');hint.id='passwordHint';i.setAttribute('aria-describedby','passwordHint');l.append(i,hint);form.append(l);return i}}if(name==='otp'){i.inputMode='numeric';i.autocomplete='one-time-code';i.maxLength=8}l.append(i);form.append(l);return i};
  if(mode==='signup')field('name','Name','text');
  field('email','Email','email',email);
  if(mode==='verify')field('otp','Email verification code','text');
@@ -218,7 +218,7 @@ function account(mode='signin',email='',notice=''){
   const r=await authClient.signIn.email({email:v.email,password:v.password});
   if(r.error){if(r.error.code==='EMAIL_NOT_VERIFIED'||/verif/i.test(r.error.message||'')){account('verify',v.email,'Verify your email before signing in.');return}throw Error(r.error.message||'Sign-in failed')}
   if(await loadAccount()){$('modal').close();return}account('verify',v.email,'Please verify your email.');
- }catch(err){msg.textContent=err.message||'Account request failed'}finally{submit.disabled=false;submit.removeAttribute('aria-busy')}};
+ }catch(err){msg.setAttribute('role','alert');msg.textContent=err.message||'Account request failed'}finally{submit.disabled=false;submit.removeAttribute('aria-busy')}};
  const links=el('div','chips');
  if(mode==='verify')links.append(btn('Resend code',async()=>{try{const v=form.elements.email.value;const r=await authClient.emailOtp.sendVerificationOtp({email:v,type:'email-verification'});msg.textContent=r.error?.message||'Code sent. Check your email.'}catch(e){msg.textContent=e.message}},'choice'));
  if(mode==='signin')links.append(btn('Create an account',()=>account('signup'),'choice'),btn('Forgot password',()=>account('forgot'),'choice'));
@@ -344,7 +344,7 @@ function syncCompareUI(){
  $('shortlist').replaceChildren(...(selected.length?selected.map(p=>{const r=el('div','short',productDisplay(p).title);if(!prevShortIds.has(p.id))r.classList.add('list-enter');const remove=btn('',()=>{selected=selected.filter(x=>x.id!==p.id);syncCardStates();syncCompareUI();feedback('Removed from comparison',{label:'Undo',fn:()=>{selected=restoreList(selected,[p],MAX_COMPARE);syncCardStates();syncCompareUI()}})});remove.append(icon('x'));remove.setAttribute('aria-label','Remove '+productDisplay(p).title+' from comparison');r.append(remove);return r}):[el('span','subtle','Select products to compare.'),btn('Browse the catalog',()=>browseCatalog(),'choice')]));
  syncCompareUI.prevShortIds=new Set(selected.map(p=>p.id));
  animateCount($('count'),selected.length);
- $('compare').disabled=busy||selected.length<2;$('compare').setAttribute('aria-busy',String(Boolean(busy&&compareBusy)));$('compare').textContent=busy&&compareBusy?'Comparing…':'Compare selected';
+ $('compare').disabled=busy||selected.length<2;const compareHint=$('compareHint');if(compareHint)compareHint.textContent=selected.length>=2?'Ready — prices are recorded snapshots.':'Select at least two products to compare.';$('compare').setAttribute('aria-busy',String(Boolean(busy&&compareBusy)));$('compare').textContent=busy&&compareBusy?'Comparing…':'Compare selected';
  if(typeof syncCompareTray==='function')syncCompareTray();
 }
 
