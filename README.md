@@ -10,22 +10,22 @@ A multilingual conversational shopping advisor that uses available catalog evide
 | --- | --- |
 | **Engineering focus** | Intent and preference tracking, catalog-grounded retrieval, strict filters, product comparison, responsive shopping workflows, and explicit evidence boundaries. |
 | **Technology stack** | Python, FastAPI, JavaScript/Vite, Neon PostgreSQL, Groq, Tailwind CSS and Neon Auth. |
-| **Current scope** | Promoted to production on owner approval 2027-01-01. Historical dataset prices are not current retail offers, and authorized retailer review evidence remains outstanding. |
+| **Current scope** | V4.8 is staging only. The existing public release remains separate. Historical dataset prices are not current retail offers, and authorized retailer review evidence remains outstanding. |
 
 **Explore the repository:** [Backend](backend/) · [Frontend](frontend/) · [Catalog](catalog/) · [Tests](tests/) · [Technical notes](docs/)
 
-> Documentation and source manifest review only. Existing test results and deployment links are historical evidence; production promotion approved by owner 2027-01-01.
+> Documentation and source manifest review only. Existing test results and deployment links are historical evidence; no new runtime verification or production promotion is implied.
 
 
-## Latest release — production
+## Latest development release — V4.8 (staging)
 
 ShopSmart AI is an independent, evidence-grounded conversational shopping advisor. It helps users understand products, filter by strict requirements, compare catalog records and make informed buying decisions. Historical dataset prices are **not live retailer prices**.
 
 | Environment | Status |
 | --- | --- |
-| [Vercel staging preview](https://shopsmartai-9bjr6qpen-sumer7.vercel.app/) | Staging preview |
+| [Vercel staging preview](https://shopsmartai-9bjr6qpen-sumer7.vercel.app/) | V4.8, READY; same-origin staging API proxy |
 | [Render staging health](https://shopsmartai-v4-staging.onrender.com/health) | Backend v0.7.6; verified database connection |
-| [Public application](https://shopsmartai-app.vercel.app/) | Production release |
+| [Public application](https://shopsmartai-app.vercel.app/) | Existing public release; V4.8 has **not** been promoted |
 | [Development branch](https://github.com/sumer52/ShopSmartAI/tree/shopsmart-v4-advisor) | V4.8 implementation and verification evidence |
 
 ### What V4.8 includes
@@ -144,28 +144,3 @@ Prices, ratings, brands and specifications are historical snapshots and may be i
 - For local use, copy the original normalized `catalog/products.jsonl` from the supplied archived MVP, or import licensed source data using the existing importer. On SQLite startup, FastAPI creates and populates the new schema from the existing records. The source catalog is excluded from Git to avoid redistributing unverified original file assets.
 - To incrementally import new Kaggle CSV datasets, use `python -m scripts.import_dataset --help` or the administrator-only mapped-record import API. Set `CATALOG_IMPORT_TOKEN` only on the trusted backend if import is required; keep it unset in regular production.
 
-## Assistant V3 / v0.6 — advanced shopping
-- Four selectable modes (Quick, Guided, Compare, Advisor) with automatic intent routing.
-- Catalog-grounded multilingual lexical intent, multi-brand and attribute filters, sorting, shortlist and recent views, bundle planning, product evidence tools and explicit unsupported-data states.
-- Read the [V3 implementation, repository matrix and rollout report](docs/upgrade-v3.md), [API specification](docs/openapi.json) and [107-scenario real-catalog evaluation](docs/v3-evaluation.json).
-- Run `python -m scripts.migrate_v3` locally. For PostgreSQL, run the owner-only migration on a staging branch first, then with explicit `--allow-postgres`. Grant the runtime only SELECT on evidence tables and SELECT/INSERT on bundles. Do not grant DDL or catalog writes.
-- Browser voice depends on Web Speech API availability and provider permission. Visual similarity is disabled until genuine catalog images and embeddings exist. Historical data is never represented as a live offer.
-
-### V3 evidence and external source staging
-See [V3 verification and source import report](docs/upgrade-v3-verification.md) for the owner-only evidence importer, real-source dataset audit, migration, limitations and test results.
-
-## V3.1 acceptance
-See docs/DEFINITION_OF_DONE.md, DATASET_AUDIT.md, FEATURE_MATRIX.md, API_DOCUMENTATION.md, SECURITY_AUDIT.md, PERFORMANCE_REPORT.md, DEPLOYMENT_VERIFICATION.md and KNOWN_LIMITATIONS.md. Reproduce real evidence using catalog/evidence/README.md. Production NO-GO until gates pass.
-
-### V3.2 optional meaning-based catalog search
-Install `pip install -r requirements-semantic.txt`, set an explicit isolated `SQLITE_FILE`, then run `python -m scripts.build_semantic_index --help` and build the local index. Set `SHOPSMART_SEMANTIC_INDEX` to its trusted operator-owned path. Search method appears in catalog browsing when the server reports the index configured. Mandatory structured criteria remain authoritative. Index includes only the six retained core sources, not the noncommercial mirror. The separate research flag defaults false and must not be enabled on public servers. See docs/V32_VERIFICATION.md for evidence and the current NO-GO gate.
-
-### V3.3 candidate upgrade
-The normalized catalogue schema version is now **1.6**. Back up the database, test the deterministic refresh on a disposable staging copy, then use the existing owner migration command `python -m backend.master --force --allow-postgres` only against the explicitly selected approved PostgreSQL target. Apply `backend/migrations/v33_workspace_epochs.sql` as the database owner before serving V3.3; the runtime may select, insert and update the epoch table, never delete it. Rebuild the optional semantic index against the reclassified catalogue. Rollback: coordinate the application rollback with an owner-run reclassification from the previous code revision or a tested catalogue-only restore; merely reverting code does not undo changed classifications. Retain workspace epoch markers and never restore over new customer records. Guest clients must use the refreshed frontend; old UUID-only guest session IDs are no longer valid credentials. Signed mutations require the current workspace generation after reload. Production release remains NO-GO; see docs/V33_VERIFICATION.md.
-
-### V3.4 media checkpoint
-See [media verification](docs/V34_MEDIA_VERIFICATION.md) for the isolated actual-catalog evidence and optional CPU-only visual/speech model setup, exact source matching and known gaps. The optional neural visual model passed narrow, network-denied isolated source tests, but is not cleared for production deployment; reviews remain unavailable without proven content rights.
-
-### V3.5 premium frontend candidate
-
-See [design system](frontend/DESIGN.md) and [frontend verification / release gate](docs/V35_FRONTEND_VERIFICATION.md). The frontend uses a low-overhead CSS ambient system, native galleries, Motion mini, and a licensed catalog-photo section. Run `npm run check` and `npm run build`, then `python -m scripts.browser_smoke` to test the built frontend. Deploy frontend and V3 backend together only after the release gate passes.
