@@ -66,5 +66,5 @@ def optional_user(request:Request):
 
 def require_user(request:Request):
     user=optional_user(request)
-    if not user:raise HTTPException(401,'Sign in to use cloud memory')
+    if not user:raise HTTPException(401,'Sign in to use cloud memory. Guest chat works without an account.',headers={'X-ShopSmart-Auth':'sign-in-required'})
     return user

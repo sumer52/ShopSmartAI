@@ -1,10 +1,12 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
-import os,time,threading,json
+import os,time,threading,json,logging,re
+from urllib.parse import urlparse
 from collections import defaultdict,deque
 from dotenv import load_dotenv
 from fastapi import FastAPI,HTTPException,Request,Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse,JSONResponse,StreamingResponse
 from pydantic import BaseModel,Field
@@ -22,9 +24,40 @@ from backend.product_search import search_catalog
 from backend.auth import optional_user,require_user
 from backend.session_security import owner_for,epoch_for,StaleWorkspace,SessionMissing,GUEST_HEADER,EPOCH_HEADER
 from backend.memory import init_memory,workspace,save_workspace,quota,web_quota,erase_workspace
+from backend.experience_api import router as experience_router
+from backend import chatbot_experience
 load_dotenv(ROOT/'.env')
+logger=logging.getLogger('shopsmart.cors')
+# Known first-party frontends (README): production Vercel app + current
+# staging preview + local dev. These are always allowed so a missing /
+# stale FRONTEND_ORIGINS on Render cannot break the real frontend
+# (2026-12-30 staging: preflight from shopsmartai-app.vercel.app -> 400).
+# FRONTEND_ORIGINS adds further origins (e.g. a rotated Vercel preview).
+# No wildcard is ever used; credentials stay disabled.
+KNOWN_FRONTEND_ORIGINS=['https://shopsmartai-app.vercel.app','https://shopsmartai-9bjr6qpen-sumer7.vercel.app','http://localhost:5173','http://127.0.0.1:5173']
+def parse_frontend_origins(raw):
+ """Parse FRONTEND_ORIGINS robustly: comma/semicolon/space separated,
+ optional quotes, trailing slash/path stripped, scheme+host lowercased,
+ duplicates removed. Wildcards and malformed entries are dropped with a
+ warning (never silently widened)."""
+ out=[]
+ for part in re.split(r'[,;\s]+',str(raw or '')):
+  value=part.strip().strip('\"').strip("'").rstrip('/')
+  if not value:continue
+  if value=='*' or '*' in value:
+   logger.warning('Ignoring wildcard FRONTEND_ORIGINS entry %r: wildcards are not allowed',value);continue
+  parsed=urlparse(value)
+  if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password:
+   logger.warning('Ignoring invalid FRONTEND_ORIGINS entry %r: expected http(s)://host[:port]',value);continue
+  origin=f'{parsed.scheme.lower()}://{parsed.hostname.lower()}'+(f':{parsed.port}' if parsed.port else '')
+  if origin not in out:out.append(origin)
+ return out
+def frontend_origins(raw=None):
+ configured=parse_frontend_origins(os.getenv('FRONTEND_ORIGINS','') if raw is None else raw)
+ return list(dict.fromkeys(configured+KNOWN_FRONTEND_ORIGINS))
 @asynccontextmanager
 async def lifespan(app):
+ logger.info('Startup CORS allowed origins: %s',', '.join(origins))
  if os.getenv('DATABASE_URL'):
   # Production schema was migrated by the database owner. Runtime uses a scoped role.
   stats()
@@ -37,9 +70,27 @@ async def lifespan(app):
    if f.exists():load_file(f)
   master.migrate()
   v3.ensure_schema()
+ master.warm_cache_async()
  yield
-app=FastAPI(title='ShopSmart AI',version='0.6.1',lifespan=lifespan)
-origins=[x.strip() for x in os.getenv('FRONTEND_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip()]
+app=FastAPI(title='ShopSmart AI',version='0.7.0',lifespan=lifespan)
+origins=frontend_origins()
+logger.info('CORS allowed origins (allow_credentials=False): %s',', '.join(origins))
+# Chat/search JSON is 10-40KB of repetitive keys; gzip cuts it ~5x
+# on the India->Oregon leg. minimum_size keeps tiny health/config
+# responses uncompressed; compresslevel 6 is Starlette's default and
+# cheap next to the ranking pass that produced the body. Streaming
+# chat (NDJSON) is excluded by content-type handling in practice:
+# GZipMiddleware buffers only when the client sends Accept-Encoding
+# and the response is not already encoded -- status events are small
+# The NDJSON chat stream is excluded: gzip buffering would delay the
+# small status-first events that exist to show progress during a
+# cold ranking pass.
+class _GZipExceptStream(GZipMiddleware):
+ async def __call__(self,scope,receive,send):
+  if scope.get('path')=='/api/chat/stream':
+   await self.app(scope,receive,send);return
+  await super().__call__(scope,receive,send)
+app.add_middleware(_GZipExceptStream,minimum_size=1024)
 app.add_middleware(BodyLimit)
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','DELETE','OPTIONS'],allow_headers=['Authorization','Content-Type',GUEST_HEADER,EPOCH_HEADER],allow_credentials=False)
 @app.exception_handler(StaleWorkspace)
@@ -65,6 +116,7 @@ class WorkspaceRequest(BaseModel):
  saved:list[dict]=Field(default_factory=list,max_length=100)
  profile:dict=Field(default_factory=dict)
  recent:list[dict]=Field(default_factory=list,max_length=100)
+ watches:list[dict]=Field(default_factory=list,max_length=50)
 # Guests get a capped shared AI/search allowance. Bound anonymous request rates.
 _guest=defaultdict(deque);_lock=threading.Lock()
 def guest_limit(request):
@@ -77,6 +129,27 @@ def guest_limit(request):
   if len(_guest)>10000:
    for k in [k for k,v in _guest.items() if not v or now-v[-1]>60]:_guest.pop(k,None)
 @app.middleware('http')
+async def security_and_cache_headers(request,call_next):
+ response=await call_next(request)
+ # Backend-owned headers (audit SS-05/SS-06). The API serves JSON only, so a
+ # deny-all CSP is safe here; /docs keeps working without it.
+ response.headers.setdefault('X-Content-Type-Options','nosniff')
+ response.headers.setdefault('X-Frame-Options','DENY')
+ response.headers.setdefault('Referrer-Policy','no-referrer')
+ response.headers.setdefault('Permissions-Policy','camera=(), microphone=(), geolocation=()')
+ response.headers.setdefault('Strict-Transport-Security','max-age=31536000; includeSubDomains')
+ if request.url.path.startswith('/api/') or request.url.path=='/health':
+  response.headers.setdefault('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'")
+ if request.method=='GET' and (request.url.path in ('/api/categories','/api/datasets','/api/datasets/statistics','/api/config','/api/experience/status','/api/experience/retailers','/api/products','/api/products/search','/api/products/filters','/api/products/price-range','/api/brands') or request.url.path.startswith('/api/categories/')):
+  # Slow-changing catalog data (static historical archive, prices
+  # labelled unverified): brief shared caching softens cold starts
+  # and repeat searches. Chat/workspace/compare are never cached
+  # (no-store below); a catalog import is visible within max-age.
+  response.headers.setdefault('Cache-Control','public, max-age=60, stale-while-revalidate=300')
+ elif request.url.path.startswith(('/api/chat','/api/workspace','/api/compare','/api/experience/')):
+  response.headers.setdefault('Cache-Control','no-store')
+ return response
+@app.middleware('http')
 async def v3_request_guard(request,call_next):
  if request.url.path=='/api/v3/image-search':
   try:length=int(request.headers.get('content-length','0'))
@@ -87,21 +160,32 @@ async def v3_request_guard(request,call_next):
   except HTTPException as e:return JSONResponse(status_code=e.status_code,content={'detail':e.detail})
  start=time.monotonic()
  try:
-  response=await call_next(request);monitoring.observe(request.url.path,time.monotonic()-start,response.status_code);return response
+  response=await call_next(request);elapsed=time.monotonic()-start;monitoring.observe(request.url.path,elapsed,response.status_code)
+  if elapsed>=2:logging.getLogger('shopsmart.perf').info('slow_request path=%s status=%s ms=%.0f',request.url.path,response.status_code,elapsed*1000)
+  return response
  except Exception:
   monitoring.observe(request.url.path,time.monotonic()-start,503);return JSONResponse(status_code=503,content={'detail':'Shopping service temporarily unavailable'})
 @app.get('/api/metrics')
 def metrics(request:Request):return monitoring.report(request)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.6.1','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG','semantic_index_configured':semantic.enabled()}
+def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.7.6','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG','semantic_index_configured':semantic.enabled(),'semantic_concept_search_configured':True,'historical_archive_search_configured':True,'cache':master.cache_stats()}
 @app.get('/api/categories')
 def categories():return master.catalog_categories()
 @app.get('/api/config')
-def config():return {'auth_url':os.getenv('NEON_AUTH_BASE_URL',''),'guest_mode':'limited AI, catalog and web research','web_search_configured':bool(os.getenv('TAVILY_API_KEY'))}
+def config():return {'auth_url':os.getenv('NEON_AUTH_BASE_URL',''),'guest_mode':'limited AI, catalog and web research; no account needed for chat','guest_header':GUEST_HEADER,'guest_credential':'Send a random 64-hex-character device credential in the guest header so guest sessions stay private to this browser; sign in only for cloud memory across devices','sign_in_required_for':['cloud workspace'],'web_search_configured':bool(os.getenv('TAVILY_API_KEY'))}
 @app.get('/api/workspace')
 def read_workspace(user=Depends(require_user)):return workspace(user)
 @app.put('/api/workspace')
-def write_workspace(req:WorkspaceRequest,request:Request,user=Depends(require_user)):return save_workspace(user,req.model_dump(),epoch_for(request,user))
+def write_workspace(req:WorkspaceRequest,request:Request,user=Depends(require_user)):
+ payload=req.model_dump(exclude_unset=True)
+ for key,default in (('sessions',[]),('saved',[]),('profile',{}),('recent',[])):
+  payload.setdefault(key,default)
+ if isinstance(payload.get('profile'),dict) and any(k in payload['profile'] for k in ('consent','personalRanking','personal_ranking','alertsConsent','alerts_consent','size','useCase','feedback','excludedBrands','memory')):
+  # Signed-in cross-session memory rides the existing private workspace;
+  # normalize known memory fields, preserve unrelated profile keys.
+  # Legacy profiles without experience keys round-trip untouched.
+  payload['profile']={**payload['profile'],**chatbot_experience.sanitize_memory(payload['profile'])}
+ return save_workspace(user,payload,epoch_for(request,user))
 @app.post('/api/workspace/erase')
 def erase(req:EraseWorkspaceRequest,request:Request,user=Depends(require_user)):return erase_workspace(user,epoch_for(request,user))
 @app.post('/api/chat')
@@ -114,17 +198,33 @@ def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
    if user:return quota(user)
    return quota('__guest_ai__',limit_override=max(1,min(int(os.getenv('GUEST_AI_DAILY_LIMIT','30')),40)))
   if req.preferences.get('criteria') is not None:req.preferences['criteria']=validated(req.preferences['criteria'])
-  return shopping_chat(req.message,req.preferences,session_id=req.session_id,owner=owner,epoch=epoch,language=req.language,shopping_mode=req.shopping_mode,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user),action=req.action.model_dump(exclude_unset=True,exclude_none=True) if req.action else None)
+  result=shopping_chat(req.message,req.preferences,session_id=req.session_id,owner=owner,epoch=epoch,language=req.language,shopping_mode=req.shopping_mode,history=req.history,recent_ids=req.recent_product_ids,reserve_ai=reserve_ai,reserve_web=lambda:web_quota(user),action=req.action.model_dump(exclude_unset=True,exclude_none=True) if req.action else None)
+  return chatbot_experience.enrich_chat_result(result,req.preferences)
  except PermissionError:raise HTTPException(403,'Session not accessible')
  except StaleWorkspace as e:raise HTTPException(409,str(e))
  except SessionMissing as e:raise HTTPException(404,str(e))
- except (ValueError,TypeError,KeyError) as e:raise HTTPException(400,'Invalid shopping request: '+str(e)[:180])
+ except (ValueError,TypeError,KeyError) as e:raise HTTPException(400,'Invalid shopping request. Check inputs and try again.')
 @app.post('/api/chat/stream')
 def chat_stream(req:ChatRequest,request:Request,user=Depends(optional_user)):
  def events():
-  yield json.dumps({'type':'status','message':'Searching catalog…'})+'\n'
+  # Status-first streaming: first event is emitted before any catalog
+  # work. Answer text is not token-streamed (see STREAMING_STATUS):
+  # it is rendered only after catalog grounding/guardrails pass.
+  labels=chatbot_experience.stream_status_events()
+  yield json.dumps({'type':'status','message':labels[0],'token_streaming':False})+'\n'
   try:
-   result=converse(req,request,user)
+   # Run the grounded pipeline in a worker so honest progress statuses
+   # can stream while it works; only the final event carries answer text.
+   from concurrent.futures import ThreadPoolExecutor,TimeoutError as _Timeout
+   with ThreadPoolExecutor(max_workers=1) as pool:
+    future=pool.submit(converse,req,request,user)
+    for label in labels[1:]:
+     try:
+      result=future.result(timeout=0.9);break
+     except _Timeout:
+      yield json.dumps({'type':'status','message':label,'token_streaming':False})+'\n'
+    else:
+     result=future.result()
    yield json.dumps({'type':'final','data':result},ensure_ascii=False)+'\n'
   except HTTPException as exc:
    yield json.dumps({'type':'error','status':exc.status_code,'message':str(exc.detail)[:180]})+'\n'
@@ -160,6 +260,7 @@ def compare(req:CompareRequest,request:Request,user=Depends(optional_user)):
  except KeyError:raise HTTPException(404,'One or more catalog records do not exist')
 app.include_router(master_router)
 app.include_router(v3_router)
+app.include_router(experience_router)
 @app.get('/')
 def home():return {'service':'ShopSmart AI API','documentation':'/docs','health':'/health'}
 # Vercel serves the production frontend. Keep local single-origin development available.

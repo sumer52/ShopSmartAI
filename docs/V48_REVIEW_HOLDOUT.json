@@ -1,0 +1,61 @@
+{
+  "source": "https://github.com/bretthollenbeck/fake-reviews-data",
+  "archive_sha256": "d8021fa8adb8664324eee2645d14a740e182ec778ef2be423f804a5fa4c5e7a8",
+  "source_rows": 381734,
+  "method": "TF-IDF word unigrams/bigrams + balanced logistic regression; research only; rating-matched 5-star proxies",
+  "split": {
+    "train": {
+      "reviews": 5734,
+      "products": 1297,
+      "reviewers": 3879,
+      "higher_risk_proxy": 2442,
+      "lower_risk_proxy": 3292
+    },
+    "calibration": {
+      "reviews": 2665,
+      "products": 444,
+      "reviewers": 2255,
+      "higher_risk_proxy": 1515,
+      "lower_risk_proxy": 1150
+    },
+    "test": {
+      "reviews": 4711,
+      "products": 480,
+      "reviewers": 3648,
+      "higher_risk_proxy": 3533,
+      "lower_risk_proxy": 1178
+    },
+    "product_reviewer_and_exact_text_disjoint": true
+  },
+  "heldout_roc_auc": 0.7625725814861286,
+  "heldout_average_precision": 0.8901616338585991,
+  "heldout_default": {
+    "threshold": 0.5,
+    "tp": 2490,
+    "fp": 379,
+    "fn": 1043,
+    "tn": 799,
+    "precision": 0.8678982223771349,
+    "recall": 0.7047834701386924,
+    "false_positive_rate": 0.32173174872665533,
+    "balanced_accuracy": 0.6915258607060185
+  },
+  "heldout_calibrated": {
+    "threshold": 0.74,
+    "tp": 656,
+    "fp": 46,
+    "fn": 2877,
+    "tn": 1132,
+    "precision": 0.9344729344729344,
+    "recall": 0.1856778941409567,
+    "false_positive_rate": 0.03904923599320883,
+    "balanced_accuracy": 0.5733143290738739
+  },
+  "production_model_enabled": false,
+  "limitations": [
+    "Amazon US historical research proxy labels; not adjudicated fraud or Flipkart India ground truth",
+    "Proxy labels defined partly via reviewer behavior; dataset selection and text distribution bias remain",
+    "No reviewer identity, label-related metadata or rating enters features",
+    "No model or raw text exported; no customer-facing classification enabled."
+  ]
+}

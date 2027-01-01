@@ -14,7 +14,7 @@ class SessionMissing(Exception):pass
 
 def guest_owner(request):
  token=request.headers.get(GUEST_HEADER,'')
- if not GUEST_PATTERN.fullmatch(token):raise HTTPException(401,'Guest device credential required. Reload ShopSmart AI or start a new guest browser session.')
+ if not GUEST_PATTERN.fullmatch(token):raise HTTPException(401,'Guest chat needs this browser\'s guest device credential (X-ShopSmart-Guest header). Reload ShopSmart AI to start a guest session, or sign in. No account is needed for guest chat; sign-in is only for cloud memory.',headers={'X-ShopSmart-Auth':'guest-device-credential-or-sign-in'})
  return GUEST_PREFIX+hashlib.sha256(token.encode('ascii')).hexdigest()
 
 def owner_for(request,user):

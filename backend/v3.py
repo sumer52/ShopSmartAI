@@ -3,6 +3,8 @@ import re, base64, binascii, struct, uuid
 from pathlib import Path
 from backend import master
 from backend.taxonomy import norm
+from backend.product_title import display_name as _display_name
+from backend import plain_language as plain
 from typing import Literal
 
 MODES=('auto','quick','guided','compare','advisor')
@@ -13,13 +15,15 @@ ALIASES={
  'స్మార్ట్‌ఫోన్':'smartphone','స్మార్ట్ ఫోన్':'smartphone','మొబైల్':'phone','ఫోన్':'phone','ల్యాప్‌టాప్':'laptop','ల్యాప్ టాప్':'laptop','ల్యాప్‌టాప్స్':'laptops','టీవీ':'tv','షూస్':'shoes','బూట్లు':'shoes','కుర్తీ':'kurti','చీర':'saree','బట్టలు':'clothing','వాచ్':'watch','హెడ్‌ఫోన్స్':'headphones','ఇయర్‌ఫోన్స్':'earphones','నలుపు':'black','తెలుపు':'white','నీలం':'blue','ఎరుపు':'red','శామ్‌సంగ్':'Samsung','నైక్':'Nike','సోనీ':'Sony','పత్తి':'cotton','సైజు':'size','పరిమాణం':'size','బడ్జెట్':'budget','లోపు':'under','కంటే తక్కువ':'under','రూపాయలు':'','చూపించు':'show','కావాలి':'need','పోల్చు':'compare','చౌక':'cheaper','బహుమతి':'gift','పుట్టినరోజు':'birthday','అమ్మ':'mother','నాన్న':'father',
  'रनिंग':'running','स्पोर्ट्स':'sports','शूज़':'shoes','शूज':'shoes','कुर्तीस':'kurtis','स्मार्ट वॉच':'smartwatch','रनिंग शूज':'running shoes','और':'and','మరియు':'and','క్రీడా':'sports','రన్నింగ్':'running','స్మార్ట్‌వాచ్':'smartwatch','jute':'shoes','joote':'shoes','kapde':'clothing','kaala':'black','kala':'black','safed':'white','neela':'blue','laal':'red','chahiye':'need','chahie':'need','dikhao':'show','dikhana':'show','ke andar':'under','se kam':'under','tak':'under','rupaye':'','sasta':'cheaper','tohfa':'gift','maa':'mother','papa':'father','janamdin':'birthday'}
 ALIASES.update({'जूता':'shoes','चप्पल':'slippers','सैंडल':'sandals','महिला':'women','पुरुष':'men','मेरे लिए':'for me','मेरी माँ':'mother','पिताजी':'father','बहन':'sister','भाई':'brother','दोस्त':'friend','बच्चे':'child','साल':'years','शादी':'wedding','हजार':'k','हज़ार':'k','किलो':'kg','दाम':'price','बिना':'without','ग्रे':'grey','गुलाबी':'pink','చెప్పులు':'slippers','సాండల్స్':'sandals','మహిళలు':'women','పురుషులు':'men','అక్క':'sister','చెల్లి':'sister','అన్న':'brother','తమ్ముడు':'brother','స్నేహితుడు':'friend','పిల్లలు':'child','పెళ్లి':'wedding','సంవత్సరాలు':'years','వేలు':'k','గులాబీ':'pink','ధర':'price','वाली':'','वाला':'','बढ़ाओ':'increase','कम करो':'decrease','के लिए':'for','పెంచు':'increase','తగ్గించు':'decrease','కోసం':'for','mujhe':'need','mere liye':'for me','dost':'friend','behen':'sister','bhai':'brother','shaadi':'wedding','hazaar':'k','hazaaron':'k','sandal':'sandals','mehenga':'expensive'})
+ALIASES.update({'ke liye':'for','wala':'','wali':'','batao':'show','achha':'good','acha':'good','kuch':'something','bhi':'','kaunsa':'which','kaunsi':'which','konsa':'which'})
 ALIASES.update({'naku':'need','naaku':'need','kavali':'need','kaavali':'need','lopu':'under','chupinchu':'show','chupinchandi':'show','nalupu':'black','telupu':'white','vaddu':'not','nahi chahiye':'not','nahi':'not'})
+ALIASES.update({'बैटरी बैकअप':'battery backup','गेमिंग':'gaming','प्रोग्रामिंग':'programming','कोडिंग':'coding','सिर्फ':'only','केवल':'only','नहीं चाहिए':'not','हटा दो':'forget','तुलना करो':'compare','पहले दो':'first two','బ్యాటరీ బ్యాకప్':'battery backup','గేమింగ్':'gaming','కోడింగ్':'coding','ప్రోగ్రామింగ్':'programming','మాత్రమే':'only','వద్దు':'not','మొదటి రెండు':'first two','polchandi':'compare','polchu':'compare','sirf':'only','matrame':'only','maatrame':'only','pehle do':'first two','budget badhao':'increase budget','budget penchu':'increase budget'})
 def detect(text,language='auto'):
  if language!='auto':return language
  if re.search('[\u0900-\u097f]',text):return 'hi'
  if re.search('[\u0c00-\u0c7f]',text):return 'te'
- if re.search(r'\b(naku|naaku|kavali|kaavali|lopu|chupinchu|chupinchandi|nalupu|telupu|vaddu)\b',text,re.I):return 'te'
- if re.search(r'\b(chahiye|dikhao|joote|jute|sasta|ke andar|se kam|rupaye|tak|mujhe|hazaar|behen|bhai)\b',text,re.I):return 'hinglish'
+ if re.search(r'\b(naku|naaku|kavali|kaavali|lopu|chupinchu|chupinchandi|nalupu|telupu|vaddu|matrame|maatrame|polchandi|polchu|penchu|ante enti|ante emiti|ante yenti|enti|emiti|ela unnavu|ela unnaru|ela unnava|ela|enduku)\b',text,re.I):return 'te'
+ if re.search(r'\b(chahiye|dikhao|joote|jute|sasta|ke andar|se kam|rupaye|tak|mujhe|hazaar|behen|bhai|sirf|pehle do|badhao|kya hai|kya hota hai|matlab|kaise ho|kaise|kyun|kyon|ke liye|wala|wali|batao|achha|kaunsa|kaunsi)\b',text,re.I):return 'hinglish'
  return 'en'
 def normalize(text):
  import unicodedata
@@ -33,9 +37,9 @@ def normalize(text):
  return re.sub(r'\s+',' ',s).strip()
 
 LOCAL={
- 'hi':{'ask':'आप किस उत्पाद की तलाश कर रहे हैं?','budget':'आपका बजट कितना है? ऐतिहासिक डेटासेट कीमतों के आधार पर सीमा चुनें।','found':'मिलान वाले उत्पाद नीचे हैं। कीमतें ऐतिहासिक हैं।','empty':'इन शर्तों के अनुसार कोई दर्ज उत्पाद नहीं मिला। बजट या फ़िल्टर बदलें।','compare':'दर्ज जानकारी के आधार पर तुलना नीचे है।','gift':'उपहार किसके लिए और किस अवसर पर है? उनकी रुचि और बजट बताएं।','bundle':'दर्ज कीमतों के अनुसार संयुक्त बजट में विकल्प नीचे हैं।'},
- 'te':{'ask':'మీరు ఏ ఉత్పత్తి కోసం చూస్తున్నారు?','budget':'మీ బడ్జెట్ ఎంత? చారిత్రక డేటాసెట్ ధరల పరిధిని ఎంచుకోండి.','found':'సరిపోలిన ఉత్పత్తులు కింద ఉన్నాయి. ధరలు చారిత్రకమైనవి.','empty':'ఈ ఫిల్టర్లకు ఉత్పత్తులు లేవు. బడ్జెట్ లేదా ఫిల్టర్లను మార్చండి.','compare':'నమోదైన వివరాల ఆధారంగా పోలిక కింద ఉంది.','gift':'ఎవరికి, ఏ సందర్భానికి బహుమతి కావాలి? వారి ఆసక్తి మరియు బడ్జెట్ చెప్పండి.','bundle':'నమోదైన ధరల ప్రకారం కలిపిన బడ్జెట్ ఎంపికలు కింద ఉన్నాయి.'},
- 'hinglish':{'ask':'Aap kaunsa product dhoondh rahe hain?','budget':'Aapka budget kitna hai? Dataset ki recorded price range select karein.','found':'Matching products neeche hain. Prices historical hain.','empty':'In filters mein koi recorded product nahi mila. Budget ya filters badlein.','compare':'Recorded specifications ke basis par comparison neeche hai.','gift':'Gift kiske liye aur kis occasion par hai? Interests aur budget batayein.','bundle':'Recorded prices ke basis par combined budget options neeche hain.'}}
+ 'hi':{'clarify':'आप क्या खरीदना चाहते हैं?','ask':'आप क्या खरीदना चाहते हैं?','budget':'आपका बजट कितना है?','found':'मुझे ये उत्पाद मिले। नीचे देखें।\n\nकीमत की जानकारी: '+'ये पुरानी दर्ज (historical) कीमतें हैं, आज की कीमत नहीं। खरीदने से पहले कीमत और स्टॉक जांच लें।','empty':'इन विकल्पों के लिए कोई उत्पाद नहीं मिला। बजट या फ़िल्टर बदलकर देखें।','compare':'यह रही साथ-साथ तुलना। मेरा सुझाव तालिका के नीचे है।','gift':'उपहार किसके लिए है?','bundle':'आपके कुल बजट में ये सेट मिले। नीचे देखें।'},
+ 'te':{'clarify':'మీరు ఏమి కొనాలనుకుంటున్నారు?','ask':'మీరు ఏమి కొనాలనుకుంటున్నారు?','budget':'మీ బడ్జెట్ ఎంత?','found':'నాకు ఈ ఉత్పత్తులు దొరికాయి. కింద చూడండి.\n\nధర గమనిక: '+'ఇవి పాత నమోదైన (historical) ధరలు, నేటి ధరలు కాదు. కొనే ముందు ధర, స్టాక్ చూసుకోండి.','empty':'ఈ ఎంపికలకు ఉత్పత్తులు లేవు. బడ్జెట్ లేదా ఫిల్టర్ మార్చి చూడండి.','compare':'ఇది పక్కపక్క పోలిక. నా సూచన పట్టిక కింద ఉంది.','gift':'బహుమతి ఎవరి కోసం?','bundle':'మీ మొత్తం బడ్జెట్‌లో ఈ సెట్లు దొరికాయి. కింద చూడండి.'},
+ 'hinglish':{'clarify':'Aap kya kharidna chahte hain?','ask':'Aap kya kharidna chahte hain?','budget':'Aapka budget kitna hai?','found':'Mujhe ye products mile. Neeche dekhein.\n\nPrice note: '+'Ye purani saved (historical) prices hain, aaj ki price nahi. Buy karne se pehle price aur stock check kar lein.','empty':'In choices ke liye koi product nahi mila. Budget ya filter badal kar dekhein.','compare':'Ye rahi side-by-side comparison. Mera suggestion table ke neeche hai.','gift':'Gift kiske liye hai?','bundle':'Aapke total budget mein ye sets mile. Neeche dekhein.'}}
 def localize(result,lang):
  if lang=='en':result.pop('_v3_phrase',None);return result
  text=result['text']; key=result.pop('_v3_phrase',None)
@@ -48,15 +52,15 @@ def localize(result,lang):
   elif text.startswith('You’re welcome'):key='thanks'
   elif text.startswith('No documented products'):key='empty'
  for language,phrases in {
-  'hi':{'choose_two':'तुलना के लिए कम से कम दो उत्पाद चुनें।','no_spec':'यह विशेषता दर्ज नहीं है; विश्वसनीय तुलना संभव नहीं है।','total_budget':'सभी उत्पादों के लिए आपका कुल बजट कितना है?','thanks':'धन्यवाद! आप फ़िल्टर बदल सकते हैं या अन्य उत्पाद खोज सकते हैं।'},
-  'te':{'choose_two':'పోలిక కోసం కనీసం రెండు ఉత్పత్తులను ఎంచుకోండి.','no_spec':'ఈ వివరాలు నమోదు కాలేదు; నమ్మదగిన పోలిక సాధ్యం కాదు.','total_budget':'అన్ని ఉత్పత్తులకు మీ మొత్తం బడ్జెట్ ఎంత?','thanks':'ధన్యవాదాలు! మీరు ఫిల్టర్లను మార్చవచ్చు లేదా ఇతర ఉత్పత్తులను వెతకవచ్చు.'},
-  'hinglish':{'choose_two':'Compare karne ke liye kam se kam do products select karein.','no_spec':'Yeh specification recorded nahi hai; reliable comparison possible nahi hai.','total_budget':'Sabhi products ka combined budget kitna hai?','thanks':'Shukriya! Aap filters badal sakte hain ya aur products dekh sakte hain.'}
+  'hi':{'choose_two':'तुलना के लिए दो उत्पाद चुनें। कौन-से दो नंबर?','no_spec':'यह जानकारी इन उत्पादों के लिए नहीं है। इसलिए सही तुलना नहीं हो सकती।','total_budget':'सभी उत्पादों के लिए कुल बजट कितना है?','thanks':'धन्यवाद! फ़िल्टर बदलें या और उत्पाद देखें।'},
+  'te':{'choose_two':'పోలిక కోసం రెండు ఉత్పత్తులు ఎంచుకోండి. ఏ రెండు నంబర్లు?','no_spec':'ఈ వివరం ఈ ఉత్పత్తులకు లేదు. అందుకే సరైన పోలిక చేయలేను.','total_budget':'అన్ని ఉత్పత్తులకు మొత్తం బడ్జెట్ ఎంత?','thanks':'ధన్యవాదాలు! ఫిల్టర్ మార్చండి లేదా మరిన్ని ఉత్పత్తులు చూడండి.'},
+  'hinglish':{'choose_two':'Compare ke liye do products chunein. Kaun se do number?','no_spec':'Ye detail in products ke liye nahi hai. Isliye sahi comparison nahi ho sakta.','total_budget':'Sab products ka total budget kitna hai?','thanks':'Shukriya! Filter badlein ya aur products dekhein.'}
  }.items():LOCAL[language].update(phrases)
  if key in LOCAL.get(lang,{}):
   result['text']=LOCAL[lang][key]
   if key=='gift' and result.get('gift_missing'):
    translations={'hi':{'recipient':'प्राप्तकर्ता','occasion':'अवसर','product interest or category':'रुचि या श्रेणी','budget':'बजट'},'te':{'recipient':'ఎవరి కోసం','occasion':'సందర్భం','product interest or category':'ఆసక్తి లేదా వర్గం','budget':'బడ్జెట్'},'hinglish':{'recipient':'kiske liye','occasion':'occasion','product interest or category':'interest ya category','budget':'budget'}}
-   prefix={'hi':'केवल बची हुई जानकारी: ','te':'మిగిలిన వివరాలు: ','hinglish':'Bas yeh details chahiye: '}
+   prefix={'hi':'बस यह बताएं — ','te':'ఇది చెప్పండి — ','hinglish':'Bas ye batayein — '}
    result['text']=prefix[lang]+', '.join(translations[lang][x] for x in result['gift_missing'])+'.'
  result['language']=lang
  return result
@@ -77,12 +81,12 @@ def sort_products(ps,sort):
  return sorted(ps,key=lambda p:(keys[sort](p),-p.get('score',0),p['id'])) if sort in keys else ps
 
 def pros_cons(p):
- positive=[{'fact':k.replace('_',' ')+': '+v,'source':'Recorded attribute'} for k,v in list(p['specs'].items())[:12]]
- if p['rating'] is not None:positive.append({'fact':f"Recorded rating {p['rating']}/5",'source':'Dataset rating, not verified live'})
- limitations=[{'fact':'Current price and availability unverified','source':'Historical catalog'}]
- for k,label in [('review_count','Review count'),('images','Product images'),('warranty','Warranty')]:
-  if not p.get(k):limitations.append({'fact':label+' not documented','source':'Missing source evidence'})
- return {'advantages':positive,'limitations':limitations,'note':'Documented facts, not independently verified performance claims.'}
+ positive=[{'fact':line,'source':'Saved detail'} for line in plain.readable_specs(p.get('specs'),4)]
+ if p['rating'] is not None:positive.append({'fact':f"Saved rating {p['rating']}/5",'source':'Old saved rating'})
+ limitations=[{'fact':"Today's price and stock are not confirmed",'source':'Old saved price'}]
+ for k,label in [('review_count','Review count'),('images','Product photos'),('warranty','Warranty')]:
+  if not p.get(k):limitations.append({'fact':label+' is missing','source':'Not in my saved list'})
+ return {'advantages':positive[:4],'limitations':limitations[:4],'note':'These are saved details. Real performance is not tested here.'}
 
 def related(pid,filters,kind='similar'):
  p=master.get_product(pid)
@@ -111,8 +115,8 @@ def tradeoffs(ps):
  for p in sorted(ps,key=lambda p:p['price']):
   if p['id']==base['id']:continue
   common=set(base['specs'])&set(p['specs'])
-  diffs=[{'attribute':k,'cheaper':base['specs'][k],'other':p['specs'][k]} for k in sorted(common) if base['specs'][k]!=p['specs'][k]][:16]
-  rows.append({'cheaper':base['name'],'other':p['name'],'currency':p['currency'],'price_difference':round(p['price']-base['price'],2),'differences':diffs,'note':'Differences are recorded values; higher price does not establish better performance.'})
+  diffs=[{'attribute':plain.spec_label(k),'cheaper':plain.spec_value(k,base['specs'][k]),'other':plain.spec_value(k,p['specs'][k])} for k in sorted(common) if base['specs'][k]!=p['specs'][k]][:6]
+  rows.append({'cheaper':_display_name(base),'other':_display_name(p),'currency':p['currency'],'price_difference':round(p['price']-base['price'],2),'differences':diffs,'note':'Paying more does not always mean better. Check the details above.'})
  return rows
 
 def bundles(categories,budget,currency='INR',required=None):
@@ -129,7 +133,7 @@ def bundles(categories,budget,currency='INR',required=None):
    if item['currency']!=currency:return []
    minima[cat]=item['price']
   else:
-   rows,_=master.paginated({'category':cat,'currency':currency,'max_price':budget},1,1)
+   rows,_=master.paginated({'category':cat,'currency':currency,'max_price':budget,'sort':'price_asc'},1,1)
    if not rows:return []
    minima[cat]=rows[0]['price']
  slack=budget-sum(minima.values())
@@ -139,7 +143,7 @@ def bundles(categories,budget,currency='INR',required=None):
   f={'category':c,'currency':currency,'max_price':min(budget,minima[c]+slack)}
   if required and c in required:candidates=[required[c]]
   else:
-   cheap,_=master.paginated(f,1,16);sample=list(cheap)
+   cheap,_=master.paginated({**f,'sort':'price_asc'},1,16);sample=list(cheap)
    for fraction in (.25,.5,.75):
     low=minima[c]+slack*fraction/len(categories)
     rows,_=master.paginated({**f,'min_price':low},1,8);sample.extend(rows)
@@ -156,14 +160,22 @@ def bundles(categories,budget,currency='INR',required=None):
  for ps,total,score in sorted(beam,key=lambda x:(-x[2],x[1])):
   ids=tuple(p['id'] for p in ps)
   if ids in seen:continue
-  seen.add(ids);out.append({'products':ps,'total':total,'currency':currency,'remaining':round(budget-total,2),'compatibility':'Unknown — verify technical compatibility before buying.'})
+  seen.add(ids);out.append({'products':ps,'total':total,'currency':currency,'remaining':round(budget-total,2),'compatibility':'Not sure these work together. Please check before you buy.'})
   if len(out)==3:break
  return out
 
+_schema_ready_cache={}
 def schema_ready():
+ # Positive result cached per DB (health/chat call this per request;
+ # schema version only appears via owner migration + restart/clear).
+ # False is never cached, mirroring master.ready().
+ key=master._db_key()
+ if _schema_ready_cache.get(key):return True
  try:
-  with master.transaction() as c:return bool(master.q(c,'SELECT version FROM v3_schema_version WHERE version=?',('1',)).fetchone())
+  with master.transaction(readonly=True) as c:ok=bool(master.q(c,'SELECT version FROM v3_schema_version WHERE version=?',('1',)).fetchone())
  except Exception:return False
+ if ok:_schema_ready_cache[key]=True
+ return ok
 def ensure_schema():
  with master.transaction() as c:
   for sql in Path(__file__).with_name('v3_schema.sql').read_text().split(';'):

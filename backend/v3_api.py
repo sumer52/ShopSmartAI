@@ -1,11 +1,12 @@
 """Validated evidence-only advanced shopping actions."""
 from typing import Literal,Annotated
-from fastapi import APIRouter,HTTPException,Depends,Response,Request
+from fastapi import APIRouter,HTTPException,Depends,Response,Request,Query
 from pydantic import BaseModel,Field
 from backend import v3,master,evidence,voice,semantic,visual
 from backend.master_api import Criteria
 from backend.auth import optional_user
 from backend.session_security import owner_for,epoch_for,SessionMissing
+from backend.chatbot_experience import voice_confidence,review_evidence_status
 
 router=APIRouter(prefix='/api/v3')
 ID=Annotated[str,Field(min_length=1,max_length=150)]
@@ -40,7 +41,7 @@ def product(pid):
 @router.get('/capabilities')
 def capabilities():
  c=evidence.counts()
- return {'modes':v3.MODES[1:],'schema_ready':v3.schema_ready(),'evidence_schema_ready':evidence.ready(),'evidence_counts':c,'semantic_search':'configured' if semantic.enabled() else 'blocked: optional index not configured','image_carousel':'available' if c['images'] or c['image_links'] else 'blocked: no source images','image_search':'available' if c['images'] else 'blocked: no indexed images','visual_model':'optional CLIP configured; legacy fallback' if visual.configured() else 'legacy local colour/layout matcher','voice':'browser speech recognition if supported; opt-in server transcription','review_summary':'available for imported reviews' if c['reviews'] or c['review_bundles'] else 'blocked: no genuine review text','size_assistance':'available for imported product-specific or official brand charts' if c['size_charts'] else 'blocked: no verified size charts','compatibility':'source evidence or explicit catalog model claim; otherwise unknown','price_kind':'historical_dataset'}
+ return {'modes':v3.MODES[1:],'schema_ready':v3.schema_ready(),'evidence_schema_ready':evidence.ready(),'evidence_counts':c,'semantic_search':'configured' if semantic.enabled() else 'documented device-use concept fallback; optional index not configured','image_carousel':'available' if c['images'] or c['image_links'] else 'blocked: no source images','image_search':'available' if c['images'] else 'blocked: no indexed images','visual_model':'optional CLIP configured; legacy fallback' if visual.configured() else 'legacy local colour/layout matcher','voice':'browser speech recognition if supported; opt-in server transcription','review_summary':('insufficient_evidence gate: summaries need >=5 permitted individual reviews from >=2 sources per product' if c['reviews'] or c['review_bundles'] else 'blocked: no genuine review text; insufficient evidence'),'size_assistance':'available for imported product-specific or official brand charts' if c['size_charts'] else 'blocked: no verified size charts','compatibility':'source evidence or explicit catalog model claim; otherwise unknown','price_kind':'historical_dataset'}
 @router.get('/images/{image_id}')
 def image(image_id:str):
  if not __import__('re').fullmatch('[0-9a-f]{64}',image_id):raise HTTPException(404,'Image not found')
@@ -48,6 +49,20 @@ def image(image_id:str):
  if not result:raise HTTPException(404,'Image not found')
  mime,raw=result
  return Response(raw,media_type=mime,headers={'Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'})
+
+@router.get('/archive-status')
+def archive_status():
+ from backend.historical_archive import status
+ return status()
+@router.get('/archive-search')
+def archive_search(category:Literal['Smartphones','Laptops'],q:str=Query('',max_length=150),brand:str|None=Query(None,min_length=1,max_length=100),max_price:float|None=Query(None,gt=0,le=1e7,allow_inf_nan=False),limit:int=Query(20,ge=1,le=50),offset:int=Query(0,ge=0,le=10000)):
+ from backend.historical_archive import search
+ return search(category,q,brand,max_price,limit,offset)
+
+@router.get('/review-credibility-status')
+def review_credibility_status():
+ from backend.review_rank import status
+ return status()
 
 @router.post('/semantic-search')
 def semantic_search(req:SemanticRequest):
@@ -102,4 +117,7 @@ def image_search(req:ImageRequest):
 @router.post('/voice')
 def voice_input(req:voice.VoiceRequest,user=Depends(optional_user)):
  from backend.memory import quota
- return voice.transcribe(req,reserve=lambda:quota(user or '__guest_voice__',limit_override=20))
+ result=voice.transcribe(req,reserve=lambda:quota(user or '__guest_voice__',limit_override=20))
+ # Provider returns no confidence: report band 'unknown', never invent one.
+ result['confidence']=voice_confidence(result.get('transcript',''),None,req.language)
+ return result

@@ -1,8 +1,15 @@
 """Deterministic normalization and portable catalog persistence."""
-import csv, hashlib, io, json, os, re, sqlite3, zipfile
+import csv, hashlib, io, json, os, queue, re, sqlite3, threading, time, zipfile
 from pathlib import Path
 from contextlib import contextmanager
 ROOT=Path(__file__).resolve().parents[1]
+# Cache invalidators registered by higher layers (master.clear_cache).
+# Legacy ingest writes products directly; with long catalog cache TTLs
+# it must invalidate exactly like import/migration do. Registry avoids
+# a circular import (master imports this module).
+_cache_invalidators=[]
+def register_cache_invalidator(fn):
+ if fn not in _cache_invalidators:_cache_invalidators.append(fn)
 CATEGORY_RULES=[
  ('Laptops',r'\blaptops?\b|\bnotebook\b|macbook|thinkpad|ideapad|vivobook|chromebook'),
  ('Smartphones',r'\bsmartphones?\b|\bmobile phones?\b|\biphone\b|\b5g\b.*\bphone\b|\bphones?\b'),
@@ -43,28 +50,110 @@ def product(slug,license_,date,name,price,cat,brand='',specs=None,url='',source_
  specs={clean(k,60):clean(v,300) for k,v in (specs or {}).items() if clean(v)}
  pid=hashlib.sha256((slug+'|'+(source_id or name+'|'+str(price))).encode()).hexdigest()[:24]
  return dict(id=pid,name=name,category=cat,brand=clean(brand,100),price=price,currency=currency,specs=specs,source='https://www.kaggle.com/datasets/'+slug,license=license_,snapshot=date,product_url=clean(url,500) if str(url).startswith('https://') else '',rating=number(rating))
+# Tiny Postgres connection pool (perf P1): every transaction() used to
+# open a fresh Neon connection; a single chat turn opens dozens, and
+# connect latency dominated on the small Render instance. Pool is
+# bounded (default 4 idle, SHOPSMART_DB_POOL=0 disables) and discarded
+# on error. SQLite is unpooled.
+#
+# 2026-12-31 cold-latency pass: pooled connections are autocommit, so
+# read-only work (transaction(readonly=True): pool fetch, facets,
+# categories, stats, hydrate) pays no BEGIN/COMMIT round-trips to Neon
+# -- previously every read transaction committed, and _release rolled
+# back again. Write transactions issue explicit BEGIN/COMMIT, so
+# atomicity is unchanged. Idle connections are evicted after
+# SHOPSMART_DB_IDLE_S (default 240s, before Neon free scale-to-zero at
+# ~5min kills them server-side) and validated with SELECT 1 after
+# >60s idle, so a dead pooled connection is replaced instead of
+# failing the first user query that checks it out. TCP keepalives
+# surface half-open sockets sooner. Prepared statements are disabled
+# on Neon -pooler endpoints (PgBouncer transaction mode cannot hold
+# them); direct endpoints keep psycopg's default auto-prepare.
+_pool=queue.Queue();_pool_lock=threading.Lock();_pool_size=[0];_pool_url=[None]
+def _pool_max():
+ try:return max(0,min(8,int(os.getenv('SHOPSMART_DB_POOL','4'))))
+ except ValueError:return 4
+def _pool_idle_s():
+ try:return max(30.0,float(os.getenv('SHOPSMART_DB_IDLE_S','240')))
+ except ValueError:return 240.0
+def _pg_connect(url):
+ import psycopg
+ from urllib.parse import urlparse
+ kwargs=dict(connect_timeout=15,autocommit=True,
+  keepalives=1,keepalives_idle=30,keepalives_interval=10,keepalives_count=3)
+ if '-pooler' in (urlparse(url).hostname or ''):
+  kwargs['prepare_threshold']=None
+ return psycopg.connect(url,**kwargs)
+def _discard(con):
+ try:con.close()
+ except Exception:pass
+ with _pool_lock:_pool_size[0]=max(0,_pool_size[0]-1)
 def connect():
  url=os.getenv('DATABASE_URL','')
  if url:
-  import psycopg
-  return psycopg.connect(url,connect_timeout=15)
+  if _pool_max():
+   with _pool_lock:
+    if _pool_url[0]!=url:
+     _pool_url[0]=url;_pool_size[0]=0
+     while not _pool.empty():
+      try:_pool.get_nowait()[0].close()
+      except Exception:pass
+   while True:
+    try:con,released=_pool.get_nowait()
+    except queue.Empty:break
+    idle=time.monotonic()-released
+    if con.closed or idle>_pool_idle_s():
+     _discard(con);continue
+    if idle>60:
+     try:con.execute('SELECT 1').fetchone()
+     except Exception:_discard(con);continue
+    return con
+  con=_pg_connect(url)
+  if _pool_max():
+   with _pool_lock:_pool_size[0]+=1
+  return con
  db=Path(os.getenv('SQLITE_FILE',str(ROOT/'catalog'/'local.sqlite')))
  return sqlite3.connect(db,timeout=20)
+def _release(con,ok):
+ url=os.getenv('DATABASE_URL','')
+ if not url or not _pool_max():
+  con.close();return
+ if not ok or con.closed or _pool.qsize()>=_pool_max():
+  _discard(con);return
+ try:
+  # Autocommit reads leave no open transaction; a write path that
+  # already committed/rolled back is likewise clean. Roll back only
+  # if a transaction is somehow still open (psycopg3 status check,
+  # no round-trip when idle).
+  from psycopg.pq import TransactionStatus
+  if con.info.transaction_status!=TransactionStatus.IDLE:con.rollback()
+  _pool.put_nowait((con,time.monotonic()))
+ except Exception:
+  _discard(con)
 def adapt(sql):
  # Translate only actual bind markers, not question marks inside SQL literals.
  if not os.getenv('DATABASE_URL'):return sql
  return re.sub(r"'(?:''|[^'])*'|\?",lambda m:m.group(0) if m.group(0).startswith("'") else '%s',sql)
 @contextmanager
-def transaction():
+def transaction(readonly=False):
+ """Write transaction (explicit BEGIN/COMMIT on Postgres autocommit
+ connections; implicit on SQLite), or readonly=True for pure SELECT
+ work: no BEGIN/COMMIT/ROLLBACK round-trips, connection returns to
+ the pool clean. Callers must not write inside readonly=True."""
  con=connect()
+ pg=bool(os.getenv('DATABASE_URL'))
  try:
+  if pg and not readonly:con.execute('BEGIN')
   yield con
-  con.commit()
+  if not readonly:con.commit()
  except BaseException:
-  con.rollback()
+  if not readonly:
+   try:con.rollback()
+   except Exception:pass
+  _release(con,False)
   raise
- finally:
-  con.close()
+ else:
+  _release(con,True)
 def init():
  with transaction() as con:
   con.execute('CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, brand TEXT NOT NULL, price DOUBLE PRECISION NOT NULL, currency TEXT NOT NULL, payload TEXT NOT NULL, search_text TEXT NOT NULL)')
@@ -75,10 +164,28 @@ def ingest(rows):
  q=adapt('INSERT INTO products (id,name,category,brand,price,currency,payload,search_text) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,category=excluded.category,brand=excluded.brand,price=excluded.price,currency=excluded.currency,payload=excluded.payload,search_text=excluded.search_text')
  with transaction() as con:
   cur=con.cursor();cur.executemany(q,values)
+ clear_stats_cache()
+ for fn in _cache_invalidators:fn()
  return len(values)
+_stats_cache={};_stats_lock=threading.Lock()
+def clear_stats_cache():
+ with _stats_lock:_stats_cache.clear()
 def stats():
- with transaction() as con:
-  return dict(con.execute('SELECT category,COUNT(*) FROM products GROUP BY category ORDER BY category').fetchall())
+ # TTL-cached: /health and the legacy assistant called this GROUP BY
+ # over all products on every request. The catalog is a static
+ # archive; ingest() clears the cache, and the TTL (default matches
+ # the 1800s pool TTL) bounds staleness from out-of-process writes.
+ try:ttl=max(5.0,float(os.getenv('SHOPSMART_STATS_TTL_S','1800')))
+ except ValueError:ttl=1800.0
+ key=(os.getenv('SQLITE_FILE',''),
+  hashlib.sha256(os.getenv('DATABASE_URL','').encode()).hexdigest())
+ with _stats_lock:
+  hit=_stats_cache.get(key)
+  if hit and time.monotonic()-hit[0]<ttl:return dict(hit[1])
+ with transaction(readonly=True) as con:
+  result=dict(con.execute('SELECT category,COUNT(*) FROM products GROUP BY category ORDER BY category').fetchall())
+ with _stats_lock:_stats_cache[key]=(time.monotonic(),result)
+ return dict(result)
 def find(category=None,budget=None,terms=None,ids=None,limit=250,ascending=False):
  clauses=[];args=[]
  if category:clauses.append('category=?');args.append(category)
@@ -88,7 +195,7 @@ def find(category=None,budget=None,terms=None,ids=None,limit=250,ascending=False
  if terms:
   clauses.append('('+' OR '.join('search_text LIKE ?' for _ in terms)+')');args+=['%'+x.lower().replace('%','').replace('_','')+'%' for x in terms]
  q='SELECT payload FROM products'+(' WHERE '+' AND '.join(clauses) if clauses else '')+' ORDER BY price '+('ASC' if ascending else 'DESC')+' LIMIT ?'
- with transaction() as con:
+ with transaction(readonly=True) as con:
   rows=con.execute(adapt(q),args+[min(limit,1000)]).fetchall()
  return [json.loads(row[0]) for row in rows]
 def load_file(path):

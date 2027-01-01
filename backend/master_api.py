@@ -28,6 +28,7 @@ class Criteria(BaseModel):
  max_price:float|None=Field(default=None,ge=0,le=1e7,allow_inf_nan=False)
  min_rating:float|None=Field(default=None,ge=0,le=5,allow_inf_nan=False)
  exclude_attributes:dict[str,list[str]]=Field(default_factory=dict,max_length=20)
+ priorities:list[Annotated[str,Field(min_length=1,max_length=40)]]=Field(default_factory=list,max_length=10)
  attributes:dict[str,str|list[str]|NumericFilter]=Field(default_factory=dict,max_length=30)
  @model_validator(mode='after')
  def check(self):
@@ -56,7 +57,8 @@ class ImportRequest(BaseModel):
  metadata:ImportMeta
  products:list[dict]=Field(min_length=1,max_length=5000)
 class ShoppingAction(BaseModel):
- type:str=Field(pattern='^(budget|refine|reset_filters)$')
+ product_id:str|None=Field(default=None,pattern=r'^[a-zA-Z0-9_-]{1,150}$')
+ type:str=Field(pattern='^(budget|refine|reset_filters|purchase_select|purchase_confirm|purchase_cancel)$')
  min_price:float|None=Field(default=None,ge=0,le=1e7,allow_inf_nan=False)
  max_price:float|None=Field(default=None,ge=0,le=1e7,allow_inf_nan=False)
  brand:str|None=Field(default=None,max_length=100)
@@ -68,7 +70,9 @@ class ShoppingAction(BaseModel):
  @model_validator(mode='after')
  def check(self):
   if self.type=='budget' and (self.min_price is None or self.max_price is None):raise ValueError('Both budget handles are required')
-  Criteria.model_validate(self.model_dump(exclude_none=True,exclude={'type'}))
+  if self.type=='purchase_select' and not self.product_id:raise ValueError('Product ID required')
+  if self.type!='purchase_select' and self.product_id:raise ValueError('Unexpected product ID')
+  Criteria.model_validate(self.model_dump(exclude_none=True,exclude={'type','product_id'}))
   return self
 
 def validated(f):

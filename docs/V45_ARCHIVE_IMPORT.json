@@ -1,0 +1,45 @@
+{
+  "sources": [
+    {
+      "source_id": "phones-flipkart-2022-03-20",
+      "source_url": "https://www.kaggle.com/datasets/devsubhash/flipkart-mobiles-dataset",
+      "license": "CC0 (dataset uploader declaration)",
+      "published_on": "2022-03-20",
+      "archive_sha256": "b441ad1af8946a05ff5a21410576312d33cccc0081736ea76bacdf3ba671448e",
+      "rights_note": "Historical factual attributes only. No retailer authorization, live price, availability, images, descriptions or individual reviews asserted."
+    },
+    {
+      "source_id": "laptops-flipkart-2024-08-11",
+      "source_url": "https://www.kaggle.com/datasets/mrmars1010/flipkart-product-datalaptops",
+      "license": "CC0 (dataset uploader declaration)",
+      "published_on": "2024-08-11",
+      "archive_sha256": "6d952c62ad6c8f144bfd3bf4d652ec8ab0dd5d34f2bb6433ce211f15f8ccf8ad",
+      "rights_note": "Historical factual attributes only. No retailer authorization, live price, availability, images, descriptions or individual reviews asserted."
+    }
+  ],
+  "metrics": {
+    "phones": {
+      "source_rows": 3114,
+      "unique_variants": 2825,
+      "invalid_rows": 99,
+      "duplicates": 190,
+      "conflicting_fields_nulled": 160,
+      "with_historical_price": 2761,
+      "with_source_product_url": 0
+    },
+    "laptops": {
+      "source_rows": 960,
+      "unique_variants": 592,
+      "invalid_rows": 0,
+      "duplicates": 368,
+      "conflicting_fields_nulled": 9,
+      "with_historical_price": 586,
+      "with_source_product_url": 592
+    }
+  },
+  "stage_verified_counts": {
+    "Smartphones": 2825,
+    "Laptops": 592
+  },
+  "scope": "Isolated archive, not active offers, product matching with existing catalog unverified"
+}

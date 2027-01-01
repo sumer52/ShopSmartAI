@@ -10,6 +10,8 @@ from PIL import Image,ImageOps
 from pydantic import BaseModel,ConfigDict,Field,model_validator
 from backend import master,visual
 from backend.evidence_policy import access
+from backend.review_intelligence import analyze
+from backend.chatbot_experience import annotate_review_payload,image_confidence
 
 MODEL='rgb-grid-hist-v1'
 MAX_IMAGES=10000
@@ -79,10 +81,15 @@ class Manifest(BaseModel):
  compatibility:list[CompatibilitySource]=Field(default_factory=list,max_length=10000)
  size_charts:list[SizeSource]=Field(default_factory=list,max_length=1000)
 
+_ready_cache={}
 def ready():
+ key=master._db_key()
+ if _ready_cache.get(key):return True
  try:
-  with master.transaction() as c:return bool(master.q(c,'SELECT version FROM v3_schema_version WHERE version=?',('2',)).fetchone())
+  with master.transaction(readonly=True) as c:ok=bool(master.q(c,'SELECT version FROM v3_schema_version WHERE version=?',('2',)).fetchone())
  except Exception:return False
+ if ok:_ready_cache[key]=True
+ return ok
 
 def counts():
  if not ready():return {'images':0,'image_links':0,'reviews':0,'review_bundles':0,'compatibility':0,'size_charts':0}
@@ -150,10 +157,23 @@ def import_manifest(manifest,root):
  master.clear_cache()
  return counts()
 
+_attach_probe={'at':0.0,'has_images':None,'db':None}
 def attach_images(products):
- if not products or not ready():return products
+ if not products:return products
+ # Probe results cached 60s: attach_images runs on every search/chat
+ # page and the ready/empty checks were 3 DB round-trips per call.
+ import time as _time
+ now=_time.monotonic()
+ import os as _os,hashlib as _hashlib
+ db=(_os.getenv('SQLITE_FILE',''),_hashlib.sha256(_os.getenv('DATABASE_URL','').encode()).hexdigest())
+ if _attach_probe['db']==db and _attach_probe['has_images'] is False and now-_attach_probe['at']<60:
+  return products
+ if not ready():
+  _attach_probe.update(at=now,has_images=False,db=db);return products
  with master.transaction() as c:
-  if not master.q(c,'SELECT 1 FROM evidence_images LIMIT 1').fetchone() and not master.q(c,'SELECT 1 FROM evidence_image_links LIMIT 1').fetchone():return products
+  if not master.q(c,'SELECT 1 FROM evidence_images LIMIT 1').fetchone() and not master.q(c,'SELECT 1 FROM evidence_image_links LIMIT 1').fetchone():
+   _attach_probe.update(at=now,has_images=False,db=db);return products
+  _attach_probe.update(at=now,has_images=True,db=db)
   lookup={p['id']:p for p in products}
   ids=list(lookup)
   for i in range(0,len(ids),400):
@@ -187,7 +207,7 @@ def search_image(encoded,mime,criteria=None):
  else:
   with master.transaction() as c:rows=master.q(c,'SELECT id,product_id,descriptor,license,sha256 FROM evidence_images LIMIT ?',(MAX_IMAGES+1,)).fetchall()
  rows=[r for r in rows if access(r[3])]
- if not rows:return {'status':'blocked','products':[],'message':'Image validated, but no permitted catalog images are indexed. Describe the item to search by text.'}
+ if not rows:return {'status':'blocked','products':[],'message':'I cannot match this photo yet. Describe the item in words instead.'}
  if len(rows)>MAX_IMAGES:raise ValueError('Visual index exceeds supported capacity')
  scores=visual.similarities(raw,rows)
  model=visual.MODEL if scores is not None else MODEL
@@ -207,30 +227,35 @@ def search_image(encoded,mime,criteria=None):
   for pid,score in batch:
    p=eligible.get(pid)
    if not p or p['fingerprint'] in seen:continue
-   p['visual_similarity']=round(score,3);matches.append(p);seen.add(p['fingerprint'])
+   p['visual_similarity']=round(score,3);p['visual_confidence']=image_confidence(score,model);matches.append(p);seen.add(p['fingerprint'])
    if len(matches)==5:break
   if len(matches)==5:break
- return {'status':'available','products':matches,'model':model,'message':('Visual resemblance using CLIP image embeddings; shared or similar photographs do not confirm an exact SKU. Historical catalog prices.' if scores is not None else 'Visual resemblance based on recorded images (colour and layout, not product identification). Historical catalog prices.') if matches else 'No visually similar indexed products match your filters.'}
+ return {'status':'available','products':matches,'model':model,'confidence':image_confidence(matches[0]['visual_similarity'],model,(matches[0]['visual_similarity']-matches[1]['visual_similarity']) if len(matches)>1 else None) if matches else image_confidence(None,model),'message':('These look similar to your photo. Similar look does not mean the same product. Prices are old saved (historical) prices.' if matches else 'Nothing similar matches your choices. Try different words or filters.')}
 
 # Extractive evidence: distinct reviews, not generated sentiment or fabricated quotes.
 def reviews(pid):
  p=master.get_product(pid)
  if not p:raise KeyError(pid)
  base={'rating':p['rating'],'review_count':p['review_count']}
- rows=[];bundles=[]
+ rows=[];bundles=[];individuals=[]
  if ready():
   with master.transaction() as c:
    allowed=[lic for lic, in master.q(c,'SELECT DISTINCT license FROM evidence_reviews WHERE product_id=?',(pid,)).fetchall() if access(lic)]
    if allowed:
     pred='product_id=? AND license IN ('+','.join('?' for _ in allowed)+')';params=[pid,*allowed]
     n=master.q(c,'SELECT COUNT(*) FROM evidence_reviews WHERE '+pred,params).fetchone()[0]
-    rows=master.q(c,'SELECT review_text,source_url FROM evidence_reviews WHERE '+pred+' ORDER BY id LIMIT 500',params).fetchall()
+    individuals=master.q(c,'SELECT id,review_text,source_url FROM evidence_reviews WHERE '+pred+' ORDER BY id LIMIT 500',params).fetchall()
+    rows=[(text,url) for _,text,url in individuals]
    else:n=0
    allowed=[lic for lic, in master.q(c,'SELECT DISTINCT license FROM evidence_review_bundles WHERE product_id=?',(pid,)).fetchall() if access(lic)]
    if allowed:
     bundles=master.q(c,'SELECT review_text,source_url,reported_ids FROM evidence_review_bundles WHERE product_id=? AND license IN ('+','.join('?' for _ in allowed)+') ORDER BY id LIMIT 50',[pid,*allowed]).fetchall()
  else:n=0
- if not rows and not bundles:return {**base,'status':'blocked','summary':None,'message':'Genuine review text is not present for this product in the permitted catalogue. Recorded rating and review count (if present) are historical catalog fields, not a review summary.'}
+ from backend.review_rank import read_summary
+ precomputed=read_summary(pid)
+ if not rows and not bundles and precomputed and precomputed.get('analyzed_reviews',0):
+  return annotate_review_payload({**base,'status':'available','summary':None,'intelligence':precomputed,'imported_review_count':precomputed['analyzed_reviews'],'analyzed_review_count':precomputed['analyzed_reviews'],'message':'Summary from reviews I can use. This cannot prove reviews are real.'})
+ if not rows and not bundles:return annotate_review_payload({**base,'status':'blocked','summary':None,'intelligence':analyze([]),'message':'I have no review text for this product. A saved rating alone is not a review summary.'})
  groups={'fit':r'\b(?:fit|size|sizing|tight|loose)\b','battery':r'\b(?:battery|charging|charge)\b','build quality':r'\b(?:build|durability|material|quality)\b','comfort':r'\b(?:comfort|comfortable|uncomfortable)\b','delivery':r'\b(?:delivery|packaging|shipping)\b','performance':r'\b(?:performance|speed|slow|fast|lag)\b','value':r'\b(?:price|value|expensive|cheap)\b','display':r'\b(?:display|screen|picture)\b','sound':r'\b(?:sound|audio|volume)\b'}
  themes=[]
  for label,pattern in groups.items():
@@ -254,14 +279,14 @@ def reviews(pid):
  for label,pattern in groups.items():
   hits=[(t,u) for t,u,_ in bundles if re.search(pattern,t,re.I)]
   if hits:aggregate_themes.append({'theme':label,'source_bundle_mentions':len(hits),'examples':[{'excerpt':t[:180],'source_url':u} for t,u in hits[:1]]})
- aggregate={'source_bundle_count':len(bundles),'themes':aggregate_themes,'note':'Source concatenates reviews without reliable text boundaries. Bundle mentions are not counts of individual reviews; no sentiment prevalence can be established.'} if bundles else None
- return {**base,'status':'available','aggregate_review_evidence':aggregate,'imported_review_count':n,'analyzed_review_count':len(rows),'summary':themes,'statements':statements,'sample':[{'excerpt':t[:180],'source_url':u} for t,u in rows[:3]],'message':('Imported source includes concatenated review content; individual review boundaries are unknown. ' if bundles else '')+'Themes and excerpts from imported review evidence; mentions are not verified sentiment or representative of all customers.'+(' Limited individual review evidence.' if len(rows)<5 else '')}
+ aggregate={'source_bundle_count':len(bundles),'themes':aggregate_themes,'note':'Reviews were saved together, so I cannot count them one by one.'} if bundles else None
+ return annotate_review_payload({**base,'status':'available','intelligence':precomputed or {k:v for k,v in analyze(individuals).items() if k!='audit'},'aggregate_review_evidence':aggregate,'imported_review_count':n,'analyzed_review_count':len(rows),'summary':themes,'statements':statements,'sample':[{'excerpt':t[:180],'source_url':u} for t,u in rows[:3]],'message':('Some reviews were saved together, so counts are rough. ' if bundles else '')+'Main points from the reviews I can use. This is not what every buyer thinks.'+(' Only a few reviews, so be careful.' if len(rows)<5 else '')})
 
 def compatibility(a,b):
  if ready():
   with master.transaction() as c:
    row=master.q(c,'SELECT status,evidence,source_url,author,license FROM evidence_compatibility WHERE product_id=? AND accessory_id=?',tuple(sorted([a,b]))).fetchone()
-  if row and access(row[4]):return {'status':row[0],'message':row[1],'source_url':row[2],'author':row[3],'license':row[4],'note':'Source-reported compatibility; verify exact variant before purchase.'}
+  if row and access(row[4]):return {'status':row[0],'message':row[1],'source_url':row[2],'author':row[3],'license':row[4],'note':'Check your exact model before you buy.'}
  # Narrow source-title evidence: exact Apple iPhone model and explicit case-for claim.
  # This reports the original listing claim, never independently verified compatibility.
  ps=master.all_matches({},[a,b])
@@ -274,8 +299,8 @@ def compatibility(a,b):
   if not dm or re.match(r'\s+(?:ultra|air|e|se)\b',dn[dm.end():]):continue
   targets=[m.group(1) for m in re.finditer(r'\b(?:case(?: cover)?|cover(?: case)?)\s+for\s+('+pattern+r')',an)]
   if dm.group(1) in targets:
-   return {'status':'catalog_claim','message':'The historical accessory title explicitly lists this iPhone model. This is not manufacturer-verified compatibility. Confirm the exact model before buying.','source_url':accessory.get('product_url') or accessory['source_url'],'evidence':accessory['name'],'note':'Dataset listing claim only.'}
- return {'status':'unknown','message':'No verified compatibility record. Check exact model, dimensions, connector and manufacturer instructions.'}
+   return {'status':'catalog_claim','message':'The product name lists this iPhone model. The maker has not confirmed it fits. Check your exact model before buying.','source_url':accessory.get('product_url') or accessory['source_url'],'evidence':accessory['name'],'note':'This is only what the listing says.'}
+ return {'status':'unknown','message':'I cannot confirm this fits. Check your exact model and size before buying.'}
 
 def size_assistance(pid,measurements=None):
  p=master.get_product(pid)
@@ -284,10 +309,10 @@ def size_assistance(pid,measurements=None):
  row=None
  if ready():
   with master.transaction() as c:row=master.q(c,'SELECT chart,source_url,author,license FROM evidence_size_charts WHERE product_id=?',(pid,)).fetchone()
- if not row or not access(row[3],factual_chart=True):return {**base,'status':'unknown','message':'No verified product-specific size chart is available. No fit can be recommended.'}
+ if not row or not access(row[3],factual_chart=True):return {**base,'status':'unknown','message':'I have no size chart for this product. So I cannot suggest a size.'}
  chart=json.loads(row[0]);keys=list(chart['rows'][0]['ranges'])
  base.update({'scope':chart.get('scope','product_specific'),'chart':chart,'source_url':row[1],'author':row[2],'license':row[3],'required_measurements':keys})
- if measurements is None or not set(keys).issubset(measurements):return {**base,'status':'measurements_required','message':'Enter the required measurements in centimetres using the source chart instructions.'}
+ if measurements is None or not set(keys).issubset(measurements):return {**base,'status':'measurements_required','message':'Enter your measurements in centimetres.'}
  sizes=[r['size'] for r in chart['rows'] if all(r['ranges'][k][0]<=measurements[k]<=r['ranges'][k][1] for k in keys)]
  if chart.get('scope')=='brand_guidance':
   hint='Official brand-level '+chart['size_system']+' guide; not a product-specific fit or availability claim.'
