@@ -81,7 +81,7 @@
 
    <section class="home-section" aria-labelledby="homeCatsHeading">
     <div class="home-section-head"><h2 id="homeCatsHeading">Shop by category</h2><p id="homeCatsNote" class="subtle">Loading live catalog counts…</p></div>
-    <div id="homeCats" class="category-grid" aria-live="polite" aria-busy="true"></div>
+    <div id="homeCats" class="category-grid" aria-busy="true"></div>
    </section>
 
    <section class="home-section" id="homeRecentSection" aria-labelledby="homeRecentHeading" hidden>
@@ -90,7 +90,7 @@
    </section>
 
   </div>
-  <div id="messages" role="log" aria-label="Chat messages" aria-busy="false"></div><div id="announcer" class="sr-only" aria-live="polite"></div><button id="jumpLatest" class="jump-latest" type="button" hidden>Jump to latest</button>
+  <div id="messages" role="log" aria-live="off" aria-label="Chat messages" aria-busy="false"></div><div id="announcer" class="sr-only" aria-live="polite"></div><button id="jumpLatest" class="jump-latest" type="button" hidden>Jump to latest</button>
  </section>
  <div id="bottom" class="bottom"><form id="composer"><label class="sr-only" for="input">Shopping question</label><textarea id="input" name="message" rows="2" maxlength="2000" required autocomplete="off" placeholder="What are you shopping for?" aria-label="Shopping question" aria-describedby="inputStatus" enterkeyhint="send"></textarea><div class="composebar"><div class="input-tools"><button id="imageSearch" type="button" class="icon-button" aria-label="Search using an image" data-icon="image"></button><button id="voice" type="button" class="icon-button" aria-label="Voice input" data-icon="mic"></button><span id="inputStatus" role="status" class="subtle">Type, speak, or search by image</span><span id="charCount" class="char-count" aria-hidden="true"></span></div><button id="send" type="submit" aria-label="Send message"><span class="send-label">Send</span><span class="send-icon" data-icon="arrow"></span></button></div></form><p class="notice" id="notice">Catalog prices are historical. Check the seller for current price and availability.</p></div>
 </main>

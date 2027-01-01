@@ -49,7 +49,10 @@ class CorsTests(unittest.TestCase):
     def test_known_first_party_always_allowed(self):
         origins = frontend_origins('')
         self.assertIn('https://shopsmartai-app.vercel.app', origins)
-        self.assertIn('https://shopsmartai-9bjr6qpen-sumer7.vercel.app', origins)
+        # ECC security: staging/localhost no longer trusted by default;
+        # staging service lists its preview in FRONTEND_ORIGINS env.
+        self.assertNotIn('https://shopsmartai-9bjr6qpen-sumer7.vercel.app', origins)
+        self.assertIn('https://shopsmartai-9bjr6qpen-sumer7.vercel.app', frontend_origins('https://shopsmartai-9bjr6qpen-sumer7.vercel.app'))
         self.assertNotIn('*', origins)
         # Even a stale Render env value cannot lock out the real frontend.
         self.assertIn('https://shopsmartai-app.vercel.app',
@@ -240,8 +243,7 @@ class StagingGapHttpTests(unittest.TestCase):
 
     # --- CORS ---
     def test_cors_preflight_production_and_staging(self):
-        for origin in ('https://shopsmartai-app.vercel.app',
-                       'https://shopsmartai-9bjr6qpen-sumer7.vercel.app'):
+        for origin in ('https://shopsmartai-app.vercel.app',):
             r = self.client.options('/api/chat', headers={
                 'Origin': origin,
                 'Access-Control-Request-Method': 'POST',

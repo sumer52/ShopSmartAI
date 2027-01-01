@@ -249,7 +249,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   return box;
  }
  function budgetSlider(data,disabled=false){
-  const box=el('section','budget-panel'),heading=el('div','budget-header'),label=el('h3','','Your budget'),count=el('div','match-count');count.setAttribute('aria-live','polite');heading.append(label,count);box.append(heading);
+  const box=el('section','budget-panel'),heading=el('div','budget-header'),label=el('h3','','Your budget'),count=el('div','match-count');count.setAttribute('aria-hidden','true');heading.append(label,count);box.append(heading);
   const lo=Number(data.min),hi=Number(data.max),currency=data.currency||'INR';
   let values=[Math.max(0,Number(data.selected_min??lo)),Math.max(0,Number(data.selected_max??hi))],seq=0,timer=null;
   const fmt=n=>money(n,currency),summary=el('strong','range-summary');
