@@ -146,13 +146,13 @@ def memory_summary(raw):
             "personal_ranking": memory["personal_ranking"],
             "alerts_consent": memory["alerts_consent"],
             "rows": rows,
-            "storage": "guest: this device only; signed-in: private cloud "
-                       "workspace (existing /api/workspace)",
-            "note": ("Remembered across chats because you opted in. Edit or "
-                     "delete any row; turning consent off stops reuse."
+            "storage": "Guest: this device only. Signed in: your private "
+                       "account space.",
+            "note": ("Saved because you said yes. Edit or delete any row. "
+                     "Turn it off to stop saving."
                      if memory["consent"] else
-                     "Not remembered across chats. Opt in to reuse budget, "
-                     "brand, size and use-case in new chats.")}
+                     "Not saved across chats. Turn it on to reuse your "
+                     "budget, brand and size.")}
 
 
 def delete_memory_field(raw, field):
@@ -264,8 +264,7 @@ def next_clarification(state):
         question = f"What is your maximum budget for {category}?"
     return {"field": field, "question": question, "options": list(options),
             "value_score": score,
-            "reason": f"{field} is unknown and changes the shortlist most; "
-                      "known and already-asked fields are not repeated."}
+            "reason": "This one answer will help me pick better."}
 
 
 # --------------------------------------------------------------------------
@@ -324,7 +323,7 @@ def apply_feedback(products, feedback, memory=None):
     if not vote or target is None:
         return {"products": items, "changed": False, "learned": learned,
                 "memory": mem, "persisted": False,
-                "explanation": "No usable feedback; order unchanged.",
+                "explanation": "Nothing changed.",
                 "why_not_reasons": list(WHY_NOT_REASONS)}
     target_brand = _brand(target).casefold()
     target_price = _price(target)
@@ -346,11 +345,11 @@ def apply_feedback(products, feedback, memory=None):
                 delta -= 40; reasons.append(f"Same brand you rejected ({_brand(target)})")
             elif why == "too_expensive" and price is not None \
                     and target_price is not None and price >= target_price:
-                delta -= 30; reasons.append("Priced at or above the one you called too expensive")
+                delta -= 30; reasons.append("Costs as much as the one you rejected")
             elif why == "poor_reviews":
                 rating = product.get("rating")
                 if isinstance(rating, (int, float)) and rating < 3.5:
-                    delta -= 20; reasons.append("Recorded rating below 3.5")
+                    delta -= 20; reasons.append("Saved rating is below 3.5")
             elif why == "wrong_size":
                 size = str((product.get("specs") or {}).get("size")
                            or product.get("size") or "")
@@ -387,13 +386,13 @@ def apply_feedback(products, feedback, memory=None):
             mem["excluded_brands"] = _clean_list(
                 [*mem["excluded_brands"], *learned["disliked_brands"]])
     label = next((r["label"] for r in WHY_NOT_REASONS if r["id"] == why), None)
-    explanation = ("Moved this up and similar-brand items with it."
+    explanation = ("Moved this up. Similar brand items moved up too."
                    if vote == "up" else
                    "Moved this down" + (f" ({label.lower()})" if label else "")
-                   + " and reranked the rest instantly.")
-    explanation += (" Preference saved to your consented memory."
+                   + ". The list is updated.")
+    explanation += (" Saved for next time, as you allowed."
                     if persisted else
-                    " Applied to this session only — memory consent is off.")
+                    " This chat only. Saving is off.")
     return {"products": reranked, "changed": changed, "learned": learned,
             "memory": mem, "persisted": persisted,
             "explanation": explanation,
@@ -412,9 +411,8 @@ def personal_rank(products, memory):
     enabled = bool(mem["consent"] and mem["personal_ranking"])
     if not enabled:
         return {"products": items, "enabled": False, "changed": False,
-                "explanation": "Personal ranking is off. Order is the "
-                               "catalog ranking only; opt in under "
-                               "Preferences to personalize it."}
+                "explanation": "Saved-preference sorting is off. Turn it on "
+                               "in Preferences if you want it."}
     brands = {b.casefold() for b in mem["brands"]}
     liked = {b.casefold() for b in mem["feedback"]["liked_brands"]}
     disliked_ids = set(mem["feedback"]["disliked_product_ids"])
@@ -448,10 +446,8 @@ def personal_rank(products, memory):
     reranked = [p for _, _, p in sorted(scored, key=lambda x: (x[0], x[1]))]
     changed = [str(p.get("id")) for p in reranked] != [str(p.get("id")) for p in items]
     return {"products": reranked, "enabled": True, "changed": changed,
-            "explanation": "Personal ranking on (your opt-in): preferred "
-                           "brand, budget, size, use-case and past feedback "
-                           "nudge order within a capped boost. Each card "
-                           "shows its reasons; turn it off anytime."}
+            "explanation": "Your saved choices helped sort this list. "
+                           "Each card says why. Turn it off anytime."}
 
 
 # --------------------------------------------------------------------------
@@ -472,9 +468,9 @@ def retailer_ui_status():
             "enabled": bool(row["enabled"]),
             "is_retailer": bool(row["is_retailer"]),
             "freshness": row["freshness"],
-            "ui_label": ("Historical catalog (recorded prices, not live)"
+            "ui_label": ("My saved list (old prices, not live)"
                          if not row["is_retailer"] else
-                         "Not connected — no authorized feed"),
+                         "Not connected"),
             "ui_detail": row["reason"],
             "live_prices": False,
             "live_stock": False,
@@ -484,8 +480,8 @@ def retailer_ui_status():
             "active_sources": [r["name"] for r in rows if r["enabled"]],
             "blocked_retailers": [r["name"] for r in rows
                                   if r["is_retailer"] and r["blocked"]],
-            "note": "No retailer prices or stock are fetched, scraped or "
-                    "simulated. Catalog prices are historical snapshots."}
+            "note": "Shop prices and stock are not connected. Prices here "
+                    "are old saved (historical) prices."}
 
 
 # --------------------------------------------------------------------------
@@ -513,30 +509,23 @@ def review_evidence_status(analyzed_count=0, source_count=0, bundle_count=0):
         bundles = 0
     if analyzed < MIN_REVIEWS_FOR_SUMMARY or sources < MIN_SOURCES_FOR_SUMMARY:
         return {"status": "insufficient_evidence",
-                "label": "Insufficient review evidence",
+                "label": "Not enough reviews",
                 "analyzed_reviews": analyzed, "source_count": sources,
                 "bundle_count": bundles, "summary_allowed": False,
-                "message": (f"Only {analyzed} permitted individual "
-                            f"review(s) from {sources} source(s) are "
-                            "available; at least "
-                            f"{MIN_REVIEWS_FOR_SUMMARY} reviews from "
-                            f"{MIN_SOURCES_FOR_SUMMARY} sources are needed "
-                            "before themes or sentiment are summarized. "
-                            "Recorded rating/count are historical catalog "
-                            "fields, not a review summary."),
-                "limitations": "No authenticity verdict is made from a "
-                               "small sample."}
+                "message": (f"I have only {analyzed} reviews I can use. "
+                            f"I need at least {MIN_REVIEWS_FOR_SUMMARY} "
+                            "before I summarise them. The saved rating "
+                            "alone is not a review summary."),
+                "limitations": "Too few reviews to judge if they are real."}
     level = "limited" if analyzed < 20 else "available"
     return {"status": level,
-            "label": ("Limited review evidence" if level == "limited"
-                      else "Review evidence available"),
+            "label": ("Few reviews" if level == "limited"
+                      else "Reviews available"),
             "analyzed_reviews": analyzed, "source_count": sources,
             "bundle_count": bundles, "summary_allowed": True,
-            "message": (f"{analyzed} permitted individual reviews from "
-                        f"{sources} sources. Themes are cue counts, not "
-                        "representative sentiment."),
-            "limitations": "Heuristic cue analysis, not proof of "
-                           "authenticity or of all-customer opinion."}
+            "message": (f"Based on {analyzed} reviews. This is a rough "
+                        "guide, not what every buyer thinks."),
+            "limitations": "This cannot prove reviews are real."}
 
 
 def annotate_review_payload(payload):
@@ -612,13 +601,13 @@ def voice_confidence(transcript, confidence=None, language="auto",
         band = "low"
     warnings = []
     if not text:
-        warnings.append("No speech was recognized. Type your query or retry.")
+        warnings.append("I heard nothing. Type your question, or try again.")
     if band in ("low", "unknown") and re.search(r"\d", text):
-        warnings.append("Check numbers (budget/size) carefully — speech "
-                        "recognition often mishears them.")
+        warnings.append("Please check numbers like budget and size. "
+                        "Voice often hears them wrong.")
     if band == "low":
-        warnings.append("Low recognition confidence: edit the text before "
-                        "sending, or type instead.")
+        warnings.append("I may have heard this wrong. Please fix the "
+                        "text, or type instead.")
     requested = str(language or "auto").casefold()
     mismatch = (requested in ("hi", "te", "en")
                 and detected not in (requested, "hinglish", "te-roman")
@@ -635,11 +624,10 @@ def voice_confidence(transcript, confidence=None, language="auto",
             "auto_send": False,
             "alternatives": alts,
             "warnings": warnings,
-            "label": {"high": "Heard clearly — please confirm",
-                      "medium": "Heard with some uncertainty — please check",
-                      "low": "Uncertain transcription — please edit",
-                      "unknown": "Transcription confidence not reported — "
-                                 "please check"}[band]}
+            "label": {"high": "Heard clearly. Please confirm.",
+                      "medium": "Heard most of it. Please check.",
+                      "low": "Not sure I heard right. Please fix it.",
+                      "unknown": "Please check this text."}[band]}
 
 
 def image_confidence(score, model="legacy", margin=None):
@@ -651,8 +639,8 @@ def image_confidence(score, model="legacy", margin=None):
         value = None
     if value is None or value != value:
         return {"score": None, "band": "unknown", "exact_match_claimed": False,
-                "label": "Visual match confidence unavailable",
-                "message": "Describe the item to search by text instead."}
+                "label": "Cannot judge this photo match",
+                "message": "Describe the item in words instead."}
     value = max(0.0, min(1.0, value))
     clip = "clip" in str(model or "").casefold()
     high, medium = (0.85, 0.70) if clip else (0.90, 0.78)
@@ -668,12 +656,11 @@ def image_confidence(score, model="legacy", margin=None):
             "model": str(model or "legacy"),
             "exact_match_claimed": False,
             "close_alternatives": close,
-            "label": {"high": "Strong visual resemblance",
-                      "medium": "Possible visual resemblance",
-                      "low": "Weak visual resemblance"}[band],
-            "message": "Resemblance only — this does not confirm the exact "
-                       "product, variant, price or stock. Check the card "
-                       "details before deciding."}
+            "label": {"high": "Looks very similar",
+                      "medium": "Looks similar",
+                      "low": "Looks a little similar"}[band],
+            "message": "Similar look only. It may not be the same product. "
+                       "Check the details before you decide."}
 
 
 # --------------------------------------------------------------------------
@@ -683,13 +670,11 @@ def image_confidence(score, model="legacy", margin=None):
 STREAMING_STATUS = {
     "status_streaming": True,
     "token_streaming": False,
-    "first_event": "status (sent before catalog work starts)",
-    "answer_delivery": "single grounded final event",
-    "reason": "Answer text is rendered server-side from validated catalog "
-              "records; streaming ungrounded tokens could state prices or "
-              "products that fail the guardrail, so tokens are not streamed.",
-    "cache": "categories/config/status are briefly cacheable; chat, "
-             "workspace and prices are never cached (no-store).",
+    "first_event": "status first",
+    "answer_delivery": "one checked final answer",
+    "reason": "I check every product and price before showing the answer. "
+              "That is why words do not stream one by one.",
+    "cache": "Chat answers and prices are never saved in cache.",
 }
 
 _STATUS_CACHE = {}
@@ -711,8 +696,8 @@ def cached_status(key, builder, ttl=_STATUS_CACHE_TTL, now=None):
 def stream_status_events():
     """Ordered honest status labels for /api/chat/stream."""
     return ["Understanding your request…",
-            "Checking the recorded catalog…",
-            "Applying your filters and ranking matches…"]
+            "Checking my saved product list…",
+            "Picking the best matches for you…"]
 
 
 # --------------------------------------------------------------------------
@@ -756,8 +741,7 @@ def evaluate_watches(watches, offers=None, consent=False):
     if not consent:
         return {"status": "consent_required", "alerts": [],
                 "watches": clean,
-                "message": "Alerts are off. Opt in to watch for price "
-                           "drops or back-in-stock updates."}
+                "message": "Alerts are off. Turn them on to watch prices."}
     live = {}
     for offer in offers or []:
         if not isinstance(offer, dict):
@@ -803,14 +787,12 @@ def evaluate_watches(watches, offers=None, consent=False):
               "watching")
     return {"status": status, "alerts": alerts, "pending": pending,
             "watches": clean,
-            "message": ("Price/stock alerts need an authorized live retailer "
-                        "feed, which is not connected yet. Your watchlist "
-                        "is saved locally (or in your signed-in workspace) "
-                        "and nothing will be sent until a real feed "
-                        "confirms a change."
+            "message": ("Live shop prices are not connected yet. Your "
+                        "watch list is saved. No alert will be sent until "
+                        "a real price change is confirmed."
                         if status == "blocked_no_authorized_feed" else
-                        "Watching with your consent; alerts only fire on "
-                        "authorized live offers.")}
+                        "Watching as you allowed. Alerts need a real live "
+                        "price change.")}
 
 
 # --------------------------------------------------------------------------
@@ -893,7 +875,7 @@ def enrich_chat_result(result, preferences=None):
                               "explanation": personal["explanation"]}
                              if personal else
                              {"enabled": False, "changed": False,
-                              "explanation": "No products to rank."}),
+                              "explanation": "No products to sort."}),
         "streaming": dict(STREAMING_STATUS),
         "alerts": {"consent": memory["alerts_consent"],
                    "status": "blocked_no_authorized_feed"},

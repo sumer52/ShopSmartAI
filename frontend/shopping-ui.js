@@ -259,7 +259,7 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
   const extremes=el('div','range-extremes');extremes.append(el('span','',fmt(lo)),el('span','',fmt(hi)));
   const fields=el('div','budget-fields');
   const numberFields=[0,1].map(i=>{const l=el('label','',i===0?'Minimum price':'Maximum price'),n=el('input');n.type='number';n.min=0;n.max=10000000;n.step='.01';n.inputMode='decimal';n.disabled=disabled;n.value=String(values[i]);l.append(n);fields.append(l);return n});
-  const status=el('p','subtle budget-status','Recorded dataset prices, not live offers. Dragging snaps to round amounts; type an exact price below if you need one.');
+  const status=el('p','subtle budget-status','Old saved prices, not today\'s prices. Drag, or type an exact budget below.');
   const actions=el('div','budget-actions');
   const apply=btn('Apply budget',()=>{if(valid())send('Apply '+fmt(values[0])+' – '+fmt(values[1]),{type:'budget',min_price:values[0],max_price:values[1]})},'action');
   const reset=btn('Reset',()=>{values=[lo,hi];sync(true);schedule()},'choice');actions.append(reset,apply);
@@ -354,9 +354,93 @@ export function createShoppingUI({el,btn,api,money,send,modal,icon,onView,advanc
    Unknown types are ignored, every component must be backed by real data on
    the message (or on the component itself), interactive components only live
    on the latest message, and greeting/help turns never show commerce UI. */
-export const KNOWN_COMPONENTS=new Set(['text','markdown','product_cards','budget_slider','category_selector','filter_chips','quick_replies','comparison_table','spec_table','review_summary','clarification','empty_state','error_state','purchase_links']);
-const INTERACTIVE=new Set(['budget_slider','category_selector','filter_chips','quick_replies','clarification']);
-const COMMERCE=new Set(['product_cards','budget_slider','category_selector','filter_chips','comparison_table','spec_table','purchase_links']);
+export const KNOWN_COMPONENTS=new Set(['text','markdown','product_cards','budget_slider','category_selector','filter_chips','quick_replies','comparison_table','spec_table','review_summary','clarification','empty_state','error_state','purchase_links','chart','data_table','product_carousel','product_grid','image_gallery','variant_selector','filter_form','pros_cons','source_freshness','share_conversation']);
+/* Generative UI registry mirror (backend/ui_plan.py COMPONENT_REGISTRY).
+   Same types, same real-data gates; unknown types never render. */
+export const COMPONENT_REGISTRY={
+ text:{category:'content',interactive:false},markdown:{category:'content',interactive:false},
+ product_cards:{category:'products',interactive:false},product_carousel:{category:'products',interactive:false},
+ product_grid:{category:'products',interactive:false},image_gallery:{category:'products',interactive:false},
+ variant_selector:{category:'products',interactive:true},budget_slider:{category:'input',interactive:true},
+ category_selector:{category:'input',interactive:true},filter_chips:{category:'input',interactive:true},
+ filter_form:{category:'input',interactive:true},quick_replies:{category:'input',interactive:true},
+ clarification:{category:'input',interactive:true},comparison_table:{category:'data',interactive:false},
+ data_table:{category:'data',interactive:true},spec_table:{category:'data',interactive:false},
+ chart:{category:'data',interactive:false},review_summary:{category:'reviews',interactive:false},
+ pros_cons:{category:'reviews',interactive:false},source_freshness:{category:'trust',interactive:false},
+ purchase_links:{category:'commerce',interactive:true},share_conversation:{category:'actions',interactive:true},
+ empty_state:{category:'state',interactive:false},error_state:{category:'state',interactive:false}};
+export const CHART_KINDS=['bar','radar','spec','line','sentiment'];
+/* Prompt-injection / markup sanitiser: model or user text is data.
+   Strip tags, script URLs and event handlers; cap length. Rendering
+   still uses textContent everywhere, so this is defence in depth. */
+export function sanitizeText(value,limit=600){
+ let text=String(value??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'');
+ text=text.replace(/<[^>]*>/g,'');
+ text=text.replace(/\[([^\]]{0,120})\]\(([^)\s]+)\)/g,(m,label,url)=>safeHttpsUrl(url)?`[${label}](${safeHttpsUrl(url)})`:label);
+ text=text.replace(/\b(?:javascript|data|vbscript)\s*:/gi,'').replace(/\bon\w+\s*=/gi,'');
+ return text.replace(/[ \t]{2,}/g,' ').trim().slice(0,limit);
+}
+export function safeHttpsUrl(value){
+ try{const u=new URL(String(value||''));return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}
+}
+const finiteNum=v=>{const n=Number(v);return Number.isFinite(n)?n:null};
+export function validChart(raw){
+ const kind=str(raw?.chart_kind);if(!CHART_KINDS.includes(kind))return null;
+ const series=(Array.isArray(raw.series)?raw.series:[]).slice(0,6).map(s=>({
+  label:sanitizeText(s?.label,120),
+  points:(Array.isArray(s?.points)?s.points:[]).slice(0,24).map(pt=>({
+   label:sanitizeText(pt?.label,120),value:finiteNum(pt?.value),
+   date:/^\d{4}-\d{2}-\d{2}$/.test(String(pt?.date||''))?String(pt.date):null,
+   product_id:pt?.product_id?String(pt.product_id):null}))
+   .filter(pt=>pt.label&&pt.value!==null)})).filter(s=>s.label&&s.points.length);
+ const points=series.flatMap(s=>s.points);
+ if(!points.length)return null;
+ if((kind==='bar'||kind==='spec')&&points.length<2)return null;
+ if(kind==='radar'){
+  if(series.length<2||series.some(s=>s.points.length<3))return null;
+  const axes=series[0].points.map(p=>p.label).sort().join('|');
+  if(series.some(s=>s.points.map(p=>p.label).sort().join('|')!==axes))return null;
+  if(points.some(p=>p.value<0||p.value>100))return null;
+ }
+ if(kind==='line'){
+  const dates=new Set(points.map(p=>p.date).filter(Boolean));
+  if(points.length<2||dates.size<2||!str(raw.source))return null;
+ }
+ if(kind==='sentiment'){
+  if(raw.review_gate?.summary_allowed!==true)return null;
+  if(points.some(p=>p.value<0))return null;
+ }
+ return{type:'chart',chart_kind:kind,title:sanitizeText(raw.title,160)||'Chart',
+  unit:sanitizeText(raw.unit,30),series,source:sanitizeText(raw.source,120),
+  freshness:['historical','live','observed','unknown'].includes(raw.freshness)?raw.freshness:'unknown',
+  note:sanitizeText(raw.note,300)};
+}
+export function plainTextFallback(components,message={}){
+ const parts=[];const products=Array.isArray(message.products)?message.products:[];
+ if(str(message.text))parts.push(sanitizeText(message.text,4000));
+ for(const comp of components||[]){
+  let text='';
+  if(comp.type==='chart')text=[comp.title,...comp.series.flatMap(s=>s.points.map(p=>`- ${s.label}: ${p.label} = ${p.value}${comp.unit||''}`)),comp.note].filter(Boolean).join('\n');
+  else if(comp.type==='data_table')text=[comp.title,...comp.rows.map(r=>Object.values(r.cells).join(' | '))].filter(Boolean).join('\n');
+  else if(['product_cards','product_carousel','product_grid'].includes(comp.type))
+   text=(comp.products||products).map((p,i)=>`${i+1}. ${productDisplay(p).title}${p.price!=null?' — ₹'+Number(p.price).toLocaleString('en-IN'):''}`).join('\n');
+  else if(comp.type==='pros_cons')text=[comp.pros?.length?'Good points: '+comp.pros.join('; '):'',comp.cons?.length?'Watch out: '+comp.cons.join('; '):''].filter(Boolean).join('\n');
+  else if(comp.type==='source_freshness')text=comp.sources.map(s=>`Source: ${s.label} (${s.freshness})${s.note?' — '+s.note:''}`).join('\n');
+  else if(comp.type==='clarification')text=comp.question||'';
+  else if(comp.type==='filter_form')text=comp.fields.map(f=>`${f.label}: ${(f.options||[]).join(', ')}`).join('\n');
+  else if(comp.type==='variant_selector')text=comp.groups.map(g=>`${g.name}: ${g.options.join(', ')}`).join('\n');
+  else if(comp.type==='image_gallery')text=comp.images.map(i=>i.alt||'Product photo').join('\n');
+  else if(comp.type==='share_conversation')text=comp.share_url||'';
+  else if(['text','markdown','empty_state','error_state'].includes(comp.type))text=message.text?'':(comp.content||'');
+  else if(comp.type==='spec_table')text=comp.rows.map(r=>`${r.label}: ${r.value}`).join('\n');
+  else if(comp.type==='comparison_table'&&comp.data?.rows)text=comp.data.rows.map(r=>`${r.label}: ${(r.values||[]).join(' | ')}`).join('\n');
+  if(text&&!parts.includes(text))parts.push(text);
+ }
+ return parts.join('\n\n');
+}
+const INTERACTIVE=new Set(['budget_slider','category_selector','filter_chips','quick_replies','clarification','filter_form','variant_selector','share_conversation']);
+const COMMERCE=new Set(['product_cards','product_carousel','product_grid','image_gallery','variant_selector','budget_slider','category_selector','filter_chips','filter_form','comparison_table','data_table','spec_table','chart','pros_cons','purchase_links']);
 const GREETING_TYPES=new Set(['greeting','chitchat','help','small_talk']);
 const str=v=>typeof v==='string'?v.trim():'';
 export function normalizeOptions(raw,cap=8){
@@ -409,9 +493,9 @@ export function validateUiPlan(plan,message={},isLatest=true){
   }else if(type==='spec_table'){
    let rows=[];
    if(Array.isArray(raw.rows))rows=raw.rows.filter(r=>r&&str(r.label)).map(r=>({label:str(r.label),value:String(r.value??'Not recorded')}));
-   else if(raw.specs&&typeof raw.specs==='object')rows=Object.entries(raw.specs).filter(([,v])=>v!=null&&v!=='').map(([k,v])=>({label:k.replaceAll('_',' '),value:String(v)}));
-   else if(products.length===1&&products[0].specs)rows=Object.entries(products[0].specs).filter(([,v])=>v).map(([k,v])=>({label:k.replaceAll('_',' '),value:String(v)}));
-   if(rows.length)comp={type,rows:rows.slice(0,30),title:str(raw.title)||'Specifications'};
+   else if(raw.specs&&typeof raw.specs==='object')rows=Object.entries(raw.specs).filter(([,v])=>v!=null&&v!=='').map(([k,v])=>({label:specLabel(k),value:specValue(k,v)||sanitizeText(v,160)}));
+   else if(products.length===1&&products[0].specs)rows=readableSpecs(products[0].specs,12).map(line=>{const i=line.indexOf(': ');return{label:line.slice(0,i),value:line.slice(i+2)}});
+   if(rows.length)comp={type,rows:rows.slice(0,30),title:sanitizeText(raw.title,120)||'Details'};
   }else if(type==='review_summary'){
    const data=raw.data??message.review_insights;
    if(data&&(data.message||data.intelligence||data.rating!=null))comp={type,data};
@@ -424,6 +508,59 @@ export function validateUiPlan(plan,message={},isLatest=true){
   }else if(type==='empty_state'||type==='error_state'){
    const content=str(raw.text??raw.content??raw.message)||str(message.text);
    if(content)comp={type,content};
+  }else if(type==='product_carousel'||type==='product_grid'){
+   const ids=Array.isArray(raw.product_ids)?raw.product_ids.map(String):null;
+   const list=ids?products.filter(p=>ids.includes(String(p.id))):products;
+   if(list.length>=2)comp={type,products:list.slice(0,20),title:sanitizeText(raw.title,120)};
+  }else if(type==='chart'){
+   comp=validChart(raw);
+  }else if(type==='data_table'){
+   const columns=(Array.isArray(raw.columns)?raw.columns:[]).slice(0,12)
+    .filter(c=>c&&str(c.key)).map(c=>({key:str(c.key),label:sanitizeText(c.label,80)||str(c.key),sortable:c.sortable!==false}));
+   const keys=new Set(columns.map(c=>c.key));
+   const rows=(Array.isArray(raw.rows)?raw.rows:[]).slice(0,50)
+    .filter(r=>r&&r.cells&&typeof r.cells==='object')
+    .map(r=>({cells:Object.fromEntries(Object.entries(r.cells).filter(([k])=>keys.has(k)).map(([k,v])=>[k,sanitizeText(v,160)]))}))
+    .filter(r=>Object.keys(r.cells).length);
+   if(columns.length&&rows.length)comp={type,title:sanitizeText(raw.title,120),columns,rows,
+    sortable:raw.sortable!==false,filterable:raw.filterable!==false,
+    sticky_first_column:raw.sticky_first_column!==false,
+    highlight_differences:raw.highlight_differences!==false};
+  }else if(type==='image_gallery'){
+   const product=products.find(p=>String(p.id)===String(raw.product_id));
+   const images=(Array.isArray(raw.images)?raw.images:[]).slice(0,12)
+    .map(i=>({url:safeHttpsUrl(i?.url),alt:sanitizeText(i?.alt,160)}))
+    .filter(i=>i.url);
+   if(product&&images.length)comp={type,product,images,title:sanitizeText(raw.title,120)};
+  }else if(type==='variant_selector'){
+   const product=products.find(p=>String(p.id)===String(raw.product_id));
+   const groups=(Array.isArray(raw.groups)?raw.groups:[]).slice(0,6)
+    .map(g=>({name:sanitizeText(g?.name,60),options:normalizeOptions(g?.options,24).map(o=>o.label)}))
+    .filter(g=>g.name&&g.options.length>=2);
+   if(product&&groups.length&&isLatest)comp={type,product,groups,title:sanitizeText(raw.title,120)};
+  }else if(type==='filter_form'){
+   const fields=(Array.isArray(raw.fields)?raw.fields:[]).slice(0,8)
+    .filter(f=>f&&str(f.name)&&['select','radio','checkbox','range','text'].includes(f.kind))
+    .map(f=>({name:str(f.name),label:sanitizeText(f.label,80)||str(f.name),kind:f.kind,
+     options:normalizeOptions(f.options,40).map(o=>o.label),
+     min:finiteNum(f.min),max:finiteNum(f.max),value:f.value??null}))
+    .filter(f=>!['select','radio','checkbox'].includes(f.kind)||f.options.length);
+   if(fields.length&&isLatest)comp={type,fields,title:sanitizeText(raw.title,120),
+    submit_label:sanitizeText(raw.submit_label,60)||'Show products'};
+  }else if(type==='pros_cons'){
+   const pros=(Array.isArray(raw.pros)?raw.pros:[]).slice(0,4).map(x=>sanitizeText(x,200)).filter(Boolean);
+   const cons=(Array.isArray(raw.cons)?raw.cons:[]).slice(0,4).map(x=>sanitizeText(x,200)).filter(Boolean);
+   if(pros.length||cons.length)comp={type,pros,cons,title:sanitizeText(raw.title,120)};
+  }else if(type==='source_freshness'){
+   const sources=(Array.isArray(raw.sources)?raw.sources:[]).slice(0,8)
+    .filter(s=>s&&str(s.label)&&['historical','live','observed','unknown'].includes(s.freshness))
+    .map(s=>({label:sanitizeText(s.label,120),freshness:s.freshness,url:safeHttpsUrl(s.url),note:sanitizeText(s.note,200)}));
+   if(sources.length)comp={type,sources,title:sanitizeText(raw.title,120)};
+  }else if(type==='share_conversation'){
+   const shareUrl=safeHttpsUrl(raw.share_url);
+   let actions=(Array.isArray(raw.actions)?raw.actions:[]).filter(a=>['copy_text','copy_link','native_share','download_text'].includes(a));
+   if(!shareUrl)actions=actions.filter(a=>a!=='copy_link');
+   if(actions.length&&isLatest)comp={type,actions:[...new Set(actions)],share_url:shareUrl,title:sanitizeText(raw.title,80)};
   }else if(type==='purchase_links'){
    if(message.purchase)comp={type,purchase:message.purchase};
    else{
@@ -504,10 +641,66 @@ export function popularQueries(categories,cap=6){
  return (Array.isArray(categories)?categories:[])
   .filter(c=>c&&typeof c.name==='string'&&c.name.trim()&&Number(c.count)>0)
   .slice().sort((a,b)=>Number(b.count)-Number(a.count)).slice(0,cap)
-  .map(c=>({label:'Best '+c.name.toLowerCase()+' for my budget',value:'Help me choose from '+c.name+'. Ask me my budget and priorities.',category:c.name,count:Number(c.count)}));
+  .map(c=>({label:'Best '+c.name.toLowerCase()+' for my budget',value:'Show me '+c.name+'. Ask my budget first.',category:c.name,count:Number(c.count)}));
 }
 /** Honest price provenance label: only an explicit live flag may say live. */
-export const priceKindLabel=p=>p&&(p.price_kind==='live'||p.live_price===true)?'Live price — confirm at checkout':'Recorded dataset price';
+export const priceKindLabel=p=>p&&(p.price_kind==='live'||p.live_price===true)?'Live price — check at checkout':'Old saved (historical) price';
+/* ---- Plain-language helpers (mirror backend/plain_language.py) ----
+   Readable spec names/values and jargon-free text for anything the
+   frontend renders itself. Raw keys and IDs never reach the user. */
+const SPEC_LABELS={ram_gb:'RAM',ram:'RAM',storage_gb:'Storage',storage:'Storage',battery_mah:'Battery',battery:'Battery',battery_info:'Battery',battery_life_h:'Battery life',screen_inches:'Screen size',display:'Screen',display_type:'Screen type',resolution:'Screen clarity',refresh_rate_hz:'Refresh rate',processor:'Processor',cpu_name:'Processor',chipset:'Processor',gpu_name:'Graphics',graphics_card:'Graphics',weight_kg:'Weight',camera:'Camera',rear_camera_mp:'Rear camera',front_camera_mp:'Front camera',charging_w:'Charging',network:'Network',sim:'SIM',connectivity:'Connection',connection_type:'Connection',noise_cancellation:'Noise cancellation',operating_system:'Operating system',colour:'Colour',color:'Colour',size:'Size',size_system:'Size type',material:'Material',pattern:'Pattern',gender:'For',fit:'Fit',occasion:'Occasion',watch_type:'Watch type',skin_type:'Skin type',pack_size:'Pack size',capacity_l:'Capacity',net_weight_g:'Net weight',quantity_ml:'Quantity',catalog_category:'Category',product_type:'Type',warranty:'Warranty',ports:'Ports',smart_tv:'Smart TV',storage_type:'Storage type',use_case:'Good for',review_count:'Number of reviews'};
+export function specLabel(key){
+ const k=String(key||'').trim().toLowerCase();
+ if(SPEC_LABELS[k])return SPEC_LABELS[k];
+ const words=k.split(/[_\s]+/).filter(w=>w&&w!=='gb'&&w!=='mah');
+ return words.map(w=>['ram','cpu','gpu','usb','tv'].includes(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(' ')||'Detail';
+}
+const SPEC_UNITS={ram_gb:'GB',storage_gb:'GB',battery_mah:'mAh',screen_inches:'inch',refresh_rate_hz:'Hz',weight_kg:'kg',rear_camera_mp:'MP',front_camera_mp:'MP',charging_w:'W',battery_life_h:'hours',capacity_l:'litres',net_weight_g:'g',quantity_ml:'ml'};
+export function specValue(key,value){
+ const text=String(value??'').replace(/\s+/g,' ').trim();
+ if(!text||['unknown','not recorded','none','null','n/a','-'].includes(text.toLowerCase()))return'';
+ const unit=SPEC_UNITS[String(key||'').toLowerCase()];
+ if(unit&&/^\d[\d,]*(\.\d+)?$/.test(text)){const n=Number(text.replaceAll(',',''));return (Number.isInteger(n)?n.toLocaleString('en-IN'):n)+' '+unit}
+ return text;
+}
+const SKIP_SPEC_KEYS=new Set(['id','product_id','sku','dataset','source','source_url','product_url','image','images','fingerprint','external_id','snapshot','license','price_kind','currency','category']);
+export function readableSpecs(specs,limit=4){
+ if(!specs||typeof specs!=='object')return[];
+ const order=['ram_gb','storage_gb','processor','cpu_name','battery_mah','screen_inches','display_type','refresh_rate_hz','camera','rear_camera_mp','network','colour','color','size','material','weight_kg','connectivity','noise_cancellation'];
+ const keys=[...order.filter(k=>k in specs),...Object.keys(specs).filter(k=>!order.includes(k))];
+ const out=[],seen=new Set();
+ for(const key of keys){
+  if(SKIP_SPEC_KEYS.has(String(key).toLowerCase()))continue;
+  const label=specLabel(key);let value=specValue(key,specs[key]);
+  if(!value||seen.has(label)||/\b[0-9a-f]{24}\b/i.test(value))continue;
+  if(value.length>60)value=value.slice(0,57).trimEnd()+'…';
+  seen.add(label);out.push(label+': '+value);
+  if(out.length>=limit)break;
+ }
+ return out;
+}
+const JARGON_SWAPS=[[/historical dataset prices?/gi,'old saved (historical) price'],[/historical catalog prices?/gi,'old saved (historical) price'],[/recorded catalog/gi,'saved list'],[/catalog records?/gi,'saved products'],[/documented attributes?/gi,'saved details'],[/recorded price/gi,'saved price'],[/recorded rating/gi,'saved rating'],[/specifications?/gi,'details'],[/attributes?/gi,'details'],[/shortlist/gi,'list'],[/implausible/gi,'looks wrong'],[/insufficient (?:review )?evidence/gi,'not enough reviews'],[/authorized (?:live )?(?:retailer )?feed/gi,'live shop connection'],[/dataset/gi,'saved list'],[/recorded/gi,'saved'],[/documented/gi,'saved']];
+export function plainText(text){
+ let out=String(text||'').replace(/\b(?:[0-9a-f]{24}|[0-9a-f]{8}-[0-9a-f-]{27,})\b/gi,'');
+ for(const[pattern,replacement]of JARGON_SWAPS)out=out.replace(pattern,replacement);
+ out=out.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g,m=>specLabel(m));
+ return out.replace(/; /g,'. ').replace(/[ \t]{2,}/g,' ').trim();
+}
+export const JARGON_BLOCKLIST=['historical dataset','dataset-backed','recorded catalog','documented attributes','evidence-based','value proxy','rating reliability','specification unknown','minimum not established','implausible','shortlist','insufficient evidence','authorized feed','blocked_by_authorization','historical_catalog','score_breakdown','validated catalog','exact sku','embeddings','consented memory','memory consent','personal ranking'];
+export function readabilityIssues(text,maxWords=22){
+ const raw=String(text||''),low=raw.toLowerCase(),issues=[];
+ for(const term of JARGON_BLOCKLIST)if(low.includes(term))issues.push('jargon: '+term);
+ const snake=raw.match(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/);if(snake)issues.push('raw key: '+snake[0]);
+ if(/\b[0-9a-f]{24}\b/i.test(raw))issues.push('raw id');
+ for(const line of raw.split('\n')){
+  const clean=line.trim().replace(/^•\s*/,'').replace(/^[^:]{2,30}:\s+/,'');
+  for(const sentence of clean.split(/(?<=[.!?।])\s+/)){
+   const words=sentence.trim().split(/\s+/).filter(Boolean).length;
+   if(words>maxWords)issues.push('long sentence ('+words+' words): '+sentence.slice(0,80));
+  }
+ }
+ return issues;
+}
 /** Rows whose recorded values actually differ across the shown columns. */
 export function differingRows(rows,shown){
  return (Array.isArray(rows)?rows:[]).map(row=>{
@@ -579,7 +772,7 @@ export function comparisonMarkdown(data,shown,diffOnly=false){
  if(idx.length<2)return'';
  const esc=v=>String(v??'Not recorded').replaceAll('|','\\|').replaceAll('\n',' ');
  const differs=differingRows(data.rows,idx);
- const lines=['| Specification | '+idx.map(i=>esc(productDisplay(data.products[i]).title)).join(' | ')+' |','|---|'+idx.map(()=>'---').join('|')+'|'];
+ const lines=['| Detail | '+idx.map(i=>esc(productDisplay(data.products[i]).title)).join(' | ')+' |','|---|'+idx.map(()=>'---').join('|')+'|'];
  (data.rows||[]).forEach((row,ri)=>{if(diffOnly&&!differs[ri])return;lines.push('| '+esc(row.label)+' | '+idx.map(i=>esc(row.values?.[i])).join(' | ')+' |')});
  return lines.join('\n');
 }

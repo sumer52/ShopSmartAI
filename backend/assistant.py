@@ -10,36 +10,37 @@ from backend.retrieval import retrieve
 from backend.llm import AssistantModel
 from backend.research import research,scrub_query
 from backend.product_title import display_name as _display_name
+from backend import plain_language as plain
 
 COPY={
 'en':{
- 'hello':'Hi! I’m ShopSmart AI, your shopping assistant. What would you like to buy? You can also ask a general question, compare products, or ask me to research a current product.',
- 'thanks':'You’re welcome! Ask me if you need more details, a comparison, or help choosing another product.',
- 'help':'Of course. Tell me what you are looking for, or ask me anything about shopping. I can explain specifications, find products in our catalog, compare options, and research current products online.',
- 'categories':'Our catalog contains {count:,} historical product records in {categories} categories. Here are some available categories. Select one or describe what you need.',
- 'budget':'What is your maximum budget for {category}? I’ll use that to find suitable products in our catalog.',
- 'use':'What will you use it for, and which features matter most? This helps me avoid recommending unsuitable products.',
- 'browse':'Our catalog has {count:,} records in {category}. Here are real examples from those records. Tell me your budget and what you need, and I can narrow the list.',
- 'recommend':'Based on your requirements, I found these catalog matches.',
- 'exact':'I found the following matching model records in our catalog.',
- 'recent':'Here are the relevant products from your previous results.',
- 'top':'My strongest evidence-based match is {name} — recorded price {price}.',
- 'example':'One catalog example is {name} — recorded price {price}.',
- 'evidence':'Recorded evidence',
- 'unverified':'The data does not establish all of your requested features. I can’t confirm a perfect match.',
- 'historic':'These are historical catalog prices, not current retailer offers. Check seller availability and prices before buying.',
- 'none':'I couldn’t find an exact documented match in our catalog. I won’t invent a product or substitute a different model. I can research the web if you want.',
- 'no_category':'Tell me the product or category you have in mind. You can also ask a general question.',
- 'web_intro':'I searched the web separately from our catalog. Here is what the retrieved sources say.',
- 'web_note':'Web research is time-sensitive and is not a guarantee of price, stock, or seller reliability. Check the linked sources.',
- 'web_missing':'Live web search is currently unavailable. I can still search our historical catalog; I will not invent current prices.',
- 'web_quota':'The free web-search allowance has been reached for now. You can still use the catalog and try research later.',
- 'web_empty':'I couldn’t find reliable web results for that query. Try a more specific product or model name.',
- 'web_prompt':'What product or model should I research online? Tell me the name, or choose a category and budget.',
- 'general_fallback':'I can help with general shopping questions, product features, comparisons, and catalog recommendations. My general AI response is temporarily unavailable; try a more specific question or sign in for a larger allowance.',
- 'reset':'No problem — let’s start fresh. What are you shopping for?',
- 'cheapest':'Lowest recorded price among these products is {name} — {price}.',
- 'follow_missing':'I don’t have a previous product list in this chat. Tell me which product you want to compare.',
+ 'hello':"Hi! I'm ShopSmart AI. What do you want to buy?",
+ 'thanks':"You're welcome! Ask me if you want more details or a comparison.",
+ 'help':'Sure. Tell me what you want to buy. I can find products, compare them, and explain shopping words.',
+ 'categories':'I have {count:,} saved products in {categories} groups. Pick a group below. Or tell me what you need.',
+ 'budget':'What is your budget for {category}?',
+ 'use':'What will you mainly use it for?',
+ 'browse':'Here are some {category} from my saved list. Tell me your budget. Then I can pick better ones for you.',
+ 'recommend':'Here are the best matches for you.',
+ 'exact':'I found this model in my saved list.',
+ 'recent':'Here are products from your last list.',
+ 'top':'Top pick: {name} — {price}.',
+ 'example':'One option: {name} — {price}.',
+ 'evidence':'Good points',
+ 'unverified':'Some details you asked for are missing. So I cannot promise a perfect match.',
+ 'historic':"These are old saved (historical) prices, not today's prices. Check the price and stock before you buy.",
+ 'none':'I could not find an exact documented match for that. I will not make up a product. Try a different name, or ask me to search online.',
+ 'no_category':'What do you want to buy?',
+ 'web_intro':'I searched online. Here is what the sources say.',
+ 'web_note':'Online prices and stock can change. Check the source links before you buy.',
+ 'web_missing':"Online search is unavailable right now. I can still search my saved list. I will not make up today's price.",
+ 'web_quota':"Today's free online searches are finished. You can still use my saved list. Try online search later.",
+ 'web_empty':'I found no trusted online results. Try the full product or model name.',
+ 'web_prompt':'Which product should I search online?',
+ 'general_fallback':'I can help with shopping, product details and comparisons. I cannot answer that clearly right now. Try a shorter question, or tell me what you want to buy.',
+ 'reset':'Okay, fresh start. What do you want to buy?',
+ 'cheapest':'Cheapest here: {name} — {price}.',
+ 'follow_missing':'I do not have your last product list. Which product should I compare?',
  'web_choice':'Research online','catalog_choice':'Show catalog categories','no_budget':'No budget limit','general_use':'General use',
 },
 'hi':{
@@ -57,7 +58,7 @@ COPY={
  'example':'कैटलॉग का एक उदाहरण {name} है — दर्ज कीमत {price}।',
  'evidence':'दर्ज जानकारी',
  'unverified':'आपकी सभी सुविधाओं का प्रमाण उपलब्ध नहीं है। पूरी तरह उपयुक्त होने की पुष्टि नहीं कर सकता।',
- 'historic':'ये पुराने कैटलॉग की कीमतें हैं, वर्तमान ऑनलाइन ऑफर नहीं। खरीदने से पहले विक्रेता से कीमत और स्टॉक जांचें।',
+ 'historic':'ये पुरानी दर्ज (historical) कीमतें हैं, आज की कीमत नहीं। खरीदने से पहले कीमत और स्टॉक जांच लें।',
  'none':'कैटलॉग में इसका सटीक प्रमाणित रिकॉर्ड नहीं मिला। मैं कोई काल्पनिक उत्पाद नहीं बताऊंगा। चाहें तो ऑनलाइन रिसर्च कर सकता हूं।',
  'no_category':'आपको कौन-सा उत्पाद चाहिए? श्रेणी चुनें या कोई सामान्य सवाल पूछें।',
  'web_intro':'मैंने कैटलॉग से अलग ऑनलाइन रिसर्च की है। प्राप्त स्रोतों से यह जानकारी मिली।',
@@ -87,7 +88,7 @@ COPY={
  'example':'క్యాటలాగ్ ఉదాహరణ {name} — నమోదైన ధర {price}.',
  'evidence':'నమోదైన సమాచారం',
  'unverified':'మీకు కావాల్సిన అన్ని ఫీచర్లకు ఆధారం లేదు. పూర్తిగా సరిపోతుందని నిర్ధారించలేను.',
- 'historic':'ఇవి పాత క్యాటలాగ్ ధరలు, ప్రస్తుత ఆన్‌లైన్ ఆఫర్లు కాదు. కొనేముందు విక్రేత వద్ద తనిఖీ చేయండి.',
+ 'historic':'ఇవి పాత నమోదైన (historical) ధరలు, నేటి ధరలు కాదు. కొనే ముందు ధర, స్టాక్ చూసుకోండి.',
  'none':'క్యాటలాగ్‌లో సరిపోయే రికార్డు దొరకలేదు. లేని ఉత్పత్తిని చెప్పను. కావాలంటే ఆన్‌లైన్‌లో పరిశోధించగలను.',
  'no_category':'ఏ వస్తువు కావాలి? కేటగిరీ ఎంచుకోండి లేదా సాధారణ ప్రశ్న అడగండి.',
  'web_intro':'క్యాటలాగ్‌కు వేరుగా వెబ్‌లో పరిశోధించాను. దొరికిన మూలాల సమాచారం ఇది.',
@@ -182,8 +183,8 @@ def budget_options(category,copy):
  if category in ('Televisions','Appliances','Furniture','Cameras','Tablets'):return ['₹10,000','₹30,000','₹60,000',copy['no_budget']]
  return ['₹100','₹500','₹1,000',copy['no_budget']]
 def compare_table(rows,note):
- fields=sorted(set().union(*(r.get('specs',{}) for r in rows)))[:20]
- return {'products':rows,'rows':[{'label':'Recorded price','values':[price_text(x) for x in rows]}]+[{'label':k.replace('_',' ').title(),'values':[r.get('specs',{}).get(k,'Unknown') for r in rows]} for k in fields],'note':note}
+ fields=sorted(set().union(*(r.get('specs',{}) for r in rows)))[:14]
+ return {'products':rows,'rows':[{'label':'Recorded price','values':[price_text(x) for x in rows]}]+[{'label':plain.spec_label(k),'values':[plain.spec_value(k,r.get('specs',{}).get(k)) or 'Not recorded' for r in rows]} for k in fields],'note':plain.plainify(note)}
 def price_text(p):
  return ('₹' if p.get('currency')=='INR' else p.get('currency','')+' ')+format(p['price'],',.0f')
 FEATURE_KEYS={
@@ -191,13 +192,13 @@ FEATURE_KEYS={
  'Smartphones':['ram','battery','processor','display','camera','sim'],
  'Headphones':['connectivity','battery','noise_cancellation','catalog_category'],
 }
-def describe_catalog(rows,p,copy,ai,intent,query,message):
+def describe_catalog(rows,p,copy,ai,intent,query,message,lang='en'):
  if not rows:return copy['none']
  # Choose only within retrieved rows; a model may not create a product.
  best=rows[0]
  if intent=='followup' and re.search(r'\b(?:cheapest|lowest price|least expensive|cheaper)\b',message,re.I):
   best=min(rows,key=lambda r:r['price'])
-  return copy['cheapest'].format(name=_display_name(best),price=price_text(best))+'\n\n'+copy['historic']
+  return plain.structure(found=copy['cheapest'].format(name=_display_name(best),price=price_text(best)),price_note=copy['historic'],next_step=True,lang=lang)
  evidence=FEATURE_KEYS.get(best.get('category'),list(best.get('specs',{})))
  requested_priority=set(p.get('priorities',[]))
  if 'gaming' in requested_priority and best.get('category')=='Laptops':evidence=['gpu_name','ram_gb','storage_gb','cpu_name']
@@ -219,10 +220,11 @@ def describe_catalog(rows,p,copy,ai,intent,query,message):
  intro=copy['exact'] if intent=='specific' else copy['recent'] if intent=='followup' else copy['recommend']
  known=bool(best.get('matched')) or intent=='specific'
  detail=(copy['top'] if known else copy['example']).format(name=_display_name(best),price=price_text(best))
- fields='; '.join(k.replace('_',' ')+': '+str(best['specs'][k]) for k in keys if k in best.get('specs',{}))
- if fields:detail+='\n'+copy['evidence']+': '+fields+'.'
- if best.get('unknown') or (p.get('priorities') and not best.get('matched')):detail+='\n'+copy['unverified']
- return intro+'\n\n'+detail+'\n\n'+copy['historic']
+ specs=plain.readable_specs({k:best['specs'][k] for k in keys if k in best.get('specs',{})},4)
+ why=specs or ['It matches what you asked for.']
+ if best.get('unknown') or (p.get('priorities') and not best.get('matched')):
+  why=why[:3]+[copy['unverified']]
+ return plain.structure(found=[intro,detail],why=why,price_note=copy['historic'],next_step=True,lang=lang)
 
 def chat(message,preferences,language='auto',history=None,recent_ids=None,reserve_ai=None,reserve_web=None):
  lang=lang_of(message,language,history);copy=COPY[lang];available=stats();prior=clean_p(preferences);recent=list(dict.fromkeys(x for x in (prior.get('result_ids',recent_ids or []) if prior.get('category') else []) if isinstance(x,str) and re.fullmatch(r'[0-9a-f]{24}',x)))[:12]
@@ -237,7 +239,7 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
     p['shown_ids']=list(dict.fromkeys((prior.get('shown_ids',[]) if mode=='more' else [])+ids))[-100:]
   elif kind=='catalog' and mode in ('recommend','browse','specific','more'):
    p['result_ids']=[]
-  return dict(text=text,mode=kind,choices=options or [],preferences=p,products=products or [],sources=sources or [],provider=provider or ('Groq + catalog RAG' if ai.used and kind=='catalog' else 'Groq' if ai.used else 'ShopSmart catalog' if kind=='catalog' else 'ShopSmart assistant'),language=lang,retrieval=retrieval,comparison=comparison)
+  return dict(text=text,mode=kind,choices=options or [],preferences=p,products=products or [],sources=sources or [],provider=provider or ('From my saved product list' if kind=='catalog' else 'ShopSmart AI'),language=lang,retrieval=retrieval,comparison=comparison)
  if mode in ('hello','thanks','help','reset'):
   p={} if mode=='reset' else prior
   if mode=='help' and re.fullmatch(r'how are you[?! ]*',message.strip(),re.I):
@@ -253,7 +255,7 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   rows=search_catalog(query,budget=p.get('budget'),limit=4)
   if rows:
    if len({r['category'] for r in rows})==1:p['category']=rows[0]['category']
-   return result(describe_catalog(rows,p,copy,ai,'specific',query,message),kind='catalog',products=rows,options=[copy['web_choice']])
+   return result(describe_catalog(rows,p,copy,ai,'specific',query,message,lang),kind='catalog',products=rows,options=[copy['web_choice']])
   p['pending_query']=query
   return result(copy['none'],kind='catalog',options=[copy['web_choice']])
  # Model clarifies open-domain questions and difficult intent/preference extraction.
@@ -285,9 +287,9 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   # Reliable offline answers for frequent educational questions.
   t=normalize(message)
   if re.search(r'\bram\b',t):
-   return result({'en':'RAM is short-term working memory used by apps while they run. More RAM can help with multitasking, but it is not permanent storage and does not guarantee faster performance.','hi':'RAM कंप्यूटर की अस्थायी कार्यशील मेमोरी है। ज्यादा RAM कई ऐप साथ चलाने में मदद करती है, लेकिन यह स्थायी स्टोरेज नहीं है।','te':'RAM అనేది యాప్‌లు నడుస్తున్నప్పుడు ఉపయోగించే తాత్కాలిక మెమరీ. ఎక్కువ RAM మల్టీటాస్కింగ్‌కు ఉపయోగపడుతుంది; ఇది శాశ్వత స్టోరేజ్ కాదు.'}[lang])
+   return result({'en':'RAM is short-term memory. Apps use it while they run. More RAM helps you run many apps at once. It does not store your files.','hi':'RAM कंप्यूटर की अस्थायी कार्यशील मेमोरी है। ज्यादा RAM कई ऐप साथ चलाने में मदद करती है, लेकिन यह स्थायी स्टोरेज नहीं है।','te':'RAM అనేది యాప్‌లు నడుస్తున్నప్పుడు ఉపయోగించే తాత్కాలిక మెమరీ. ఎక్కువ RAM మల్టీటాస్కింగ్‌కు ఉపయోగపడుతుంది; ఇది శాశ్వత స్టోరేజ్ కాదు.'}[lang])
   if re.search(r'\bssd\b',t):
-   return result({'en':'An SSD is permanent storage for apps and files. Unlike RAM, it keeps data when the device is turned off. SSDs generally load files faster than mechanical hard drives.','hi':'SSD ऐप और फाइल रखने की स्थायी स्टोरेज है। RAM की तरह बिजली बंद होने पर डेटा नहीं मिटता।','te':'SSD యాప్‌లు, ఫైళ్లకు శాశ్వత స్టోరేజ్. RAMలా పవర్ ఆఫ్ చేసినప్పుడు డేటా పోదు.'}[lang])
+   return result({'en':'An SSD stores your apps and files. It keeps them when power is off. It is usually much faster than a hard drive.','hi':'SSD ऐप और फाइल रखने की स्थायी स्टोरेज है। RAM की तरह बिजली बंद होने पर डेटा नहीं मिटता।','te':'SSD యాప్‌లు, ఫైళ్లకు శాశ్వత స్టోరేజ్. RAMలా పవర్ ఆఫ్ చేసినప్పుడు డేటా పోదు.'}[lang])
   if not prior.get('category') and mode=='unknown' and len(message.split())<=2 and not re.search(r'[?]',message):return result(copy['no_category'],options=choices)
   return result(copy['general_fallback'],options=[copy['catalog_choice']])
  if mode=='web':
@@ -306,10 +308,10 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   summary=ai.json(WEB_SUMMARY,{'language':lang,'question':scrub_query(q),'sources':[{'source':i+1,'title':s['title'],'excerpt':s['snippet']} for i,s in enumerate(sources)]},max_tokens=1200)
   claims=[]
   if summary and isinstance(summary.get('claims'),list):
-   for c in summary['claims'][:4]:
+   for c in summary['claims'][:3]:
     if not isinstance(c,dict) or type(c.get('source')) is not int or not 1<=c['source']<=len(sources) or not isinstance(c.get('text'),str):continue
     statement=c['text'].strip()[:350]
-    if statement and 'http' not in statement.lower():claims.append('• '+statement+' ['+str(c['source'])+']')
+    if statement and 'http' not in statement.lower():claims.append('• '+plain.plainify(statement)+' ['+str(c['source'])+']')
   if not claims and search_answer:
    label={'en':'Search-generated summary (check the sources below):','hi':'वेब सर्च का सारांश (नीचे दिए स्रोतों से पुष्टि करें):','te':'వెబ్ సర్చ్ సారాంశం (క్రింది మూలాలను పరిశీలించండి):'}[lang]
    claims=[label+'\n'+search_answer]
@@ -329,9 +331,9 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   if missing:p['pending_query']=' versus '.join(names)
   note=copy['historic']
   if missing:
-   note+=' '+{'en':'No exact catalog record for: ','hi':'इनके सटीक कैटलॉग रिकॉर्ड नहीं मिले: ','te':'వీటికి ఖచ్చితమైన క్యాటలాగ్ రికార్డు లేదు: '}[lang]+', '.join(missing)+'.'
+   note+=' '+{'en':'Not in my saved list: ','hi':'मेरी सूची में नहीं है: ','te':'నా జాబితాలో లేదు: '}[lang]+', '.join(missing)+'.'
   if not rows:return result(copy['none']+' '+note,kind='catalog',options=[copy['web_choice']])
-  text={'en':'Here is the comparison using recorded catalog specifications.','hi':'कैटलॉग में दर्ज स्पेसिफिकेशन के आधार पर तुलना।','te':'క్యాటలాగ్‌లో నమోదైన స్పెసిఫికేషన్ల ఆధారంగా పోలిక.'}[lang]
+  text={'en':'Here is a side-by-side comparison.','hi':'यह रही साथ-साथ तुलना।','te':'ఇది పక్కపక్క పోలిక.'}[lang]
   return result(text+'\n\n'+note,kind='catalog',products=rows,comparison=compare_table(rows,note) if len(rows)>1 else None,options=[copy['web_choice']])
  product_query=model_name(message) or (str(out.get('product_query','')).strip()[:120] if out and isinstance(out.get('product_query'),str) else '')
  if mode=='specific':
@@ -347,7 +349,7 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
    return result(copy['none'],kind='catalog',options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
   p['pending_query']=product_query
   if not p.get('category'):p['category']=rows[0]['category']
-  return result(describe_catalog(rows,p,copy,ai,'specific',product_query,message),kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
+  return result(describe_catalog(rows,p,copy,ai,'specific',product_query,message,lang),kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
  if mode=='followup':
   if not recent:return result(copy['follow_missing'])
   p=local_extract(message,prior,list(available))
@@ -358,7 +360,7 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   if ordinal is not None and ordinal>=len(rows):return result(copy['follow_missing'])
   if ordinal is not None and ordinal<len(rows):
    rows=[rows[ordinal]]
-   return result(describe_catalog(rows,p,copy,ai,'specific','',message),kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
+   return result(describe_catalog(rows,p,copy,ai,'specific','',message,lang),kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
   if re.search(r'\b(?:compare|comparison|difference)\b|तुलना|పోల్చు',m):
    return result(copy['recent']+'\n\n'+copy['historic'],kind='catalog',comparison=compare_table(rows[:4],copy['historic']),retrieval={'candidates':count,'strategy':strategy})
   metric='ram_gb' if re.search(r'\b(?:most|highest|more|max)\b.*\bram\b',m) else 'min_storage_gb' if re.search(r'\b(?:most|highest|more|max)\b.*\bstorage\b',m) else None
@@ -368,14 +370,14 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
     maximum=max(metrics(r)[metric] for r in known)
     best=[r for r in known if metrics(r)[metric]==maximum]
     spec='RAM' if metric=='ram_gb' else 'storage'
-    text={'en':'Highest recorded {spec} among these options: {value:g} GB.','hi':'इन विकल्पों में सबसे अधिक दर्ज {spec}: {value:g} GB।','te':'ఈ ఎంపికల్లో అత్యధిక నమోదైన {spec}: {value:g} GB.'}[lang].format(spec=spec,value=maximum)
+    text={'en':'Highest {spec} here: {value:g} GB.','hi':'यहां सबसे अधिक {spec}: {value:g} GB।','te':'ఇక్కడ అత్యధిక {spec}: {value:g} GB.'}[lang].format(spec=spec,value=maximum)
     text+='\n'+', '.join(_display_name(r) for r in best)+'.'
     if len(known)<len(rows):text+='\n'+copy['unverified']
     return result(text+'\n\n'+copy['historic'],kind='catalog',products=best,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
    return result(copy['unverified'],kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
   if re.search(r'\b(?:cheapest|lowest price|least expensive|cheaper)\b',m):rows=sorted(rows,key=lambda r:r['price'])
   else:rows=rank(rows,p) or rows[:4]
-  return result(describe_catalog(rows,p,copy,ai,'followup','',message),kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
+  return result(describe_catalog(rows,p,copy,ai,'followup','',message,lang),kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
  cat=p.get('category')
  if mode=='recommend' and any(p.get(k)!=prior.get(k) for k in ('category','budget','use_case','priorities','required','brand','product_type')):
   p.pop('pending_query',None);p['result_ids']=[];p['shown_ids']=[]
@@ -386,7 +388,7 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
   if not rows:return result(copy['none'],kind='catalog',options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
   intro=copy['browse'].format(category=cat,count=available[cat])
   if p.get('budget') is not None:
-   intro={'en':'These are examples of {category} in our catalog within your ₹{budget:,.0f} maximum budget. Tell me your intended use if you want me to rank them.','hi':'आपके ₹{budget:,.0f} के अधिकतम बजट में {category} के कैटलॉग उदाहरण। बेहतर सुझाव के लिए उपयोग बताएं।','te':'మీ ₹{budget:,.0f} గరిష్ఠ బడ్జెట్‌లో {category} క్యాటలాగ్ ఉదాహరణలు. మెరుగైన సిఫార్సుల కోసం ఉపయోగం చెప్పండి.'}[lang].format(category=cat,budget=p['budget'])
+   intro={'en':'Here are {category} under ₹{budget:,.0f}. Tell me your main use. Then I can rank them for you.','hi':'₹{budget:,.0f} के अंदर {category} ये हैं। अपना मुख्य उपयोग बताएं। फिर मैं सही क्रम में दिखाऊंगा।','te':'₹{budget:,.0f} లోపు {category} ఇవి. మీ ప్రధాన ఉపయోగం చెప్పండి. అప్పుడు సరైన క్రమంలో చూపిస్తాను.'}[lang].format(category=cat,budget=p['budget'])
   return result(intro+'\n\n'+copy['historic'],kind='catalog',products=rows,options=budget_options(cat,copy) if not p.get('budget_answered') else [copy['general_use']],retrieval={'candidates':count,'strategy':strategy})
  if mode!='more' and not p.get('budget_answered') and p.get('budget') is None:return result(copy['budget'].format(category=cat),kind='conversation',options=budget_options(cat,copy))
  if mode!='more' and not p.get('use_case') and not p.get('required') and not p.get('product_type'):
@@ -396,8 +398,8 @@ def chat(message,preferences,language='auto',history=None,recent_ids=None,reserv
  if mode!='more':p.pop('pending_query',None)
  rows,count,strategy=retrieve(p,exclude_ids=excluded)
  if not rows and mode=='more':
-  text={'en':'I have no more distinct matches in the retrieved catalog for these preferences. Try a different budget, brand, or requirements, or research online.','hi':'इन जरूरतों के लिए कैटलॉग में और अलग विकल्प नहीं मिले। बजट या जरूरत बदलें, या ऑनलाइन रिसर्च करें।','te':'ఈ అవసరాలకు మరిన్ని వేర్వేరు క్యాటలాగ్ ఎంపికలు దొరకలేదు. బడ్జెట్ లేదా అవసరాలు మార్చండి లేదా ఆన్‌లైన్ పరిశోధన చేయండి.'}[lang]
+  text={'en':'No more products match these choices. Change the budget or brand. Or search online.','hi':'इन विकल्पों के लिए और उत्पाद नहीं मिले। बजट या ब्रांड बदलें। या ऑनलाइन खोजें।','te':'ఈ ఎంపికలకు మరిన్ని ఉత్పత్తులు లేవు. బడ్జెట్ లేదా బ్రాండ్ మార్చండి. లేదా ఆన్‌లైన్‌లో వెతకండి.'}[lang]
   return result(text,kind='catalog',options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
  if not rows:return result(copy['none'],kind='catalog',options=[copy['web_choice'],copy['no_budget']],retrieval={'candidates':count,'strategy':strategy})
- return result(describe_catalog(rows,p,copy,ai,'recommend','',message),kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
+ return result(describe_catalog(rows,p,copy,ai,'recommend','',message,lang),kind='catalog',products=rows,options=[copy['web_choice']],retrieval={'candidates':count,'strategy':strategy})
 

@@ -350,7 +350,7 @@ def record(row):
  p['specs']={k:a['value']+((' '+a['unit']) if a['unit'] else '') for k,a in attrs.items()}
  p['selling_price']=p['price'];p['images']=[];p['image']=None
  p['product_url']=safeurl(p.get('product_url'))
- p['price_note']='Historical dataset price; current price and stock are not verified.'
+ p['price_note']='Old saved (historical) price. Check today\'s price and stock before you buy.'
  from backend.identity import (implausible_price as _implausible,
   placeholder_price as _placeholder, identity_mismatch as _mismatch,
   accessory_evidence as _accessory, cpu_tier as _cpu_tier)
@@ -385,7 +385,7 @@ def record(row):
  elif not recorded_condition and re.search(r'\b(?:pre-?owned|second[ -]hand)\b',p['name'],re.I):recorded_condition='used'
  elif not recorded_condition and re.search(r'\bopen[ -]box\b',p['name'],re.I):recorded_condition='open_box'
  p['condition']=recorded_condition or 'unknown'
- p['condition_label']=({'new':'New (recorded)','refurbished':'Refurbished (recorded)','used':'Used (recorded)','open_box':'Open box (recorded)'}[recorded_condition] if recorded_condition else 'Condition unknown — not verified new')
+ p['condition_label']=({'new':'New','refurbished':'Refurbished','used':'Used','open_box':'Open box'}[recorded_condition] if recorded_condition else 'Condition not given. Do not assume it is new.')
  # Readable display title/spec chips/model code for cards, chat,
  # compare, details and catalog; raw_title preserves the stored
  # listing title and name is never rewritten (search/identity).
@@ -1347,23 +1347,36 @@ def _explain_scored(p):
  if ctx is None:return p
  f,profile,priority_norms=ctx
  rating=p['rating'];n=p['review_count'];features=p['attributes']
- p['reason']=('Within the selected budget and matches the recorded filters. ' if f.get('min_price') is not None or f.get('max_price') is not None else 'Matches the recorded filters. ')+('Recorded rating '+str(rating)+'/5; '+('review count unavailable.' if n is None else str(n)+' reviews.') if rating is not None else 'Rating not available.')+(' '+str(len(features))+' documented attributes.' if features else '')
- if p.get('review_credibility_evidence',{}).get('rating_weight_multiplier',1)<1:p['reason']+=' Review-pattern evidence reduced the weight of the recorded rating.'
- if profile:p['reason']+=' Use-case weighting uses documented specifications only, not verified performance benchmarks.'
- if p.get('use_case_gate'):
+ # Card reason: at most three short, plain sentences. The full
+ # evidence stays in priority_evidence / score fields for details.
+ _bits=[]
+ _bits.append('Fits your budget and choices.' if f.get('min_price') is not None or f.get('max_price') is not None else 'Matches your choices.')
+ if rating is not None:
+  _bits.append('Saved rating '+str(rating)+'/5'+(' from '+str(n)+' reviews.' if n is not None else '. Review count is missing.'))
+ else:
+  _bits.append('No rating is saved for this.')
+ if p.get('implausible_price'):
+  _bits.append('This saved price looks wrong. Please check it carefully.')
+ elif p.get('accessory_in_device_category'):
+  _bits.append('This looks like an accessory, not the device itself.')
+ elif priority_norms:
+  _spec=next((_PRIORITY_ATTR[pr] for pr in priority_norms if pr in _PRIORITY_ATTR),None)
+  if _spec:
+   _val=features.get(_spec[0],{}).get('number')
+   _bits.append(f"Your {_spec[1]} priority: {_val:g} {_spec[2]} saved." if _val is not None else f"Your {_spec[1]} priority detail is missing.")
+  elif p.get('use_case_gate'):
+   g=p['use_case_gate']
+   _bits.append('Good enough for '+str(g['use_case'])+'.' if g['status']=='pass' else 'May not be enough for '+str(g['use_case'])+'. Some details are missing.')
+ elif p.get('use_case_gate'):
   g=p['use_case_gate']
-  p['reason']+=(' Meets the recorded '+g['use_case']+' minimum specifications.' if g['status']=='pass' else ' '+g['use_case'].title()+' minimum not established: '+'; '.join(g['missing'])+'.')
- if p.get('implausible_price'):p['reason']+=' Recorded price is implausible for this category and needs review; it is flagged, not repriced.'
- if p.get('accessory_in_device_category'):p['reason']+=' Title reads as an accessory, not the device itself.'
- # Stated-priority evidence, recorded values only (camera/battery/
- # display/performance captured from EN/Hinglish chat turns).
+  _bits.append('Good enough for '+str(g['use_case'])+'.' if g['status']=='pass' else 'May not be enough for '+str(g['use_case'])+'. Some details are missing.')
+ p['reason']=' '.join(_bits[:3])
  evidence={}
  for pr in priority_norms:
   spec=_PRIORITY_ATTR.get(pr)
   if not spec or spec[0] in evidence:continue
   value=features.get(spec[0],{}).get('number')
   evidence[spec[0]]={'priority':pr,'label':spec[1],'value':value,'unit':spec[2],'status':'recorded' if value is not None else 'unknown'}
-  p['reason']+=f" {spec[1].title()} priority: "+(f"recorded {value:g} {spec[2]}." if value is not None else 'specification unknown (not recorded).')
  if evidence:p['priority_evidence']=evidence
  return p
 def scoring(ps,f,priorities=(),review_evidence=None,explain=True):
@@ -1477,13 +1490,13 @@ def _rank_uncached(f,priorities=(),exclude=(),limit=5):
     # the card instead of presenting a protector as a case.
     label=accessory_mismatch_label(p['name'],parsed['kind'])
     if label and label not in p['labels']:p['labels'].append(label)
-  top[0]['labels'].append('Highest documented match' if not exclude and f.get('sort','recommended')=='recommended' else 'First in selected ordering')
-  min(top,key=lambda p:p['price'])['labels'].append('Lowest recorded price in this shortlist')
+  top[0]['labels'].append('Best match for you' if not exclude and f.get('sort','recommended')=='recommended' else 'First in this order')
+  min(top,key=lambda p:p['price'])['labels'].append('Cheapest here')
   rated=[p for p in top if p['rating'] is not None]
-  if rated:max(rated,key=lambda p:(p['rating'],p['review_count'] or 0))['labels'].append('Highest recorded rating in this shortlist')
+  if rated:max(rated,key=lambda p:(p['rating'],p['review_count'] or 0))['labels'].append('Highest saved rating here')
   # Value is explicitly a proxy and label is conditional on actual rating evidence.
-  if any(p['review_count'] is not None and p['review_count']>0 for p in rated):max(rated,key=lambda p:p['score_breakdown']['value'])['labels'].append('Best documented value proxy in this shortlist')
-  if f.get('attributes') or f.get('brand'):top[0]['labels'].append('Matches required filters')
+  if any(p['review_count'] is not None and p['review_count']>0 for p in rated):max(rated,key=lambda p:p['score_breakdown']['value'])['labels'].append('Good value here')
+  if f.get('attributes') or f.get('brand'):top[0]['labels'].append('Matches your choices')
  return top,count
 
 def recommend(f,priorities=(),exclude=(),limit=5):
@@ -1519,9 +1532,11 @@ def comparison(ids):
  keys=list(dict.fromkeys(k for p in ps for k in essential.get(p['category'],[])))
  keys+=sorted(set().union(*(p['attributes'] for p in ps))-set(keys))
  for k in keys:
-  rows.append(row(k.replace('_',' ').title(),lambda p,k=k:p['specs'].get(k,'Not recorded')))
- rows.extend([row('Documented strengths',lambda p: ', '.join(list(p['specs'].values())[:3]) or 'No additional features recorded'),row('Limitations',lambda p:'Review count not recorded' if p['review_count'] is None else 'Current availability unverified'),row('Value for money evidence',lambda p:'Price recorded; review count missing' if p['review_count'] is None else 'Price and review count recorded; see ranking score'),row('Recommended use (source)',lambda p: p['specs'].get('use_case','Not recorded')),row('Dataset source',lambda p:p['dataset'])])
- return {'products':ps,'rows':rows,'note':'Historical source records, not live offers. Missing information is not evidence of a worse product.'}
+  from backend.plain_language import spec_label as _sl,spec_value as _sv
+  rows.append(row(_sl(k),lambda p,k=k:_sv(k,p['specs'].get(k)) or 'Not recorded'))
+ from backend.plain_language import readable_specs as _rs
+ rows.extend([row('Good points',lambda p: ' • '.join(_rs(p.get('specs'),3)) or 'No extra details saved'),row('Watch out',lambda p:'Review count is missing' if p['review_count'] is None else "Today's stock is not confirmed"),row('Value check',lambda p:'Price is saved. Review count is missing, so value is not certain.' if p['review_count'] is None else 'Price and review count are saved.'),row('Good for',lambda p: p['specs'].get('use_case','Not recorded'))])
+ return {'products':ps,'rows':rows,'note':'Prices are old saved (historical) prices, not today\'s offers. Not recorded means I do not have that detail. It does not mean the product is worse.'}
 
 def session_get(sid,owner):
  if not sid:return None
