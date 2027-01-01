@@ -435,7 +435,7 @@ def _fetch_light(f,ids=None,with_attrs=False,extra=None,extra_args=()):
 _KIND_LIKE={'case':('case','cover','bumper','holster','pouch'),
  'screen_protector':('screen','protector','guard','tempered','glass'),
  'lens_protector':('lens','protector','guard','camera'),
- 'charger':('charger','charging','power bank','powerbank','adapter'),
+ 'charger':('charger','charging','adapter'),'powerbank':('power bank','powerbank'),
  'cable':('cable','cord'),'strap':('strap','band'),
  'holder':('holder','stand','mount','bracket'),
  'sleeve':('sleeve','bag','backpack')}
