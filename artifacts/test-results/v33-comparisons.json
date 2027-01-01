@@ -1,0 +1,2950 @@
+[
+  {
+    "id": "P001",
+    "category": "Appliances",
+    "ids": [
+      "b57fb39765aea7652bbb12a4",
+      "ae24f9d46414fc2628a88ea6"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 325.00",
+          "INR 375.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.1",
+          "4.3"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Colour",
+        "values": [
+          "Pink",
+          "Pink"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "Pink",
+          "Pink"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P002",
+    "category": "Appliances",
+    "ids": [
+      "94f56970519f617009dfa6cd",
+      "b57fb39765aea7652bbb12a4"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 399.00",
+          "INR 325.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.3",
+          "4.1"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Colour",
+        "values": [
+          "Pink",
+          "Pink"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "Pink",
+          "Pink"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P003",
+    "category": "Baby Care",
+    "ids": [
+      "0785e91b8bcab0419c72ebc9",
+      "7adca8055dcc26c3a19b9166"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Pampers",
+          "Pampers"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 419.00",
+          "INR 466.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "3.7",
+          "3.7"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "No additional features recorded",
+          "No additional features recorded"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P004",
+    "category": "Baby Care",
+    "ids": [
+      "7adca8055dcc26c3a19b9166",
+      "0785e91b8bcab0419c72ebc9"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Pampers",
+          "Pampers"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 466.00",
+          "INR 419.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "3.7",
+          "3.7"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "No additional features recorded",
+          "No additional features recorded"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P005",
+    "category": "Beauty & Personal Care",
+    "ids": [
+      "3ffdcda3bd5f2edea8af0530",
+      "65bb4b8a7da38c87457a167e"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 599.00",
+          "INR 180.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.3",
+          "4.4"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Quantity Ml",
+        "values": [
+          "236 ml",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "236 ml",
+          "No additional features recorded"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P006",
+    "category": "Beauty & Personal Care",
+    "ids": [
+      "260af2b801be8e2af5410abd",
+      "3ffdcda3bd5f2edea8af0530"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 899.00",
+          "INR 599.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.3",
+          "4.3"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Quantity Ml",
+        "values": [
+          "236 ml",
+          "236 ml"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "236 ml",
+          "236 ml"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P007",
+    "category": "Books & Stationery",
+    "ids": [
+      "b2cc4b8e74bec69d613dbe0b",
+      "e0c0802c389b5c3f7bd6c7b3"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 524.00",
+          "INR 47.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.1",
+          "4.4"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Warranty",
+        "values": [
+          "2 Years Warranty",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "2 Years Warranty",
+          "No additional features recorded"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P008",
+    "category": "Books & Stationery",
+    "ids": [
+      "e884a59eb680d7acf6b02648",
+      "b2cc4b8e74bec69d613dbe0b"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 56.00",
+          "INR 524.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.4",
+          "4.1"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Warranty",
+        "values": [
+          "Not recorded",
+          "2 Years Warranty"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "No additional features recorded",
+          "2 Years Warranty"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P009",
+    "category": "Cameras",
+    "ids": [
+      "9e518e5f798085d6e43d308f",
+      "6b52955e9e3ed9a51a1d576b"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 889.00",
+          "INR 795.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "3.2",
+          "4.1"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Warranty",
+        "values": [
+          "2 Years Warranty",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "2 Years Warranty",
+          "No additional features recorded"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P010",
+    "category": "Cameras",
+    "ids": [
+      "18579ced9eaa34944f7265b3",
+      "9e518e5f798085d6e43d308f"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 883.00",
+          "INR 889.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.0",
+          "3.2"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Warranty",
+        "values": [
+          "Not recorded",
+          "2 Years Warranty"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "No additional features recorded",
+          "2 Years Warranty"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P011",
+    "category": "Clothing",
+    "ids": [
+      "547924f040e5646851e752cf",
+      "ff79ba650147800edfab286f"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Chkokko",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 274.00",
+          "INR 188.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.0",
+          "3.7"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Fit",
+        "values": [
+          "Regular Fit",
+          "Regular Fit"
+        ]
+      },
+      {
+        "label": "Gender",
+        "values": [
+          "Men",
+          "Men"
+        ]
+      },
+      {
+        "label": "Material",
+        "values": [
+          "Polyester",
+          "Cotton"
+        ]
+      },
+      {
+        "label": "Neck Type",
+        "values": [
+          "Crew Neck",
+          "Round Neck"
+        ]
+      },
+      {
+        "label": "Occasion",
+        "values": [
+          "Running",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Pattern",
+        "values": [
+          "Solid",
+          "Solid"
+        ]
+      },
+      {
+        "label": "Sleeve Type",
+        "values": [
+          "Half Sleeve",
+          "Half Sleeve"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "Polyester, Men, Solid",
+          "Cotton, Men, Solid"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P012",
+    "category": "Clothing",
+    "ids": [
+      "047d8f0c6bf15b7dfbc68d2f",
+      "547924f040e5646851e752cf"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Majestic",
+          "Chkokko"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 431.00",
+          "INR 274.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "3.8",
+          "4.0"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Fit",
+        "values": [
+          "Slim Fit",
+          "Regular Fit"
+        ]
+      },
+      {
+        "label": "Gender",
+        "values": [
+          "Men",
+          "Men"
+        ]
+      },
+      {
+        "label": "Material",
+        "values": [
+          "Cotton",
+          "Polyester"
+        ]
+      },
+      {
+        "label": "Neck Type",
+        "values": [
+          "Not recorded",
+          "Crew Neck"
+        ]
+      },
+      {
+        "label": "Occasion",
+        "values": [
+          "Casual",
+          "Running"
+        ]
+      },
+      {
+        "label": "Pattern",
+        "values": [
+          "Solid",
+          "Solid"
+        ]
+      },
+      {
+        "label": "Sleeve Type",
+        "values": [
+          "Not recorded",
+          "Half Sleeve"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "Cotton, Men, Solid",
+          "Polyester, Men, Solid"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P013",
+    "category": "Computer Accessories",
+    "ids": [
+      "19923a7abd0fe5ef595e70ae",
+      "d545bb8557963419090623f7"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 180.00",
+          "INR 249.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.2",
+          "4.2"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Warranty",
+        "values": [
+          "2 Year Warranty",
+          "2 Year Warranty"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "2 Year Warranty",
+          "2 Year Warranty"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P014",
+    "category": "Computer Accessories",
+    "ids": [
+      "7aee16b089e303cd1f77b114",
+      "19923a7abd0fe5ef595e70ae"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 279.00",
+          "INR 180.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.2",
+          "4.2"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Warranty",
+        "values": [
+          "2 Years Warranty",
+          "2 Year Warranty"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "2 Years Warranty",
+          "2 Year Warranty"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P015",
+    "category": "Fashion Accessories",
+    "ids": [
+      "41d9460688eff1a0774a9992",
+      "0d3d8b3a7df6c5b51ed7316f"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 399.00",
+          "INR 2,125.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.2",
+          "4.6"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Colour",
+        "values": [
+          "Navy Blue",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Gender",
+        "values": [
+          "Men",
+          "Boys"
+        ]
+      },
+      {
+        "label": "Material",
+        "values": [
+          "Cotton",
+          "Polyester"
+        ]
+      },
+      {
+        "label": "Occasion",
+        "values": [
+          "Not recorded",
+          "Casual"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "Navy Blue, Cotton, Men",
+          "Polyester, Boys, Casual"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P016",
+    "category": "Fashion Accessories",
+    "ids": [
+      "36f74fc5af6b4df654a70666",
+      "41d9460688eff1a0774a9992"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 282.00",
+          "INR 399.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.3",
+          "4.2"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Colour",
+        "values": [
+          "White",
+          "Navy Blue"
+        ]
+      },
+      {
+        "label": "Gender",
+        "values": [
+          "Not recorded",
+          "Men"
+        ]
+      },
+      {
+        "label": "Material",
+        "values": [
+          "Mesh",
+          "Cotton"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "White, Mesh",
+          "Navy Blue, Cotton, Men"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P017",
+    "category": "Footwear",
+    "ids": [
+      "70b07f7a941f2b9b76f3e647",
+      "77acbb3dca828ee54ee91917"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "ADIDAS"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 1,492.00",
+          "INR 2,009.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.1",
+          "3.9"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Closure Type",
+        "values": [
+          "Slip-on",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Gender",
+        "values": [
+          "Men",
+          "Men"
+        ]
+      },
+      {
+        "label": "Occasion",
+        "values": [
+          "Not recorded",
+          "Running"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "Men, Slip-on",
+          "Men, Running"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P018",
+    "category": "Footwear",
+    "ids": [
+      "c8954a614aee9fdeedfbb43d",
+      "70b07f7a941f2b9b76f3e647"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Campus",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 539.00",
+          "INR 1,492.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "Not recorded",
+          "4.1"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Closure Type",
+        "values": [
+          "Not recorded",
+          "Slip-on"
+        ]
+      },
+      {
+        "label": "Colour",
+        "values": [
+          "Blue",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Gender",
+        "values": [
+          "Women",
+          "Men"
+        ]
+      },
+      {
+        "label": "Material",
+        "values": [
+          "Mesh",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Occasion",
+        "values": [
+          "Running",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "Women, Blue, Mesh",
+          "Men, Slip-on"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "shivamb/fashion-clothing-products-catalog",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P019",
+    "category": "Furniture",
+    "ids": [
+      "16bb0368c725e5d400e20b7b",
+      "a4bcaf106746d387f9f59c90"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 749.00",
+          "INR 749.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.0",
+          "4.0"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Colour",
+        "values": [
+          "Not recorded",
+          "Black"
+        ]
+      },
+      {
+        "label": "Dimensions",
+        "values": [
+          "60 X 60 X 40 Cm",
+          "60 X 60 X 40 Cm"
+        ]
+      },
+      {
+        "label": "Material",
+        "values": [
+          "Wood",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "Wood, 60 X 60 X 40 Cm",
+          "Black, 60 X 60 X 40 Cm"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P020",
+    "category": "Furniture",
+    "ids": [
+      "2254fa7f87f4fde1ccd48406",
+      "16bb0368c725e5d400e20b7b"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Tarkan",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 539.00",
+          "INR 749.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.1",
+          "4.0"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dimensions",
+        "values": [
+          "Not recorded",
+          "60 X 60 X 40 Cm"
+        ]
+      },
+      {
+        "label": "Material",
+        "values": [
+          "Not recorded",
+          "Wood"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "No additional features recorded",
+          "Wood, 60 X 60 X 40 Cm"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P021",
+    "category": "Groceries",
+    "ids": [
+      "6c99836d12ef6ac17c601dfd",
+      "6231f20e08562cdf82281f80"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 150.00",
+          "INR 159.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.4",
+          "4.2"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Net Weight G",
+        "values": [
+          "Not recorded",
+          "500 g"
+        ]
+      },
+      {
+        "label": "Quantity Ml",
+        "values": [
+          "100 ml",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "100 ml",
+          "500 g"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P022",
+    "category": "Groceries",
+    "ids": [
+      "07207b1e509fd469d5727cf6",
+      "6c99836d12ef6ac17c601dfd"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 110.00",
+          "INR 150.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.4",
+          "4.4"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Quantity Ml",
+        "values": [
+          "Not recorded",
+          "100 ml"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "No additional features recorded",
+          "100 ml"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P023",
+    "category": "Headphones",
+    "ids": [
+      "ecdbd88f12e9799751100a3e",
+      "f2b03da290a9a7a4d8404cba"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "OnePlus",
+          "OnePlus"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 1,399.00",
+          "INR 1,399.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.1",
+          "4.1"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Battery Life",
+        "values": [
+          "27 Hrs Playback",
+          "27 Hrs Playback"
+        ]
+      },
+      {
+        "label": "Battery Life H",
+        "values": [
+          "27 h",
+          "27 h"
+        ]
+      },
+      {
+        "label": "Colour",
+        "values": [
+          "Red",
+          "Black"
+        ]
+      },
+      {
+        "label": "Connection Type",
+        "values": [
+          "Wireless",
+          "Wireless"
+        ]
+      },
+      {
+        "label": "Driver Size",
+        "values": [
+          "4Mm",
+          "4Mm"
+        ]
+      },
+      {
+        "label": "Noise Cancellation",
+        "values": [
+          "Noise Cancellation",
+          "Noise Cancellation"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "27 Hrs Playback, 27 h, Red",
+          "27 Hrs Playback, 27 h, Black"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P024",
+    "category": "Headphones",
+    "ids": [
+      "ac7788adea5528e7c704501d",
+      "ecdbd88f12e9799751100a3e"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "OnePlus"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 1,899.00",
+          "INR 1,399.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.2",
+          "4.1"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Battery Life",
+        "values": [
+          "74 Hours Battery Life",
+          "27 Hrs Playback"
+        ]
+      },
+      {
+        "label": "Battery Life H",
+        "values": [
+          "74 h",
+          "27 h"
+        ]
+      },
+      {
+        "label": "Colour",
+        "values": [
+          "Black",
+          "Red"
+        ]
+      },
+      {
+        "label": "Connection Type",
+        "values": [
+          "Wireless",
+          "Wireless"
+        ]
+      },
+      {
+        "label": "Driver Size",
+        "values": [
+          "40 mm",
+          "4Mm"
+        ]
+      },
+      {
+        "label": "Noise Cancellation",
+        "values": [
+          "ANC",
+          "Noise Cancellation"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "74 Hours Battery Life, 74 h, Black",
+          "27 Hrs Playback, 27 h, Red"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P025",
+    "category": "Home & Kitchen",
+    "ids": [
+      "c84e08dd7bf18725db25f0fd",
+      "716d460003fa18657e67c47f"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Maped",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 76.00",
+          "INR 89.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.2",
+          "4.4"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "No additional features recorded",
+          "No additional features recorded"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P026",
+    "category": "Home & Kitchen",
+    "ids": [
+      "ff3ba1d8d784cedea6fb2243",
+      "c84e08dd7bf18725db25f0fd"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Maped"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 265.00",
+          "INR 76.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.3",
+          "4.2"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "No additional features recorded",
+          "No additional features recorded"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P027",
+    "category": "Laptops",
+    "ids": [
+      "8f6dc5b89432913ea55f0d31",
+      "babcbf54151f9426764fe4a5"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Walker",
+          "HP"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 12,190.00",
+          "INR 98,990.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "3.2",
+          "3.8"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Display Type",
+        "values": [
+          "IPS",
+          "IPS"
+        ]
+      },
+      {
+        "label": "Ram Gb",
+        "values": [
+          "4 GB",
+          "16 GB"
+        ]
+      },
+      {
+        "label": "Refresh Rate Hz",
+        "values": [
+          "Not recorded",
+          "144 Hz"
+        ]
+      },
+      {
+        "label": "Resolution",
+        "values": [
+          "FHD",
+          "FHD"
+        ]
+      },
+      {
+        "label": "Screen Inches",
+        "values": [
+          "14.1 in",
+          "15.6 in"
+        ]
+      },
+      {
+        "label": "Storage Gb",
+        "values": [
+          "128 GB",
+          "1024 GB"
+        ]
+      },
+      {
+        "label": "Storage Type",
+        "values": [
+          "SSD",
+          "SSD"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "4 GB, 128 GB, SSD",
+          "16 GB, 1024 GB, SSD"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P028",
+    "category": "Laptops",
+    "ids": [
+      "5e0f85ebddd7eb4f8409ce65",
+      "8f6dc5b89432913ea55f0d31"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Acer",
+          "Walker"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 29,990.00",
+          "INR 12,190.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.0",
+          "3.2"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Display Type",
+        "values": [
+          "LED",
+          "IPS"
+        ]
+      },
+      {
+        "label": "Ram Gb",
+        "values": [
+          "16 GB",
+          "4 GB"
+        ]
+      },
+      {
+        "label": "Resolution",
+        "values": [
+          "Full HD",
+          "FHD"
+        ]
+      },
+      {
+        "label": "Screen Inches",
+        "values": [
+          "14 in",
+          "14.1 in"
+        ]
+      },
+      {
+        "label": "Storage Gb",
+        "values": [
+          "512 GB",
+          "128 GB"
+        ]
+      },
+      {
+        "label": "Storage Type",
+        "values": [
+          "SSD",
+          "SSD"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "16 GB, 512 GB, SSD",
+          "4 GB, 128 GB, SSD"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P029",
+    "category": "Other",
+    "ids": [
+      "58ce0479e8758c072fc697eb",
+      "9293039e74f49c8f8a1b572e"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 269.00",
+          "INR 189.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.4",
+          "4.1"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Warranty",
+        "values": [
+          "10 Year Warranty",
+          "5 Years Warranty"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "10 Year Warranty",
+          "5 Years Warranty"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P030",
+    "category": "Other",
+    "ids": [
+      "381f1fa2c69acc142f8e0035",
+      "58ce0479e8758c072fc697eb"
+    ],
+    "status": "passed",
+    "rows": [
+      {
+        "label": "Brand",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Model",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Recorded price",
+        "values": [
+          "INR 265.00",
+          "INR 269.00"
+        ]
+      },
+      {
+        "label": "Customer rating",
+        "values": [
+          "4.2",
+          "4.4"
+        ]
+      },
+      {
+        "label": "Review count",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Warranty",
+        "values": [
+          "5 Years Warranty",
+          "10 Year Warranty"
+        ]
+      },
+      {
+        "label": "Documented strengths",
+        "values": [
+          "5 Years Warranty",
+          "10 Year Warranty"
+        ]
+      },
+      {
+        "label": "Limitations",
+        "values": [
+          "Review count not recorded",
+          "Review count not recorded"
+        ]
+      },
+      {
+        "label": "Value for money evidence",
+        "values": [
+          "Price recorded; review count missing",
+          "Price recorded; review count missing"
+        ]
+      },
+      {
+        "label": "Recommended use (source)",
+        "values": [
+          "Not recorded",
+          "Not recorded"
+        ]
+      },
+      {
+        "label": "Dataset source",
+        "values": [
+          "prothomeshmistry/amazon-electronics-and-accessories-2025",
+          "prothomeshmistry/amazon-electronics-and-accessories-2025"
+        ]
+      }
+    ]
+  }
+]

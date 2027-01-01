@@ -1,0 +1,47 @@
+{
+  "method": "review-cues-2",
+  "source": "https://github.com/bretthollenbeck/fake-reviews-data",
+  "data_release": "March 2026",
+  "citation": "He et al., 2022, PNAS, doi:10.1073/pnas.2211932119; Feldman, Tosyali, Overgoor, 2025, doi:10.2139/ssrn.5156231; research use only; no redistributed raw reviews",
+  "input_sha256": "d8021fa8adb8664324eee2645d14a740e182ec778ef2be423f804a5fa4c5e7a8",
+  "source_rows": 381734,
+  "source_products": 3389,
+  "sample_product_groups": 400,
+  "sample_reviews_analyzed": 40228,
+  "labelled_review_count": 2542,
+  "proxy_label_counts": {
+    "lower_risk_proxy": 791,
+    "higher_risk_proxy": 1751
+  },
+  "metrics": {
+    "any_suspicious_cue": {
+      "confusion_matrix": {
+        "tp": 6,
+        "fp": 11,
+        "fn": 1745,
+        "tn": 780
+      },
+      "precision": 0.352941,
+      "recall": 0.003427,
+      "false_positive_rate": 0.013906,
+      "balanced_accuracy": 0.49476
+    },
+    "ranking_discount_cue": {
+      "confusion_matrix": {
+        "tp": 4,
+        "fp": 11,
+        "fn": 1747,
+        "tn": 780
+      },
+      "precision": 0.266667,
+      "recall": 0.002284,
+      "false_positive_rate": 0.013906,
+      "balanced_accuracy": 0.494189
+    }
+  },
+  "proxy_rules": {
+    "higher_risk": "5 stars, classified fake-review-purchasing product, rule-labeled fake reviewer, on or after known recruitment start date",
+    "lower_risk": "rule-labeled honest reviewer with 5 stars (rating-matched control)"
+  },
+  "limitations": "Non-random-source research corpus from Amazon, historical scraped reviews, inferred proxy labels not verified fraud; deterministic hash sample of products, at most 500 reviews per product, ambiguous rows included only as comparison context, not labeled evaluation; no product-linked production data. Detection can miss paid reviews with ordinary wording. No claimed real-world accuracy."
+}

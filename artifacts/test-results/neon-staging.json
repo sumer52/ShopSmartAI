@@ -1,0 +1,1 @@
+{"environment":"nonproduction Neon staging br-crimson-haze-bfne9fkt","date":"2026-12-28","runtime_role":"shopsmart_app","catalog_records":45650,"images":21,"image_products":7,"brand_chart_links":3,"review_bundles":0,"production_changed":false,"verification":"read-only SELECT counts against staging using runtime role"}

@@ -1,0 +1,1 @@
+Run frontend npm ci and npm run build, then python -m playwright install chromium and python -m scripts.browser_smoke. Tests disposable fixture UI/database, including carousel navigation, budgets, voice mock confirmation and five viewports. GitHub Actions stores screenshots; real production/provider not proven.

@@ -1,0 +1,40 @@
+2026-12-28T05:51:26.1191824Z Traceback (most recent call last):
+2026-12-28T05:51:26.1192732Z   File "<frozen runpy>", line 198, in _run_module_as_main
+2026-12-28T05:51:26.1193720Z   File "<frozen runpy>", line 88, in _run_code
+2026-12-28T05:51:26.1194710Z   File "/home/runner/work/ShopSmartAI/ShopSmartAI/scripts/browser_smoke.py", line 207, in <module>
+2026-12-28T05:51:26.1195700Z     if __name__=='__main__':main()
+2026-12-28T05:51:26.1196299Z                             ^^^^^^
+2026-12-28T05:51:26.1197205Z   File "/home/runner/work/ShopSmartAI/ShopSmartAI/scripts/browser_smoke.py", line 59, in main
+2026-12-28T05:51:26.1198181Z     page.get_by_label('Category',exact=True).select_option('Laptops')
+2026-12-28T05:51:26.1199529Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 13385, in select_option
+2026-12-28T05:51:26.1211305Z     self._sync(
+2026-12-28T05:51:26.1212515Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+2026-12-28T05:51:26.1213642Z     return task.result()
+2026-12-28T05:51:26.1214217Z            ^^^^^^^^^^^^^
+2026-12-28T05:51:26.1215321Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/locator.py", line 795, in select_option
+2026-12-28T05:51:26.1216394Z     return await self._frame.select_option(
+2026-12-28T05:51:26.1217172Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-28T05:51:26.1218326Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 1039, in select_option
+2026-12-28T05:51:26.1219457Z     await self._channel.selectOption(
+2026-12-28T05:51:26.1220923Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+2026-12-28T05:51:26.1222279Z     return mapper(await awaitable)
+2026-12-28T05:51:26.1223113Z                   ^^^^^^^^^^^^^^^
+2026-12-28T05:51:26.1224607Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+2026-12-28T05:51:26.1226028Z     raise e from None
+2026-12-28T05:51:26.1227440Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+2026-12-28T05:51:26.1228961Z     result = await zone.run_async(lambda: awaitable)
+2026-12-28T05:51:26.1230279Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-28T05:51:26.1231912Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+2026-12-28T05:51:26.1233331Z     return await func()
+2026-12-28T05:51:26.1233942Z            ^^^^^^^^^^^^
+2026-12-28T05:51:26.1235157Z playwright._impl._errors.TimeoutError: Locator.select_option: Timeout 30000ms exceeded.
+2026-12-28T05:51:26.1236181Z Call log:
+2026-12-28T05:51:26.1236908Z   - waiting for get_by_label("Category", exact=True)
+2026-12-28T05:51:26.1237448Z 
+2026-12-28T05:51:31.2527948Z ##[error]Process completed with exit code 1.
+2026-12-28T05:51:31.2602286Z ##[group]Run actions/upload-artifact@v4
+2026-12-28T05:51:31.2602615Z with:
+2026-12-28T05:51:31.2603205Z   name: shopsmart-v3-browser-screenshots
+2026-12-28T05:51:31.2603584Z   path: browser-screenshots/*.png
+2026-12-28T05:51:31.2603916Z   if-no-files-found: warn
+2026-12-28T05:51:31.2604242Z   compression-level: 6

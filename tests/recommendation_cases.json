@@ -1,0 +1,242 @@
+[
+  {
+    "id": "P001",
+    "category": "Appliances",
+    "ids": [
+      "bce511e4259555bb02dfe5a1",
+      "628166712d075b4491527bfe"
+    ]
+  },
+  {
+    "id": "P002",
+    "category": "Appliances",
+    "ids": [
+      "62489384e30e78adc64fffeb",
+      "bce511e4259555bb02dfe5a1"
+    ]
+  },
+  {
+    "id": "P003",
+    "category": "Beauty & Personal Care",
+    "ids": [
+      "3bb8705d2306671baba5d7c7",
+      "3ffdcda3bd5f2edea8af0530"
+    ]
+  },
+  {
+    "id": "P004",
+    "category": "Beauty & Personal Care",
+    "ids": [
+      "260af2b801be8e2af5410abd",
+      "3bb8705d2306671baba5d7c7"
+    ]
+  },
+  {
+    "id": "P005",
+    "category": "Books & Stationery",
+    "ids": [
+      "b2cc4b8e74bec69d613dbe0b",
+      "bc9f58611a0d3dc1e0ec8fda"
+    ]
+  },
+  {
+    "id": "P006",
+    "category": "Books & Stationery",
+    "ids": [
+      "6e64ae46dc8a8c7e6e151ea1",
+      "b2cc4b8e74bec69d613dbe0b"
+    ]
+  },
+  {
+    "id": "P007",
+    "category": "Cameras",
+    "ids": [
+      "9e518e5f798085d6e43d308f",
+      "33fcf350a6d1a79343217400"
+    ]
+  },
+  {
+    "id": "P008",
+    "category": "Cameras",
+    "ids": [
+      "d74ee78ec6074ce730fe2458",
+      "9e518e5f798085d6e43d308f"
+    ]
+  },
+  {
+    "id": "P009",
+    "category": "Clothing",
+    "ids": [
+      "547924f040e5646851e752cf",
+      "ff79ba650147800edfab286f"
+    ]
+  },
+  {
+    "id": "P010",
+    "category": "Clothing",
+    "ids": [
+      "047d8f0c6bf15b7dfbc68d2f",
+      "547924f040e5646851e752cf"
+    ]
+  },
+  {
+    "id": "P011",
+    "category": "Computer Accessories",
+    "ids": [
+      "19923a7abd0fe5ef595e70ae",
+      "d545bb8557963419090623f7"
+    ]
+  },
+  {
+    "id": "P012",
+    "category": "Computer Accessories",
+    "ids": [
+      "f3b8c8368446d5798d58f113",
+      "19923a7abd0fe5ef595e70ae"
+    ]
+  },
+  {
+    "id": "P013",
+    "category": "Fashion Accessories",
+    "ids": [
+      "41d9460688eff1a0774a9992",
+      "0d3d8b3a7df6c5b51ed7316f"
+    ]
+  },
+  {
+    "id": "P014",
+    "category": "Fashion Accessories",
+    "ids": [
+      "514045c2a0e19d511e970487",
+      "41d9460688eff1a0774a9992"
+    ]
+  },
+  {
+    "id": "P015",
+    "category": "Footwear",
+    "ids": [
+      "9da555c534d4dd6ca317d0b9",
+      "70b07f7a941f2b9b76f3e647"
+    ]
+  },
+  {
+    "id": "P016",
+    "category": "Footwear",
+    "ids": [
+      "e0e828a225ca9529dc991d3f",
+      "9da555c534d4dd6ca317d0b9"
+    ]
+  },
+  {
+    "id": "P017",
+    "category": "Furniture",
+    "ids": [
+      "471a19b7ab6095a09c04dd07",
+      "16bb0368c725e5d400e20b7b"
+    ]
+  },
+  {
+    "id": "P018",
+    "category": "Furniture",
+    "ids": [
+      "20538f9cd4ff13a2677f3ee8",
+      "471a19b7ab6095a09c04dd07"
+    ]
+  },
+  {
+    "id": "P019",
+    "category": "Groceries",
+    "ids": [
+      "6c99836d12ef6ac17c601dfd",
+      "6231f20e08562cdf82281f80"
+    ]
+  },
+  {
+    "id": "P020",
+    "category": "Groceries",
+    "ids": [
+      "e8864cac0ff6e0b59f1c793c",
+      "6c99836d12ef6ac17c601dfd"
+    ]
+  },
+  {
+    "id": "P021",
+    "category": "Headphones",
+    "ids": [
+      "ecdbd88f12e9799751100a3e",
+      "f2b03da290a9a7a4d8404cba"
+    ]
+  },
+  {
+    "id": "P022",
+    "category": "Headphones",
+    "ids": [
+      "ac7788adea5528e7c704501d",
+      "ecdbd88f12e9799751100a3e"
+    ]
+  },
+  {
+    "id": "P023",
+    "category": "Home & Kitchen",
+    "ids": [
+      "c84e08dd7bf18725db25f0fd",
+      "716d460003fa18657e67c47f"
+    ]
+  },
+  {
+    "id": "P024",
+    "category": "Home & Kitchen",
+    "ids": [
+      "ff3ba1d8d784cedea6fb2243",
+      "c84e08dd7bf18725db25f0fd"
+    ]
+  },
+  {
+    "id": "P025",
+    "category": "Laptops",
+    "ids": [
+      "8f6dc5b89432913ea55f0d31",
+      "babcbf54151f9426764fe4a5"
+    ]
+  },
+  {
+    "id": "P026",
+    "category": "Laptops",
+    "ids": [
+      "5e0f85ebddd7eb4f8409ce65",
+      "8f6dc5b89432913ea55f0d31"
+    ]
+  },
+  {
+    "id": "P027",
+    "category": "Other",
+    "ids": [
+      "9293039e74f49c8f8a1b572e",
+      "58ce0479e8758c072fc697eb"
+    ]
+  },
+  {
+    "id": "P028",
+    "category": "Other",
+    "ids": [
+      "644c21d1283eb8d98311e8d6",
+      "9293039e74f49c8f8a1b572e"
+    ]
+  },
+  {
+    "id": "P029",
+    "category": "Other Electronics",
+    "ids": [
+      "ddfd4b4388f9347b540e1f28",
+      "5a1d5d8037e99ad08e8b9a23"
+    ]
+  },
+  {
+    "id": "P030",
+    "category": "Other Electronics",
+    "ids": [
+      "c34624d70b42a44e47c3a932",
+      "ddfd4b4388f9347b540e1f28"
+    ]
+  }
+]

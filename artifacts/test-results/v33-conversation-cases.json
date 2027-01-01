@@ -1,0 +1,922 @@
+[
+  {
+    "id": "C001",
+    "category": "Footwear",
+    "language": "en",
+    "query": "shoes under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C002",
+    "category": "Footwear",
+    "language": "hi",
+    "query": "जूते 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C003",
+    "category": "Footwear",
+    "language": "te",
+    "query": "షూస్ 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C004",
+    "category": "Footwear",
+    "language": "hinglish",
+    "query": "joote 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C005",
+    "category": "Footwear",
+    "language": "en",
+    "query": "black shoes under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C006",
+    "category": "Footwear",
+    "language": "hi",
+    "query": "काले जूते 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C007",
+    "category": "Footwear",
+    "language": "te",
+    "query": "నలుపు షూస్ 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C008",
+    "category": "Footwear",
+    "language": "hinglish",
+    "query": "kala joote 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C009",
+    "category": "Smartphones",
+    "language": "en",
+    "query": "phone under ₹30000",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C010",
+    "category": "Smartphones",
+    "language": "hi",
+    "query": "फोन 30000 रुपये से कम चाहिए",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C011",
+    "category": "Smartphones",
+    "language": "te",
+    "query": "ఫోన్ 30000 లోపు కావాలి",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C012",
+    "category": "Smartphones",
+    "language": "hinglish",
+    "query": "phone 30000 ke andar chahiye",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C013",
+    "category": "Smartphones",
+    "language": "en",
+    "query": "smartphone under ₹30000",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C014",
+    "category": "Smartphones",
+    "language": "hi",
+    "query": "स्मार्टफोन 30000 रुपये से कम चाहिए",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C015",
+    "category": "Smartphones",
+    "language": "te",
+    "query": "స్మార్ట్‌ఫోన్ 30000 లోపు కావాలి",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C016",
+    "category": "Smartphones",
+    "language": "hinglish",
+    "query": "smartphone 30000 ke andar chahiye",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C017",
+    "category": "Laptops",
+    "language": "en",
+    "query": "laptop under ₹30000",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C018",
+    "category": "Laptops",
+    "language": "hi",
+    "query": "लैपटॉप 30000 रुपये से कम चाहिए",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C019",
+    "category": "Laptops",
+    "language": "te",
+    "query": "ల్యాప్‌టాప్ 30000 లోపు కావాలి",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C020",
+    "category": "Laptops",
+    "language": "hinglish",
+    "query": "laptop 30000 ke andar chahiye",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C021",
+    "category": "Televisions",
+    "language": "en",
+    "query": "tv under ₹30000",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C022",
+    "category": "Televisions",
+    "language": "hi",
+    "query": "टीवी 30000 रुपये से कम चाहिए",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C023",
+    "category": "Televisions",
+    "language": "te",
+    "query": "టీవీ 30000 లోపు కావాలి",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C024",
+    "category": "Televisions",
+    "language": "hinglish",
+    "query": "tv 30000 ke andar chahiye",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C025",
+    "category": "Watches",
+    "language": "en",
+    "query": "watch under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C026",
+    "category": "Watches",
+    "language": "hi",
+    "query": "घड़ी 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C027",
+    "category": "Watches",
+    "language": "te",
+    "query": "వాచ్ 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C028",
+    "category": "Watches",
+    "language": "hinglish",
+    "query": "watch 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C029",
+    "category": "Headphones",
+    "language": "en",
+    "query": "headphones under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C030",
+    "category": "Headphones",
+    "language": "hi",
+    "query": "हेडफोन 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C031",
+    "category": "Headphones",
+    "language": "te",
+    "query": "హెడ్‌ఫోన్స్ 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C032",
+    "category": "Headphones",
+    "language": "hinglish",
+    "query": "headphones 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C033",
+    "category": "Headphones",
+    "language": "en",
+    "query": "earphones under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C034",
+    "category": "Headphones",
+    "language": "hi",
+    "query": "ईयरफोन 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C035",
+    "category": "Headphones",
+    "language": "te",
+    "query": "ఇయర్‌ఫోన్స్ 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C036",
+    "category": "Headphones",
+    "language": "hinglish",
+    "query": "earphones 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C037",
+    "category": "Clothing",
+    "language": "en",
+    "query": "kurti under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C038",
+    "category": "Clothing",
+    "language": "hi",
+    "query": "कुर्ती 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C039",
+    "category": "Clothing",
+    "language": "te",
+    "query": "కుర్తీ 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C040",
+    "category": "Clothing",
+    "language": "hinglish",
+    "query": "kurti 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C041",
+    "category": "Clothing",
+    "language": "en",
+    "query": "saree under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C042",
+    "category": "Clothing",
+    "language": "hi",
+    "query": "साड़ी 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C043",
+    "category": "Clothing",
+    "language": "te",
+    "query": "చీర 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C044",
+    "category": "Clothing",
+    "language": "hinglish",
+    "query": "saree 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C045",
+    "category": "Clothing",
+    "language": "en",
+    "query": "clothing under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C046",
+    "category": "Clothing",
+    "language": "hi",
+    "query": "कपड़े 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C047",
+    "category": "Clothing",
+    "language": "te",
+    "query": "బట్టలు 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C048",
+    "category": "Clothing",
+    "language": "hinglish",
+    "query": "kapde 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C049",
+    "category": "Smartphones",
+    "language": "en",
+    "query": "Samsung phone under ₹30000",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C050",
+    "category": "Smartphones",
+    "language": "hi",
+    "query": "सैमसंग फोन 30000 रुपये से कम चाहिए",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C051",
+    "category": "Smartphones",
+    "language": "te",
+    "query": "శామ్‌సంగ్ ఫోన్ 30000 లోపు కావాలి",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C052",
+    "category": "Smartphones",
+    "language": "hinglish",
+    "query": "Samsung phone 30000 ke andar chahiye",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C053",
+    "category": "Televisions",
+    "language": "en",
+    "query": "Samsung TV under ₹30000",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C054",
+    "category": "Televisions",
+    "language": "hi",
+    "query": "सैमसंग टीवी 30000 रुपये से कम चाहिए",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C055",
+    "category": "Televisions",
+    "language": "te",
+    "query": "శామ్‌సంగ్ టీవీ 30000 లోపు కావాలి",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C056",
+    "category": "Televisions",
+    "language": "hinglish",
+    "query": "Samsung TV 30000 ke andar chahiye",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C057",
+    "category": "Footwear",
+    "language": "en",
+    "query": "Nike shoes under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C058",
+    "category": "Footwear",
+    "language": "hi",
+    "query": "नाइकी जूते 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C059",
+    "category": "Footwear",
+    "language": "te",
+    "query": "నైక్ షూస్ 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C060",
+    "category": "Footwear",
+    "language": "hinglish",
+    "query": "Nike joote 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C061",
+    "category": "Footwear",
+    "language": "en",
+    "query": "red shoes under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C062",
+    "category": "Footwear",
+    "language": "hi",
+    "query": "लाल जूते 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C063",
+    "category": "Footwear",
+    "language": "te",
+    "query": "ఎరుపు షూస్ 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C064",
+    "category": "Footwear",
+    "language": "hinglish",
+    "query": "laal joote 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C065",
+    "category": "Footwear",
+    "language": "en",
+    "query": "white shoes under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C066",
+    "category": "Footwear",
+    "language": "hi",
+    "query": "सफेद जूते 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C067",
+    "category": "Footwear",
+    "language": "te",
+    "query": "తెలుపు షూస్ 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C068",
+    "category": "Footwear",
+    "language": "hinglish",
+    "query": "safed joote 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C069",
+    "category": "Footwear",
+    "language": "en",
+    "query": "blue shoes under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C070",
+    "category": "Footwear",
+    "language": "hi",
+    "query": "नीले जूते 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C071",
+    "category": "Footwear",
+    "language": "te",
+    "query": "నీలం షూస్ 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C072",
+    "category": "Footwear",
+    "language": "hinglish",
+    "query": "neela joote 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C073",
+    "category": "Groceries",
+    "language": "en",
+    "query": "rice under ₹1562.0",
+    "budget": 1562.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C074",
+    "category": "Groceries",
+    "language": "hi",
+    "query": "rice 1562.0 रुपये से कम चाहिए",
+    "budget": 1562.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C075",
+    "category": "Groceries",
+    "language": "te",
+    "query": "rice 1562.0 లోపు కావాలి",
+    "budget": 1562.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C076",
+    "category": "Groceries",
+    "language": "hinglish",
+    "query": "rice 1562.0 ke andar chahiye",
+    "budget": 1562.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C077",
+    "category": "Beauty & Personal Care",
+    "language": "en",
+    "query": "shampoo under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C078",
+    "category": "Beauty & Personal Care",
+    "language": "hi",
+    "query": "shampoo 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C079",
+    "category": "Beauty & Personal Care",
+    "language": "te",
+    "query": "shampoo 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C080",
+    "category": "Beauty & Personal Care",
+    "language": "hinglish",
+    "query": "shampoo 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C081",
+    "category": "Appliances",
+    "language": "en",
+    "query": "refrigerator under ₹30000",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C082",
+    "category": "Appliances",
+    "language": "hi",
+    "query": "refrigerator 30000 रुपये से कम चाहिए",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C083",
+    "category": "Appliances",
+    "language": "te",
+    "query": "refrigerator 30000 లోపు కావాలి",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C084",
+    "category": "Appliances",
+    "language": "hinglish",
+    "query": "refrigerator 30000 ke andar chahiye",
+    "budget": 30000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C085",
+    "category": "Cameras",
+    "language": "en",
+    "query": "camera under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C086",
+    "category": "Cameras",
+    "language": "hi",
+    "query": "camera 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C087",
+    "category": "Cameras",
+    "language": "te",
+    "query": "camera 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C088",
+    "category": "Cameras",
+    "language": "hinglish",
+    "query": "camera 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C089",
+    "category": "Furniture",
+    "language": "en",
+    "query": "furniture under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C090",
+    "category": "Furniture",
+    "language": "hi",
+    "query": "furniture 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C091",
+    "category": "Furniture",
+    "language": "te",
+    "query": "furniture 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C092",
+    "category": "Furniture",
+    "language": "hinglish",
+    "query": "furniture 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C093",
+    "category": "Tablets",
+    "language": "en",
+    "query": "tablet under ₹6458.0",
+    "budget": 6458.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C094",
+    "category": "Tablets",
+    "language": "hi",
+    "query": "tablet 6458.0 रुपये से कम चाहिए",
+    "budget": 6458.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C095",
+    "category": "Tablets",
+    "language": "te",
+    "query": "tablet 6458.0 లోపు కావాలి",
+    "budget": 6458.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C096",
+    "category": "Tablets",
+    "language": "hinglish",
+    "query": "tablet 6458.0 ke andar chahiye",
+    "budget": 6458.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C097",
+    "category": "Books & Stationery",
+    "language": "en",
+    "query": "books under ₹2000",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C098",
+    "category": "Books & Stationery",
+    "language": "hi",
+    "query": "books 2000 रुपये से कम चाहिए",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C099",
+    "category": "Books & Stationery",
+    "language": "te",
+    "query": "books 2000 లోపు కావాలి",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C100",
+    "category": "Books & Stationery",
+    "language": "hinglish",
+    "query": "books 2000 ke andar chahiye",
+    "budget": 2000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C101",
+    "category": "Footwear",
+    "language": "te",
+    "query": "naku shoes 3000 lopu kavali",
+    "budget": 3000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C102",
+    "category": "Footwear",
+    "language": "te",
+    "query": "naku black shoes 3000 lopu kavali",
+    "budget": 3000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C103",
+    "category": "Smartphones",
+    "language": "te",
+    "query": "naku phone 3000 lopu kavali",
+    "budget": 3000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C104",
+    "category": "Smartphones",
+    "language": "te",
+    "query": "naku smartphone 3000 lopu kavali",
+    "budget": 3000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C105",
+    "category": "Laptops",
+    "language": "te",
+    "query": "naku laptop 12488.0 lopu kavali",
+    "budget": 12488.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C106",
+    "category": "Televisions",
+    "language": "te",
+    "query": "naku tv 13598.0 lopu kavali",
+    "budget": 13598.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C107",
+    "category": "Watches",
+    "language": "te",
+    "query": "naku watch 3000 lopu kavali",
+    "budget": 3000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C108",
+    "category": "Headphones",
+    "language": "te",
+    "query": "naku headphones 3000 lopu kavali",
+    "budget": 3000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C109",
+    "category": "Headphones",
+    "language": "te",
+    "query": "naku earphones 3000 lopu kavali",
+    "budget": 3000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C110",
+    "category": "Clothing",
+    "language": "te",
+    "query": "naku kurti 3000 lopu kavali",
+    "budget": 3000,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C111",
+    "category": "Other Electronics",
+    "language": "en",
+    "query": "Other Electronics under ₹2500",
+    "budget": 2500,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C112",
+    "category": "Pet Supplies",
+    "language": "en",
+    "query": "Pet Supplies under ₹798.0",
+    "budget": 798.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C113",
+    "category": "Home & Kitchen",
+    "language": "en",
+    "query": "Home & Kitchen under ₹849.0",
+    "budget": 849.0,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C114",
+    "category": "Computer Accessories",
+    "language": "en",
+    "query": "Computer Accessories under ₹2500",
+    "budget": 2500,
+    "followup": "Compare first and second products"
+  },
+  {
+    "id": "C115",
+    "category": "Smartwatches",
+    "language": "en",
+    "query": "Smartwatches under ₹2500",
+    "budget": 2500,
+    "followup": "Compare first and second products"
+  }
+]

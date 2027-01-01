@@ -1,0 +1,191 @@
+[
+  {
+    "id": "0282522bef5edb0ff945893664117d9e9bff1625940df820836bb1d65b4ae64c",
+    "product_id": "2d84cfe81830935d6a3da3b5",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/da/da8fb5d2.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "1fb3e48655014f28f4d3e2ae3c1c91f8975feefd22eb70be946e062303aa87c5",
+    "bytes": 6692
+  },
+  {
+    "id": "06350448af2ae19f63e73613fa2f7da43fccbc7ae5a8d8bc519512d354170276",
+    "product_id": "08feced307880dccc9550b53",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d6/d69d70ce.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "f6a3d4494d59fc4b4da59ffbf66ecfdb23caadd2fc73b4b07af26646f3fd6ef6",
+    "bytes": 5536
+  },
+  {
+    "id": "18f24b2107696936b5830ce183cf222276d049e9e708f66f116bbad10adad6b3",
+    "product_id": "c60a4e353d75d6c94317ae74",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/3b/3b2b946d.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "113590d30fd12eb25a2375e780c65db5976fab51ae4d6503744b092a8b7aba40",
+    "bytes": 5464
+  },
+  {
+    "id": "1b9b46dee54b02138f070174f05639e26ef9491ec57eadb238397f471196dcb8",
+    "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/67/67a64283.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "c3ee4a261cff5a4b083b6632671b4a19a49ca5179958585c80df0ddf39af0790",
+    "bytes": 7228
+  },
+  {
+    "id": "1c3a9e8b9f36054163a416528b9eeca0078e73fa459b14da49c9a2f79f637cfc",
+    "product_id": "2d84cfe81830935d6a3da3b5",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fa/fa852229.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "e759bc4230b68699f4ee23963a355891d76404e5cac74b5ec22b433cc25ec11c",
+    "bytes": 6972
+  },
+  {
+    "id": "2696e6e7163af50c325252d318c55a75cbd2cae92f2decf09fe4521cbbf6076a",
+    "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/70/7090d9d5.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "6050f9af429df82751acac9140dbff070fbf1182e26100d5875996b40e2a8ea2",
+    "bytes": 3620
+  },
+  {
+    "id": "3a1e1d55ec7ff83d03aaa996b16889820f40672fab8989d4da3d923a8e086452",
+    "product_id": "c60a4e353d75d6c94317ae74",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/21/217c5cb6.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "b37647a6012d474b302445ac0c765abfa5b9f8d657554eba583ba4d65ce92c7b",
+    "bytes": 7364
+  },
+  {
+    "id": "3afa9bd41d52810a4af81c7c64bad4eff111ff58e1329f3b1def4d036ea14ee2",
+    "product_id": "c60a4e353d75d6c94317ae74",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c8/c8bdeb6e.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "11495e1f2a85bf09d3f79fe25e2b4fac0bfddcd2de9095b5e3b1d7155318de37",
+    "bytes": 6984
+  },
+  {
+    "id": "3c56c4f97bd41bd8f1dbb637fda295f2e1d9f6423722f0df2223c77a2d57cb43",
+    "product_id": "61ead467f3fa4d53d02b9f9f",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fe/feefa51b.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market fresh.amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "ca6aa68f8f75c4e5cb055c0fa621707b696aaa5c136b5736320d75a92395727b",
+    "bytes": 13932
+  },
+  {
+    "id": "6007d61a461936ef32eaabcad605223b0316d8d044790a5b351e1869ef20290b",
+    "product_id": "08feced307880dccc9550b53",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/98/98e5049e.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "03d33aab6a794b9c5bb07d83a1b6b3b8a11ea3bb98258351ef162de534ec8262",
+    "bytes": 6924
+  },
+  {
+    "id": "6a58ad8767f8a2d64bcadf361915434140d6666da9dfbaafde56ab6462dc3944",
+    "product_id": "e9786b128cda7c71765b7590",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/7a/7ae24b5c.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.sg; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "a3cdb81eec80c81f2051b9733494a4e360f7d418aa1b502affb39cdf5a619c6a",
+    "bytes": 13664
+  },
+  {
+    "id": "7a5f6380247d603c16af29810e31e1b8592928409752ec9953c9b62f23b1deef",
+    "product_id": "61ead467f3fa4d53d02b9f9f",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/ee/ee4475aa.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market fresh.amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "32ff99b249df19a670b2ab0cedd7304af4bc05049f47bbfdd1af911b699854a7",
+    "bytes": 8548
+  },
+  {
+    "id": "8853ba8e844f4ac277afbf16c3ffbe1bc979023bebdb05a59f2fec73d6b15252",
+    "product_id": "e9786b128cda7c71765b7590",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/3e/3e650ab8.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.sg; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "881f2bb56a075d67b9c5a69fe4b78bfeef4d84b82e3e500e859ed5f76c4f5058",
+    "bytes": 6508
+  },
+  {
+    "id": "8b7f75741db4178f2a2001ae5dad0faac47557dd858381602dc7e1aa10164e08",
+    "product_id": "e9786b128cda7c71765b7590",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c2/c29a5530.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.sg; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "17aa62ac68502d34ac895d18a8c9a134a1ee1b730d220f8f083b873ef097eac1",
+    "bytes": 17252
+  },
+  {
+    "id": "91a5114b251c16731ca17d4b8193aa3ed295ad88a7829a271a6011d47d0d101f",
+    "product_id": "63b88a6ea22bf6ef3d5a1b1e",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/94/9416c316.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "9c99501499db1568fc8251ec7c83a220c3f66947543af4c70e8f4911ed714f89",
+    "bytes": 6256
+  },
+  {
+    "id": "99cfc2ef18a935d030f97ff0531b4ab0f379f02372c5629163d0122849789bf2",
+    "product_id": "2d84cfe81830935d6a3da3b5",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/1d/1d596f8b.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "d0e0a4c7c8f4159c960776005d8040a08e133b100928d5cfb753d46483f0e146",
+    "bytes": 7072
+  },
+  {
+    "id": "b66cd37c8f3556e6dc6d7e29d1d57e5b68b082b5db65e7f54e21ccb7b11077e4",
+    "product_id": "06d65aa234fb791d05e6b6b5",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/20/20633698.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "f5522688ff2a4d17f72ee6af0aabc647bef820e2d550d976ae6b1178b388e6eb",
+    "bytes": 6168
+  },
+  {
+    "id": "c3733e41f029d98dc997e3bf8703a5f846be395b67995c297d12173b923d4293",
+    "product_id": "06d65aa234fb791d05e6b6b5",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/a1/a160a369.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "e6966de9151daf8ad0f6c1f35303be029eb888431dc588a11235b3aeed1f1290",
+    "bytes": 10444
+  },
+  {
+    "id": "cac1f95f2db31f06406fb6570e0675f28fe1fd166b5f2a4352bb524af7902511",
+    "product_id": "08feced307880dccc9550b53",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c0/c09a69a1.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "9641269aa186a3f96d78d88136e70a4b3db97d947875512c2a41bbc0c7b83382",
+    "bytes": 6540
+  },
+  {
+    "id": "e0a4ec4c6834e9fd2b9cb691ad6c57d296e2c445bc2c2939c7892826b34d6475",
+    "product_id": "61ead467f3fa4d53d02b9f9f",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/f0/f0fb95df.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market fresh.amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "d36d86ef9629da3a6f725da40f875b17c8bb75ffe8d1079c0ecc98a109d50116",
+    "bytes": 8940
+  },
+  {
+    "id": "e946f182f09da34adb45f699d4148d110614b274493805f743aa8fc49629bad1",
+    "product_id": "06d65aa234fb791d05e6b6b5",
+    "source_url": "https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/cb/cbac36ec.jpg",
+    "license": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (image resized and metadata stripped) — cross-market amazon.com; packaging may differ",
+    "author": "Amazon.com; dataset: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik",
+    "sha256": "c8d865989770783c7c9b33e65ba0c54f04ef061f489992f2ec896f28c8623309",
+    "bytes": 6636
+  }
+]

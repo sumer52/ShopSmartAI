@@ -1,0 +1,13 @@
+{
+  "original": {
+    "products": 65570,
+    "source_payload_sha256": "5d6f9b0ef474972d163fa0babfe3e5fe5baf731723c6a1985367301b4e783007",
+    "queue_sha256": "d0b590ddcd4f8bd4058e97dc482abc28341e6b2cd7a6359f2788d8b14e590167"
+  },
+  "repaired": {
+    "products": 65570,
+    "source_payload_sha256": "5d6f9b0ef474972d163fa0babfe3e5fe5baf731723c6a1985367301b4e783007",
+    "queue_sha256": "d0b590ddcd4f8bd4058e97dc482abc28341e6b2cd7a6359f2788d8b14e590167"
+  },
+  "equal": true
+}

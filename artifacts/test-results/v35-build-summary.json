@@ -1,0 +1,23 @@
+{
+  "frontend_check": "passed: node --check on app.js, shopping-ui.js, icons.js, vite.config.js",
+  "build": "passed (Vite 6.4.6)",
+  "source_sha256": {
+    "frontend/app.js": "73134b7bfd5b4f1f20e77b9c8ed5548e0de4fb111bc0c66a78bfcb679fe4ee05",
+    "frontend/shopping-ui.js": "6d1d37131a5b07e09a23c6c7bc67ea45d82befff8f459898b11ca64e4c5cb4d7",
+    "frontend/style.css": "3ac9f1bff9ff76270d39c1c02726014b43f14a1c5cb18245ab80816e22b01e20",
+    "frontend/index.html": "651ce18f7b439e303a1a312fe949265ea5479f11fc1e279c8f1ccab1635a4d67",
+    "frontend/package-lock.json": "35d7839d44959fe7686620417d0a07f444c0acc5e6a56cfb7e6361e1a8ce1019"
+  },
+  "dist_assets": {
+    "assets/nunito-sans-latin-ext-wght-normal-CSAaDM0j.woff2": 26228,
+    "assets/index-CdUED-4J.js": 72747,
+    "assets/nunito-sans-vietnamese-wght-normal-CgnIjaRt.woff2": 9804,
+    "assets/nunito-sans-cyrillic-ext-wght-normal-DuKkhAmV.woff2": 20852,
+    "assets/nunito-sans-cyrillic-wght-normal-Ce4o7RGz.woff2": 15740,
+    "assets/index-CFbbuE0M.css": 38609,
+    "assets/nunito-sans-extra-wght-normal-DqVlWZh5.woff2": 9908,
+    "assets/dist-lzYvhc0z.js": 159630,
+    "assets/nunito-sans-latin-wght-normal-Cm09KY_R.woff2": 33376
+  },
+  "note": "JS syntax check, not a TypeScript check; existing application uses vanilla JS. Local build uses Vite preview proxy."
+}

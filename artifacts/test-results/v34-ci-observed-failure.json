@@ -1,0 +1,15 @@
+{
+  "run_id": 52308697228,
+  "postgres_job": {
+    "id": 161773494583,
+    "result": "success"
+  },
+  "regression_job": {
+    "id": 161773495014,
+    "result": "failure",
+    "failed_step": "python -m scripts.browser_smoke",
+    "evidence": "FFmpeg unavailable caused two compressed-audio tests to skip; actual POST /api/v3/voice returned 503, UI did not display expected server-disabled message; browser timeout at line 169."
+  },
+  "screenshots_artifact": 18056485553,
+  "fix": "Availability check before decode when provider disabled; install FFmpeg explicitly in CI; add regression test. Retain failed run evidence."
+}

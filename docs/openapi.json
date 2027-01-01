@@ -2,9 +2,25 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ShopSmart AI",
-    "version": "0.5.0"
+    "version": "0.6.1"
   },
   "paths": {
+    "/api/metrics": {
+      "get": {
+        "summary": "Metrics",
+        "operationId": "metrics_api_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -117,6 +133,79 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chat/stream": {
+      "post": {
+        "summary": "Chat Stream",
+        "operationId": "chat_stream_api_chat_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chat/sessions/{sid}": {
+      "delete": {
+        "summary": "Delete Session",
+        "operationId": "delete_session_api_chat_sessions__sid__delete",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -291,7 +380,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CompareRequest"
+                "$ref": "#/components/schemas/backend__main__CompareRequest"
               }
             }
           },
@@ -573,6 +662,67 @@
               ],
               "title": "Attributes"
             }
+          },
+          {
+            "name": "brands",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brands"
+            }
+          },
+          {
+            "name": "exclude_brands",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Brands"
+            }
+          },
+          {
+            "name": "exclude_attributes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Attributes"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "recommended",
+              "title": "Sort"
+            }
           }
         ],
         "responses": {
@@ -761,6 +911,67 @@
               ],
               "title": "Attributes"
             }
+          },
+          {
+            "name": "brands",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brands"
+            }
+          },
+          {
+            "name": "exclude_brands",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Brands"
+            }
+          },
+          {
+            "name": "exclude_attributes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Attributes"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "recommended",
+              "title": "Sort"
+            }
           }
         ],
         "responses": {
@@ -948,6 +1159,67 @@
                 }
               ],
               "title": "Attributes"
+            }
+          },
+          {
+            "name": "brands",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brands"
+            }
+          },
+          {
+            "name": "exclude_brands",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Brands"
+            }
+          },
+          {
+            "name": "exclude_attributes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Attributes"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "recommended",
+              "title": "Sort"
             }
           }
         ],
@@ -1161,6 +1433,67 @@
               ],
               "title": "Attributes"
             }
+          },
+          {
+            "name": "brands",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brands"
+            }
+          },
+          {
+            "name": "exclude_brands",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Brands"
+            }
+          },
+          {
+            "name": "exclude_attributes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Attributes"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "recommended",
+              "title": "Sort"
+            }
           }
         ],
         "responses": {
@@ -1326,6 +1659,431 @@
         }
       }
     },
+    "/api/v3/capabilities": {
+      "get": {
+        "summary": "Capabilities",
+        "operationId": "capabilities_api_v3_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/images/{image_id}": {
+      "get": {
+        "summary": "Image",
+        "operationId": "image_api_v3_images__image_id__get",
+        "parameters": [
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Image Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/related": {
+      "post": {
+        "summary": "Related",
+        "operationId": "related_api_v3_related_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Related"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/products/{pid}/pros-cons": {
+      "get": {
+        "summary": "Pros Cons",
+        "operationId": "pros_cons_api_v3_products__pid__pros_cons_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/products/{pid}/reviews": {
+      "get": {
+        "summary": "Reviews",
+        "operationId": "reviews_api_v3_products__pid__reviews_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/products/{pid}/size": {
+      "get": {
+        "summary": "Size",
+        "operationId": "size_api_v3_products__pid__size_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Match Size",
+        "operationId": "match_size_api_v3_products__pid__size_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SizeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/compatibility": {
+      "post": {
+        "summary": "Compatibility",
+        "operationId": "compatibility_api_v3_compatibility_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductPair"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/tradeoffs": {
+      "post": {
+        "summary": "Tradeoffs",
+        "operationId": "tradeoffs_api_v3_tradeoffs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/backend__v3_api__CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/bundles": {
+      "post": {
+        "summary": "Bundles",
+        "operationId": "bundles_api_v3_bundles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BundleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/image-search": {
+      "post": {
+        "summary": "Image Search",
+        "operationId": "image_search_api_v3_image_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/voice": {
+      "post": {
+        "summary": "Voice Input",
+        "operationId": "voice_input_api_v3_voice_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/": {
       "get": {
         "summary": "Home",
@@ -1361,6 +2119,64 @@
   },
   "components": {
     "schemas": {
+      "BundleRequest": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Categories"
+          },
+          "budget": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Budget"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "default": "INR"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{36}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categories",
+          "budget"
+        ],
+        "title": "BundleRequest"
+      },
       "ChatRequest": {
         "properties": {
           "message": {
@@ -1376,8 +2192,14 @@
           },
           "language": {
             "type": "string",
-            "pattern": "^(auto|en|hi|te)$",
+            "pattern": "^(auto|en|hi|te|hinglish)$",
             "title": "Language",
+            "default": "auto"
+          },
+          "shopping_mode": {
+            "type": "string",
+            "pattern": "^(auto|quick|guided|compare|advisor)$",
+            "title": "Shopping Mode",
             "default": "auto"
           },
           "history": {
@@ -1426,35 +2248,190 @@
         ],
         "title": "ChatRequest"
       },
-      "CompareRequest": {
+      "Criteria": {
         "properties": {
-          "ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 5,
-            "minItems": 2,
-            "title": "Ids"
-          },
-          "session_id": {
+          "category": {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^[0-9a-fA-F-]{36}$"
+                "maxLength": 100
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Session Id"
+            "title": "Category"
+          },
+          "subcategory": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subcategory"
+          },
+          "product_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Type"
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand"
+          },
+          "brands": {
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Brands"
+          },
+          "exclude_brands": {
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Exclude Brands"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "price_asc",
+              "price_desc",
+              "rating",
+              "reviews",
+              "value",
+              "feature_match",
+              "discount"
+            ],
+            "title": "Sort",
+            "default": "recommended"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency",
+            "default": "INR"
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q"
+          },
+          "min_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Price"
+          },
+          "max_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Price"
+          },
+          "min_rating": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 5.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Rating"
+          },
+          "exclude_attributes": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "maxProperties": 20,
+            "title": "Exclude Attributes"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/components/schemas/NumericFilter"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 30,
+            "title": "Attributes"
           }
         },
         "type": "object",
-        "required": [
-          "ids"
-        ],
-        "title": "CompareRequest"
+        "title": "Criteria"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1468,6 +2445,34 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "ImageRequest": {
+        "properties": {
+          "mime": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "title": "Mime"
+          },
+          "image_base64": {
+            "type": "string",
+            "maxLength": 2800000,
+            "minLength": 1,
+            "title": "Image Base64"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/Criteria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mime",
+          "image_base64"
+        ],
+        "title": "ImageRequest"
       },
       "ImportMeta": {
         "properties": {
@@ -1597,6 +2602,26 @@
         "type": "object",
         "title": "NumericFilter"
       },
+      "ProductPair": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 150,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "ProductPair"
+      },
       "RecommendRequest": {
         "properties": {
           "category": {
@@ -1646,6 +2671,41 @@
               }
             ],
             "title": "Brand"
+          },
+          "brands": {
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Brands"
+          },
+          "exclude_brands": {
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Exclude Brands"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "price_asc",
+              "price_desc",
+              "rating",
+              "reviews",
+              "value",
+              "feature_match",
+              "discount"
+            ],
+            "title": "Sort",
+            "default": "recommended"
           },
           "currency": {
             "anyOf": [
@@ -1711,6 +2771,17 @@
             ],
             "title": "Min Rating"
           },
+          "exclude_attributes": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "maxProperties": 20,
+            "title": "Exclude Attributes"
+          },
           "attributes": {
             "additionalProperties": {
               "anyOf": [
@@ -1759,6 +2830,34 @@
         "type": "object",
         "title": "RecommendRequest"
       },
+      "Related": {
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Product Id"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/Criteria"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "similar",
+              "cheaper",
+              "higher_rated"
+            ],
+            "title": "Kind",
+            "default": "similar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product_id"
+        ],
+        "title": "Related"
+      },
       "ShoppingAction": {
         "properties": {
           "type": {
@@ -1803,6 +2902,61 @@
               }
             ],
             "title": "Brand"
+          },
+          "brands": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brands"
+          },
+          "exclude_brands": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclude Brands"
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "recommended",
+                  "price_asc",
+                  "price_desc",
+                  "rating",
+                  "reviews",
+                  "value",
+                  "feature_match",
+                  "discount"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort"
           },
           "product_type": {
             "anyOf": [
@@ -1850,6 +3004,36 @@
         ],
         "title": "ShoppingAction"
       },
+      "SizeRequest": {
+        "properties": {
+          "measurements": {
+            "additionalProperties": {
+              "type": "number",
+              "maximum": 300.0,
+              "exclusiveMinimum": 0.0
+            },
+            "propertyNames": {
+              "enum": [
+                "foot_length",
+                "chest",
+                "waist",
+                "hip",
+                "inseam",
+                "shoulder"
+              ]
+            },
+            "type": "object",
+            "maxProperties": 6,
+            "minProperties": 1,
+            "title": "Measurements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measurements"
+        ],
+        "title": "SizeRequest"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -1890,6 +3074,42 @@
         ],
         "title": "ValidationError"
       },
+      "VoiceRequest": {
+        "properties": {
+          "mime": {
+            "type": "string",
+            "enum": [
+              "audio/wav",
+              "audio/mpeg",
+              "audio/webm",
+              "audio/mp4"
+            ],
+            "title": "Mime"
+          },
+          "audio_base64": {
+            "type": "string",
+            "maxLength": 2800000,
+            "minLength": 1,
+            "title": "Audio Base64"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "te"
+            ],
+            "title": "Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mime",
+          "audio_base64"
+        ],
+        "title": "VoiceRequest"
+      },
       "WorkspaceRequest": {
         "properties": {
           "sessions": {
@@ -1914,10 +3134,69 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Profile"
+          },
+          "recent": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Recent"
           }
         },
         "type": "object",
         "title": "WorkspaceRequest"
+      },
+      "backend__main__CompareRequest": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Ids"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F-]{36}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "CompareRequest"
+      },
+      "backend__v3_api__CompareRequest": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 150,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "CompareRequest"
       }
     }
   }

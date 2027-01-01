@@ -1,0 +1,33 @@
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+........F.....................................................................F........................
+======================================================================
+FAIL: test_compatibility_exact_claim_and_unknown (test_evidence.EvidenceTests.test_compatibility_exact_claim_and_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3238f20b9e0a/ShopSmartAI/tests/test_evidence.py", line 84, in test_compatibility_exact_claim_and_unknown
+    self.assertEqual(f(3,4)['status'],'catalog_claim')
+AssertionError: 'unknown' != 'catalog_claim'
+- unknown
++ catalog_claim
+
+
+======================================================================
+FAIL: test_gift_and_multi_budget (test_v3.AdvancedTests.test_gift_and_multi_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3238f20b9e0a/ShopSmartAI/tests/test_v3.py", line 42, in test_gift_and_multi_budget
+    d=self.chat('I have ₹50000. Recommend smartphone, smartwatch and earphones.');self.assertTrue(d['bundles'])
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/3238f20b9e0a/ShopSmartAI/tests/test_v3.py", line 22, in chat
+    def chat(self,msg,**kw):return self.post('/api/chat',{'message':msg,**kw})
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/3238f20b9e0a/ShopSmartAI/tests/test_v3.py", line 21, in post
+    r=self.client.post(path,json=body);self.assertEqual(r.status_code,status,r.text);return r.json()
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 400 != 200 : {"detail":"Invalid shopping request: Choose actual catalog categories"}
+
+----------------------------------------------------------------------
+Ran 103 tests in 4.432s
+
+FAILED (failures=2)

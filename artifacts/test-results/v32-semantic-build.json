@@ -1,0 +1,16 @@
+{
+  "model": "catalog-lsa-v1",
+  "products": 45650,
+  "source_datasets": [
+    "promptcloud/flipkart-products-dataset",
+    "prothomeshmistry/amazon-electronics-and-accessories-2025",
+    "sanskar21072005/amazon-best-sellers-2025",
+    "shivamb/fashion-clothing-products-catalog",
+    "shrutiambekar/smartphone-specifications-and-prices-in-india",
+    "vibishjoe/2026-laptop-prices-and-specifications-in16k-items"
+  ],
+  "dimensions": 64,
+  "terms": 18000,
+  "bytes": 18406011,
+  "explained_variance_ratio": 0.26073
+}

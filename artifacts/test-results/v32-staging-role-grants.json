@@ -1,0 +1,181 @@
+{
+  "environment": "isolated existing Neon staging branch shopsmart-v05-migration-test",
+  "role": "shopsmart_app",
+  "before": [
+    {
+      "t": "ai_daily_usage",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": false
+    },
+    {
+      "t": "chat_sessions",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": true
+    },
+    {
+      "t": "comparison_history",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": true
+    },
+    {
+      "t": "evidence_images",
+      "can_read": true,
+      "can_insert": false,
+      "can_update": false,
+      "can_delete": false
+    },
+    {
+      "t": "evidence_reviews",
+      "can_read": true,
+      "can_insert": false,
+      "can_update": false,
+      "can_delete": false
+    },
+    {
+      "t": "evidence_size_charts",
+      "can_read": true,
+      "can_insert": false,
+      "can_update": false,
+      "can_delete": false
+    },
+    {
+      "t": "product_bundles",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": false,
+      "can_delete": true
+    },
+    {
+      "t": "product_classifications",
+      "can_read": true,
+      "can_insert": false,
+      "can_update": false,
+      "can_delete": false
+    },
+    {
+      "t": "products",
+      "can_read": true,
+      "can_insert": false,
+      "can_update": false,
+      "can_delete": false
+    },
+    {
+      "t": "recommendation_history",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": true
+    },
+    {
+      "t": "user_preferences",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": false
+    },
+    {
+      "t": "workspaces",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": false
+    }
+  ],
+  "after": [
+    {
+      "t": "ai_daily_usage",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": false
+    },
+    {
+      "t": "chat_sessions",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": true
+    },
+    {
+      "t": "comparison_history",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": true
+    },
+    {
+      "t": "evidence_images",
+      "can_read": true,
+      "can_insert": false,
+      "can_update": false,
+      "can_delete": false
+    },
+    {
+      "t": "evidence_reviews",
+      "can_read": true,
+      "can_insert": false,
+      "can_update": false,
+      "can_delete": false
+    },
+    {
+      "t": "evidence_size_charts",
+      "can_read": true,
+      "can_insert": false,
+      "can_update": false,
+      "can_delete": false
+    },
+    {
+      "t": "product_bundles",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": false,
+      "can_delete": true
+    },
+    {
+      "t": "product_classifications",
+      "can_read": true,
+      "can_insert": false,
+      "can_update": false,
+      "can_delete": false
+    },
+    {
+      "t": "products",
+      "can_read": true,
+      "can_insert": false,
+      "can_update": false,
+      "can_delete": false
+    },
+    {
+      "t": "recommendation_history",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": true
+    },
+    {
+      "t": "user_preferences",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": true
+    },
+    {
+      "t": "workspaces",
+      "can_read": true,
+      "can_insert": true,
+      "can_update": true,
+      "can_delete": true
+    }
+  ],
+  "grant_sql": "GRANT DELETE ON TABLE public.workspaces, public.user_preferences TO shopsmart_app",
+  "only_two_delete_grants_added": true,
+  "customer_rows_deleted": false,
+  "production_modified": false,
+  "note": "Permission metadata verified, account erasure actual integration was tested in disposable CI, not actual staging customer deletion."
+}

@@ -1,0 +1,28 @@
+{
+  "method": "review-cues-2",
+  "rows": 5660,
+  "label_scope": "computer-generated vs original text; not demonstrated review fraud",
+  "confusion_matrix": {
+    "CG_flagged": 0,
+    "CG_not_flagged": 2802,
+    "OR_flagged": 6,
+    "OR_not_flagged": 2852
+  },
+  "metrics": {
+    "flag_precision_for_CG": 0.0,
+    "flag_recall_for_CG": 0.0,
+    "OR_flag_rate": 0.002099,
+    "binary_overlap_accuracy": 0.503887
+  },
+  "limitations": "Each row analyzed independently: product group, reviewer identity, purchase and date metadata are unavailable. No inferred duplicate/burst evidence across unrelated products. This is a stress test, not a real-world manipulation detector validation.",
+  "input_sha256": "8ad30a1e651bb1ba6f662ca33a8ad1caac53f01d88e024bf17230c98756af914",
+  "source": {
+    "name": "Flowerly/modern-fake-reviews-lfm",
+    "url": "https://huggingface.co/datasets/Flowerly/modern-fake-reviews-lfm",
+    "license": "CC BY 4.0 (dataset card)",
+    "split": "test",
+    "attribution": "Flowerly; underlying original review and generated text benchmark, see dataset card."
+  },
+  "evaluation_date": "2026-12-29",
+  "decision": "Do not claim fraud detection accuracy. Conservative duplicate/incentive downweighting only; no generated-text detection."
+}

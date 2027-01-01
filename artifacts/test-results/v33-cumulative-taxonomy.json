@@ -1,0 +1,1589 @@
+{
+  "products": 45650,
+  "unique_recorded_brands": 1523,
+  "distinct_attribute_definitions_with_values": 53,
+  "attribute_values": 250391,
+  "category_count": 27,
+  "changed_unique_category_or_type": 2582,
+  "changed_unique_category": 1676,
+  "category_distribution": [
+    {
+      "category": "Laptops",
+      "product_count": 17031
+    },
+    {
+      "category": "Clothing",
+      "product_count": 7158
+    },
+    {
+      "category": "Computer Accessories",
+      "product_count": 5278
+    },
+    {
+      "category": "Groceries",
+      "product_count": 4227
+    },
+    {
+      "category": "Fashion Accessories",
+      "product_count": 3283
+    },
+    {
+      "category": "Beauty & Personal Care",
+      "product_count": 1894
+    },
+    {
+      "category": "Smartphones",
+      "product_count": 1408
+    },
+    {
+      "category": "Footwear",
+      "product_count": 1151
+    },
+    {
+      "category": "Other",
+      "product_count": 1128
+    },
+    {
+      "category": "Headphones",
+      "product_count": 732
+    },
+    {
+      "category": "Home & Kitchen",
+      "product_count": 592
+    },
+    {
+      "category": "Books & Stationery",
+      "product_count": 509
+    },
+    {
+      "category": "Watches",
+      "product_count": 309
+    },
+    {
+      "category": "Smartwatches",
+      "product_count": 272
+    },
+    {
+      "category": "Other Electronics",
+      "product_count": 153
+    },
+    {
+      "category": "Services & Plans",
+      "product_count": 130
+    },
+    {
+      "category": "Televisions",
+      "product_count": 101
+    },
+    {
+      "category": "Cameras",
+      "product_count": 93
+    },
+    {
+      "category": "Tablets",
+      "product_count": 58
+    },
+    {
+      "category": "Sports & Fitness",
+      "product_count": 36
+    },
+    {
+      "category": "Appliances",
+      "product_count": 33
+    },
+    {
+      "category": "Toys & Games",
+      "product_count": 33
+    },
+    {
+      "category": "Pet Supplies",
+      "product_count": 30
+    },
+    {
+      "category": "Furniture",
+      "product_count": 6
+    },
+    {
+      "category": "Baby Care",
+      "product_count": 2
+    },
+    {
+      "category": "Tools & Hardware",
+      "product_count": 2
+    },
+    {
+      "category": "Automotive",
+      "product_count": 1
+    }
+  ],
+  "attribute_distribution": [
+    {
+      "category": "Appliances",
+      "attribute": "colour",
+      "products": 22
+    },
+    {
+      "category": "Appliances",
+      "attribute": "capacity_l",
+      "products": 8
+    },
+    {
+      "category": "Appliances",
+      "attribute": "energy_rating",
+      "products": 6
+    },
+    {
+      "category": "Beauty & Personal Care",
+      "attribute": "pack_size",
+      "products": 1857
+    },
+    {
+      "category": "Beauty & Personal Care",
+      "attribute": "quantity_ml",
+      "products": 963
+    },
+    {
+      "category": "Beauty & Personal Care",
+      "attribute": "net_weight_g",
+      "products": 628
+    },
+    {
+      "category": "Beauty & Personal Care",
+      "attribute": "skin_type",
+      "products": 9
+    },
+    {
+      "category": "Books & Stationery",
+      "attribute": "warranty",
+      "products": 1
+    },
+    {
+      "category": "Cameras",
+      "attribute": "warranty",
+      "products": 1
+    },
+    {
+      "category": "Clothing",
+      "attribute": "gender",
+      "products": 7157
+    },
+    {
+      "category": "Clothing",
+      "attribute": "colour",
+      "products": 6574
+    },
+    {
+      "category": "Clothing",
+      "attribute": "pattern",
+      "products": 5562
+    },
+    {
+      "category": "Clothing",
+      "attribute": "fit",
+      "products": 2512
+    },
+    {
+      "category": "Clothing",
+      "attribute": "occasion",
+      "products": 1663
+    },
+    {
+      "category": "Clothing",
+      "attribute": "neck_type",
+      "products": 1057
+    },
+    {
+      "category": "Clothing",
+      "attribute": "material",
+      "products": 339
+    },
+    {
+      "category": "Clothing",
+      "attribute": "sleeve_type",
+      "products": 53
+    },
+    {
+      "category": "Computer Accessories",
+      "attribute": "warranty",
+      "products": 91
+    },
+    {
+      "category": "Fashion Accessories",
+      "attribute": "gender",
+      "products": 3219
+    },
+    {
+      "category": "Fashion Accessories",
+      "attribute": "colour",
+      "products": 2620
+    },
+    {
+      "category": "Fashion Accessories",
+      "attribute": "pattern",
+      "products": 1463
+    },
+    {
+      "category": "Fashion Accessories",
+      "attribute": "material",
+      "products": 345
+    },
+    {
+      "category": "Fashion Accessories",
+      "attribute": "occasion",
+      "products": 101
+    },
+    {
+      "category": "Fashion Accessories",
+      "attribute": "size",
+      "products": 1
+    },
+    {
+      "category": "Fashion Accessories",
+      "attribute": "warranty",
+      "products": 1
+    },
+    {
+      "category": "Footwear",
+      "attribute": "gender",
+      "products": 1151
+    },
+    {
+      "category": "Footwear",
+      "attribute": "colour",
+      "products": 1067
+    },
+    {
+      "category": "Footwear",
+      "attribute": "pattern",
+      "products": 446
+    },
+    {
+      "category": "Footwear",
+      "attribute": "material",
+      "products": 219
+    },
+    {
+      "category": "Footwear",
+      "attribute": "occasion",
+      "products": 206
+    },
+    {
+      "category": "Footwear",
+      "attribute": "closure_type",
+      "products": 106
+    },
+    {
+      "category": "Furniture",
+      "attribute": "colour",
+      "products": 4
+    },
+    {
+      "category": "Furniture",
+      "attribute": "dimensions",
+      "products": 2
+    },
+    {
+      "category": "Furniture",
+      "attribute": "material",
+      "products": 1
+    },
+    {
+      "category": "Groceries",
+      "attribute": "pack_size",
+      "products": 4196
+    },
+    {
+      "category": "Groceries",
+      "attribute": "net_weight_g",
+      "products": 3577
+    },
+    {
+      "category": "Groceries",
+      "attribute": "quantity_ml",
+      "products": 549
+    },
+    {
+      "category": "Headphones",
+      "attribute": "connection_type",
+      "products": 668
+    },
+    {
+      "category": "Headphones",
+      "attribute": "colour",
+      "products": 621
+    },
+    {
+      "category": "Headphones",
+      "attribute": "driver_size",
+      "products": 167
+    },
+    {
+      "category": "Headphones",
+      "attribute": "noise_cancellation",
+      "products": 155
+    },
+    {
+      "category": "Headphones",
+      "attribute": "battery_life",
+      "products": 146
+    },
+    {
+      "category": "Headphones",
+      "attribute": "battery_life_h",
+      "products": 146
+    },
+    {
+      "category": "Headphones",
+      "attribute": "warranty",
+      "products": 6
+    },
+    {
+      "category": "Headphones",
+      "attribute": "battery_mah",
+      "products": 5
+    },
+    {
+      "category": "Headphones",
+      "attribute": "model",
+      "products": 3
+    },
+    {
+      "category": "Home & Kitchen",
+      "attribute": "pack_size",
+      "products": 576
+    },
+    {
+      "category": "Laptops",
+      "attribute": "storage_gb",
+      "products": 17018
+    },
+    {
+      "category": "Laptops",
+      "attribute": "display_type",
+      "products": 16933
+    },
+    {
+      "category": "Laptops",
+      "attribute": "refresh_rate_hz",
+      "products": 16919
+    },
+    {
+      "category": "Laptops",
+      "attribute": "weight_kg",
+      "products": 16903
+    },
+    {
+      "category": "Laptops",
+      "attribute": "ram_gb",
+      "products": 15560
+    },
+    {
+      "category": "Laptops",
+      "attribute": "screen_inches",
+      "products": 15229
+    },
+    {
+      "category": "Laptops",
+      "attribute": "processor",
+      "products": 15160
+    },
+    {
+      "category": "Laptops",
+      "attribute": "operating_system",
+      "products": 15077
+    },
+    {
+      "category": "Laptops",
+      "attribute": "graphics_card",
+      "products": 14971
+    },
+    {
+      "category": "Laptops",
+      "attribute": "use_case",
+      "products": 14284
+    },
+    {
+      "category": "Laptops",
+      "attribute": "battery",
+      "products": 11887
+    },
+    {
+      "category": "Laptops",
+      "attribute": "storage_type",
+      "products": 10506
+    },
+    {
+      "category": "Laptops",
+      "attribute": "resolution",
+      "products": 97
+    },
+    {
+      "category": "Laptops",
+      "attribute": "battery_mah",
+      "products": 3
+    },
+    {
+      "category": "Laptops",
+      "attribute": "warranty",
+      "products": 3
+    },
+    {
+      "category": "Other",
+      "attribute": "warranty",
+      "products": 28
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "battery",
+      "products": 5
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "camera",
+      "products": 5
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "display",
+      "products": 5
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "processor",
+      "products": 5
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "ram",
+      "products": 5
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "sim",
+      "products": 5
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "card",
+      "products": 3
+    },
+    {
+      "category": "Other Electronics",
+      "attribute": "operating_system",
+      "products": 1
+    },
+    {
+      "category": "Pet Supplies",
+      "attribute": "net_weight_g",
+      "products": 30
+    },
+    {
+      "category": "Pet Supplies",
+      "attribute": "pack_size",
+      "products": 30
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "network",
+      "products": 1270
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "storage_gb",
+      "products": 1229
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "ram_gb",
+      "products": 1223
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "battery_mah",
+      "products": 1098
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "battery",
+      "products": 1015
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "display",
+      "products": 1015
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "processor",
+      "products": 1015
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "sim",
+      "products": 1015
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "camera",
+      "products": 1014
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "card",
+      "products": 1010
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "screen_inches",
+      "products": 1007
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "operating_system",
+      "products": 1002
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "resolution",
+      "products": 997
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "rear_camera_mp",
+      "products": 952
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "front_camera_mp",
+      "products": 919
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "charging_w",
+      "products": 788
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "refresh_rate_hz",
+      "products": 671
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "model",
+      "products": 249
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "display_type",
+      "products": 49
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "colour",
+      "products": 46
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "battery_life",
+      "products": 4
+    },
+    {
+      "category": "Smartphones",
+      "attribute": "battery_life_h",
+      "products": 4
+    },
+    {
+      "category": "Smartwatches",
+      "attribute": "colour",
+      "products": 227
+    },
+    {
+      "category": "Smartwatches",
+      "attribute": "watch_type",
+      "products": 96
+    },
+    {
+      "category": "Smartwatches",
+      "attribute": "battery_mah",
+      "products": 11
+    },
+    {
+      "category": "Smartwatches",
+      "attribute": "battery_life",
+      "products": 6
+    },
+    {
+      "category": "Smartwatches",
+      "attribute": "battery_life_h",
+      "products": 6
+    },
+    {
+      "category": "Smartwatches",
+      "attribute": "movement_type",
+      "products": 1
+    },
+    {
+      "category": "Tablets",
+      "attribute": "colour",
+      "products": 57
+    },
+    {
+      "category": "Tablets",
+      "attribute": "screen_inches",
+      "products": 47
+    },
+    {
+      "category": "Tablets",
+      "attribute": "ram_gb",
+      "products": 25
+    },
+    {
+      "category": "Tablets",
+      "attribute": "storage_gb",
+      "products": 25
+    },
+    {
+      "category": "Tablets",
+      "attribute": "battery_mah",
+      "products": 22
+    },
+    {
+      "category": "Tablets",
+      "attribute": "refresh_rate_hz",
+      "products": 14
+    },
+    {
+      "category": "Tablets",
+      "attribute": "resolution",
+      "products": 12
+    },
+    {
+      "category": "Tablets",
+      "attribute": "display_type",
+      "products": 8
+    },
+    {
+      "category": "Tablets",
+      "attribute": "charging_w",
+      "products": 1
+    },
+    {
+      "category": "Televisions",
+      "attribute": "display_type",
+      "products": 99
+    },
+    {
+      "category": "Televisions",
+      "attribute": "resolution",
+      "products": 99
+    },
+    {
+      "category": "Televisions",
+      "attribute": "screen_inches",
+      "products": 99
+    },
+    {
+      "category": "Televisions",
+      "attribute": "smart_tv",
+      "products": 67
+    },
+    {
+      "category": "Televisions",
+      "attribute": "warranty",
+      "products": 9
+    },
+    {
+      "category": "Televisions",
+      "attribute": "connectivity",
+      "products": 1
+    },
+    {
+      "category": "Watches",
+      "attribute": "colour",
+      "products": 302
+    },
+    {
+      "category": "Watches",
+      "attribute": "gender",
+      "products": 301
+    },
+    {
+      "category": "Watches",
+      "attribute": "watch_type",
+      "products": 289
+    },
+    {
+      "category": "Watches",
+      "attribute": "material",
+      "products": 13
+    },
+    {
+      "category": "Watches",
+      "attribute": "dial_colour",
+      "products": 10
+    },
+    {
+      "category": "Watches",
+      "attribute": "movement_type",
+      "products": 5
+    },
+    {
+      "category": "Watches",
+      "attribute": "pattern",
+      "products": 3
+    },
+    {
+      "category": "Watches",
+      "attribute": "occasion",
+      "products": 1
+    },
+    {
+      "category": "Watches",
+      "attribute": "strap_material",
+      "products": 1
+    }
+  ],
+  "transition_distribution": [
+    {
+      "before_category": "Books & Stationery",
+      "before_type": "Books & Stationery",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 246
+    },
+    {
+      "before_category": "Tablets",
+      "before_type": "Tablets",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 231
+    },
+    {
+      "before_category": "Cameras",
+      "before_type": "Cameras",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 229
+    },
+    {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Smartphones",
+      "after_type": "Smartphones",
+      "count": 173
+    },
+    {
+      "before_category": "Groceries",
+      "before_type": "Rice & Rice Products",
+      "after_category": "Groceries",
+      "after_type": "Rice",
+      "count": 153
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Cables",
+      "count": 119
+    },
+    {
+      "before_category": "Cameras",
+      "before_type": "Cameras",
+      "after_category": "Smartphones",
+      "after_type": "Smartphones",
+      "count": 110
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Mice",
+      "count": 109
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 103
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Other",
+      "after_type": "Unclassified",
+      "count": 97
+    },
+    {
+      "before_category": "Cameras",
+      "before_type": "Cameras",
+      "after_category": "Other",
+      "after_type": "Unclassified",
+      "count": 94
+    },
+    {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 86
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Watch Accessories",
+      "count": 66
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
+      "count": 64
+    },
+    {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 63
+    },
+    {
+      "before_category": "Tablets",
+      "before_type": "Tablets",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 49
+    },
+    {
+      "before_category": "Books & Stationery",
+      "before_type": "Books & Stationery",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 31
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 31
+    },
+    {
+      "before_category": "Smartwatches",
+      "before_type": "Smartwatches",
+      "after_category": "Computer Accessories",
+      "after_type": "Watch Accessories",
+      "count": 31
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 29
+    },
+    {
+      "before_category": "Groceries",
+      "before_type": "Rice & Rice Products",
+      "after_category": "Groceries",
+      "after_type": "Rice Products",
+      "count": 27
+    },
+    {
+      "before_category": "Cameras",
+      "before_type": "Cameras",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 24
+    },
+    {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Computer Accessories",
+      "after_type": "Power Accessories",
+      "count": 24
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Smartphones",
+      "after_type": "Smartphones",
+      "count": 23
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 21
+    },
+    {
+      "before_category": "Watches",
+      "before_type": "Watches",
+      "after_category": "Computer Accessories",
+      "after_type": "Watch Accessories",
+      "count": 19
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Cables",
+      "after_category": "Computer Accessories",
+      "after_type": "Power Accessories",
+      "count": 13
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Speakers",
+      "after_category": "Tablets",
+      "after_type": "Tablets",
+      "count": 13
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Headphones",
+      "after_type": "Headphones",
+      "count": 12
+    },
+    {
+      "before_category": "Clothing",
+      "before_type": "Tops",
+      "after_category": "Other",
+      "after_type": "Unclassified",
+      "count": 11
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Chargers",
+      "after_category": "Computer Accessories",
+      "after_type": "Cables",
+      "count": 11
+    },
+    {
+      "before_category": "Tablets",
+      "before_type": "Tablets",
+      "after_category": "Books & Stationery",
+      "after_type": "Writing Boards",
+      "count": 11
+    },
+    {
+      "before_category": "Laptops",
+      "before_type": "Laptops",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 10
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Chargers",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 9
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Chargers",
+      "after_category": "Smartphones",
+      "after_type": "Smartphones",
+      "count": 9
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Keyboards",
+      "after_category": "Computer Accessories",
+      "after_type": "Mice",
+      "count": 8
+    },
+    {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Computer Accessories",
+      "after_type": "Watch Accessories",
+      "count": 8
+    },
+    {
+      "before_category": "Books & Stationery",
+      "before_type": "Office Accessories",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 7
+    },
+    {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 7
+    },
+    {
+      "before_category": "Books & Stationery",
+      "before_type": "Books & Stationery",
+      "after_category": "Tablets",
+      "after_type": "Tablets",
+      "count": 6
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Storage Devices",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 6
+    },
+    {
+      "before_category": "Furniture",
+      "before_type": "Tables",
+      "after_category": "Appliances",
+      "after_type": "Fans",
+      "count": 6
+    },
+    {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Tablets",
+      "after_type": "Tablets",
+      "count": 6
+    },
+    {
+      "before_category": "Tablets",
+      "before_type": "Tablets",
+      "after_category": "Other",
+      "after_type": "Unclassified",
+      "count": 6
+    },
+    {
+      "before_category": "Toys & Games",
+      "before_type": "Toys & Games",
+      "after_category": "Computer Accessories",
+      "after_type": "Watch Accessories",
+      "count": 6
+    },
+    {
+      "before_category": "Headphones",
+      "before_type": "Headphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 5
+    },
+    {
+      "before_category": "Laptops",
+      "before_type": "Laptops",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
+      "count": 5
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Cables",
+      "count": 5
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Other Electronics",
+      "after_type": "Feature Phones",
+      "count": 5
+    },
+    {
+      "before_category": "Cameras",
+      "before_type": "Cameras",
+      "after_category": "Tablets",
+      "after_type": "Tablets",
+      "count": 4
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Cables",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 4
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Chargers",
+      "after_category": "Computer Accessories",
+      "after_type": "Watch Accessories",
+      "count": 4
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Power Accessories",
+      "count": 4
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Speakers",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 4
+    },
+    {
+      "before_category": "Groceries",
+      "before_type": "Groceries",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 4
+    },
+    {
+      "before_category": "Groceries",
+      "before_type": "Groceries",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 4
+    },
+    {
+      "before_category": "Home & Kitchen",
+      "before_type": "Home & Kitchen",
+      "after_category": "Appliances",
+      "after_type": "Fans",
+      "count": 4
+    },
+    {
+      "before_category": "Home & Kitchen",
+      "before_type": "Home & Kitchen",
+      "after_category": "Computer Accessories",
+      "after_type": "Power Accessories",
+      "count": 4
+    },
+    {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Appliances",
+      "after_type": "Fans",
+      "count": 4
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Books & Stationery",
+      "after_type": "Writing Boards",
+      "count": 4
+    },
+    {
+      "before_category": "Clothing",
+      "before_type": "Tops",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 3
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Computer Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 3
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "TV Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 3
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "TV Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
+      "count": 3
+    },
+    {
+      "before_category": "Fashion Accessories",
+      "before_type": "Bags",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 3
+    },
+    {
+      "before_category": "Fashion Accessories",
+      "before_type": "Other Fashion",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 3
+    },
+    {
+      "before_category": "Footwear",
+      "before_type": "Shoes",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 3
+    },
+    {
+      "before_category": "Furniture",
+      "before_type": "Tables",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 3
+    },
+    {
+      "before_category": "Other Electronics",
+      "before_type": "Other Electronics",
+      "after_category": "Computer Accessories",
+      "after_type": "Watch Accessories",
+      "count": 3
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
+      "count": 3
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Microphones",
+      "count": 3
+    },
+    {
+      "before_category": "Smartwatches",
+      "before_type": "Smartwatches",
+      "after_category": "Computer Accessories",
+      "after_type": "Cables",
+      "count": 3
+    },
+    {
+      "before_category": "Tablets",
+      "before_type": "Tablets",
+      "after_category": "Computer Accessories",
+      "after_type": "Cables",
+      "count": 3
+    },
+    {
+      "before_category": "Books & Stationery",
+      "before_type": "Books & Stationery",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 2
+    },
+    {
+      "before_category": "Cameras",
+      "before_type": "Cameras",
+      "after_category": "Computer Accessories",
+      "after_type": "Cables",
+      "count": 2
+    },
+    {
+      "before_category": "Clothing",
+      "before_type": "Trousers",
+      "after_category": "Baby Care",
+      "after_type": "Diapers",
+      "count": 2
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Computer Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Power Accessories",
+      "count": 2
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Device Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Microphones",
+      "count": 2
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Mice",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 2
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "TV Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Power Accessories",
+      "count": 2
+    },
+    {
+      "before_category": "Fashion Accessories",
+      "before_type": "Jewellery",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 2
+    },
+    {
+      "before_category": "Headphones",
+      "before_type": "Earbuds",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 2
+    },
+    {
+      "before_category": "Headphones",
+      "before_type": "Earbuds",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 2
+    },
+    {
+      "before_category": "Headphones",
+      "before_type": "Earphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 2
+    },
+    {
+      "before_category": "Laptops",
+      "before_type": "Laptops",
+      "after_category": "Computer Accessories",
+      "after_type": "Mice",
+      "count": 2
+    },
+    {
+      "before_category": "Other Electronics",
+      "before_type": "Other Electronics",
+      "after_category": "Computer Accessories",
+      "after_type": "Microphones",
+      "count": 2
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Power Accessories",
+      "count": 2
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Headphones",
+      "after_type": "Earphones",
+      "count": 2
+    },
+    {
+      "before_category": "Beauty & Personal Care",
+      "before_type": "Beauty & Personal Care",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 1
+    },
+    {
+      "before_category": "Beauty & Personal Care",
+      "before_type": "Makeup",
+      "after_category": "Appliances",
+      "after_type": "Fans",
+      "count": 1
+    },
+    {
+      "before_category": "Clothing",
+      "before_type": "T-Shirts",
+      "after_category": "Tools & Hardware",
+      "after_type": "Adhesives",
+      "count": 1
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Cables",
+      "after_category": "Appliances",
+      "after_type": "Fans",
+      "count": 1
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Cables",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 1
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Cables",
+      "after_category": "Computer Accessories",
+      "after_type": "Watch Accessories",
+      "count": 1
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Chargers",
+      "after_category": "Computer Accessories",
+      "after_type": "Power Accessories",
+      "count": 1
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Monitors",
+      "after_category": "Computer Accessories",
+      "after_type": "Cables",
+      "count": 1
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Power Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 1
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "Speakers",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 1
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "TV Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Cables",
+      "count": 1
+    },
+    {
+      "before_category": "Computer Accessories",
+      "before_type": "TV Accessories",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 1
+    },
+    {
+      "before_category": "Fashion Accessories",
+      "before_type": "Bags",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 1
+    },
+    {
+      "before_category": "Fashion Accessories",
+      "before_type": "Jewellery",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 1
+    },
+    {
+      "before_category": "Footwear",
+      "before_type": "Shoes",
+      "after_category": "Automotive",
+      "after_type": "Wiper Blades",
+      "count": 1
+    },
+    {
+      "before_category": "Footwear",
+      "before_type": "Shoes",
+      "after_category": "Computer Accessories",
+      "after_type": "Power Accessories",
+      "count": 1
+    },
+    {
+      "before_category": "Footwear",
+      "before_type": "Shoes",
+      "after_category": "Other",
+      "after_type": "Unclassified",
+      "count": 1
+    },
+    {
+      "before_category": "Furniture",
+      "before_type": "Furniture",
+      "after_category": "Tools & Hardware",
+      "after_type": "Adhesives",
+      "count": 1
+    },
+    {
+      "before_category": "Furniture",
+      "before_type": "Tables",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 1
+    },
+    {
+      "before_category": "Headphones",
+      "before_type": "Headphones",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
+      "count": 1
+    },
+    {
+      "before_category": "Home & Kitchen",
+      "before_type": "Appliance Accessories",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 1
+    },
+    {
+      "before_category": "Home & Kitchen",
+      "before_type": "Home & Kitchen",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 1
+    },
+    {
+      "before_category": "Laptops",
+      "before_type": "Laptops",
+      "after_category": "Computer Accessories",
+      "after_type": "Cables",
+      "count": 1
+    },
+    {
+      "before_category": "Laptops",
+      "before_type": "Laptops",
+      "after_category": "Computer Accessories",
+      "after_type": "Storage Devices",
+      "count": 1
+    },
+    {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Books & Stationery",
+      "after_type": "Writing Boards",
+      "count": 1
+    },
+    {
+      "before_category": "Other",
+      "before_type": "Unclassified",
+      "after_category": "Computer Accessories",
+      "after_type": "Input Devices",
+      "count": 1
+    },
+    {
+      "before_category": "Other Electronics",
+      "before_type": "Other Electronics",
+      "after_category": "Computer Accessories",
+      "after_type": "Device Accessories",
+      "count": 1
+    },
+    {
+      "before_category": "Smartphones",
+      "before_type": "Smartphones",
+      "after_category": "Books & Stationery",
+      "after_type": "Stationery",
+      "count": 1
+    },
+    {
+      "before_category": "Tablets",
+      "before_type": "Tablets",
+      "after_category": "Beauty & Personal Care",
+      "after_type": "Wellness",
+      "count": 1
+    },
+    {
+      "before_category": "Tablets",
+      "before_type": "Tablets",
+      "after_category": "Computer Accessories",
+      "after_type": "Keyboards",
+      "count": 1
+    },
+    {
+      "before_category": "Tablets",
+      "before_type": "Tablets",
+      "after_category": "Computer Accessories",
+      "after_type": "Microphones",
+      "count": 1
+    },
+    {
+      "before_category": "Tablets",
+      "before_type": "Tablets",
+      "after_category": "Smartphones",
+      "after_type": "Smartphones",
+      "count": 1
+    }
+  ],
+  "scope": "isolated retained core archive; source originals not independently verified"
+}

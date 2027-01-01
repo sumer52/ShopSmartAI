@@ -1,0 +1,1145 @@
+{
+  "records": 45650,
+  "raw_payload_sha256_before": "91ec3f836caa10d422d785230f54689e1e41e83bdf658bcab1c14308e395d03f",
+  "raw_payload_sha256_after": "91ec3f836caa10d422d785230f54689e1e41e83bdf658bcab1c14308e395d03f",
+  "sources": {
+    "promptcloud/flipkart-products-dataset": 6697,
+    "prothomeshmistry/amazon-electronics-and-accessories-2025": 9153,
+    "sanskar21072005/amazon-best-sellers-2025": 99,
+    "shivamb/fashion-clothing-products-catalog": 11778,
+    "shrutiambekar/smartphone-specifications-and-prices-in-india": 1020,
+    "vibishjoe/2026-laptop-prices-and-specifications-in16k-items": 16903
+  },
+  "category_counts_before": {
+    "Computer Accessories": 4602,
+    "Laptops": 17050,
+    "Toys & Games": 39,
+    "Clothing": 7175,
+    "Smartwatches": 306,
+    "Fashion Accessories": 3293,
+    "Other": 1292,
+    "Groceries": 4235,
+    "Headphones": 730,
+    "Cameras": 556,
+    "Footwear": 1157,
+    "Watches": 328,
+    "Smartphones": 1278,
+    "Sports & Fitness": 36,
+    "Beauty & Personal Care": 1895,
+    "Books & Stationery": 294,
+    "Televisions": 101,
+    "Home & Kitchen": 602,
+    "Tablets": 333,
+    "Appliances": 17,
+    "Other Electronics": 154,
+    "Services & Plans": 130,
+    "Furniture": 17,
+    "Pet Supplies": 30
+  },
+  "category_counts_after": {
+    "Computer Accessories": 5136,
+    "Laptops": 17047,
+    "Toys & Games": 33,
+    "Clothing": 7158,
+    "Smartwatches": 272,
+    "Fashion Accessories": 3283,
+    "Other": 1109,
+    "Groceries": 4227,
+    "Headphones": 720,
+    "Footwear": 1151,
+    "Watches": 309,
+    "Smartphones": 1228,
+    "Sports & Fitness": 36,
+    "Beauty & Personal Care": 1894,
+    "Books & Stationery": 527,
+    "Cameras": 332,
+    "Televisions": 101,
+    "Home & Kitchen": 592,
+    "Tablets": 145,
+    "Appliances": 30,
+    "Other Electronics": 148,
+    "Services & Plans": 130,
+    "Furniture": 7,
+    "Baby Care": 2,
+    "Pet Supplies": 30,
+    "Tools & Hardware": 2,
+    "Automotive": 1
+  },
+  "changed_category_or_type": 1533,
+  "transitions": [
+    {
+      "before": [
+        "Books & Stationery",
+        "Books & Stationery"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 246
+    },
+    {
+      "before": [
+        "Cameras",
+        "Cameras"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 148
+    },
+    {
+      "before": [
+        "Tablets",
+        "Tablets"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 145
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "count": 121
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 117
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 86
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Watch Accessories"
+      ],
+      "count": 66
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 63
+    },
+    {
+      "before": [
+        "Cameras",
+        "Cameras"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Camera Accessories"
+      ],
+      "count": 51
+    },
+    {
+      "before": [
+        "Tablets",
+        "Tablets"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 49
+    },
+    {
+      "before": [
+        "Smartwatches",
+        "Smartwatches"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Watch Accessories"
+      ],
+      "count": 31
+    },
+    {
+      "before": [
+        "Books & Stationery",
+        "Books & Stationery"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 31
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "count": 24
+    },
+    {
+      "before": [
+        "Cameras",
+        "Cameras"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "count": 23
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "count": 21
+    },
+    {
+      "before": [
+        "Watches",
+        "Watches"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Watch Accessories"
+      ],
+      "count": 19
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "count": 14
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 14
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "count": 13
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Speakers"
+      ],
+      "after": [
+        "Tablets",
+        "Tablets"
+      ],
+      "count": 13
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Chargers"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "count": 11
+    },
+    {
+      "before": [
+        "Clothing",
+        "Tops"
+      ],
+      "after": [
+        "Other",
+        "Unclassified"
+      ],
+      "count": 11
+    },
+    {
+      "before": [
+        "Tablets",
+        "Tablets"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Writing Boards"
+      ],
+      "count": 11
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Chargers"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 9
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 9
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Watch Accessories"
+      ],
+      "count": 8
+    },
+    {
+      "before": [
+        "Books & Stationery",
+        "Office Accessories"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 7
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "count": 7
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Tablets",
+        "Tablets"
+      ],
+      "count": 6
+    },
+    {
+      "before": [
+        "Books & Stationery",
+        "Books & Stationery"
+      ],
+      "after": [
+        "Tablets",
+        "Tablets"
+      ],
+      "count": 6
+    },
+    {
+      "before": [
+        "Toys & Games",
+        "Toys & Games"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Watch Accessories"
+      ],
+      "count": 6
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "count": 5
+    },
+    {
+      "before": [
+        "Headphones",
+        "Headphones"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "count": 5
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Mice"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 5
+    },
+    {
+      "before": [
+        "Furniture",
+        "Tables"
+      ],
+      "after": [
+        "Appliances",
+        "Fans"
+      ],
+      "count": 5
+    },
+    {
+      "before": [
+        "Groceries",
+        "Groceries"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Chargers"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Watch Accessories"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Speakers"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Groceries",
+        "Groceries"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Home & Kitchen",
+        "Home & Kitchen"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Writing Boards"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Home & Kitchen",
+        "Home & Kitchen"
+      ],
+      "after": [
+        "Appliances",
+        "Fans"
+      ],
+      "count": 4
+    },
+    {
+      "before": [
+        "Tablets",
+        "Tablets"
+      ],
+      "after": [
+        "Other",
+        "Unclassified"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Appliances",
+        "Fans"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Furniture",
+        "Tables"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Computer Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Clothing",
+        "Tops"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Microphones"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Smartwatches",
+        "Smartwatches"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Fashion Accessories",
+        "Bags"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Other Electronics",
+        "Other Electronics"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Watch Accessories"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Footwear",
+        "Shoes"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "TV Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Fashion Accessories",
+        "Other Fashion"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Tablets",
+        "Tablets"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "count": 3
+    },
+    {
+      "before": [
+        "Clothing",
+        "Trousers"
+      ],
+      "after": [
+        "Baby Care",
+        "Diapers"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Headphones",
+        "Earbuds"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Fashion Accessories",
+        "Jewellery"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Computer Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Books & Stationery",
+        "Books & Stationery"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Cameras",
+        "Cameras"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Microphones"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "TV Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Headphones",
+        "Earbuds"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Other Electronics",
+        "Other Electronics"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Microphones"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Laptops",
+        "Laptops"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Mice"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "TV Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Fashion Accessories",
+        "Jewellery"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Headphones",
+        "Earphones"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Storage Devices"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Home & Kitchen",
+        "Appliance Accessories"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Furniture",
+        "Furniture"
+      ],
+      "after": [
+        "Tools & Hardware",
+        "Adhesives"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Mice"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Home & Kitchen",
+        "Home & Kitchen"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Footwear",
+        "Shoes"
+      ],
+      "after": [
+        "Other",
+        "Unclassified"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Footwear",
+        "Shoes"
+      ],
+      "after": [
+        "Automotive",
+        "Wiper Blades"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Beauty & Personal Care",
+        "Makeup"
+      ],
+      "after": [
+        "Appliances",
+        "Fans"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Laptops",
+        "Laptops"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Tablets",
+        "Tablets"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Microphones"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Beauty & Personal Care",
+        "Beauty & Personal Care"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Furniture",
+        "Tables"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Tablets",
+        "Tablets"
+      ],
+      "after": [
+        "Beauty & Personal Care",
+        "Wellness"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Monitors"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Footwear",
+        "Shoes"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Keyboards"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Stationery"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Books & Stationery",
+        "Writing Boards"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Speakers"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Chargers"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Power Accessories"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Fashion Accessories",
+        "Bags"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Clothing",
+        "T-Shirts"
+      ],
+      "after": [
+        "Tools & Hardware",
+        "Adhesives"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Other Electronics",
+        "Other Electronics"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 1
+    },
+    {
+      "before": [
+        "Computer Accessories",
+        "Cables"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Watch Accessories"
+      ],
+      "count": 1
+    }
+  ],
+  "conflicting_colour_count": 536,
+  "conflicting_colour_searchable_after": 0,
+  "foreign_key_errors": 0,
+  "elapsed_s": 49.87,
+  "query_count": 9,
+  "constraint_checks_passed": 9,
+  "not_human_relevance_metric": true
+}

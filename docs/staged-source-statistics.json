@@ -1,0 +1,225 @@
+{
+  "total_products": 65570,
+  "unique_brands": 4674,
+  "unique_title_currency_identities": 56257,
+  "category_count": 28,
+  "subcategory_count": 131,
+  "product_type_count": 131,
+  "classification_review_count": 6121,
+  "coverage": {
+    "ratings": 11057,
+    "review_counts": 0,
+    "images": 0,
+    "variants": 0,
+    "links": 45976,
+    "original_prices": 19920
+  },
+  "evidence": {
+    "images": 0,
+    "image_links": 350,
+    "reviews": 0,
+    "review_bundles": 311,
+    "compatibility": 0,
+    "size_charts": 0
+  },
+  "categories": [
+    {
+      "name": "Appliances",
+      "count": 19
+    },
+    {
+      "name": "Automotive",
+      "count": 1010
+    },
+    {
+      "name": "Baby Care",
+      "count": 481
+    },
+    {
+      "name": "Beauty & Personal Care",
+      "count": 2647
+    },
+    {
+      "name": "Books & Stationery",
+      "count": 622
+    },
+    {
+      "name": "Cameras",
+      "count": 631
+    },
+    {
+      "name": "Clothing",
+      "count": 13431
+    },
+    {
+      "name": "Computer Accessories",
+      "count": 5965
+    },
+    {
+      "name": "Fashion Accessories",
+      "count": 7175
+    },
+    {
+      "name": "Footwear",
+      "count": 2410
+    },
+    {
+      "name": "Furniture",
+      "count": 199
+    },
+    {
+      "name": "Gaming",
+      "count": 35
+    },
+    {
+      "name": "Groceries",
+      "count": 4237
+    },
+    {
+      "name": "Headphones",
+      "count": 781
+    },
+    {
+      "name": "Home & Kitchen",
+      "count": 2902
+    },
+    {
+      "name": "Laptops",
+      "count": 17192
+    },
+    {
+      "name": "Other",
+      "count": 1438
+    },
+    {
+      "name": "Other Electronics",
+      "count": 167
+    },
+    {
+      "name": "Pet Supplies",
+      "count": 59
+    },
+    {
+      "name": "Services & Plans",
+      "count": 130
+    },
+    {
+      "name": "Smartphones",
+      "count": 1334
+    },
+    {
+      "name": "Smartwatches",
+      "count": 307
+    },
+    {
+      "name": "Sports & Fitness",
+      "count": 202
+    },
+    {
+      "name": "Tablets",
+      "count": 405
+    },
+    {
+      "name": "Televisions",
+      "count": 101
+    },
+    {
+      "name": "Tools & Hardware",
+      "count": 466
+    },
+    {
+      "name": "Toys & Games",
+      "count": 368
+    },
+    {
+      "name": "Watches",
+      "count": 856
+    }
+  ],
+  "datasets": [
+    {
+      "dataset": "PromptCloudHQ/flipkart-products",
+      "total_products": 19920,
+      "unique_brands": 3471,
+      "coverage": {
+        "ratings": 1839,
+        "review_counts": 0,
+        "original_prices": 19920,
+        "product_links": 19920,
+        "brand_labels": 15873
+      }
+    },
+    {
+      "dataset": "promptcloud/flipkart-products-dataset",
+      "total_products": 6697,
+      "unique_brands": 693,
+      "coverage": {
+        "ratings": 0,
+        "review_counts": 0,
+        "original_prices": 0,
+        "product_links": 0,
+        "brand_labels": 6697
+      }
+    },
+    {
+      "dataset": "prothomeshmistry/amazon-electronics-and-accessories-2025",
+      "total_products": 9153,
+      "unique_brands": 90,
+      "coverage": {
+        "ratings": 9119,
+        "review_counts": 0,
+        "original_prices": 0,
+        "product_links": 9153,
+        "brand_labels": 2904
+      }
+    },
+    {
+      "dataset": "sanskar21072005/amazon-best-sellers-2025",
+      "total_products": 99,
+      "unique_brands": 4,
+      "coverage": {
+        "ratings": 99,
+        "review_counts": 0,
+        "original_prices": 0,
+        "product_links": 0,
+        "brand_labels": 31
+      }
+    },
+    {
+      "dataset": "shivamb/fashion-clothing-products-catalog",
+      "total_products": 11778,
+      "unique_brands": 677,
+      "coverage": {
+        "ratings": 0,
+        "review_counts": 0,
+        "original_prices": 0,
+        "product_links": 0,
+        "brand_labels": 11778
+      }
+    },
+    {
+      "dataset": "shrutiambekar/smartphone-specifications-and-prices-in-india",
+      "total_products": 1020,
+      "unique_brands": 27,
+      "coverage": {
+        "ratings": 0,
+        "review_counts": 0,
+        "original_prices": 0,
+        "product_links": 0,
+        "brand_labels": 960
+      }
+    },
+    {
+      "dataset": "vibishjoe/2026-laptop-prices-and-specifications-in16k-items",
+      "total_products": 16903,
+      "unique_brands": 83,
+      "coverage": {
+        "ratings": 0,
+        "review_counts": 0,
+        "original_prices": 0,
+        "product_links": 16903,
+        "brand_labels": 16903
+      }
+    }
+  ]
+}

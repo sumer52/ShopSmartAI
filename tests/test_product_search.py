@@ -4,7 +4,7 @@ from backend.catalog import ingest
 from backend.product_search import search_catalog
 from backend.assistant import chat
 from backend.main import compare,CompareRequest
-from fastapi import HTTPException
+from fastapi import HTTPException,Request
 
 def item(n,name,category,price=1000):
     return dict(id=f'{n:024x}',name=name,category=category,brand=name.split()[0],price=price,currency='INR',specs={},source='https://www.kaggle.com/datasets/example/fixture',license='CC0',snapshot='2025',product_url='',rating=None)
@@ -44,8 +44,9 @@ class SearchRegressionTests(unittest.TestCase):
     def test_compare_order(self):
         from backend.master import migrate
         migrate()
-        self.assertEqual([r['id'] for r in compare(CompareRequest(ids=[self.phone['id'],self.dress['id']]))['products']],[self.phone['id'],self.dress['id']])
-        with self.assertRaises(HTTPException):compare(CompareRequest(ids=[self.phone['id'],self.phone['id']]))
+        request=Request({'type':'http','headers':[]})
+        self.assertEqual([r['id'] for r in compare(CompareRequest(ids=[self.phone['id'],self.dress['id']]),request,None)['products']],[self.phone['id'],self.dress['id']])
+        with self.assertRaises(HTTPException):compare(CompareRequest(ids=[self.phone['id'],self.phone['id']]),request,None)
     def test_no_fake_catalog_matches(self):
         self.assertFalse(chat('iPhone 99',{})['products'])
         with patch('backend.llm.AssistantModel.json',return_value={'intent':'general','answer':'Invented product'}):

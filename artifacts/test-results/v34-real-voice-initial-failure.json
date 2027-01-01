@@ -1,0 +1,38 @@
+[
+  {
+    "filename": "en_us-0.wav",
+    "error": "HTTPException(status_code=503, detail='Local speech recognition failed. Please retry or type.')"
+  },
+  {
+    "filename": "en_us-1.wav",
+    "error": "HTTPException(status_code=503, detail='Local speech recognition failed. Please retry or type.')"
+  },
+  {
+    "filename": "en_us-2.wav",
+    "error": "HTTPException(status_code=503, detail='Local speech recognition failed. Please retry or type.')"
+  },
+  {
+    "filename": "hi_in-0.wav",
+    "error": "HTTPException(status_code=503, detail='Local speech recognition failed. Please retry or type.')"
+  },
+  {
+    "filename": "hi_in-1.wav",
+    "error": "HTTPException(status_code=503, detail='Local speech recognition failed. Please retry or type.')"
+  },
+  {
+    "filename": "hi_in-2.wav",
+    "error": "HTTPException(status_code=503, detail='Local speech recognition failed. Please retry or type.')"
+  },
+  {
+    "filename": "te_in-0.wav",
+    "error": "HTTPException(status_code=503, detail='Local speech recognition failed. Please retry or type.')"
+  },
+  {
+    "filename": "te_in-1.wav",
+    "error": "HTTPException(status_code=503, detail='Local speech recognition failed. Please retry or type.')"
+  },
+  {
+    "filename": "te_in-2.wav",
+    "error": "HTTPException(status_code=503, detail='Local speech recognition failed. Please retry or type.')"
+  }
+]

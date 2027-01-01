@@ -1,0 +1,276 @@
+{
+  "date": "2026-12-28",
+  "base_revision": "ac879256fa7ab7b302762b1dd1e1c8f954482d43",
+  "candidate_revision": "25b526ea8084246389cce895a1f055cf36300b55 (tested application; evidence-only commit tracked by PR #3)",
+  "environment": "local isolated recovered SQLite archive, no production; previous staging/CI separate",
+  "features": {
+    "applicable": 40,
+    "verified": 4,
+    "verified_completion_percent": 10,
+    "matrix": "docs/FEATURE_MATRIX.md"
+  },
+  "prior_ci": {
+    "run_id": 52220180658,
+    "revision": "ac879256fa7ab7b302762b1dd1e1c8f954482d43",
+    "conclusion": "success",
+    "screenshots_artifact": 18019478449
+  },
+  "v32": {
+    "unit_api_passed": 93,
+    "unit_api_total": 93,
+    "actual_semantic_cases": 30,
+    "actual_results_checked": 144,
+    "actual_constraint_violations": 0,
+    "restricted_review_bundles_checked": 311,
+    "ambiguous_ram_suppressed_local_copy": 3,
+    "evidence": "docs/V32_VERIFICATION.md",
+    "new_candidate_ci": {
+      "revision": "143be2eea44d43743fb2694069d8f1e4447135c0",
+      "run_id": 52235674130,
+      "postgres": "success",
+      "regression": "success",
+      "screenshots_artifact": 18025354390
+    },
+    "initial_postgres_ci_failure": {
+      "run_id": 52225356954,
+      "evidence": "artifacts/test-results/v32-postgres-initial-failure.log",
+      "reason": "existing empty-dict session evaluated false in smoke assertion; explicit existence check added"
+    },
+    "staging_read_only": {
+      "products": 45650,
+      "image_assets": 21,
+      "products_with_images": 7,
+      "size_charts": 3,
+      "individual_reviews": 0,
+      "review_bundles": 0,
+      "classification_queue": 5425
+    },
+    "actual_media_retest": {
+      "passed": 24,
+      "total": 24,
+      "evidence": "artifacts/test-results/v32-real-media-tests.json"
+    },
+    "second_ci": {
+      "run_id": 52234575124,
+      "postgres": "success",
+      "browser_regression": "failure",
+      "failure_reason": "new category accessible-name locator timeout; explicit accessible name added",
+      "evidence": "artifacts/test-results/v32-browser-initial-failure.log"
+    },
+    "accessibility_ci": {
+      "run_id": 52235084519,
+      "revision": "36e1346b58497c33f9191bb8fb818dc9300752ca",
+      "conclusion": "success",
+      "screenshot_artifact": 18026016950
+    },
+    "actual_conversations": {
+      "total": 115,
+      "passed": 115,
+      "expected_category": 115,
+      "expected_budget": 115,
+      "comparisons_passed": 30,
+      "comparisons_total": 30,
+      "catalog_count": 45650
+    },
+    "performance": {
+      "requests": 144,
+      "errors": 0,
+      "worst_search_p95_ms": 1582.23,
+      "worst_recommendation_p95_ms": 2441.35,
+      "environment": "local in-process HTTP; not prod"
+    },
+    "voice_tests": {
+      "passed": 5,
+      "scope": "input validation and mocked provider contract, no live recognition"
+    },
+    "staging_grants": {
+      "changed_tables": [
+        "workspaces",
+        "user_preferences"
+      ],
+      "permissions": [
+        "DELETE"
+      ],
+      "production_changed": false,
+      "customer_rows_deleted": false,
+      "evidence": "artifacts/test-results/v32-staging-role-grants.json"
+    }
+  },
+  "go_no_go": "NO-GO",
+  "blockers": [
+    "source rights and original raw audit",
+    "live voice/auth",
+    "coverage of review text/compatibility/photos/size charts",
+    "independent human relevance labels",
+    "hosted staging catalog 1.6 migration and index build",
+    "production deployment smoke, full security and operational gates"
+  ],
+  "v33": {
+    "tested_application_revision": "25b526ea8084246389cce895a1f055cf36300b55",
+    "local_unit_api": {
+      "passed": 107,
+      "total": 107
+    },
+    "catalog": {
+      "records": 45650,
+      "recorded_brands": 1523,
+      "categories": 27,
+      "subcategories": 131,
+      "attributes": 53,
+      "attribute_values": 250391,
+      "changed_category_or_type": 2582,
+      "changed_category": 1676,
+      "colour_conflicts_suppressed": 536,
+      "classification_queue": 5713,
+      "foreign_key_errors": 0,
+      "raw_payload_sha256": "91ec3f836caa10d422d785230f54689e1e41e83bdf658bcab1c14308e395d03f",
+      "excluded_restricted_mirror_rows": 19920
+    },
+    "targeted": {
+      "passed": 12,
+      "total": 12,
+      "observed_title_contradictions": 0
+    },
+    "conversation": {
+      "total": 115,
+      "passed": 115,
+      "intent_correct": 115,
+      "budget_correct": 115,
+      "comparison_total": 30,
+      "comparison_passed": 30,
+      "product_occurrences_checked": 511,
+      "observed_title_contradictions_before": 20,
+      "observed_title_contradictions_after": 0,
+      "transcript_sha256": "2385340442965647da02b6ad3864ddff8c7e98bbbe98a07e92b98522e7a32b41"
+    },
+    "performance": {
+      "requests": 144,
+      "errors": 0,
+      "worst_search_p95_ms": 1317.23,
+      "worst_recommendation_p95_ms": 2205.69,
+      "environment": "isolated SQLite in-process HTTP; no external calls"
+    },
+    "human_relevance": {
+      "labeled_queries": 0,
+      "precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null
+    },
+    "ci": {
+      "run_id": 52299053701,
+      "regression": "success",
+      "postgres_integration": "success",
+      "screenshot_artifact": 18052425847
+    },
+    "staging": {
+      "epoch_migration": "success",
+      "catalog_taxonomy_migration": "pending",
+      "epoch_rows": 0,
+      "products": 45650,
+      "can_runtime_delete_epoch": false,
+      "can_runtime_modify_products": false
+    },
+    "main_revision": "d846ba514cbf86a63138c0535ab5a133f45777d8",
+    "production_changed": false,
+    "evidence": "docs/V33_VERIFICATION.md"
+  },
+  "v34_media_checkpoint": {
+    "date": "2026-12-28",
+    "status": "NO-GO",
+    "tested_environment": "isolated SQLite actual product catalogue, staging PostgreSQL evidence counts, local CPU inference and frontend build",
+    "units": {
+      "passed": 113,
+      "total": 113
+    },
+    "images": {
+      "source_listings_scanned": 147702,
+      "product_ids": 10,
+      "associations": 70,
+      "distinct_photos": 56,
+      "exact_source_checks_passed": 70,
+      "holdout_top1": 14,
+      "holdout_top5": 50,
+      "holdout_total": 56
+    },
+    "size": {
+      "products": 10,
+      "checks_passed": 219,
+      "checks_total": 219
+    },
+    "reviews": {
+      "permitted_individual_reviews": 0,
+      "status": "BLOCKED"
+    },
+    "voice": {
+      "status": "PARTIALLY VERIFIED",
+      "small_model": {
+        "en": {
+          "samples": 3,
+          "passed_wer_le_25pct": 3,
+          "word_errors": 8,
+          "reference_words": 69,
+          "wer": 0.1159,
+          "inference_errors": 0
+        },
+        "hi": {
+          "samples": 3,
+          "passed_wer_le_25pct": 0,
+          "word_errors": 45,
+          "reference_words": 91,
+          "wer": 0.4945,
+          "inference_errors": 0
+        },
+        "te": {
+          "samples": 3,
+          "passed_wer_le_25pct": 0,
+          "word_errors": 47,
+          "reference_words": 47,
+          "wer": 1.0,
+          "inference_errors": 1
+        }
+      },
+      "real_offline_api_english_status": 200,
+      "live_mic_verified": false,
+      "local_default_allowed_languages": [
+        "en"
+      ]
+    },
+    "clip": {
+      "status": "PARTIALLY VERIFIED",
+      "user_approved_isolated_test": true,
+      "telemetry_disabled": true,
+      "kernel_network_denied": true,
+      "exact_source_checks_passed": 70,
+      "holdout_top1": 17,
+      "holdout_top5": 53,
+      "holdout_total": 56,
+      "holdout_threshold": 0.6,
+      "p50_ms": 104.695,
+      "p95_ms": 180.73,
+      "p99_ms": 1922.98,
+      "not_deployed": true
+    },
+    "strict_verified_features": 4,
+    "total_features": 40,
+    "production_changed": false,
+    "evidence": [
+      "artifacts/test-results/v34-source-media.json",
+      "artifacts/test-results/v34-real-media-legacy.json",
+      "artifacts/test-results/v34-staging-counts.json",
+      "artifacts/test-results/v34-real-voice-small.json",
+      "artifacts/test-results/v34-real-voice-api.json",
+      "artifacts/test-results/v34-unit.log",
+      "artifacts/test-results/v34-real-media-clip.json",
+      "artifacts/test-results/v34-clip-offline-index.log",
+      "artifacts/test-results/v34-clip-offline-test.log",
+      "artifacts/test-results/v34-ci-observed-failure.json"
+    ],
+    "local_browser": "BLOCKED: Chromium executable absent; Playwright download failed",
+    "ci_observed_failure": {
+      "run_id": 52308697228,
+      "postgres": "success",
+      "regression": "browser failed: FFmpeg unavailable and expected disabled transcription message not displayed",
+      "fixed": "provider availability gate before compressed decoding, CI FFmpeg dependency, regression test; rerun pending"
+    }
+  }
+}

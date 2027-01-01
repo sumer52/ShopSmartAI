@@ -1,0 +1,101 @@
+[
+  {
+    "dataset": "google/fleurs",
+    "split": "dev",
+    "config": "en_us",
+    "filename": "10010138729160973689.wav",
+    "reference": "When you call someone who is thousands of miles away, you are using a satellite.",
+    "transcript": "When you call someone who is thousands of miles away, you are using a satellite.",
+    "confirmation_required": true,
+    "elapsed_seconds": 3.13,
+    "source_sha256": "048169439c0328b758349af74aeb54a82a7a476e309709eb791dced06db25d48"
+  },
+  {
+    "dataset": "google/fleurs",
+    "split": "dev",
+    "config": "en_us",
+    "filename": "10035998729701048400.wav",
+    "reference": "Now widely available throughout the archipelago, Javanese cuisine features an array of simply seasoned dishes, the predominant flavorings the Javanese favor being peanuts, chillies, sugar (especially Javanese coconut sugar) and various aromatic spices.",
+    "transcript": "Now, widely available throughout the Archipelago, Japanese cuisines features an array of simply seasoned dishes, the predominant flavorings, the Japanese favor being peanut chili's sugar, especially Japanese coconut sugar and various aromatic spices.",
+    "confirmation_required": true,
+    "elapsed_seconds": 1.92,
+    "source_sha256": "5fefdcd12d4c136762cc7841b084126fc60c6d6410f983cc9f82b6cfc45737a2"
+  },
+  {
+    "dataset": "google/fleurs",
+    "split": "dev",
+    "config": "en_us",
+    "filename": "1009709090964908274.wav",
+    "reference": "The U.N. also hopes to finalize a fund to help countries affected by global warming to cope with the impacts.",
+    "transcript": "The UN also hopes to finalize a fund to help countries affected by global warming to cope with the impacts.",
+    "confirmation_required": true,
+    "elapsed_seconds": 1.28,
+    "source_sha256": "e5664ae10a6273fbe0009068e512f4c416cccbeff19d3d2d11e5fb8d72d03fb7"
+  },
+  {
+    "dataset": "google/fleurs",
+    "split": "dev",
+    "config": "hi_in",
+    "filename": "10003386135529782184.wav",
+    "reference": "मेजरकेन खाना, भूमध्य सागर में समान क्षेत्रों की तरह, रोटी, सब्जियों और मांस (विशेष रूप से सूअर का मांस) पर आधारित है, और जैतून के तेल का उपयोग करता है।",
+    "transcript": "میجر کنگھانا پھو مدیساگر میں سمان شیطروں کی طرح روٹی سبجیوں اور ماز بیشے شروب سے سوار کاماز پر آدارت ہے اور جیتون کی تیلکھاو پیوک کرتا ہے",
+    "confirmation_required": true,
+    "elapsed_seconds": 2.07,
+    "source_sha256": "eaf505bbf7f4ce5543af9242678b0a992f11d933a4878685b7bbfd817c4e422d"
+  },
+  {
+    "dataset": "google/fleurs",
+    "split": "dev",
+    "config": "hi_in",
+    "filename": "10028896103651079035.wav",
+    "reference": "वैज्ञानिकों का मानना है कि ओसेलोट्स गंध के द्वारा जानवरों का पीछा करते और खाते (शिकार) हैं, यह सूँघते हुए कि वे ज़मीन पर कहाँ रहे होंगे।",
+    "transcript": "Gyanikho ka manna hai ki ose lords gandke dwara jhanwaro ka pichha karte aur khaathe hai ye sunte hoi ki vezameen paar kaha raha hai hoi",
+    "confirmation_required": true,
+    "elapsed_seconds": 2.3,
+    "source_sha256": "f9910565cad24bb9a7a3129d1e6a171393fd041d339f961c8233ba0bd1276fef"
+  },
+  {
+    "dataset": "google/fleurs",
+    "split": "dev",
+    "config": "hi_in",
+    "filename": "10096022508053277080.wav",
+    "reference": "आर्मंड वर्सास ने कहा, मैंने अपनी बहन और उसकी दोस्त को खो दिया, और रास्ते में व्हीलचेयर में दो दिव्यांग लोग थे, और लोग उनपर उछल रहे थे और उन्हें धक्का दे रहे थे”।",
+    "transcript": "آرمڈ ورسا سنے کہا, میں نے اپنی بہن اور ان کی دوست کو خوڑیا اور راستے میں حول جیہر میں دو دبیگ لوگ تھے अर यो बथूर पर पूरू पूर शूर रहेते, अर अएने ज़का लेरेते",
+    "confirmation_required": true,
+    "elapsed_seconds": 14.59,
+    "source_sha256": "7fac51e140febb30d0dde7ce76b4ca9852e6eada1c94f7437fd784aa9ed4e012"
+  },
+  {
+    "dataset": "google/fleurs",
+    "split": "dev",
+    "config": "te_in",
+    "filename": "1011590415238839102.wav",
+    "reference": "చాలా సందర్భాల్లో, విదేశాల్లో ఒక గ్యాప్ ఇయర్ కోర్సులో చేరడం వల్ల మీ స్వంత దేశంలో తిరిగి ఉన్నత విద్యకు వెళ్లే మీ అవకాశాలను మెరుగుపరుచుకోవచ్చు.",
+    "transcript": "Shalasandhar Balu, Vidya Sallu, Vaka Gyaap, Air Force, Chairadam Alla, Ms.Vantadeva Sambala Tirugi, Vannath Vidya Kovellai, Miyavaka Sallu, Meru Kuparju Kavach.",
+    "confirmation_required": true,
+    "elapsed_seconds": 15.34,
+    "source_sha256": "31c67dc8ac73afc639cc92b807341b95127f46f89c12b3bdd27a97c6f5d3a1e1"
+  },
+  {
+    "dataset": "google/fleurs",
+    "split": "dev",
+    "config": "te_in",
+    "filename": "10153315959864382944.wav",
+    "reference": "అది నాకు అర్థం కాలేదు. ఖచ్చితంగా న్యాయం కాదు.",
+    "transcript": "Aadina Kartan galadu kachthanga niayum qadu.",
+    "confirmation_required": true,
+    "elapsed_seconds": 1.28,
+    "source_sha256": "fe9490ea8c9cfd792953ac4f57801d038f209a770c100ec3cb5283fa8630c19a"
+  },
+  {
+    "dataset": "google/fleurs",
+    "split": "dev",
+    "config": "te_in",
+    "filename": "10158574978715178510.wav",
+    "reference": "Point Marion మరియు Fairmont మధ్య సాగిన Buffalo-Pittsburgh రహదారిలో చాలా సవాలుగా ఉండే డ్రైవింగ్ పరిస్థితులు ఉంటాయి, ఇది నిర్మాణుష్యమైన  backwoods భూభాగం గుండా వెళుతుంది.",
+    "transcript": "Poyant Marianne, Marius Fairmont, Madhya Saagna, Baffello, Pitspur, Grahadarilu, Chala, Savaluga, Dreyving, Pricythu, Vuntai, Nirmannushshamayana, Backwoods, Booba, Vunganda, Veluthundi.",
+    "confirmation_required": true,
+    "elapsed_seconds": 2.37,
+    "source_sha256": "4e1e2562f1651db323a1768e3c65305778e49b264edcb9cfef416e8ae2fd27f8"
+  }
+]

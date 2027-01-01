@@ -1,0 +1,137 @@
+{
+  "records": 45650,
+  "raw_payload_sha256_before": "91ec3f836caa10d422d785230f54689e1e41e83bdf658bcab1c14308e395d03f",
+  "raw_payload_sha256_after": "91ec3f836caa10d422d785230f54689e1e41e83bdf658bcab1c14308e395d03f",
+  "sources": {
+    "promptcloud/flipkart-products-dataset": 6697,
+    "prothomeshmistry/amazon-electronics-and-accessories-2025": 9153,
+    "sanskar21072005/amazon-best-sellers-2025": 99,
+    "shivamb/fashion-clothing-products-catalog": 11778,
+    "shrutiambekar/smartphone-specifications-and-prices-in-india": 1020,
+    "vibishjoe/2026-laptop-prices-and-specifications-in16k-items": 16903
+  },
+  "category_counts_before": {
+    "Computer Accessories": 5237,
+    "Laptops": 17046,
+    "Toys & Games": 33,
+    "Clothing": 7158,
+    "Smartwatches": 272,
+    "Fashion Accessories": 3283,
+    "Smartphones": 1410,
+    "Groceries": 4227,
+    "Headphones": 733,
+    "Footwear": 1151,
+    "Watches": 309,
+    "Other": 1133,
+    "Sports & Fitness": 36,
+    "Beauty & Personal Care": 1894,
+    "Books & Stationery": 527,
+    "Televisions": 101,
+    "Home & Kitchen": 592,
+    "Appliances": 33,
+    "Other Electronics": 153,
+    "Services & Plans": 130,
+    "Furniture": 6,
+    "Baby Care": 2,
+    "Cameras": 93,
+    "Tablets": 58,
+    "Pet Supplies": 30,
+    "Tools & Hardware": 2,
+    "Automotive": 1
+  },
+  "category_counts_after": {
+    "Computer Accessories": 5248,
+    "Laptops": 17038,
+    "Toys & Games": 33,
+    "Clothing": 7158,
+    "Smartwatches": 272,
+    "Fashion Accessories": 3283,
+    "Smartphones": 1408,
+    "Groceries": 4227,
+    "Headphones": 733,
+    "Footwear": 1151,
+    "Watches": 309,
+    "Other": 1132,
+    "Sports & Fitness": 36,
+    "Beauty & Personal Care": 1894,
+    "Books & Stationery": 527,
+    "Televisions": 101,
+    "Home & Kitchen": 592,
+    "Appliances": 33,
+    "Other Electronics": 153,
+    "Services & Plans": 130,
+    "Furniture": 6,
+    "Baby Care": 2,
+    "Cameras": 93,
+    "Tablets": 58,
+    "Pet Supplies": 30,
+    "Tools & Hardware": 2,
+    "Automotive": 1
+  },
+  "changed_category_or_type": 191,
+  "transitions": [
+    {
+      "before": [
+        "Groceries",
+        "Rice & Rice Products"
+      ],
+      "after": [
+        "Groceries",
+        "Rice"
+      ],
+      "count": 153
+    },
+    {
+      "before": [
+        "Groceries",
+        "Rice & Rice Products"
+      ],
+      "after": [
+        "Groceries",
+        "Rice Products"
+      ],
+      "count": 27
+    },
+    {
+      "before": [
+        "Laptops",
+        "Laptops"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 8
+    },
+    {
+      "before": [
+        "Smartphones",
+        "Smartphones"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 2
+    },
+    {
+      "before": [
+        "Other",
+        "Unclassified"
+      ],
+      "after": [
+        "Computer Accessories",
+        "Device Accessories"
+      ],
+      "count": 1
+    }
+  ],
+  "conflicting_colour_count": 536,
+  "conflicting_colour_searchable_after": 0,
+  "foreign_key_errors": 0,
+  "elapsed_s": 57.09,
+  "query_count": 12,
+  "constraint_checks_passed": 12,
+  "known_title_contradictions": 0,
+  "not_human_relevance_metric": true
+}
