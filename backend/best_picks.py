@@ -27,6 +27,7 @@ from backend.offers import (Offer, group_offers_by_identity,
                             identity_from_product, normalize_condition,
                             offer_from_product)
 from backend.retailers import WorkflowStage, workflow_status  # noqa: F401  (re-export)
+from backend.product_title import annotate_product as _annotate_title
 
 INSUFFICIENT_REVIEW_EVIDENCE = 'Insufficient review evidence.'
 
@@ -209,22 +210,20 @@ def discount_verified(mrp, price, *, mrp_verified=False):
         mrp, price = float(mrp), float(price)
     except (TypeError, ValueError):
         return {'verified': False, 'sanity_ok': False, 'discount_pct': None,
-                'reason': 'MRP or price missing; discount cannot be checked.'}
+                'reason': 'MRP or price is missing. Discount cannot be checked.'}
     if mrp <= 0 or price <= 0 or price > mrp:
         return {'verified': False, 'sanity_ok': False, 'discount_pct': None,
-                'reason': 'Price exceeds MRP or is non-positive; claimed '
-                          'discount is not sane.'}
+                'reason': 'Price is higher than MRP. This discount looks wrong.'}
     pct = round((mrp - price) / mrp * 100, 2)
     if pct > 90:
         return {'verified': False, 'sanity_ok': False, 'discount_pct': pct,
-                'reason': 'Discount above 90% is implausible without '
-                          'independent verification.'}
+                'reason': 'Discount above 90% looks wrong. Please check it.'}
     if not mrp_verified:
         return {'verified': False, 'sanity_ok': True, 'discount_pct': pct,
-                'reason': 'Arithmetic is sane, but the MRP source is not '
-                          'verified, so the discount is not verified.'}
+                'reason': 'The maths is right, but MRP is not confirmed. '
+                          'So the discount is not confirmed.'}
     return {'verified': True, 'sanity_ok': True, 'discount_pct': pct,
-            'reason': 'Sane arithmetic against a verified MRP.'}
+            'reason': 'Discount checks out against a confirmed MRP.'}
 
 
 # --------------------------------------------------------------------------
@@ -397,7 +396,7 @@ def _candidate(item):
             product['specs']['ram_gb'] = item.identity.ram_gb
         if item.identity.storage_gb is not None:
             product['specs']['storage_gb'] = item.identity.storage_gb
-        return product
+        return _annotate_title(product)
     return dict(item or {})
 
 
@@ -591,10 +590,20 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
         return {'best_overall': None, 'best_value': None, 'more': [],
                 'eligible_count': 0, 'excluded_reasons': dict(excluded_reasons),
                 'constraints': applied,
-                'explanation': 'No product satisfies the mandatory '
-                               f'constraints. Exclusions: {binding}. '
-                               'Relaxing a constraint is the user\'s choice; '
-                               'no substitute violating them is shown.'}
+                'explanation': 'No product fits all your choices. '
+                               + ('Main reason: ' + ', '.join(
+                                   {'over_budget': 'over budget',
+                                    'wrong_category': 'wrong product type',
+                                    'excluded_brand': 'brand you excluded',
+                                    'wrong_brand': 'wrong brand',
+                                    'condition': 'condition you excluded',
+                                    'accessory_mismatch': 'wrong accessory type',
+                                    }.get(r, r.replace('_', ' '))
+                                   for r, _c in
+                                   excluded_reasons.most_common(2)) + '. '
+                                  if excluded_reasons else '')
+                               + 'Change one choice, like budget or brand. '
+                               'I will not show a product that breaks them.'}
 
     # Score on recorded attributes only; missing = less evidence, not a
     # fabricated poor value.
@@ -717,17 +726,21 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
                                and str(url).startswith('https://')) else None
         return {'role': role, 'id': product.get('id'),
                 'name': product.get('name') or product.get('title'),
+                'display_title': product.get('display_title'),
+                'raw_title': product.get('raw_title') or product.get('name') or product.get('title'),
+                'title_specs': product.get('title_specs') or [],
+                'model_code': product.get('model_code'),
                 'brand': identity.brand,
                 'category': product.get('category') or category,
                 'price': product.get('price'),
                 'currency': product.get('currency') or 'INR',
                 'price_freshness': freshness,
-                'price_label': ('Historical dataset price'
+                'price_label': ('Old saved (historical) price'
                                 if freshness == 'historical' else
-                                'Observed price' if freshness == 'observed'
-                                else 'Stale observed price'
+                                'Seen price' if freshness == 'observed'
+                                else 'Old seen price'
                                 if freshness == 'stale'
-                                else 'Price freshness unknown'),
+                                else 'Price date not known'),
                 'retailer': product.get('retailer'),
                 'source': product.get('source') or 'historical_catalog',
                 'purchase_url': verified_url,
@@ -801,14 +814,12 @@ def select_best(products, constraints=None, *, max_more=2, now=None):
 
     historical_only = all(e['freshness'] == 'historical' for e in scored)
     explanation = (
-        f"{len(eligible)} product(s) satisfied the mandatory constraints"
-        + (f"; excluded: {dict(excluded_reasons)}" if excluded_reasons else '')
-        + '. Best overall weights recorded priority attributes and evidence '
-          'coverage; best value weights verified attributes per rupee. '
-        + ('All prices are historical dataset prices, not current retailer '
-           'prices. ' if historical_only else '')
-        + 'Review evidence is insufficient unless authorized reviews are '
-          'attached to a product.')
+        f"{len(eligible)} products fit your choices. "
+        'Best overall fits your needs most. Best value gives more for '
+        'the money. '
+        + ('Prices are old saved (historical) prices, not today\'s '
+           'shop prices. ' if historical_only else '')
+        + 'Reviews are too few to judge here.')
     return {'best_overall': pick(best_overall_entry, 'best_overall'),
             'best_value': pick(best_value_entry, 'best_value')
             if best_value_entry else None,

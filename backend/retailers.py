@@ -295,8 +295,8 @@ class HistoricalCatalogAdapter(BaseAdapter):
     source = 'historical_catalog'
     freshness = 'historical'
     config_names = ()
-    reason = ('Historical dataset only. Recorded prices are not current '
-              'retailer prices; stock and delivery are not verified.')
+    reason = ('Old saved (historical) prices only. These are not today\'s '
+              'shop prices. Stock is not confirmed.')
 
     def __init__(self, search_fn=None, config=None):
         super().__init__(config)
@@ -482,8 +482,8 @@ def search_all(query, adapters=None, *, sleeper=None):
             'complete_failure': bool(failed) and not succeeded,
             'sources_succeeded': succeeded, 'sources_failed': failed,
             'sources_blocked': blocked,
-            'freshness_note': ('Historical catalog prices are recorded '
-                               'dataset prices, not current retailer prices.'
+            'freshness_note': ('Prices are old saved (historical) prices, '
+                               'not today\'s shop prices.'
                                if any(s['freshness'] == 'historical'
                                       for s in succeeded) else None)}
 
@@ -508,21 +508,18 @@ def workflow_status():
          'status': 'active', 'detail': 'User states what they need.'},
         {'stage': WorkflowStage.UNDERSTAND.value, 'label': 'Understand',
          'status': 'active',
-         'detail': 'Deterministic intent + constraint extraction '
-                   '(backend.intent.classify, backend.best_picks).'},
+         'detail': 'I note your product, budget and choices.'},
         {'stage': WorkflowStage.SEARCH_RETAILERS.value,
          'label': 'Search retailers', 'status': 'historical_catalog_only',
-         'detail': 'All eight named retailers are '
-                   'blocked_by_authorization; only the historical catalog '
-                   'adapter is active. No scraping, no simulated offers.'},
+         'detail': 'Live shops are not connected. I search my saved '
+                   'product list only.'},
         {'stage': WorkflowStage.SMART_FILTER.value, 'label': 'Smart Filter',
          'status': 'active',
-         'detail': 'Mandatory constraints first, then best overall / '
-                   'best value selection (backend.best_picks).'},
+         'detail': 'Your must-have choices first. Then best overall '
+                   'and best value.'},
         {'stage': WorkflowStage.INSTANT_RESULT.value,
          'label': 'Instant Result', 'status': 'active',
-         'detail': 'One or two focused picks with freshness and '
-                   'review-evidence labels.'},
+         'detail': 'One or two clear picks, with price and review notes.'},
         {'stage': WorkflowStage.OPTIONAL_SECURE_PAY.value,
          'label': 'Optional Secure Pay', 'status': 'disabled',
          'detail': 'Planned only. No stored credentials and no automatic '
