@@ -74,7 +74,9 @@ def match_score(terms, record):
     if not model_phrase(terms,title): return None
     score = 0
     for term in terms:
-        if term in title: score += 12
+        if QUERY_CATEGORY.get(term) and record.get('category') == QUERY_CATEGORY[term]:
+            score += 12  # "Samsung phone": real phones need not say "phone"
+        elif term in title: score += 12
         elif term in brand: score += 10
         elif any(equivalent(term,t) for t in corpus): score += 5
         else: return None
@@ -107,6 +109,10 @@ def relevance_key(terms, record, query=''):
         accessory_evidence(record.get('name', ''), None,
                            record.get('product_type')))
     accessory = 0 if query_is_accessory else (1 if _is_accessory else 0)
+    # Stored-category pollution (projector as Smartphones) ranks with
+    # accessories for a device query, never as the device itself.
+    if implied and not query_is_accessory and _flags and _flags[0] and _flags[0] != implied and category == implied:
+        accessory = 1
     implausible = 1 if implausible_price(category, record.get('price'), record.get('currency','INR')) else 0
     rating = record.get('rating') or 0
     return (subtype, accessory, implausible, -(score + identity), -rating, record.get('price') or 0, record.get('id') or '')

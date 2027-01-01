@@ -519,6 +519,9 @@ def shopping_chat(message,preferences=None,*,session_id=None,owner=None,language
   parsed=extract_budget(budget,p.get('bundle_budget'),True)
   cats=[]
   for part in re.split(r'\b(?:and|plus)\b|,(?!\d{3}\b)',t):
+   # A comma attribute clause ("phone chahiye, camera accha ho") is a
+   # priority for the one product, not a second bundle category.
+   if re.search(r'\b(?:camera|battery|display|screen|ram|storage|processor|performance|charging)\b',part) and not re.search(r'\b(?:phone|smartphone|mobile|laptop|tablet|tv|television|headphones?|earbuds?|watch|shoes?|camera\s+(?:buy|chahiye|kavali|lena))\b',part):continue
    cat_,_,_=target(part)
    if cat_ and cat_ not in cats:cats.append(cat_)
   if len(cats)<2 and p.get('bundle_categories') and parsed and not cats:cats=p['bundle_categories']

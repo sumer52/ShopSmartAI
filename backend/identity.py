@@ -969,6 +969,9 @@ def primary_identity(name, category=None, product_type=None):
        has(r'\b(?:mac mini|desktop computer|mini pc|desktop pc)\b'):
         return _ident('Other Electronics', 'Desktops',
                       'desktop computer (no Desktops category in the 27)')
+    if has(r'\bprojectors?\b') and not has(r'\b(?:smartphone|mobile phone)\b.{0,20}\bwith\b.{0,20}\bprojector\b'):
+        return _ident('Other Electronics', 'Projectors',
+                      'projector is the primary product, not a smartphone')
     if has(r'\b(?:landline|corded phone|caller id phone)\b'):
         return _ident('Other Electronics', 'Landline Phones',
                       'landline/corded phone, not a smartphone')
@@ -1154,7 +1157,8 @@ _ACCESSORY_KINDS = (
     ('lens_protector', r'\b(?:(?:camera )?lens (?:protectors?|guards?|glass)|camera (?:lens )?protectors?)\b'),
     ('screen_protector', r'\b(?:screen (?:protectors?|guards?|glass)|tempered glass|(?<!lens )(?<!camera lens )glass protectors?)\b'),
     ('case', r'\b(?:back (?:covers?|cases?)|flip covers?|cases?|covers?|bumpers?|holsters?|pouch(?:es)?)\b'),
-    ('charger', r'\b(?:chargers?|charging adapters?|power ?banks?)\b'),
+    ('powerbank', r'\bpower ?banks?\b'),
+    ('charger', r'\b(?:chargers?|charging adapters?)\b'),
     ('cable', r'\b(?:charging cables?|data cables?|usb cables?|cables?)\b'),
     ('strap', r'\b(?:watch (?:straps?|bands?)|straps?|bands?)\b'),
     ('holder', r'\b(?:holders?|stands?|mounts?|brackets?)\b'),
@@ -1164,7 +1168,8 @@ _KIND_TITLE = {
     'case': r'\b(?:back (?:covers?|cases?)|flip covers?|cases?|covers?|bumpers?|holsters?|pouch(?:es)?)\b',
     'screen_protector': r'\b(?:screen (?:protectors?|guards?|glass)|tempered glass|(?<!lens )(?<!camera lens )glass protectors?)\b',
     'lens_protector': r'\b(?:(?:camera )?lens (?:protectors?|guards?|glass)|camera (?:lens )?protectors?)\b',
-    'charger': r'\b(?:chargers?|charging adapters?|power ?banks?)\b',
+    'powerbank': r'\bpower ?banks?\b',
+    'charger': r'\b(?:chargers?|charging adapters?)\b',
     'cable': r'\b(?:charging cables?|data cables?|usb cables?|cables?)\b',
     'strap': r'\b(?:watch (?:straps?|bands?)|straps?|bands?)\b',
     'holder': r'\b(?:holders?|stands?|mounts?|brackets?)\b',
@@ -1254,8 +1259,9 @@ _SUBTYPE_PATTERNS = (
     ('case', re.compile(
         r'\b(?:back (?:covers?|cases?)|flip covers?|cases?|covers?|'
         r'bumpers?|holsters?|pouch(?:es)?|wallets?)\b', re.I)),
+    ('powerbank', re.compile(r'\bpower ?banks?\b', re.I)),
     ('charger', re.compile(
-        r'\b(?:chargers?|charging adapters?|power ?banks?)\b', re.I)),
+        r'\b(?:chargers?|charging adapters?)\b', re.I)),
     ('cable', re.compile(
         r'\b(?:charging cables?|data cables?|usb cables?|cables?|cords?)\b',
         re.I)),
@@ -1377,7 +1383,7 @@ def accessory_subtype_rank(name, kind):
 _ACCESSORY_KIND_LABELS = {
     'case': 'case/cover', 'screen_protector': 'screen protector',
     'lens_protector': 'lens protector',
-    'charger': 'charger', 'cable': 'cable', 'strap': 'strap/band',
+    'charger': 'charger', 'powerbank': 'power bank', 'cable': 'cable', 'strap': 'strap/band',
     'holder': 'holder/stand', 'sleeve': 'sleeve/bag'}
 
 
