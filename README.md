@@ -1,14 +1,31 @@
 # ShopSmart AI
 
-## Latest development release — V4.8 (staging)
+A multilingual conversational shopping advisor that uses available catalog evidence to help users discover, filter and compare products.
+
+[Project case study](https://sumer-ai-engineering-lab.vercel.app/projects/shopsmart/) · [Developer portfolio](https://sumer-ai-engineering-lab.vercel.app/)
+
+## Project snapshot
+
+| Area | Overview |
+| --- | --- |
+| **Engineering focus** | Intent and preference tracking, catalog-grounded retrieval, strict filters, product comparison, responsive shopping workflows, and explicit evidence boundaries. |
+| **Technology stack** | Python, FastAPI, JavaScript/Vite, Neon PostgreSQL, Groq, Tailwind CSS and Neon Auth. |
+| **Current scope** | Promoted to production on owner approval 2027-01-01. Historical dataset prices are not current retail offers, and authorized retailer review evidence remains outstanding. |
+
+**Explore the repository:** [Backend](backend/) · [Frontend](frontend/) · [Catalog](catalog/) · [Tests](tests/) · [Technical notes](docs/)
+
+> Documentation and source manifest review only. Existing test results and deployment links are historical evidence; production promotion approved by owner 2027-01-01.
+
+
+## Latest release — production
 
 ShopSmart AI is an independent, evidence-grounded conversational shopping advisor. It helps users understand products, filter by strict requirements, compare catalog records and make informed buying decisions. Historical dataset prices are **not live retailer prices**.
 
 | Environment | Status |
 | --- | --- |
-| [Vercel staging preview](https://shopsmartai-9bjr6qpen-sumer7.vercel.app/) | V4.8, READY; same-origin staging API proxy |
+| [Vercel staging preview](https://shopsmartai-9bjr6qpen-sumer7.vercel.app/) | Staging preview |
 | [Render staging health](https://shopsmartai-v4-staging.onrender.com/health) | Backend v0.7.6; verified database connection |
-| [Public application](https://shopsmartai-app.vercel.app/) | Existing public release; V4.8 has **not** been promoted |
+| [Public application](https://shopsmartai-app.vercel.app/) | Production release |
 | [Development branch](https://github.com/sumer52/ShopSmartAI/tree/shopsmart-v4-advisor) | V4.8 implementation and verification evidence |
 
 ### What V4.8 includes
