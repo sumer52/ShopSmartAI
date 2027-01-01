@@ -75,7 +75,7 @@ test('fallback is labeled illustrative and never replaces a real photo', () => {
   assert.ok(ui.includes('img.onerror=()=>img.replaceWith(categoryFallback(p,true))'));
   assert.ok(ui.includes('if(failed>=tiles.length){rail.replaceWith(categoryFallback(p))'));
   // Real photos still render as the product image with the product name alt.
-  assert.ok(ui.includes('img.alt=p.name'));
+  assert.ok(ui.includes('img.alt=productDisplay(p).title'));
   assert.ok(!ui.includes('Image not recorded\')};\n  else'), 'no unlabeled placeholder path');
 });
 

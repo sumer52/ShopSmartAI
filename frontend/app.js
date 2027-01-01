@@ -1,4 +1,5 @@
-import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,pushRecent,isNearBottom,priceKindLabel,differingRows,canAddCompare,MAX_COMPARE,validateUpload,IMAGE_UPLOAD,messageWindow,MESSAGE_WINDOW,nextStatusSteps,suggestedFollowups,parseCatalogParams,catalogParamsQuery,comparisonMarkdown,enqueueToast,easedCount,restoreList,shouldViewTransition,isBackdropClick,snapBudgetValue,sheetDragDecision,categoryImage,productDisplay,cleanSelectMessage,specLabel,readableSpecs,plainText,plainTextFallback,sanitizeText} from './shopping-ui.js';
+import { normalizeCatalogCategories, catalogCountText, CATALOG_SLOW_MS, CATALOG_TIMEOUT_MS } from './catalog-status.js';
+import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,rollbackSavedMembership,pushRecent,isNearBottom,priceKindLabel,differingRows,canAddCompare,MAX_COMPARE,validateUpload,IMAGE_UPLOAD,messageWindow,MESSAGE_WINDOW,nextStatusSteps,suggestedFollowups,parseCatalogParams,catalogParamsQuery,comparisonMarkdown,enqueueToast,easedCount,restoreList,shouldViewTransition,isBackdropClick,snapBudgetValue,sheetDragDecision,categoryImage,productDisplay,cleanSelectMessage,specLabel,readableSpecs,plainText,plainTextFallback,sanitizeText} from './shopping-ui.js';
 import {icon,hydrateIcons} from './icons.js';
 import {sanitizeMemory,memoryForChat,memorySummary,deleteMemoryField,WHY_NOT_REASONS,applyFeedback,retailerStatusRows,reviewEvidenceLabel,voiceConfidence,imageConfidence,sanitizeWatches,addWatch,removeWatch,evaluateWatches,isCacheFresh} from './chatbot-experience.js';
 let animate=null;
@@ -236,7 +237,7 @@ async function initAuth(force=false){
  authInitStarted=true;
  try{const c=await api('/api/config');if(!c.auth_url)return;const {createAuthClient}=await import('@neon/auth');authClient=createAuthClient(c.auth_url);await loadAccount()}catch(e){$('syncStatus').textContent='Guest mode • account not connected'}}
 function memoryPrefs(){const m=memoryForChat(profile);if(!Object.keys(m).length)return{};return{budget:m.budget||null,budget_answered:!!m.budget,brand:m.brand||'',size:m.size||'',use_case:m.useCase||'',priorities:m.priorities||[],excluded_brands:m.excludedBrands||[],memory:sanitizeMemory(profile)}}
-function newChat(){if(busy)return;active={id:crypto.randomUUID(),title:'New chat',messages:[],preferences:memoryPrefs()};selected=[];$('input').value='';$('inputStatus').textContent='Type, speak, or search by image';render();closeDrawers();if(matchMedia('(pointer:fine)').matches)$('input').focus()}
+function newChat(focus=true){if(busy)return;active={id:crypto.randomUUID(),title:'New chat',messages:[],preferences:memoryPrefs()};selected=[];$('input').value='';$('inputStatus').textContent='Type, speak, or search by image';render();closeDrawers();if(focus&&matchMedia('(pointer:fine)').matches)$('input').focus({preventScroll:true})}
 function addSession(){if(!sessions.some(s=>s.id===active.id))sessions.unshift(active);store()}
 const pendingDeletes=new Map();
 async function deleteChatWithUndo(s){
@@ -296,14 +297,14 @@ document.addEventListener('keydown',e=>{
 function history(){const q=$('historySearch').value.toLowerCase();const visible=sessions.filter(s=>s.title.toLowerCase().includes(q));if(!visible.length){$('history').replaceChildren(el('p','subtle history-empty',sessions.length?'No chats match your search.':'No conversations yet. Start one above.'));return}$('history').replaceChildren(...visible.map(s=>{const row=el('div','history-row');row.dataset.sessionId=s.id;const open=btn(s.title,()=>{if(busy)return;active=s;selected=[];transitionView(()=>render());closeDrawers()},'history-item '+(active===s?'active':''));if(active===s)open.setAttribute('aria-current','true');const menu=btn('',()=>{if(!busy)manageChat(s)},'history-menu');menu.append(icon('ellipsis'));menu.setAttribute('aria-label','Manage chat '+s.title);row.append(open,menu);return row}))}
 
 const shoppingUI=createShoppingUI({el,btn,api,money,send,modal,icon,onView:p=>{recentlyViewed=pushRecent(recentlyViewed,p);store()},advancedTools,apiBase:API_BASE});
-const saveSeq=new Map();
+const saveSeq=new Map(), pendingSaves=new Set();
 function syncCardStates(productId){
  const selector=productId===undefined?'[data-card-action]':'[data-card-action][data-product-id="'+String(productId).replace(/["\\]/g,'')+'"]';
  document.querySelectorAll(selector).forEach(button=>{
   const id=button.dataset.productId,name=button.dataset.productName||'product';
   if(button.dataset.cardAction==='save'){
    const isSaved=saved.some(x=>String(x.id)===id);
-   button.classList.toggle('is-saved',isSaved);button.setAttribute('aria-pressed',String(isSaved));
+   button.classList.toggle('is-saved',isSaved);button.setAttribute('aria-pressed',String(isSaved));button.disabled=pendingSaves.has(id);button.setAttribute('aria-busy',String(pendingSaves.has(id)));
    button.setAttribute('aria-label',(isSaved?'Remove ':'Save ')+name+(isSaved?' from':' to')+' your shortlist');button.title=isSaved?'Saved — tap to remove':'Save to shortlist';
    const label=button.querySelector('.sr-only');if(label)label.textContent=isSaved?'Saved':'Save';
   }else if(button.dataset.cardAction==='compare'){
@@ -317,18 +318,26 @@ function syncCardStates(productId){
 }
 function popButton(button,cls){if(!button||motionProfile==='reduced'||motionPreference.matches)return;button.classList.remove(cls);void button.offsetWidth;button.classList.add(cls);button.addEventListener('animationend',()=>button.classList.remove(cls),{once:true})}
 async function toggleSave(p,button){
- const previous=saved,wasSaved=saved.some(x=>x.id===p.id),seq=(saveSeq.get(p.id)||0)+1;
- saveSeq.set(p.id,seq);
- saved=toggleSaved(saved,p);syncCardStates(p.id);announce(wasSaved?'Removed '+productDisplay(p).title+' from your shortlist':'Saved '+productDisplay(p).title+' to your shortlist');
+ const id=String(p.id);if(pendingSaves.has(id))return;
+ const generation=syncGeneration,previous=saved,wasSaved=saved.some(x=>String(x.id)===id),seq=(saveSeq.get(id)||0)+1;
+ const signedIn=Boolean(user);
+ saveSeq.set(id,seq);pendingSaves.add(id);
+ saved=toggleSaved(saved,p);syncCardStates(p.id);
  if(!wasSaved)popButton(button,'heart-pop');
- const leavingCard=wasSaved&&modalMode==='saved'?button?.closest('.product'):null;
- if(leavingCard){leavingCard.classList.add('card-leaving');setTimeout(()=>{leavingCard.remove();if(modalMode==='saved'&&!document.querySelector('#modalContent .product'))showSaved()},motionProfile==='reduced'?0:190)}
- try{await store()}
- catch(e){
-  if(saveSeq.get(p.id)!==seq)return; // a newer tap already decided the state
-  saved=previous;syncCardStates(p.id);
+ try{
+  // A guest shortlist is one browser-storage entry; unrelated chat/profile
+  // writes must never turn a successful bookmark into a reported failure.
+  if(signedIn)await store();else localStorage.setItem('ssSaved',JSON.stringify(saved));
+  if(generation!==syncGeneration)return;
+  announce(wasSaved?'Removed '+productDisplay(p).title+' from your shortlist':'Saved '+productDisplay(p).title+' to your shortlist');
+  if(wasSaved&&modalMode==='saved')showSaved();
+ }catch(e){
+  if(generation!==syncGeneration||saveSeq.get(id)!==seq)return;
+  saved=signedIn?rollbackSavedMembership(saved,previous,id):previous;
   if(modalMode==='saved')showSaved();
-  feedback('Could not '+(wasSaved?'remove':'save')+' that product — change reverted. '+(e.message||''));
+  feedback('Could not '+(wasSaved?'remove':'save')+' that product — change reverted. '+(signedIn?'Try again when connected.':'Check browser storage and try again.'));
+ }finally{
+  if(saveSeq.get(id)===seq){pendingSaves.delete(id);syncCardStates(p.id);}
  }
 }
 function toggleCompare(p,button){
@@ -830,7 +839,15 @@ function render(scroll=true){
  const focused=document.activeElement;const focusIndex=focused?.dataset?.cardAction&&list.contains(focused)?Array.from(list.querySelectorAll('[data-card-action]')).indexOf(focused):-1;
  list.replaceChildren();
  const empty=!active?.messages.length;
- $('welcome').hidden=!empty;if(empty)renderHomeRecent();document.querySelector('main').classList.toggle('welcome-mode',empty);syncAmbient();
+ const bottom=$('bottom'), composerHome=$('welcomeComposerSlot'), main=$('shopping');
+ const destination=empty?composerHome:main;
+ if(bottom.parentElement!==destination){
+  const restoreFocus=bottom.contains(document.activeElement)?document.activeElement:null;
+  destination.append(bottom); // keep the same input, voice and image controls in both views
+  if(restoreFocus)restoreFocus.focus({preventScroll:true});
+ }
+ $('input').placeholder=empty?'e.g. Samsung phone with AMOLED under ₹25,000':'What else matters to you?';
+ $('welcome').hidden=!empty;if(empty)renderHomeRecent();main.classList.toggle('welcome-mode',empty);syncAmbient();
  const allMessages=active?.messages||[];
  if(windowSessionId!==(active?.id||'')){windowSessionId=active?.id||'';visibleMessages=MESSAGE_WINDOW}
  const win=messageWindow(allMessages.length,visibleMessages);
@@ -1177,7 +1194,7 @@ function renderHomeRecent(){
 }
 function renderHomeCategories(){
  const grid=$('homeCats');if(!grid)return;grid.removeAttribute('aria-busy');
- if(!categories.length){grid.replaceChildren(el('p','subtle','Categories are unavailable right now.'));return}
+ if(!categories.length){grid.replaceChildren(el('p','subtle','No catalog categories are available yet.'));return}
  grid.replaceChildren(...categories.map(c=>{
   const b=btn('',()=>browseCatalog(c.name),'category-tile');
   const img=el('img','category-tile-img');img.alt=c.name+' category image';img.width=112;img.height=112;img.loading='lazy';img.decoding='async';img.onerror=()=>img.remove();img.src=categoryImage(c.name);
@@ -1187,14 +1204,13 @@ function renderHomeCategories(){
  }));
  $('homeCatsNote').textContent=categories.length+' groups to choose from.';
 }
-$('heroForm').onsubmit=e=>{e.preventDefault();const text=$('heroInput').value.trim();if(text){$('heroInput').value='';send(text)}else $('input').focus()};
 $('heroSignIn').onclick=()=>account();
 $('settingsPreferences').onclick=edit;
 $('homeRecentClear').onclick=()=>{const cleared=recentlyViewed;recentlyViewed=[];homeRecentSignature='';store();renderHomeRecent();feedback('Recently viewed cleared',{label:'Undo',fn:()=>{recentlyViewed=restoreList(recentlyViewed,cleared);homeRecentSignature='';store();render(false)}})};
 $('settingsPrivacy').onclick=()=>modal('Privacy',[el('p','subtle','Guest conversations, saved products and preferences stay in this browser’s local storage. If you sign in, your workspace syncs to a private cloud copy you can delete from your account dialog at any time.'),el('p','subtle','Image search sends the photo you choose to the ShopSmart backend for matching; it is not stored. Voice input uses your browser’s speech service, or — only when you press Transcribe — the configured transcription provider. Review recognized text before sending.'),el('p','subtle','Catalog records come from documented public datasets. Prices are historical snapshots, not live offers, and missing details are shown as unknown rather than guessed.')]);
 $('settingsSupport').onclick=()=>modal('Support',[el('p','subtle','Something look wrong? Try a new chat, check the catalog status in the header, or browse the catalog directly — it works without an account.'),el('p','subtle','For data questions, open “Catalog & data sources” to see each dataset, its licence and snapshot date. Product details always link back to their source record.'),btn('Browse the catalog',()=>browseCatalog(),'action'),btn('Catalog & data sources',()=>$('about').click(),'choice')]);
 
-newChat();updateDrawers();
+newChat(false);updateDrawers();
 // Cold-start waterfall (2026-12-31): on a spun-down free backend the
 // first requests queue behind wake-up + prewarm on one worker.
 // Health+categories (loadCatalogMeta below) are the critical path --
@@ -1205,14 +1221,79 @@ newChat();updateDrawers();
 // idempotent and still run on every load.
 let deferredStarted=false;
 function startDeferred(){if(deferredStarted)return;deferredStarted=true;initAuth();loadRetailerStatus()}
-if('requestIdleCallback' in window)requestIdleCallback(startDeferred,{timeout:3000});else setTimeout(startDeferred,1500);const deepLink=new URLSearchParams(location.search);if(deepLink.get('q'))$('input').value=deepLink.get('q').slice(0,2000);let catalogMetaLoaded=false;
-try{const cachedMeta=read('ssCatalogMeta',null);if(cachedMeta&&isCacheFresh(cachedMeta,Date.now(),86400000)&&Array.isArray(cachedMeta.categories)){categories=cachedMeta.categories;$('catalogInfo').textContent=cachedMeta.catalogInfo||'';$('cats').replaceChildren(...categories.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')))}}catch{}
-function loadCatalogMeta(){
- const healthTimer=setTimeout(()=>{if($('status').textContent==='Connecting…')$('status').textContent='Waking up… first answer can take a while.'},4000);
- $('homeCats').setAttribute('aria-busy','true');$('homeCats').replaceChildren();setTimeout(()=>{if($('homeCats').getAttribute('aria-busy')==='true')$('homeCats').replaceChildren(...Array.from({length:8},()=>{const d=el('div','category-tile skeleton-tile');d.setAttribute('aria-hidden','true');return d}))},350);
- // Categories render as soon as they arrive; health (status +
- // capability flags) no longer gates them on a cold backend.
- const healthPromise=api('/health').then(h=>{clearTimeout(healthTimer);semanticConfigured=h.semantic_index_configured===true||h.semantic_concept_search_configured===true;archiveConfigured=h.historical_archive_search_configured===true;$('status').textContent='Ready to help';$('status').classList.remove('offline');if(categories.length){$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+categories.length+' categories • '+h.database;$('heroCatalogNote').textContent=h.catalog_count.toLocaleString('en-IN')+' saved products in '+categories.length+' groups. Prices are old saved prices. Check today\'s price before you buy.'}return h}).catch(()=>{clearTimeout(healthTimer);if(!catalogMetaLoaded){$('status').textContent='Not connected — tap New chat or reload to retry';$('status').classList.add('offline')}return null});
- return api('/api/categories').then(c=>{startDeferred();catalogMetaLoaded=true;c.sort((a,b)=>b.count-a.count);categories=c;const total=c.reduce((n,x)=>n+(Number(x.count)||0),0);$('catalogInfo').textContent=total.toLocaleString('en-IN')+' products • '+c.length+' categories';$('heroCatalogNote').textContent=total.toLocaleString('en-IN')+' saved products in '+c.length+' groups. Prices are old saved prices. Check today\'s price before you buy.';try{localStorage.setItem('ssCatalogMeta',JSON.stringify({cachedAt:Date.now(),categories:c,catalogInfo:$('catalogInfo').textContent}))}catch{} const preset=parseCatalogParams(location.search);if(preset.category&&!c.some(x=>x.name===preset.category))delete preset.category;if(Object.keys(preset).length)browseCatalog('',preset);$('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')));renderHomeCategories();healthPromise.then(h=>{if(h){$('catalogInfo').textContent=h.catalog_count.toLocaleString('en-IN')+' products • '+c.length+' categories • '+h.database}});}).catch(()=>{startDeferred();$('heroCatalogNote').textContent='I cannot reach my product list yet. Type a question, or retry.';$('homeCatsNote').textContent='Could not load categories.';const retry=btn('Retry loading categories',()=>loadCatalogMeta(),'choice');$('homeCats').removeAttribute('aria-busy');$('homeCats').replaceChildren(retry);});
+if('requestIdleCallback' in window)requestIdleCallback(startDeferred,{timeout:3000});else setTimeout(startDeferred,1500);const deepLink=new URLSearchParams(location.search);if(deepLink.get('q'))$('input').value=deepLink.get('q').slice(0,2000);let catalogMetaAttempt=null, catalogMetaGeneration=0;
+let cachedCatalogAt=null, openedCatalogDeepLink=false;
+const catalogSummary=()=>catalogCountText(categories);
+const setCatalogNote=(message,canRetry=false)=>{
+ $('heroCatalogNote').textContent=message;
+ $('catalogRetry').hidden=!canRetry;
+};
+function displayCatalog(c,{cached=false}={}){
+ categories=c;
+ $('catalogInfo').textContent=catalogSummary()+(cached?' (cached)':'');
+ $('cats').replaceChildren(...c.map(x=>btn(x.name,()=>browseCatalog(x.name),'chip')));
+ renderHomeCategories();
+ $('homeCatsNote').textContent=cached?'Last loaded categories — refreshing may be needed.':c.length?c.length+' groups to choose from.':'No categories are available yet.';
 }
+// Cached categories are a convenience only — never presented as current.
+try{
+ const cached=read('ssCatalogMeta',null);
+ if(cached&&isCacheFresh(cached,Date.now(),86400000)){
+  const c=normalizeCatalogCategories(cached.categories);
+  if(c.length){cachedCatalogAt=cached.cachedAt;displayCatalog(c,{cached:true});}
+ }
+}catch{}
+async function loadCatalogMeta(){
+ const generation=++catalogMetaGeneration;
+ catalogMetaAttempt?.abort();
+ const controller=new AbortController();catalogMetaAttempt=controller;
+ const current=()=>generation===catalogMetaGeneration;
+ let health='pending',catalog='pending';
+ const grid=$('homeCats'), status=$('status');
+ status.classList.remove('offline');status.textContent='Connecting…';
+ const hasCache=cachedCatalogAt!=null&&categories.length>0;
+ if(hasCache){setCatalogNote('Showing last saved catalog counts. Checking for updates…');$('homeCatsNote').textContent='Refreshing last loaded categories…';}
+ else{setCatalogNote('Connecting to the catalog…');$('homeCatsNote').textContent='Checking catalog availability…';grid.setAttribute('aria-busy','true');grid.replaceChildren();}
+ const updateStatus=()=>{
+  if(!current())return;
+  if(catalog==='ready'){
+   status.textContent=health==='failed'?'Catalog ready · assistant connection unconfirmed':'Catalog ready';
+   status.classList.remove('offline');
+  }else if(catalog==='failed'){
+   status.textContent=health==='ready'?'Assistant ready · catalog unavailable':'Catalog unavailable';
+   status.classList.add('offline');
+  }else if(health==='ready')status.textContent='Loading catalog…';
+ };
+ const skeleton=setTimeout(()=>{if(current()&&!hasCache&&catalog==='pending')grid.replaceChildren(...Array.from({length:8},()=>{const d=el('div','category-tile skeleton-tile');d.setAttribute('aria-hidden','true');return d}))},350);
+ const slow=setTimeout(()=>{if(current()&&catalog==='pending'){
+  if(health!=='ready')status.textContent='Taking longer than expected…';
+  setCatalogNote(hasCache?'Showing last saved counts. The catalog is taking longer than expected.':'The catalog is taking longer than expected. You can keep typing or retry.',true);
+  $('homeCatsNote').textContent=hasCache?'Last loaded categories':'Still connecting to the catalog…';
+ }},CATALOG_SLOW_MS);
+ const deadline=setTimeout(()=>controller.abort(),CATALOG_TIMEOUT_MS);
+ const healthRequest=api('/health',undefined,undefined,controller.signal).then(h=>{
+  if(!current())return;
+  if(!h||typeof h!=='object'||!Number.isFinite(Number(h.catalog_count)))throw Error('Invalid health response');
+  semanticConfigured=h.semantic_index_configured===true;archiveConfigured=h.historical_archive_search_configured===true;
+  semanticConfigured=semanticConfigured||h.semantic_concept_search_configured===true;
+  health='ready';updateStatus();
+ }).catch(()=>{if(current()){health='failed';updateStatus();}});
+ const categoriesRequest=api('/api/categories',undefined,undefined,controller.signal).then(data=>{
+  if(!current())return;
+  const c=normalizeCatalogCategories(data);catalog='ready';cachedCatalogAt=null;displayCatalog(c);
+  setCatalogNote(c.length?catalogSummary()+'.':'No catalog categories are available yet. Retry later.',!c.length);
+  try{localStorage.setItem('ssCatalogMeta',JSON.stringify({cachedAt:Date.now(),categories:c,catalogInfo:catalogSummary()}));if(c.length)cachedCatalogAt=Date.now();}catch{}
+  if(!openedCatalogDeepLink){openedCatalogDeepLink=true;const preset=parseCatalogParams(location.search);if(preset.category&&!c.some(x=>x.name===preset.category))delete preset.category;if(Object.keys(preset).length)browseCatalog('',preset);}
+  updateStatus();
+ }).catch(()=>{
+  if(!current())return;
+  catalog='failed';grid.removeAttribute('aria-busy');
+  if(hasCache){displayCatalog(categories,{cached:true});setCatalogNote('Could not refresh the catalog. Showing last saved counts, not current availability.',true);}
+  else{$('homeCatsNote').textContent='Could not load categories.';grid.replaceChildren(el('p','subtle','The catalog could not be reached. Try again using Retry connection above.'));setCatalogNote('Could not connect to the catalog. Try again; your shopping question stays here.',true);}
+  updateStatus();
+ }).finally(()=>{clearTimeout(skeleton);clearTimeout(slow);if(current())startDeferred();});
+ await Promise.allSettled([healthRequest,categoriesRequest]);clearTimeout(deadline);
+ if(current())catalogMetaAttempt=null;
+}
+$('catalogRetry').onclick=()=>loadCatalogMeta();
 loadCatalogMeta();

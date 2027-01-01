@@ -3,19 +3,19 @@ import {readFileSync} from 'node:fs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const html=read('index.html'),app=read('app.js'),css=read('style.css');
 
-test('homepage sections present and wired, no fake social proof',()=>{
- for(const id of ['heroForm','heroInput','startShopping','homeCats','popularQueries','homeRecentSection','footerPrivacy','footerSupport','footerSources','heroSignIn'])
-  assert.ok(html.includes('id="'+id+'"'),id);
- for(const banned of ['testimonial','★ ★ ★','% off everything','trusted by','lakh+ users','happy customers'])
-  assert.ok(!html.toLowerCase().includes(banned),banned);
- assert.match(html,/Example layout only/,'comparison demo labelled as example');
- assert.match(html,/historical dataset records, not live store offers/);
+test('homepage has one composer and honest evidence-based copy',()=>{
+ for(const id of ['welcomeComposerSlot','composer','input','send','imageSearch','voice','homeCats','homeRecentSection','heroSignIn','catalogRetry'])
+  assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+ for(const banned of ['heroForm','heroInput','startShopping','testimonial','★ ★ ★','% off everything','trusted by','lakh+ users','happy customers'])
+  assert.ok(!html.toLowerCase().includes(banned.toLowerCase()),banned);
+ assert.match(html,/Catalog prices are historical/);
+ assert.match(html,/og:image.*og-image\.png/);
 });
 test('every homepage control id has a handler in app.js',()=>{
- for(const id of ['heroForm','heroSignIn','footerSignIn','homePreferences','footerSources','footerPrivacy','footerSupport','homeRecentClear','browseWelcome'])
+ for(const id of ['composer','heroSignIn','catalogRetry','settingsRecent','settingsPreferences','settingsPrivacy','settingsSupport','homeRecentClear','browseWelcome','homeSaved'])
   assert.ok(app.includes("$('"+id+"')"),id+' wired');
- assert.ok(app.includes("querySelectorAll('.lang-chip')"));
- assert.ok(app.includes('renderHomeCategories')&&app.includes('popularQueries(categories)'),'categories/popular from API data');
+ assert.match(app,/destination\.append\(bottom\)/);
+ assert.match(app,/renderHomeCategories/);
 });
 test('no decorative gradients in new design layer; reduced motion honoured',()=>{
  const v5=css.slice(css.indexOf('V5 frontend upgrade'));
@@ -28,11 +28,11 @@ test('catalog filters use existing API params with cancellation + debounce',()=>
   assert.ok(app.includes(k),k);
 });
 test('chat affordances: stop/regenerate/edit/copy/retry/voice/image present',()=>{
- for(const k of ["$('stop')",'Regenerate','Retry','editMessage','Copy','SpeechRecognition','imageSearch','voiceFileDialog'])
+ for(const k of ["canStop",'Regenerate','Retry','editMessage','Copy','SpeechRecognition','imageSearch','voiceFileDialog'])
   assert.ok(app.includes(k),k);
 });
 test('accessibility basics: labels, live regions, focus-visible, touch targets',()=>{
- assert.ok(html.includes('aria-label="Describe what you want to buy"')||html.includes('for="heroInput"'));
+ assert.ok(html.includes('aria-label="Shopping question"')&&html.includes('for="input"'));
  assert.ok(html.includes('role="log"')&&html.includes('aria-live="polite"'));
  assert.ok(css.includes(':focus-visible'));
  assert.ok(/min-height:44px/.test(css));

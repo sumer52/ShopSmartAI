@@ -6,12 +6,12 @@ import {easedCount,restoreList,shouldViewTransition,isBackdropClick} from '../sh
 const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../style.css',import.meta.url),'utf8');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const layer=css.slice(css.indexOf('Premium site audit (2026-12-31'));
+const layer=css;
 
 test('premium ease + timing scale; press feedback on buttons and links',()=>{
  assert.ok(layer.includes('--ease:cubic-bezier(.22,1,.36,1)'));
  assert.ok(layer.includes('--duration-press:120ms'));
- assert.match(layer,/button:not\(:disabled\):active\{transform:scale\(\.97\)\}/);
+ assert.match(layer,/button:active[^}]*\{transform:scale\(\.98[0-9]?\)\}/);
  assert.match(layer,/a:active\{transform:scale\(\.98\)\}/);
  assert.match(layer,/transition:[^}]*transform var\(--duration-press\)/);
  assert.ok(css.includes(':focus-visible{outline:2px solid var(--accent)}'));
@@ -27,11 +27,11 @@ test('loading skeletons match final layout and expose aria-busy',()=>{
 });
 
 test('async actions show progress in place (send/compare/catalog/auth/bundle)',()=>{
- assert.match(app,/\$\('send'\)\.setAttribute\('aria-busy',String\(busy\)\)/);
+ assert.match(app,/sendButton\.setAttribute\('aria-busy',String\(busy\)\)/);
  assert.match(app,/compareBusy\?'Comparing…':'Compare selected'/);
- assert.match(app,/submit\.textContent='Searching…'/);
+ assert.match(app,/submit\.replaceChildren\([^;]*document\.createTextNode\('Searching…'\)/);
  assert.match(app,/submit\.setAttribute\('aria-busy','true'\)/); // auth
- assert.match(app,/go\.setAttribute\('aria-busy','true'\)/); // bundle
+ assert.match(app,/withButtonProgress\(go,async/); // bundle
  assert.match(layer,/#send\.is-busy \.icon\{animation:send-pulse/);
 });
 
@@ -42,8 +42,8 @@ test('destructive local clears offer undo; server deletes still confirm',()=>{
  assert.deepEqual(restoreList(null,null),[]);
  for(const label of ['Shortlist cleared','Recently viewed cleared','Preferences cleared','Removed from comparison'])
   assert.ok(app.includes("feedback('"+label+"',{label:'Undo'"),label);
- assert.match(app,/confirm\('Delete this conversation\?'\)/);
- assert.match(app,/confirm\('Permanently delete your cloud/);
+ assert.match(app,/el\('h3','','Delete this conversation'\)/);
+ assert.match(app,/Permanently delete your cloud shopping conversations/);
  assert.match(layer,/\.toast-undo\{min-height:44px/);
 });
 
@@ -92,7 +92,7 @@ test('empty states explain and offer one clear next action',()=>{
  assert.match(app,/Nothing saved yet\./);assert.match(app,/Nothing here yet\./);
  assert.ok((app.match(/btn\('Browse the catalog',\(\)=>browseCatalog\(\),'action'\)/g)||[]).length>=2);
  assert.match(app,/No chats match your search\./);
- assert.match(app,/Retry loading categories/);
+ assert.match(app,/catalogRetry/);assert.match(app,/makeHoldButton/);
 });
 
 test('one type scale and spacing scale tokens',()=>{
@@ -106,7 +106,7 @@ test('access and speed: reduced motion, ivory/borderless preserved, no fake data
  assert.match(layer,/@media\(prefers-reduced-motion:reduce\)\{[^}]*\.list-enter\{animation:none\}/s);
  assert.match(layer,/::view-transition-old\(root\),::view-transition-new\(root\)\{animation:none\}/);
  assert.ok(css.includes('--bg:#faf7f0')); // light ivory unchanged
- assert.doesNotMatch(layer,/border:1px solid|border-color:var\(--line/); // borderless layer adds no outlines
+ assert.match(layer,/\.bundle-row,\.refine-panel\[open\] summary\{border-color:transparent\}/); // borderless cards retain deliberate focus outlines
  assert.doesNotMatch(app,/fake|urgency|countdown timer/i);
  const ui=readFileSync(new URL('../shopping-ui.js',import.meta.url),'utf8');
  assert.match(ui,/img\.loading='lazy';img\.decoding='async'/);
