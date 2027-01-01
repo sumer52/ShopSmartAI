@@ -1,5 +1,5 @@
 import { normalizeCatalogCategories, catalogCountText, CATALOG_SLOW_MS, CATALOG_TIMEOUT_MS } from './catalog-status.js';
-import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,pushRecent,isNearBottom,priceKindLabel,differingRows,canAddCompare,MAX_COMPARE,validateUpload,IMAGE_UPLOAD,messageWindow,MESSAGE_WINDOW,nextStatusSteps,suggestedFollowups,parseCatalogParams,catalogParamsQuery,comparisonMarkdown,enqueueToast,easedCount,restoreList,shouldViewTransition,isBackdropClick,snapBudgetValue,sheetDragDecision,categoryImage,productDisplay,cleanSelectMessage,specLabel,readableSpecs,plainText,plainTextFallback,sanitizeText} from './shopping-ui.js';
+import {createShoppingUI,validateUiPlan,parseMarkdown,normalizeOptions,toggleSaved,rollbackSavedMembership,pushRecent,isNearBottom,priceKindLabel,differingRows,canAddCompare,MAX_COMPARE,validateUpload,IMAGE_UPLOAD,messageWindow,MESSAGE_WINDOW,nextStatusSteps,suggestedFollowups,parseCatalogParams,catalogParamsQuery,comparisonMarkdown,enqueueToast,easedCount,restoreList,shouldViewTransition,isBackdropClick,snapBudgetValue,sheetDragDecision,categoryImage,productDisplay,cleanSelectMessage,specLabel,readableSpecs,plainText,plainTextFallback,sanitizeText} from './shopping-ui.js';
 import {icon,hydrateIcons} from './icons.js';
 import {sanitizeMemory,memoryForChat,memorySummary,deleteMemoryField,WHY_NOT_REASONS,applyFeedback,retailerStatusRows,reviewEvidenceLabel,voiceConfidence,imageConfidence,sanitizeWatches,addWatch,removeWatch,evaluateWatches,isCacheFresh} from './chatbot-experience.js';
 let animate=null;
@@ -297,14 +297,14 @@ document.addEventListener('keydown',e=>{
 function history(){const q=$('historySearch').value.toLowerCase();const visible=sessions.filter(s=>s.title.toLowerCase().includes(q));if(!visible.length){$('history').replaceChildren(el('p','subtle history-empty',sessions.length?'No chats match your search.':'No conversations yet. Start one above.'));return}$('history').replaceChildren(...visible.map(s=>{const row=el('div','history-row');row.dataset.sessionId=s.id;const open=btn(s.title,()=>{if(busy)return;active=s;selected=[];transitionView(()=>render());closeDrawers()},'history-item '+(active===s?'active':''));if(active===s)open.setAttribute('aria-current','true');const menu=btn('',()=>{if(!busy)manageChat(s)},'history-menu');menu.append(icon('ellipsis'));menu.setAttribute('aria-label','Manage chat '+s.title);row.append(open,menu);return row}))}
 
 const shoppingUI=createShoppingUI({el,btn,api,money,send,modal,icon,onView:p=>{recentlyViewed=pushRecent(recentlyViewed,p);store()},advancedTools,apiBase:API_BASE});
-const saveSeq=new Map();
+const saveSeq=new Map(), pendingSaves=new Set();
 function syncCardStates(productId){
  const selector=productId===undefined?'[data-card-action]':'[data-card-action][data-product-id="'+String(productId).replace(/["\\]/g,'')+'"]';
  document.querySelectorAll(selector).forEach(button=>{
   const id=button.dataset.productId,name=button.dataset.productName||'product';
   if(button.dataset.cardAction==='save'){
    const isSaved=saved.some(x=>String(x.id)===id);
-   button.classList.toggle('is-saved',isSaved);button.setAttribute('aria-pressed',String(isSaved));
+   button.classList.toggle('is-saved',isSaved);button.setAttribute('aria-pressed',String(isSaved));button.disabled=pendingSaves.has(id);button.setAttribute('aria-busy',String(pendingSaves.has(id)));
    button.setAttribute('aria-label',(isSaved?'Remove ':'Save ')+name+(isSaved?' from':' to')+' your shortlist');button.title=isSaved?'Saved — tap to remove':'Save to shortlist';
    const label=button.querySelector('.sr-only');if(label)label.textContent=isSaved?'Saved':'Save';
   }else if(button.dataset.cardAction==='compare'){
@@ -318,18 +318,26 @@ function syncCardStates(productId){
 }
 function popButton(button,cls){if(!button||motionProfile==='reduced'||motionPreference.matches)return;button.classList.remove(cls);void button.offsetWidth;button.classList.add(cls);button.addEventListener('animationend',()=>button.classList.remove(cls),{once:true})}
 async function toggleSave(p,button){
- const previous=saved,wasSaved=saved.some(x=>x.id===p.id),seq=(saveSeq.get(p.id)||0)+1;
- saveSeq.set(p.id,seq);
- saved=toggleSaved(saved,p);syncCardStates(p.id);announce(wasSaved?'Removed '+productDisplay(p).title+' from your shortlist':'Saved '+productDisplay(p).title+' to your shortlist');
+ const id=String(p.id);if(pendingSaves.has(id))return;
+ const generation=syncGeneration,previous=saved,wasSaved=saved.some(x=>String(x.id)===id),seq=(saveSeq.get(id)||0)+1;
+ const signedIn=Boolean(user);
+ saveSeq.set(id,seq);pendingSaves.add(id);
+ saved=toggleSaved(saved,p);syncCardStates(p.id);
  if(!wasSaved)popButton(button,'heart-pop');
- const leavingCard=wasSaved&&modalMode==='saved'?button?.closest('.product'):null;
- if(leavingCard){leavingCard.classList.add('card-leaving');setTimeout(()=>{leavingCard.remove();if(modalMode==='saved'&&!document.querySelector('#modalContent .product'))showSaved()},motionProfile==='reduced'?0:190)}
- try{await store()}
- catch(e){
-  if(saveSeq.get(p.id)!==seq)return; // a newer tap already decided the state
-  saved=previous;syncCardStates(p.id);
+ try{
+  // A guest shortlist is one browser-storage entry; unrelated chat/profile
+  // writes must never turn a successful bookmark into a reported failure.
+  if(signedIn)await store();else localStorage.setItem('ssSaved',JSON.stringify(saved));
+  if(generation!==syncGeneration)return;
+  announce(wasSaved?'Removed '+productDisplay(p).title+' from your shortlist':'Saved '+productDisplay(p).title+' to your shortlist');
+  if(wasSaved&&modalMode==='saved')showSaved();
+ }catch(e){
+  if(generation!==syncGeneration||saveSeq.get(id)!==seq)return;
+  saved=signedIn?rollbackSavedMembership(saved,previous,id):previous;
   if(modalMode==='saved')showSaved();
-  feedback('Could not '+(wasSaved?'remove':'save')+' that product — change reverted. '+(e.message||''));
+  feedback('Could not '+(wasSaved?'remove':'save')+' that product — change reverted. '+(signedIn?'Try again when connected.':'Check browser storage and try again.'));
+ }finally{
+  if(saveSeq.get(id)===seq){pendingSaves.delete(id);syncCardStates(p.id);}
  }
 }
 function toggleCompare(p,button){

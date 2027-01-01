@@ -631,6 +631,15 @@ export function sheetDragDecision({offset=0,velocity=0,expanded=false}={}){
  return offset<-50||(offset<-18&&velocity<-0.55)?'expand':'stay';
 }
 export const toggleSaved=(list,p)=>list.some(x=>x.id===p.id)?list.filter(x=>x.id!==p.id):[p,...list].slice(0,100);
+// Revert this product alone; later changes to other products must survive.
+export function rollbackSavedMembership(list,previous,productId){
+ const original=previous.find(x=>String(x.id)===String(productId));
+ const remaining=list.filter(x=>String(x.id)!==String(productId));
+ if(!original)return remaining;
+ const index=previous.findIndex(x=>String(x.id)===String(productId));
+ remaining.splice(Math.min(index,remaining.length),0,original);
+ return remaining.slice(0,100);
+}
 export const pushRecent=(list,p,cap=100)=>[p,...list.filter(x=>x.id!==p.id)].slice(0,cap);
 /* Auto-scroll only when the reader is already near the bottom. */
 export const isNearBottom=({scrollTop,scrollHeight,clientHeight},threshold=160)=>scrollHeight-scrollTop-clientHeight<=threshold;

@@ -131,7 +131,8 @@ test('borderless surfaces with soft warm lighting, states stay clear',()=>{
   assert.ok(parseInt(hex.slice(7),16)<=0x20,hex+' glow stays faint');
  /* Shadows are soft warm brown, never heavy black on the light canvas. */
  assert.ok(!css.includes('#000'),'no black shadow/scrim hex left in style.css');
- assert.ok(layer.includes('box-shadow:0 1px 2px #6b5a3a24,0 12px 32px #6b5a3a17'),'card shadow is soft warm');
+ assert.ok(root.includes('--shadow-warm-soft:#6b5a3a24'),'shared shadow token preserves the warm hue');
+ assert.ok(layer.includes('box-shadow:0 1px 2px var(--shadow-warm-soft),0 12px 32px #6b5a3a17'),'card shadow is soft warm');
 });
 
 test('one borderless composer retains a visible keyboard focus indicator',()=>{
