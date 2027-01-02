@@ -72,7 +72,14 @@ async def lifespan(app):
   v3.ensure_schema()
  master.warm_cache_async()
  yield
-app=FastAPI(title='ShopSmart AI',version='0.7.0',lifespan=lifespan)
+ASSISTANT_VERSION='0.7.6'
+# Interactive API docs enumerate every route/schema; keep them off in
+# production unless the owner explicitly enables them for a session.
+_DOCS_ENABLED=os.getenv('SHOPSMART_ENABLE_DOCS')=='1'
+app=FastAPI(title='ShopSmart AI',version=ASSISTANT_VERSION,lifespan=lifespan,
+ docs_url='/docs' if _DOCS_ENABLED else None,
+ redoc_url='/redoc' if _DOCS_ENABLED else None,
+ openapi_url='/openapi.json' if _DOCS_ENABLED else None)
 origins=frontend_origins()
 logger.info('CORS allowed origins (allow_credentials=False): %s',', '.join(origins))
 # Chat/search JSON is 10-40KB of repetitive keys; gzip cuts it ~5x
@@ -128,11 +135,11 @@ class WorkspaceRequest(BaseModel):
  watches:list[dict]=Field(default_factory=list,max_length=50)
 # Guests get a capped shared AI/search allowance. Bound anonymous request rates.
 _guest=defaultdict(deque);_lock=threading.Lock()
-def guest_limit(request,limit=20):
+def guest_limit(request,limit=20,key=None):
  # Key by guest device credential when present: behind Render every
  # visitor otherwise shares one proxy IP bucket and locks each other out.
  guest=request.headers.get(GUEST_HEADER,'')
- ip=('guest:'+guest[:64]) if guest else (request.client.host if request.client else 'unknown')
+ ip=key or (('guest:'+guest[:64]) if guest else (request.client.host if request.client else 'unknown'))
  now=time.monotonic()
  with _lock:
   q=_guest[ip]
@@ -162,12 +169,21 @@ async def security_and_cache_headers(request,call_next):
  elif request.url.path.startswith('/api/'):
   response.headers.setdefault('Cache-Control','no-store')
  return response
+EXPENSIVE_GET_PATHS=frozenset({'/api/products','/api/products/search','/api/products/filters','/api/products/price-range','/api/brands','/api/v3/archive-search'})
 @app.middleware('http')
 async def v3_request_guard(request,call_next):
  if request.url.path=='/api/v3/image-search':
   try:length=int(request.headers.get('content-length','0'))
   except ValueError:return JSONResponse(status_code=400,content={'detail':'Invalid content length'})
   if length>2_850_000:return JSONResponse(status_code=413,content={'detail':'Image request is too large'})
+ if request.method=='GET' and request.url.path in EXPENSIVE_GET_PATHS and request.headers.get(GUEST_HEADER):
+  # Catalog search/facets can take seconds on a cold scope and varied
+  # queries bypass the public cache. Bound per-device bursts (the
+  # frontend sends its guest device header on these paths); requests
+  # without the header are not IP-limited because visitors share the
+  # Render proxy IP and would lock each other out.
+  try:guest_limit(request,limit=120,key='search:guest:'+request.headers.get(GUEST_HEADER,'')[:64])
+  except HTTPException as e:return JSONResponse(status_code=e.status_code,content={'detail':e.detail},headers={'Retry-After':'60','Cache-Control':'no-store'})
  if request.method=='POST' and (request.url.path.startswith('/api/v3/') or request.url.path in ('/api/recommendations','/api/compare') or request.url.path.startswith('/api/experience/')):
   try:guest_limit(request,limit=60 if not request.url.path.startswith('/api/v3/') else 20)
   except HTTPException as e:return JSONResponse(status_code=e.status_code,content={'detail':e.detail},headers={'Retry-After':'60','Cache-Control':'no-store'})
@@ -182,7 +198,11 @@ async def v3_request_guard(request,call_next):
 @app.get('/api/metrics')
 def metrics(request:Request):return monitoring.report(request)
 @app.get('/health')
-def health():return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'groq_configured':bool(os.getenv('GROQ_API_KEY')),'auth_configured':bool(os.getenv('NEON_AUTH_BASE_URL')),'web_search_configured':bool(os.getenv('TAVILY_API_KEY')),'assistant_version':'0.7.6','v3_schema_ready':v3.schema_ready(),'master_catalog_ready':master.ready(),'retrieval':'hybrid structured + full-text RAG','semantic_index_configured':semantic.enabled(),'semantic_concept_search_configured':True,'historical_archive_search_configured':True,'cache':master.cache_stats()}
+def health():
+ # Public liveness only: catalog count + the capability flags the
+ # frontend reads. Provider configuration, cache internals and schema
+ # readiness stay off this unauthenticated endpoint.
+ return {'status':'ok','database':'Neon PostgreSQL' if os.getenv('DATABASE_URL') else 'SQLite local','catalog_count':sum(stats().values()),'assistant_version':ASSISTANT_VERSION,'semantic_index_configured':semantic.enabled(),'semantic_concept_search_configured':True,'historical_archive_search_configured':True}
 @app.get('/api/categories')
 def categories():return master.catalog_categories()
 @app.get('/api/config')
@@ -206,7 +226,7 @@ def erase(req:EraseWorkspaceRequest,request:Request,user=Depends(require_user)):
 def converse(req:ChatRequest,request:Request,user=Depends(optional_user)):
  try:
   owner=owner_for(request,user);epoch=epoch_for(request,user)
-  if not user:guest_limit(request)
+  guest_limit(request,key=('user:'+str(user)) if user else None)
   def reserve_ai():
    if not os.getenv('GROQ_API_KEY'):return False
    if user:return quota(user)
@@ -276,7 +296,7 @@ app.include_router(master_router)
 app.include_router(v3_router)
 app.include_router(experience_router)
 @app.get('/')
-def home():return {'service':'ShopSmart AI API','documentation':'/docs','health':'/health'}
+def home():return {'service':'ShopSmart AI API','health':'/health',**({'documentation':'/docs'} if _DOCS_ENABLED else {})}
 # Vercel serves the production frontend. Keep local single-origin development available.
 dist=ROOT/'frontend'/'dist'
 if dist.exists():

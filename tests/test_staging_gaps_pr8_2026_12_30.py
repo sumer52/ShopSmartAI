@@ -79,7 +79,7 @@ class AccessorySubtypeLiveTitleTests(unittest.TestCase):
             'screen_protector')
         self.assertEqual(accessory_subtype(
             'Camera Lens Protector Case Cover for iPhone 15'),
-            'screen_protector')
+            'lens_protector')
         # Genuine case bundles stay cases.
         self.assertEqual(accessory_subtype(
             'iPhone 15 Case Cover with Tempered Glass'), 'case')

@@ -34,7 +34,7 @@ class AccessorySubtypeUnitTests(unittest.TestCase):
     def test_subtype_by_first_accessory_noun(self):
         self.assertEqual(
             accessory_subtype('Camera Lens Protector Case Cover for iPhone 15'),
-            'screen_protector')
+            'lens_protector')
         self.assertEqual(
             accessory_subtype('Tempered Glass Screen Protector for iPhone 15'),
             'screen_protector')

@@ -1,5 +1,5 @@
 """Isolated tests of V3.2 source policies, privacy, quota and semantic filtering."""
-import base64,io,json,os,tempfile,time,unittest
+import base64,importlib.util,io,json,os,tempfile,time,unittest
 from pathlib import Path
 from unittest.mock import patch,Mock
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -111,6 +111,8 @@ class V32Tests(unittest.TestCase):
   self.assertEqual(r.json()['status'],'blocked')
   self.assertEqual(self.client.post('/api/v3/semantic-search',json={'query':'iPhone 13','criteria':{'category':'Smartphones'}}).status_code,422)
   self.assertEqual(self.client.post('/api/v3/semantic-search',json={'query':'running shoes'}).status_code,422)
+ @unittest.skipUnless(importlib.util.find_spec('numpy') and importlib.util.find_spec('sklearn'),
+  'optional semantic deps (requirements-semantic.txt) not installed')
  def test_semantic_index_actual_training_on_isolated_fixtures(self):
   from scripts.build_semantic_index import build
   path=self.root/'index.npz';meta=build(path,4);self.assertEqual(meta['products'],6)

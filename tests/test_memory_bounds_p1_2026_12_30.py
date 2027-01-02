@@ -47,8 +47,10 @@ class MemoryBoundDefaultsTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=False):
             for env in envs:
                 os.environ.pop(env, None)
-            self.assertEqual(master._pool_limits(), (2, 20000))
-            self.assertEqual(master._derived_limits(), (2, 12000))
+            # Entry caps raised 2026-12-31 (pool 2->6, derived 2->4);
+            # the memory-bounding row caps are unchanged.
+            self.assertEqual(master._pool_limits(), (6, 20000))
+            self.assertEqual(master._derived_limits(), (4, 12000))
             # TTLs unchanged by the hotfix.
             self.assertEqual(master._pool_ttl(), 1800)
             self.assertEqual(master._cache_ttl(), 1800)
@@ -66,7 +68,7 @@ class MemoryBoundDefaultsTests(unittest.TestCase):
             self.assertEqual(master._pool_limits()[1], 0)
             self.assertEqual(master._derived_limits()[1], 0)
         with patch.dict(os.environ, {'SHOPSMART_POOL_MAX_ROWS': 'junk'}):
-            self.assertEqual(master._pool_limits(), (2, 20000))
+            self.assertEqual(master._pool_limits(), (6, 20000))
 
     def test_classifier_and_search_caches_capped(self):
         self.assertLessEqual(identity._token_set.cache_info().maxsize, 1024)
@@ -232,7 +234,7 @@ class MemoryBoundCatalogTests(unittest.TestCase):
     def test_prewarm_default_one_pool_and_rss_guard(self):
         steps = master._warm_cache_now(
             cats=[{'name': 'Laptops', 'count': 17031}])
-        self.assertEqual(steps, ['facets:Laptops', 'browse:Laptops'])
+        self.assertEqual(steps, ['facets:Laptops', 'facets-type:Laptops', 'browse:Laptops'])
         stats = master.cache_stats()
         self.assertLessEqual(stats['pool_entries'], 2)
         self.assertLessEqual(stats['pool_rows'], 20000)
