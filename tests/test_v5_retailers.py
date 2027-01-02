@@ -295,8 +295,8 @@ class BestPicksTest(unittest.TestCase):
         self.assertIsNone(zero['best_overall'])
         self.assertIsNone(zero['best_value'])
         self.assertEqual(zero['more'], [])
-        self.assertIn('No product satisfies', zero['explanation'])
-        self.assertIn('over_budget', zero['explanation'])
+        self.assertIn('No product fits all your choices', zero['explanation'])
+        self.assertIn('over budget', zero['explanation'])
 
     def test_excluded_brand_and_unknown_price_under_strict_budget(self):
         constraints = dict(self.constraints, excluded_brands=['Xiaomi'],

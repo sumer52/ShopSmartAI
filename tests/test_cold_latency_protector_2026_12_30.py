@@ -231,7 +231,7 @@ class ColdLatencyCatalogTests(unittest.TestCase):
         # browse); the q=laptop/search/recommend steps that retained a
         # second annotated pool are opt-in via SHOPSMART_WARM_FULL=1.
         steps = master._warm_cache_now()
-        self.assertEqual(steps, ['facets:Laptops', 'browse:Laptops'])
+        self.assertEqual(steps, ['facets:Laptops', 'facets-type:Laptops', 'browse:Laptops'])
         stats = master.cache_stats()
         self.assertLessEqual(stats['pool_entries'], 2)
         self.assertLessEqual(stats['pool_rows'], 20000)

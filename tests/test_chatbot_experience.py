@@ -117,7 +117,7 @@ class FeedbackTests(unittest.TestCase):
                        "why_not": "wrong_brand"}, {"consent": False})
         self.assertFalse(out["persisted"])
         self.assertEqual(out["memory"]["excluded_brands"], [])
-        self.assertIn("session only", out["explanation"])
+        self.assertIn("This chat only", out["explanation"])
         ids = [p["id"] for p in out["products"]]
         self.assertLess(ids.index("2"), ids.index("3"))  # other Alpha sinks
 

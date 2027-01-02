@@ -17,7 +17,7 @@ if(typeof guestCapability!=='string'||!/^[0-9a-f]{64}$/.test(guestCapability)){
  try{localStorage.setItem('ssGuestCapability',JSON.stringify(guestCapability));localStorage.setItem('ssSessions',JSON.stringify(sessions))}catch{}
 }
 let workspaceEpoch=null;
-const guestPath=path=>path==='/api/chat'||path==='/api/compare'||path==='/api/v3/bundles'||path.startsWith('/api/chat/');
+const guestPath=path=>path==='/api/chat'||path==='/api/compare'||path==='/api/v3/bundles'||path.startsWith('/api/chat/')||['/api/products/search','/api/products/filters','/api/products/price-range','/api/brands','/api/v3/archive-search'].some(p=>path===p||path.startsWith(p+'?'));
 
 const money=(n,currency='INR')=>{if(n===null||n===undefined||n===''||!Number.isFinite(Number(n)))return 'Price not recorded';try{return new Intl.NumberFormat('en-IN',{style:'currency',currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(n))}catch{return String(currency)+' '+Number(n).toLocaleString('en-IN')}};
 const displayBrand=v=>{if(!v)return v;const t=String(v).trim().replace(/[-_]+$/,'').replace(/\s+/g,' ');return /^(hp|lg|mi|tv)$/i.test(t)?t.toUpperCase():t};
@@ -135,7 +135,8 @@ async function api(path,body,method,signal){
  const headers={};if(body!==undefined)headers['Content-Type']='application/json';
  if(user&&authClient&&(['/api/chat','/api/workspace','/api/workspace/erase','/api/compare'].includes(path)||path.startsWith('/api/v3/')||path.startsWith('/api/chat/'))){
   const {data,error}=await authClient.token();if(error||!data?.token)throw Error('Sign in again to refresh your session');headers.Authorization='Bearer '+data.token;if(workspaceEpoch)headers['X-ShopSmart-Workspace-Epoch']=workspaceEpoch;
- }else if(!user&&guestPath(path))headers['X-ShopSmart-Guest']=guestCapability;
+ }else if(guestPath(path))headers['X-ShopSmart-Guest']=guestCapability;
+ if(guestPath(path)&&path.startsWith('/api/v3/'))headers['X-ShopSmart-Guest']=guestCapability;
  const r=await fetch(API_BASE+path,{method:method||(body===undefined?'GET':'POST'),headers,body:body===undefined?undefined:JSON.stringify(body),signal});
  const data=await r.json().catch(()=>({}));
  if(!r.ok){const e=Error(typeof data.detail==='string'?data.detail:'Request failed ('+r.status+')');e.status=r.status;throw e}return data;
